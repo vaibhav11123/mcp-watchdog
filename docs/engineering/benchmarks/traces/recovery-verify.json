@@ -1,0 +1,32 @@
+{
+  "scenario": "recovery-verify",
+  "source_revision": "f5c2f67f18f7a6825ad36ca56d745a8a55510a66",
+  "generation": 1,
+  "initialization": "success",
+  "ping": "success",
+  "discovery": "unknown",
+  "execution": "not_tested",
+  "hostConnection": "unknown",
+  "events": [
+    {
+      "component": "monitor",
+      "event": "before_failed",
+      "timestamp_ms": 0
+    },
+    {
+      "component": "fix",
+      "event": "retry.probe",
+      "timestamp_ms": 20
+    },
+    {
+      "component": "monitor",
+      "event": "after_healthy_with_evidence",
+      "timestamp_ms": 40
+    },
+    {
+      "component": "verifyRecovery",
+      "event": "resolved_iff_postconditions_met",
+      "timestamp_ms": 41
+    }
+  ]
+}

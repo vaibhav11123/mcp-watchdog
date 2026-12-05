@@ -1,0 +1,22 @@
+{
+  "scenario": "retry-abstain",
+  "source_revision": "f5c2f67f18f7a6825ad36ca56d745a8a55510a66",
+  "generation": 1,
+  "initialization": "failure",
+  "ping": "failure",
+  "discovery": "not_tested",
+  "execution": "not_tested",
+  "hostConnection": "unknown",
+  "events": [
+    {
+      "component": "monitor",
+      "event": "max_retries_exceeded",
+      "timestamp_ms": 0
+    },
+    {
+      "component": "diagnose",
+      "event": "abstained",
+      "timestamp_ms": 1
+    }
+  ]
+}
