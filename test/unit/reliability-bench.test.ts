@@ -26,6 +26,23 @@ describe('FailureBench', () => {
     });
     expect(score.abstained).toBe(true);
     expect(score.falseHealthy).toBe(false);
+    expect(score.selectiveCorrect).toBeNull();
+  });
+
+  it('selectiveCorrect only when expectedCauseId matches diagnosed cause', () => {
+    const scenario = DEV_SCENARIOS.find((s) => s.id === 'auth-after-connect')!;
+    const hit = scoreScenario(scenario, {
+      scenarioId: scenario.id,
+      lastError: 'Unauthorized 401',
+      diagnosedCauseId: 'auth.rejected',
+    });
+    expect(hit.selectiveCorrect).toBe(true);
+    const miss = scoreScenario(scenario, {
+      scenarioId: scenario.id,
+      lastError: 'Unauthorized 401',
+      diagnosedCauseId: 'generic',
+    });
+    expect(miss.selectiveCorrect).toBe(false);
   });
 
   it('keeps held-out catalog separate', () => {

@@ -51,7 +51,7 @@ const scenarios = {
       initialization: 'success',
       ping: 'success',
       discovery: 'not_tested',
-      execution: 'failed',
+      execution: 'not_tested',
       hostConnection: 'unknown',
     },
   },
@@ -93,6 +93,8 @@ if (!spec) {
 
 const trace = {
   scenario,
+  // Fixture-driven narrative for docs/CI — not a live MCP process capture.
+  kind: 'illustrative',
   source_revision: sha,
   generation: 1,
   ...spec.dims,

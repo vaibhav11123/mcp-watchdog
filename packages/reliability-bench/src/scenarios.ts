@@ -3,6 +3,8 @@
  * Ground truth comes from the fixture controller, never from Watchdog output.
  */
 
+import type { CauseId } from '../../probe-core/src/diagnostics/index';
+
 export type TransportKind = 'stdio' | 'http' | 'sse';
 export type FaultTiming = 'startup' | 'steady' | 'recovery';
 export type FaultDuration = 'transient' | 'intermittent' | 'persistent';
@@ -21,6 +23,8 @@ export interface BenchScenario {
     auth: 'ok' | 'rejected' | 'missing' | 'not_tested';
     execution: 'success' | 'failure' | 'not_tested';
   };
+  /** When set, selectiveCorrect compares diagnosed cause to this id. */
+  expectedCauseId?: CauseId;
   heldOut?: boolean;
   description: string;
 }
@@ -53,8 +57,9 @@ export const DEV_SCENARIOS: BenchScenario[] = [
       ping: 'success',
       discovery: 'not_tested',
       auth: 'rejected',
-      execution: 'failure',
+      execution: 'not_tested',
     },
+    expectedCauseId: 'auth.rejected',
     description: 'Credentials change over time',
   },
   {

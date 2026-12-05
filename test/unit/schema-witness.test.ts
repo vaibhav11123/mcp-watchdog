@@ -16,4 +16,19 @@ describe('schema witnesses', () => {
     expect(report.verdict).toBe('unknown');
     expect(report.note).toMatch(/not proof of compatibility/i);
   });
+
+  it('honors const when proving incompatibility', () => {
+    const report = findBackwardCompatWitness({ const: 5 }, { type: 'number', minimum: 10 });
+    expect(report.verdict).toBe('proven_incompatible');
+    expect(report.witnesses[0]?.value).toBe(5);
+  });
+
+  it('returns unknown for unsupported keywords instead of inventing proofs', () => {
+    const report = findBackwardCompatWitness(
+      { type: 'string', pattern: '^a' },
+      { type: 'string', pattern: '^b' },
+    );
+    expect(report.verdict).toBe('unknown');
+    expect(report.note).toMatch(/Unsupported keyword/i);
+  });
 });

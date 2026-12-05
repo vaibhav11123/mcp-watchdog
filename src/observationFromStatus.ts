@@ -23,8 +23,8 @@ function authFromCause(causeId: CauseId): RuntimeObservation['auth'] {
 
 /**
  * Map monitor status → RuntimeObservation for verifyRecovery.
- * Host is always Unknown (dual-truth). Never invent discovery/execution success
- * without probe evidence (or successful listTools via toolCount).
+ * Host is always Unknown (dual-truth). Never invent discovery/auth/execution
+ * success or failure without matching probe evidence.
  */
 export function observationFromStatus(status: ServerStatus): RuntimeObservation {
   const hostConnection = 'unknown' as const;
@@ -48,11 +48,10 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
     const listFailed = ev?.listTools?.state === 'observed_failure';
     const authProbeOk = ev?.authProbe?.state === 'observed_success';
     const authFail = ev?.authProbe?.state === 'observed_failure';
-    // Auth: explicit probe wins; otherwise ping-healthy after an auth failure is the
-    // practical authorized-session signal when authProbe is not configured (not host session).
+    // Auth: only "ok" from an observed authProbe success. not_tested → unknown.
     const auth: RuntimeObservation['auth'] = authFail
       ? 'rejected'
-      : authProbeOk || !ev?.authProbe || ev.authProbe.state === 'not_tested'
+      : authProbeOk
         ? 'ok'
         : 'unknown';
 
@@ -63,7 +62,8 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
       discovery: listOk ? 'success' : listFailed ? 'failed' : 'unknown',
       auth,
       hostConnection,
-      execution: authProbeOk ? 'successful' : authFail ? 'failed' : 'not_tested',
+      // Execution is tools/call evidence only — authProbe is not execution.
+      execution: 'not_tested',
     });
   }
 
@@ -80,6 +80,7 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
     const listOk = ev?.listTools?.state === 'observed_success';
     const listFail = ev?.listTools?.state === 'observed_failure';
     const authCause = causeId.startsWith('auth.');
+    const authProbeFail = ev?.authProbe?.state === 'observed_failure';
     const transportFail =
       causeId === 'transport.http' ||
       causeId === 'transport.timeout' ||
@@ -88,9 +89,13 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
     return emptyObservation({
       discovery: listOk ? 'success' : listFail ? 'failed' : 'unknown',
       transport: pingOk ? 'connected' : transportFail ? 'disconnected' : 'unknown',
-      auth: authCause ? authFromCause(causeId) : 'unknown',
-      // Only mark execution failed when auth/list evidence says so — not every lastError.
-      execution: authCause || listFail ? 'failed' : 'not_tested',
+      auth: authProbeFail
+        ? 'rejected'
+        : authCause
+          ? authFromCause(causeId)
+          : 'unknown',
+      // listTools / auth cause ≠ tools/call execution evidence.
+      execution: 'not_tested',
       process: causeId.startsWith('spawn.') ? 'exited' : 'unknown',
       hostConnection,
       retryExhausted: /max retries exceeded/i.test(status.lastError ?? ''),

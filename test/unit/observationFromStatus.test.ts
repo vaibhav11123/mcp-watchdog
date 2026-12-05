@@ -18,11 +18,12 @@ describe('observationFromStatus + verify', () => {
     });
     expect(o.transport).toBe('connected');
     expect(o.discovery).toBe('unknown');
+    expect(o.auth).toBe('unknown');
     expect(o.execution).toBe('not_tested');
     expect(o.hostConnection).toBe('unknown');
   });
 
-  it('healthy with toolCount maps discovery success', () => {
+  it('healthy with toolCount maps discovery success but not invent auth ok', () => {
     const o = observationFromStatus({
       name: 'echo',
       state: 'healthy',
@@ -31,6 +32,8 @@ describe('observationFromStatus + verify', () => {
       toolCount: 3,
     });
     expect(o.discovery).toBe('success');
+    expect(o.auth).toBe('unknown');
+    expect(o.execution).toBe('not_tested');
     expect(o.hostConnection).toBe('unknown');
   });
 
@@ -85,7 +88,8 @@ describe('observationFromStatus + verify', () => {
         },
       },
     });
-    expect(after.execution).toBe('failed');
+    expect(after.discovery).toBe('failed');
+    expect(after.execution).toBe('not_tested');
     // Discovery newly failed vs prior spawn-style failure can score worsened or unresolved.
     expect(['unresolved', 'worsened']).toContain(verifyAfterFix({ before, after }));
   });

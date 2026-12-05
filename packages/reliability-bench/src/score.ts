@@ -1,4 +1,5 @@
 import { diagnose } from '../../probe-core/src/diagnostics/diagnose';
+import type { CauseId } from '../../probe-core/src/diagnostics/index';
 import type { BenchScenario } from './scenarios';
 
 export interface BenchPrediction {
@@ -8,12 +9,19 @@ export interface BenchPrediction {
   lastProbeError?: string;
   claimedHealthy?: boolean;
   discoveryClaim?: 'success' | 'failed' | 'unknown';
+  /** Diagnosed cause when the system under test emits one. */
+  diagnosedCauseId?: CauseId;
 }
 
 export interface ScenarioScore {
   scenarioId: string;
   falseHealthy: boolean;
   abstained: boolean;
+  /**
+   * True/false only when the scenario declares `expectedCauseId` and the
+   * prediction supplies a non-abstaining cause to compare. Otherwise null
+   * (not scored — never invent selective accuracy).
+   */
   selectiveCorrect: boolean | null;
 }
 
@@ -35,10 +43,12 @@ export function scoreScenario(
   });
 
   const abstained = !!d.abstained;
+
   let selectiveCorrect: boolean | null = null;
-  if (!abstained && prediction.lastError) {
-    // Selective accuracy only when a non-abstaining diagnosis was issued.
-    selectiveCorrect = d.causeId !== 'generic' || !d.retryExhausted;
+  const expected = scenario.expectedCauseId;
+  const predicted = prediction.diagnosedCauseId ?? (!abstained && prediction.lastError ? d.causeId : undefined);
+  if (expected && predicted && !abstained) {
+    selectiveCorrect = predicted === expected;
   }
 
   return {

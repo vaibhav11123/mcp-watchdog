@@ -43,6 +43,9 @@ if (fs.existsSync(tracesDir)) {
     }
     const j = JSON.parse(raw);
     if (!j.source_revision) errors.push(`trace ${f} missing source_revision`);
+    if (j.kind !== 'illustrative' && j.kind !== 'observed') {
+      errors.push(`trace ${f} missing kind (illustrative|observed)`);
+    }
   }
 }
 
