@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Public `docs/TECHNICAL.md` is now a stub; historical dump lives in private ops (`docs/ops/TECHNICAL.md`).
+
 ## [0.5.18] - 2026-11-17
 
 Silent patch — stickiness-first Rate Watchdog (unannounced). Editor remains brand; A-cli-brand HOLD.
