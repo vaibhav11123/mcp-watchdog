@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
+- Public `docs/TECHNICAL.md` is now a stub; historical dump lives in private ops (`docs/ops/TECHNICAL.md`).
 
 ## [0.5.18] - 2026-11-17
 
