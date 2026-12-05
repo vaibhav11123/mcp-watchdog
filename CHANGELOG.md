@@ -9,29 +9,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Evidence-first probe model (`Evidence<T>` + generation) with six named invariants; diagnosis abstention on bare retry; recovery postconditions via `verifyRecovery`.
-- Schema backward-compat witnesses (`findBackwardCompatWitness`) and FailureBench (`packages/reliability-bench`) with held-out scenarios.
-- Engineering walkthrough hub: `WALKTHROUGH.md`, `ARCHITECTURE.md`, `docs/engineering/EVIDENCE.md`, ADRs, CodeTour `.tours/evidence-probe.tour`; `npm run walkthrough` / `verify-walkthrough`.
-- CLI Act+Prove (unannounced companion): `mcp-watchdog fix` plan / `--yes` apply with backup, allowlisted `retry.probe` + `config.ensureNpxYes` + env overlay (no secret values written to mcp.json), then re-probe verify.
+- Schema backward-compat witnesses (`findBackwardCompatWitness`) — fragment analyzer only; no counterexample ≠ proof of compatibility.
+- FailureBench (`packages/reliability-bench`) catalog + scoring against fixture ground truth (not claimed-healthy heuristics alone).
+- Engineering walkthrough hub: `WALKTHROUGH.md`, `ARCHITECTURE.md`, `docs/engineering/EVIDENCE.md`, ADRs, CodeTour `.tours/evidence-probe.tour`; `npm run walkthrough` / `verify-walkthrough` (traces are **illustrative** fixtures until live capture lands).
+
+### Fixed
+
+- Connect no longer implies healthy; listTools failure demotes health; observation adapter does not invent discovery/auth/execution success without probe evidence.
+- Bare retry exhaustion abstains instead of forcing `spawn.closed`.
+
+### Changed
+
+- README + CLI `next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
+- CI gate job `CI` also needs `docs-walkthrough`.
+
+## [0.5.18] - 2026-11-17
+
+Silent patch — stickiness-first Rate Watchdog (unannounced). Editor remains brand; A-cli-brand HOLD.
+
+### Added
+
+- Stickiness-first **Rate Watchdog**: one earned ask after recoveries (GitHub star when signed in + one store hop — in-IDE `extension.open` on VS Code, Open VSX on Cursor). Command Palette **Rate / review…** and CLI `rate`. Does not auto-post Marketplace/Open VSX reviews; **Not now** forever suppresses.
+
+### Changed
+
+- `reviewAfterRecoveries` description clarifies one-shot + no auto-post; QA `enableReviewAskPreview`.
+
+## [0.5.17] - 2026-11-16
+
+Silent patch — Act+Prove CLI companion (unannounced) + Windows ENOENT honesty + CI gate. Editor remains brand; A-cli-brand HOLD.
+
+### Added
+
+- CLI Act+Prove (unannounced companion): `fix` plan / `--yes` apply with backup, allowlisted `retry.probe` + `config.ensureNpxYes` + env overlay (no secret values written to mcp.json), then re-probe verify. Invoke from a **repo clone**: `node bin/mcp-watchdog.mjs …` (store install does not add PATH).
 - CLI `restore --from` under `.mcp-watchdog/backups/` only; rate limit (3 mutates / 5 min) and circuit breaker (same cause+step ≥2 / 10 min).
 - Compact JSON + 8KiB spill; dual-truth `hostConnection: unknown` on CLI JSON; `npm run test:cli-recovery` + harness script.
 
 ### Fixed
 
-- Connect no longer implies healthy; listTools failure demotes health; observation adapter does not invent discovery/execution success.
-- Bare retry exhaustion abstains instead of forcing `spawn.closed`.
 - Stdio probes pipe stderr and capture it before `connect`, so a missing Windows binary
   (`'…' is not recognized…`) classifies as `spawn.enoent` instead of `spawn.closed`
   when the SDK only surfaces `Connection closed`.
 
 ### Changed
 
-- CI: concurrency cancel-in-progress; single required gate job named `CI` now also needs `docs-walkthrough`; unit matrix stays ubuntu + windows only (no required macOS).
+- CI: concurrency cancel-in-progress; single required gate job named `CI`; unit matrix stays ubuntu + windows only (no required macOS).
+- README Terminal companion documents clone-only invocation (no PATH from VSIX).
 
 ### Notes
 
 - Editor remains the Marketplace brand. No CLI-hero listing/X story until OWNER A-cli-brand.
-- Marketing announce remains HOLD; registry version tag still maintainer/cadence (no hand-bump).
-- Owner: set branch protection required check to the gate job name **CI** (not matrix legs).
+- Branch protection required check: gate job **`CI`** (not matrix legs).
 
 ## [0.5.16] - 2026-11-16
 
@@ -426,7 +454,11 @@ Marketing: claim stage **Now+**. Public announce story for this cut is **Doctor 
 [0.5.12]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.12
 [0.5.13]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.13
 [0.5.14]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.14
-[Unreleased]: https://github.com/vaibhav11123/mcp-watchdog/compare/v0.5.14...HEAD
+[0.5.15]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.15
+[0.5.16]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.16
+[0.5.17]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.17
+[0.5.18]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.18
+[Unreleased]: https://github.com/vaibhav11123/mcp-watchdog/compare/v0.5.18...HEAD
 [0.5.7]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.7
 [0.5.6]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.6
 [0.5.5]: https://github.com/vaibhav11123/mcp-watchdog/releases/tag/v0.5.5

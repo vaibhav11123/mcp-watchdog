@@ -2,7 +2,7 @@
   "name": "mcp-watchdog",
   "displayName": "MCP Watchdog",
   "description": "Know which MCP servers are responding in Cursor and VS Code. Green is Watchdog's probe — not the editor session. After Fix, Overview can show Verified.",
-  "version": "0.5.16",
+  "version": "0.5.18",
   "publisher": "mcp-watchdog",
   "license": "MIT",
   "keywords": [
@@ -118,6 +118,14 @@
       {
         "command": "mcpWatchdog.starOnGitHub",
         "title": "MCP Watchdog: Star on GitHub"
+      },
+      {
+        "command": "mcpWatchdog.rateWatchdog",
+        "title": "MCP Watchdog: Rate / review…"
+      },
+      {
+        "command": "mcpWatchdog.showReviewAskPreview",
+        "title": "MCP Watchdog: Preview review ask"
       }
     ],
     "menus": {
@@ -367,7 +375,12 @@
           "type": "number",
           "default": 3,
           "minimum": 0,
-          "description": "After this many recoveries from failed/degraded to healthy, ask once for an Open VSX/Marketplace review. Set 0 to disable."
+          "description": "After this many recoveries from failed/degraded to healthy, ask once to Rate Watchdog (GitHub star when signed in + one store hop). Not now forever suppresses. Set 0 to disable the interruptive ask (Rate command still works). Does not auto-post Marketplace/Open VSX reviews."
+        },
+        "mcpWatchdog.enableReviewAskPreview": {
+          "type": "boolean",
+          "default": false,
+          "description": "QA only: allow Preview review ask command to show the one-shot Rate prompt without waiting for recoveries."
         },
         "mcpWatchdog.cloudBridge.enabled": {
           "type": "boolean",
