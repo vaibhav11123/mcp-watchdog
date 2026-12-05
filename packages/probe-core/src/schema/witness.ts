@@ -6,9 +6,7 @@
  * Unsupported keywords → verdict unknown (never invent "proven compatible").
  */
 
-export type WitnessVerdict =
-  | 'proven_incompatible'
-  | 'unknown';
+export type WitnessVerdict = 'proven_incompatible' | 'unknown';
 
 export interface SchemaWitness {
   path: string;
@@ -150,10 +148,14 @@ export function findBackwardCompatWitness(
     !('const' in oldSchema) &&
     !('const' in newSchema)
   ) {
-    const oMin = typeof oldSchema.minimum === 'number' ? oldSchema.minimum : Number.NEGATIVE_INFINITY;
-    const oMax = typeof oldSchema.maximum === 'number' ? oldSchema.maximum : Number.POSITIVE_INFINITY;
-    const nMin = typeof newSchema.minimum === 'number' ? newSchema.minimum : Number.NEGATIVE_INFINITY;
-    const nMax = typeof newSchema.maximum === 'number' ? newSchema.maximum : Number.POSITIVE_INFINITY;
+    const oMin =
+      typeof oldSchema.minimum === 'number' ? oldSchema.minimum : Number.NEGATIVE_INFINITY;
+    const oMax =
+      typeof oldSchema.maximum === 'number' ? oldSchema.maximum : Number.POSITIVE_INFINITY;
+    const nMin =
+      typeof newSchema.minimum === 'number' ? newSchema.minimum : Number.NEGATIVE_INFINITY;
+    const nMax =
+      typeof newSchema.maximum === 'number' ? newSchema.maximum : Number.POSITIVE_INFINITY;
     const candidates = [oMin, oMax, nMin - 1, nMax + 1].filter((x) => Number.isFinite(x));
     for (const c of candidates) {
       const oldOk = validateFragment(oldSchema, c);

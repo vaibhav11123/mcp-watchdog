@@ -49,11 +49,7 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
     const authProbeOk = ev?.authProbe?.state === 'observed_success';
     const authFail = ev?.authProbe?.state === 'observed_failure';
     // Auth: only "ok" from an observed authProbe success. not_tested → unknown.
-    const auth: RuntimeObservation['auth'] = authFail
-      ? 'rejected'
-      : authProbeOk
-        ? 'ok'
-        : 'unknown';
+    const auth: RuntimeObservation['auth'] = authFail ? 'rejected' : authProbeOk ? 'ok' : 'unknown';
 
     return emptyObservation({
       process: 'running',
@@ -89,11 +85,7 @@ export function observationFromStatus(status: ServerStatus): RuntimeObservation 
     return emptyObservation({
       discovery: listOk ? 'success' : listFail ? 'failed' : 'unknown',
       transport: pingOk ? 'connected' : transportFail ? 'disconnected' : 'unknown',
-      auth: authProbeFail
-        ? 'rejected'
-        : authCause
-          ? authFromCause(causeId)
-          : 'unknown',
+      auth: authProbeFail ? 'rejected' : authCause ? authFromCause(causeId) : 'unknown',
       // listTools / auth cause ≠ tools/call execution evidence.
       execution: 'not_tested',
       process: causeId.startsWith('spawn.') ? 'exited' : 'unknown',

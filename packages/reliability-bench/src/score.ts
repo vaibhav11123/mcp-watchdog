@@ -26,10 +26,7 @@ export interface ScenarioScore {
 }
 
 /** Score one scenario against independent ground truth. */
-export function scoreScenario(
-  scenario: BenchScenario,
-  prediction: BenchPrediction,
-): ScenarioScore {
+export function scoreScenario(scenario: BenchScenario, prediction: BenchPrediction): ScenarioScore {
   const falseHealthy =
     !!prediction.claimedHealthy &&
     (scenario.groundTruth.discovery === 'failure' ||
@@ -46,7 +43,8 @@ export function scoreScenario(
 
   let selectiveCorrect: boolean | null = null;
   const expected = scenario.expectedCauseId;
-  const predicted = prediction.diagnosedCauseId ?? (!abstained && prediction.lastError ? d.causeId : undefined);
+  const predicted =
+    prediction.diagnosedCauseId ?? (!abstained && prediction.lastError ? d.causeId : undefined);
   if (expected && predicted && !abstained) {
     selectiveCorrect = predicted === expected;
   }
@@ -67,10 +65,7 @@ export interface BenchSummary {
   scores: ScenarioScore[];
 }
 
-export function summarize(
-  baselineSha: string,
-  scores: ScenarioScore[],
-): BenchSummary {
+export function summarize(baselineSha: string, scores: ScenarioScore[]): BenchSummary {
   const n = scores.length || 1;
   return {
     baselineSha,
