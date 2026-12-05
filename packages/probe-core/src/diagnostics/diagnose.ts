@@ -1,6 +1,7 @@
 import { classifyCause, type ClassifyCauseInput } from './classify';
-import { recommendActions, type RecommendInput } from './recommend';
-import type { Diagnosis, RuntimeObservation } from './types';
+import { recommendActions } from './recommend';
+import { inferRecoveryRequirements, type RecoveryRequirement } from './evidence';
+import type { Diagnosis, RuntimeObservation, VerifiedOutcome } from './types';
 
 export interface DiagnoseInput extends ClassifyCauseInput {
   observation?: Partial<RuntimeObservation>;
@@ -21,12 +22,25 @@ export function diagnose(input: DiagnoseInput): Diagnosis {
   });
 
   const unknowns: string[] = [];
+  const missingEvidence: string[] = [];
   const host = input.observation?.hostConnection ?? 'unknown';
   if (host === 'unknown') {
     unknowns.push('hostConnection unobserved — editor session health Unknown');
   }
   if (classified.causeId === 'generic') {
     unknowns.push('no narrower cause matched error text');
+  }
+
+  // Symptom ≠ cause: retry exhaustion alone does not establish spawn.closed.
+  const abstained =
+    classified.retryExhausted &&
+    classified.causeId === 'generic' &&
+    classified.confidence === 'low';
+  if (abstained) {
+    missingEvidence.push(
+      'deeper probe error line (timeout, auth, spawn, transport) before asserting root cause',
+    );
+    unknowns.push('retry exhausted without establishing root cause — diagnosis abstained');
   }
 
   return {
@@ -36,6 +50,9 @@ export function diagnose(input: DiagnoseInput): Diagnosis {
     unknowns,
     actions,
     retryExhausted: classified.retryExhausted,
+    abstained: abstained || undefined,
+    missingEvidence: missingEvidence.length ? missingEvidence : undefined,
+    symptom: abstained ? 'retry_exhausted' : undefined,
   };
 }
 
@@ -55,29 +72,48 @@ export function emptyObservation(partial?: Partial<RuntimeObservation>): Runtime
   };
 }
 
-/** After Fix: compare prior diagnosis intent to a fresh observation. */
+function requirementMet(req: RecoveryRequirement, after: RuntimeObservation): boolean {
+  switch (req) {
+    case 'transport':
+      return after.transport === 'connected';
+    case 'discovery':
+      return after.discovery === 'success';
+    case 'auth':
+      return after.auth === 'ok' || after.auth === 'not_required';
+    case 'execution':
+      // not_tested must NOT count as execution recovery
+      return after.execution === 'successful';
+    case 'hostConnection':
+      return after.hostConnection === 'connected';
+    default:
+      return false;
+  }
+}
+
+function beforeWasBad(before: RuntimeObservation): boolean {
+  return (
+    before.discovery === 'failed' ||
+    before.auth === 'missing' ||
+    before.auth === 'rejected' ||
+    before.auth === 'expired' ||
+    before.transport === 'disconnected' ||
+    before.execution === 'failed' ||
+    before.hostConnection === 'disconnected'
+  );
+}
+
+/**
+ * After Fix: recovery is bound to the original failure's postconditions.
+ * Ping-after-tool-fail does not verify tool recovery.
+ */
 export function verifyRecovery(args: {
   before: RuntimeObservation;
   after: RuntimeObservation;
-}): import('./types').VerifiedOutcome {
-  // Honesty: degraded (discovery ok + execution failed) must NOT count as resolved.
-  const afterOk =
-    args.after.discovery === 'success' &&
-    args.after.execution !== 'failed' &&
-    args.after.auth !== 'missing' &&
-    args.after.auth !== 'rejected' &&
-    args.after.auth !== 'expired' &&
-    args.after.configuration !== 'invalid';
-
-  const beforeBad =
-    args.before.discovery === 'failed' ||
-    args.before.auth === 'missing' ||
-    args.before.auth === 'rejected' ||
-    args.before.auth === 'expired' ||
-    args.before.transport === 'disconnected';
-
-  if (afterOk && beforeBad) return 'resolved';
-  if (afterOk && !beforeBad) return 'resolved';
+  /** Override inferred requirements from `before`. */
+  require?: RecoveryRequirement[];
+}): VerifiedOutcome {
+  const beforeBad = beforeWasBad(args.before);
+  const require = args.require ?? inferRecoveryRequirements(args.before);
 
   const afterWorse =
     (args.after.discovery === 'failed' && args.before.discovery !== 'failed') ||
@@ -91,5 +127,27 @@ export function verifyRecovery(args: {
   ) {
     return 'unknown';
   }
-  return 'unresolved';
+
+  // Do not claim resolved when there was no prior failure evidence.
+  if (!beforeBad) return 'unresolved';
+
+  if (require.length === 0) return 'unresolved';
+
+  // Honesty: degraded (execution failed) must never count as resolved.
+  if (args.after.execution === 'failed') {
+    return 'unresolved';
+  }
+  if (
+    args.after.auth === 'missing' ||
+    args.after.auth === 'rejected' ||
+    args.after.auth === 'expired' ||
+    args.after.configuration === 'invalid'
+  ) {
+    if (require.includes('auth') || require.includes('discovery')) {
+      return 'unresolved';
+    }
+  }
+
+  const allMet = require.every((r) => requirementMet(r, args.after));
+  return allMet ? 'resolved' : 'unresolved';
 }

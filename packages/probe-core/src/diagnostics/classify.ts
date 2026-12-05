@@ -89,10 +89,10 @@ export function classifyCause(input: ClassifyCauseInput): ClassifyCauseResult {
     return { causeId: 'transport.http', confidence: 'medium', evidence, retryExhausted };
   }
 
-  // Bare "Max retries exceeded" (no deeper probe line) used to fall through as generic —
-  // Doctor UI then said "Could not classify…". Treat retry-exhaustion as process/transport death.
+  // Bare retry exhaustion is a *symptom*, not proof the process closed.
+  // Return generic so diagnose() can mark abstained + missingEvidence.
   if (retryExhausted) {
-    return { causeId: 'spawn.closed', confidence: 'low', evidence, retryExhausted };
+    return { causeId: 'generic', confidence: 'low', evidence, retryExhausted };
   }
 
   return { causeId: 'generic', confidence: 'low', evidence, retryExhausted };
