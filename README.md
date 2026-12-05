@@ -50,9 +50,11 @@ When a check fails:
 
 Unannounced CLI for Claude Code-style configs (same cause taxonomy; **host session stays Unknown**).
 
-**Open VSX / Marketplace install does not add `mcp-watchdog` to your shell PATH.** Use a **repo clone** (supported workflow):
+**There is no installed-extension shell command.** An Open VSX / Marketplace / VSIX install does **not** put `mcp-watchdog` on your `PATH`. Watchdog does not publish this CLI to npm. The only supported workflow is a **repo clone**:
 
 ```bash
+git clone https://github.com/vaibhav11123/mcp-watchdog.git
+cd mcp-watchdog
 npm ci && npm run build
 node bin/mcp-watchdog.mjs doctor
 node bin/mcp-watchdog.mjs fix          # plan only
@@ -60,6 +62,8 @@ node bin/mcp-watchdog.mjs fix --yes    # backup + allowlisted apply + re-probe
 node bin/mcp-watchdog.mjs restore --from .mcp-watchdog/backups/<file>
 node bin/mcp-watchdog.mjs rate         # gh star when possible + one store listing
 ```
+
+Always invoke via `node bin/mcp-watchdog.mjs …` from that clone (after `npm run build`).
 
 Command Palette: **MCP Watchdog: Rate / review…** (GitHub star when signed in + in-IDE Marketplace details on VS Code, or one Open VSX page on Cursor). Does **not** auto-post store reviews. Ask-after-recovery is one-shot — **Not now** never nags again.
 
