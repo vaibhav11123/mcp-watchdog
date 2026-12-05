@@ -23,16 +23,19 @@ npm install
 npm run compile
 npm run test:unit
 npm run build
+npm run verify-walkthrough
 ```
 
-- `packages/probe-core` — vscode-free probe/diff/bridge scrub
+- `packages/probe-core` — vscode-free probe/diff/bridge scrub + evidence/diagnostics
+- `packages/reliability-bench` — FailureBench (held-out honesty scoring)
 - `packages/cloud` — Watchdog Cloud preview (remote health, schema change alerts, configuration policy checks)
+- Engineering SoT: [WALKTHROUGH.md](./WALKTHROUGH.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [docs/engineering/EVIDENCE.md](./docs/engineering/EVIDENCE.md)
 - Unit tests must pass with **no network**
 - Never log or commit env/header **values**
 
 ## CI contract
 
-Merge requires the GitHub Actions gate job named **CI** (not individual matrix legs).
+Merge requires the GitHub Actions gate job named **CI** (not individual matrix legs). Aggregate `needs` includes `docs-walkthrough`.
 
 - Ubuntu-only green locally is insufficient — Windows unit must stay green too.
 - Do not put unquoted bash globs in npm scripts CI runs (Windows PowerShell will not expand them); use directory filters (e.g. `vitest run test/unit/cli`).

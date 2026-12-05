@@ -247,6 +247,10 @@ Settings changes apply within ~1s without reloading the window; **`mcp.json`** e
 
 See **Screenshots** above for the Marketplace / README visuals.
 
+## Engineering walkthrough
+
+For how probes, evidence, abstention, and recovery actually work (not store copy): **[WALKTHROUGH.md](./WALKTHROUGH.md)** · **[ARCHITECTURE.md](./ARCHITECTURE.md)** · [docs/engineering/EVIDENCE.md](./docs/engineering/EVIDENCE.md). Run `npm run verify-walkthrough`.
+
 ## Maintainers
 
 Build, F5, ship checklist, and private ops links: **[CONTRIBUTING.md](./CONTRIBUTING.md)**. Changelog: [CHANGELOG.md](./CHANGELOG.md). Cloud self-host: [packages/cloud/README.md](./packages/cloud/README.md).

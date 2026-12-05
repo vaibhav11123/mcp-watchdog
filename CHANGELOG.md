@@ -8,23 +8,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Evidence-first probe model (`Evidence<T>` + generation) with six named invariants; diagnosis abstention on bare retry; recovery postconditions via `verifyRecovery`.
+- Schema backward-compat witnesses (`findBackwardCompatWitness`) and FailureBench (`packages/reliability-bench`) with held-out scenarios.
+- Engineering walkthrough hub: `WALKTHROUGH.md`, `ARCHITECTURE.md`, `docs/engineering/EVIDENCE.md`, ADRs, CodeTour `.tours/evidence-probe.tour`; `npm run walkthrough` / `verify-walkthrough`.
 - CLI Act+Prove (unannounced companion): `mcp-watchdog fix` plan / `--yes` apply with backup, allowlisted `retry.probe` + `config.ensureNpxYes` + env overlay (no secret values written to mcp.json), then re-probe verify.
 - CLI `restore --from` under `.mcp-watchdog/backups/` only; rate limit (3 mutates / 5 min) and circuit breaker (same cause+step ≥2 / 10 min).
 - Compact JSON + 8KiB spill; dual-truth `hostConnection: unknown` on CLI JSON; `npm run test:cli-recovery` + harness script.
 
 ### Fixed
 
+- Connect no longer implies healthy; listTools failure demotes health; observation adapter does not invent discovery/execution success.
+- Bare retry exhaustion abstains instead of forcing `spawn.closed`.
 - Stdio probes pipe stderr and capture it before `connect`, so a missing Windows binary
   (`'…' is not recognized…`) classifies as `spawn.enoent` instead of `spawn.closed`
   when the SDK only surfaces `Connection closed`.
 
 ### Changed
 
-- CI: concurrency cancel-in-progress; single required gate job named `CI`; unit matrix stays ubuntu + windows only (no required macOS).
+- CI: concurrency cancel-in-progress; single required gate job named `CI` now also needs `docs-walkthrough`; unit matrix stays ubuntu + windows only (no required macOS).
 
 ### Notes
 
 - Editor remains the Marketplace brand. No CLI-hero listing/X story until OWNER A-cli-brand.
+- Marketing announce remains HOLD; registry version tag still maintainer/cadence (no hand-bump).
 - Owner: set branch protection required check to the gate job name **CI** (not matrix legs).
 
 ## [0.5.16] - 2026-11-16

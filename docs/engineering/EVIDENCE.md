@@ -1,0 +1,42 @@
+# Evidence contract (Watchdog)
+
+> Motto: **OBSERVE → PROVE → SHIP**. Diagnosis without evidence is fiction; recovery without postcondition is a guess.
+
+## Model
+
+`packages/probe-core/src/diagnostics/evidence.ts` — `Evidence<T>`:
+
+| Field | Meaning |
+|-------|---------|
+| `state` | `observed_success` \| `observed_failure` \| `not_tested` \| `unsupported` \| `stale` \| `inferred` \| `unknown` |
+| `source` | `ping` \| `listTools` \| `authProbe` \| `connect` \| `stderr` \| `passiveHttp` \| `host` \| `status_adapter` |
+| `generation` | Monotonic probe generation; stale replies ignored |
+| `observedAtMs` | Wall clock of observation |
+| `value` / `note` | Payload or non-secret note |
+
+Factories: `evidenceSuccess`, `evidenceFailure`, `evidenceNotTested`. Bundle: `ProbeEvidenceBundle`.
+
+Cancel and timeout appear as observation/monitor outcomes and must not be remapped into spawn/auth causes.
+
+## Six invariants (`EVIDENCE_INVARIANTS`)
+
+Tests: `test/unit/evidence.invariants.test.ts`
+
+1. **no_execution_success_without_evidence** — no invent of execution success
+2. **no_stale_overwrite_newer_generation** — `generation` gates writes
+3. **unsupported_not_server_failure** — unsupported ≠ server fail
+4. **blocked_downstream_not_independent_failure** — blocked ops stay labeled
+5. **no_host_claim_without_host_evidence** — editor session needs host evidence
+6. **recovery_requires_matching_postcondition** — `verifyRecovery` needs after-observation
+
+## Diagnosis abstention
+
+Bare `retry` / “try again” without spawn/config/auth/discover signals → **abstain** (`generic`, low confidence). Never force `spawn.closed`.
+
+## Schema witnesses
+
+`packages/probe-core/src/schema/witness.ts` — emit `x ∈ L(S_old) \ L(S_new)` when claiming incompatibility. No witness ≠ proven compatible.
+
+## FailureBench
+
+`packages/reliability-bench/` — held-out scenario scoring for classify/diagnose honesty. See `docs/engineering/benchmarks/`.
