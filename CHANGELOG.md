@@ -6,10 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Evidence-first probe model (`Evidence<T>` + generation) with six named invariants; diagnosis abstention on bare retry; recovery postconditions via `verifyRecovery`.
+- Schema backward-compat witnesses (`findBackwardCompatWitness`) — fragment analyzer only; no counterexample ≠ proof of compatibility.
+- FailureBench (`packages/reliability-bench`) catalog + scoring against fixture ground truth (not claimed-healthy heuristics alone).
+- Engineering walkthrough hub: `WALKTHROUGH.md`, `ARCHITECTURE.md`, `docs/engineering/EVIDENCE.md`, ADRs, CodeTour `.tours/evidence-probe.tour`; `npm run walkthrough` / `verify-walkthrough` (traces are **illustrative** fixtures until live capture lands).
+
+### Fixed
+
+- Connect no longer implies healthy; listTools failure demotes health; observation adapter does not invent discovery/auth/execution success without probe evidence.
+- Bare retry exhaustion abstains instead of forcing `spawn.closed`.
+
 ### Changed
 
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
 - Public `docs/TECHNICAL.md` is now a stub; historical dump lives in private ops (`docs/ops/TECHNICAL.md`).
+- CI gate job `CI` also needs `docs-walkthrough`.
 
 ## [0.5.18] - 2026-11-17
 

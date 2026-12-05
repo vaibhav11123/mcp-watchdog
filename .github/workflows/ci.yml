@@ -82,12 +82,23 @@ jobs:
         env:
           VSCODE_VERSION: ${{ matrix.vscode-version }}
 
+  docs-walkthrough:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify-walkthrough
+
   # Single required status check for branch protection. Do not put optional /
   # flaky OS legs (e.g. macos-latest) in `needs` — add them as separate jobs
   # with continue-on-error and leave them out of this gate until capacity is stable.
   ci:
     name: CI
-    needs: [lint, unit, integration, host]
+    needs: [lint, unit, integration, host, docs-walkthrough]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -99,6 +110,7 @@ jobs:
             "${{ needs.unit.result }}"
             "${{ needs.integration.result }}"
             "${{ needs.host.result }}"
+            "${{ needs.docs-walkthrough.result }}"
           )
           for r in "${results[@]}"; do
             if [[ "$r" != "success" ]]; then
