@@ -1,11 +1,12 @@
 {
   "scenario": "auth-failure",
-  "source_revision": "f5c2f67f18f7a6825ad36ca56d745a8a55510a66",
+  "kind": "illustrative",
+  "source_revision": "3e6c564fbd4cac3eb4c0b852bb0cd2106f836343",
   "generation": 1,
   "initialization": "success",
   "ping": "success",
   "discovery": "not_tested",
-  "execution": "failed",
+  "execution": "not_tested",
   "hostConnection": "unknown",
   "events": [
     {
