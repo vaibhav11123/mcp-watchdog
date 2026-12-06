@@ -21,7 +21,10 @@ import { runCatalogRaceB } from '../packages/reliability-bench/src/scenarios/cat
 import type { HostKind } from '../packages/reliability-bench/src/adapters/hosts';
 import { probeLiveCodexEnvironment } from '../packages/reliability-bench/src/adapters/codex';
 import { runLiveAllClassesStdioMatrix } from '../packages/reliability-bench/src/adapters/tsSdkClient';
-import { runLiveCodexCat02 } from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
+import {
+  runLiveCodexCat02,
+  type LiveCodexCat02Report,
+} from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
 import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
 import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
 import { runFourWayMitigationCheck } from '../packages/reliability-bench/src/scenarios/fourWayMitigation';
@@ -190,6 +193,62 @@ async function runProbeCodex(): Promise<void> {
   }
 }
 
+/** Summarize every live-codex-cat02-<version>.json into reproductions/MCP-002/pin-compare.json. */
+function runLiveCodexPinCompare(): void {
+  const rawDir = path.join(process.cwd(), 'reports', 'raw');
+  const files = fs
+    .readdirSync(rawDir)
+    .filter((f) => /^live-codex-cat02-\d+\.\d+\.\d+\.json$/.test(f))
+    .sort();
+  const pins = files.map((f) => {
+    const { live } = JSON.parse(fs.readFileSync(path.join(rawDir, f), 'utf8')) as {
+      live: LiveCodexCat02Report;
+    };
+    return {
+      file: `reports/raw/${f}`,
+      codex: live.codex.versionText,
+      app_server_extra_args: live.app_server_extra_args,
+      watchdog_sha: live.watchdog_sha,
+      mcp_sdk_version: live.mcp_sdk_version,
+      os: live.os,
+      overall_verdict: live.overall_verdict,
+      seeds: live.seeds.map((s) => ({
+        seed: s.seed,
+        verdict: s.verdict,
+        reach_acked: Object.values(s.reachAck).every(Boolean),
+        oracle_tools: s.oracleTools,
+        status_tools_mid_hold: s.toolsBefore,
+        status_tools_after: s.toolsAfter,
+        converged_at_ms: s.convergedAtMs,
+        server_process_count: s.serverProcessCount,
+        gamma_callable: s.gammaCallable,
+      })),
+    };
+  });
+  const out = {
+    card_id: CARD_ID,
+    claim_scope: 'live_codex_thread_scoped_status_catalog',
+    model_facing: 'not_observed',
+    pins,
+  };
+  const outPath = path.join(process.cwd(), 'reproductions', 'MCP-002', 'pin-compare.json');
+  fs.writeFileSync(outPath, `${JSON.stringify(out, null, 2)}\n`);
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        wrote: 'reproductions/MCP-002/pin-compare.json',
+        pins: pins.map((p) => ({
+          codex: p.codex,
+          overall: p.overall_verdict,
+          seeds: p.seeds.map((s) => s.verdict),
+        })),
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
 async function runLiveCodex(cardId: string): Promise<void> {
   loadCardOrThrow(cardId);
   const pin = process.env.CODEX_BIN || defaultCodexPinPath();
@@ -224,38 +283,36 @@ async function runLiveCodex(cardId: string): Promise<void> {
     codexBin: probe.binary.path,
     seeds: [1, 2, 3],
   });
-  const tag =
-    live.overall_verdict === 'FAIL' || live.overall_verdict === 'PASS'
-      ? live.overall_verdict
-      : 'INCONCLUSIVE';
-  const outPath = path.join(outDir, `live-codex-cat02-${tag}.json`);
-  fs.writeFileSync(outPath, JSON.stringify({ probe, live }, null, 2));
+  const version = /(\d+\.\d+\.\d+)/.exec(live.codex.versionText)?.[1] ?? 'unknown';
+  const outPath = path.join(outDir, `live-codex-cat02-${version}.json`);
+  fs.writeFileSync(outPath, JSON.stringify(scrubLocalPaths({ probe, live }), null, 2));
 
-  const verdictsPath = path.join(outDir, 'live-codex-cat02-seed-verdicts.json');
+  const verdictsPath = path.join(outDir, `live-codex-cat02-${version}-seed-verdicts.json`);
   fs.writeFileSync(
     verdictsPath,
     JSON.stringify(
-      {
+      scrubLocalPaths({
         card_id: cardId,
         claim_scope: live.claim_scope,
         codex: live.codex,
+        app_server_extra_args: live.app_server_extra_args,
+        watchdog_sha: live.watchdog_sha,
         overall_verdict: live.overall_verdict,
         claim: live.claim,
         reproduction_rate: live.reproduction_rate,
         seeds: live.seeds.map((s) => ({
           seed: s.seed,
-          threadId: s.threadId,
-          toolsBefore: s.toolsBefore,
-          toolsAfter: s.toolsAfter,
-          gammaCallable: s.gammaCallable,
-          reachAck: s.reachAck,
-          observedHostFacing: s.observedHostFacing,
           verdict: s.verdict,
+          reachAck: s.reachAck,
+          oracleTools: s.oracleTools,
+          toolsMid: s.toolsBefore,
+          toolsAfter: s.toolsAfter,
+          convergedAtMs: s.convergedAtMs,
+          serverProcessCount: s.serverProcessCount,
+          gammaCallable: s.gammaCallable,
           gates: s.gates,
-          schedule: s.schedule,
-          notes: s.notes,
         })),
-      },
+      }),
       null,
       2,
     ),
@@ -263,7 +320,7 @@ async function runLiveCodex(cardId: string): Promise<void> {
   for (const s of live.seeds) {
     if (!s.schedule) continue;
     fs.writeFileSync(
-      path.join(outDir, `live-codex-cat02-schedule-seed${s.seed}.json`),
+      path.join(outDir, `live-codex-cat02-${version}-schedule-seed${s.seed}.json`),
       JSON.stringify(s.schedule, null, 2),
     );
   }
@@ -461,6 +518,10 @@ async function main(): Promise<void> {
     const file = process.argv[replayIdx + 1];
     if (!file) throw new Error('--replay requires a schedule file path');
     await runReplay(file);
+    return;
+  }
+  if (process.argv.includes('--live-codex-pin-compare')) {
+    runLiveCodexPinCompare();
     return;
   }
   const liveIdx = process.argv.indexOf('--live-codex');

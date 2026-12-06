@@ -7,10 +7,18 @@
  *                                      in background for Scenario C/D/E idle/async mutations
  *   RELIABILITY_BENCH_INITIAL_TOOLS  — optional comma-separated initial tool names (default: alpha,beta)
  *
- * First tools/list: snapshot-at-start, touch list_started, hold until
- * list_hold_release. While held, poll for register / register_delta / remove_beta
- * (ACK before notify to avoid deadlock). Later tools/list returns live catalog,
- * unless hold_list2 is present (Scenario D dual-refresh out-of-order test).
+ * Catalog truth lives in <barrierDir>/catalog.json and is shared by every
+ * aggregator process a host spawns for the same barrier dir, so a host that
+ * opens extra connections sees the same server truth (the independent oracle).
+ * Mutation barriers are consumed atomically by exactly one process; other
+ * processes notice the version bump and emit their own list_changed.
+ *
+ * The first tools/list across all processes snapshots at start, touches
+ * list_started, and holds until list_hold_release (ACKed via
+ * list_hold_released_ack, then held_list_returned once the stale response is
+ * handed to the transport). While held, poll for register / register_delta /
+ * remove_beta (ACK before notify to avoid deadlock). Later tools/list returns
+ * live catalog, unless hold_list2 is present (Scenario D dual-refresh test).
  */
 
 import fs from 'node:fs';
@@ -22,21 +30,32 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
-import { FS_BARRIER, barrierExists, clearBarrier, touchBarrier } from './fsBarrier';
+import {
+  FS_BARRIER,
+  barrierExists,
+  claimBarrier,
+  claimOnce,
+  clearBarrier,
+  readSharedCatalog,
+  touchBarrier,
+  writeSharedCatalog,
+  type SharedCatalog,
+} from './fsBarrier';
 
 const barrierDir = process.env.RELIABILITY_BENCH_BARRIER_DIR;
 if (!barrierDir) {
   console.error('RELIABILITY_BENCH_BARRIER_DIR is required');
   process.exit(2);
 }
+const dir: string = barrierDir;
 
 const t0 = Date.now();
 
 function debug(msg: string): void {
   try {
     fs.appendFileSync(
-      path.join(barrierDir!, 'debug.log'),
-      `${new Date().toISOString()} ${msg}\n`,
+      path.join(dir, 'debug.log'),
+      `${new Date().toISOString()} pid=${process.pid} ${msg}\n`,
       'utf8',
     );
   } catch {
@@ -47,8 +66,8 @@ function debug(msg: string): void {
 function recordEvent(event: Record<string, unknown>): void {
   try {
     fs.appendFileSync(
-      path.join(barrierDir!, 'events.jsonl'),
-      `${JSON.stringify({ atMs: Date.now() - t0, ...event })}\n`,
+      path.join(dir, 'events.jsonl'),
+      `${JSON.stringify({ atMs: Date.now() - t0, atEpochMs: Date.now(), pid: process.pid, ...event })}\n`,
       'utf8',
     );
   } catch {
@@ -56,104 +75,135 @@ function recordEvent(event: Record<string, unknown>): void {
   }
 }
 
-debug(`aggregator start pid=${process.pid} dir=${barrierDir}`);
+debug(`aggregator start dir=${dir}`);
+recordEvent({ type: 'process.start' });
 
 const initialToolNames = (process.env.RELIABILITY_BENCH_INITIAL_TOOLS ?? 'alpha,beta')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
 
-const tools = new Map<string, Tool>(
-  initialToolNames.map((name) => [
-    name,
-    {
-      name,
-      description: `tool ${name}`,
-      inputSchema: { type: 'object', properties: {} },
-    },
-  ]),
-);
+const DESCRIPTIONS: Record<string, string> = {
+  gamma: 'tool gamma (barrier-registered)',
+  delta: 'tool delta (scenario-D barrier-registered)',
+};
 
-let holdNextList = !barrierExists(barrierDir, FS_BARRIER.releaseHold);
-let listSeq = 0;
+function toolDef(name: string): Tool {
+  return {
+    name,
+    description: DESCRIPTIONS[name] ?? `tool ${name}`,
+    inputSchema: { type: 'object', properties: {} },
+  };
+}
+
+function loadOrInitShared(): SharedCatalog {
+  const existing = readSharedCatalog(dir);
+  if (existing) return existing;
+  const initial: SharedCatalog = { version: 0, tools: initialToolNames };
+  if (claimOnce(dir, 'catalog_init')) {
+    writeSharedCatalog(dir, initial);
+    return initial;
+  }
+  // Another process is initializing; its write lands within a rename.
+  for (let i = 0; i < 100; i++) {
+    const c = readSharedCatalog(dir);
+    if (c) return c;
+  }
+  return initial;
+}
+
+let lastSeenVersion = loadOrInitShared().version;
+
+function liveNames(): string[] {
+  return (readSharedCatalog(dir) ?? { version: 0, tools: initialToolNames }).tools;
+}
+
+function mutateShared(
+  server: Server,
+  claim: string,
+  ack: string,
+  apply: (names: string[]) => string[] | null,
+  label: Record<string, unknown>,
+): void {
+  if (!barrierExists(dir, claim) || !claimBarrier(dir, claim)) return;
+  const current = readSharedCatalog(dir) ?? { version: 0, tools: initialToolNames };
+  const next = apply(current.tools);
+  if (next) {
+    const updated = { version: current.version + 1, tools: next };
+    writeSharedCatalog(dir, updated);
+    lastSeenVersion = updated.version;
+    debug(`${String(label.type)} ${String(label.tool)} v${updated.version}`);
+    recordEvent({ ...label, version: updated.version, tools: next });
+  }
+  // ACK before notify — client may be blocked on held tools/list.
+  touchBarrier(dir, ack);
+  if (next) {
+    void server.sendToolListChanged().catch((err) => {
+      console.error('sendToolListChanged failed', err);
+    });
+    recordEvent({ type: 'server.notify', reason: 'local_mutation', version: lastSeenVersion });
+  }
+}
 
 function tryMutate(server: Server): void {
-  if (barrierExists(barrierDir!, FS_BARRIER.register)) {
-    if (tools.has('gamma')) {
-      touchBarrier(barrierDir!, FS_BARRIER.registeredAck);
-      clearBarrier(barrierDir!, FS_BARRIER.register);
-    } else {
-      tools.set('gamma', {
-        name: 'gamma',
-        description: 'tool gamma (barrier-registered)',
-        inputSchema: { type: 'object', properties: {} },
-      });
-      debug('registered gamma');
-      recordEvent({ type: 'server.register', tool: 'gamma', tools: [...tools.keys()] });
-      // ACK before notify — client may be blocked on held tools/list.
-      touchBarrier(barrierDir!, FS_BARRIER.registeredAck);
-      clearBarrier(barrierDir!, FS_BARRIER.register);
-      void server.sendToolListChanged().catch((err) => {
-        console.error('sendToolListChanged failed', err);
-      });
-    }
-  }
+  mutateShared(
+    server,
+    FS_BARRIER.register,
+    FS_BARRIER.registeredAck,
+    (names) => (names.includes('gamma') ? null : [...names, 'gamma']),
+    { type: 'server.register', tool: 'gamma' },
+  );
+  mutateShared(
+    server,
+    FS_BARRIER.registerDelta,
+    FS_BARRIER.deltaRegisteredAck,
+    (names) => (names.includes('delta') ? null : [...names, 'delta']),
+    { type: 'server.register', tool: 'delta' },
+  );
+  mutateShared(
+    server,
+    FS_BARRIER.removeBeta,
+    FS_BARRIER.removedBetaAck,
+    (names) => (names.includes('beta') ? names.filter((n) => n !== 'beta') : null),
+    { type: 'server.remove', tool: 'beta' },
+  );
+}
 
-  if (barrierExists(barrierDir!, FS_BARRIER.registerDelta)) {
-    if (tools.has('delta')) {
-      touchBarrier(barrierDir!, FS_BARRIER.deltaRegisteredAck);
-      clearBarrier(barrierDir!, FS_BARRIER.registerDelta);
-    } else {
-      tools.set('delta', {
-        name: 'delta',
-        description: 'tool delta (scenario-D barrier-registered)',
-        inputSchema: { type: 'object', properties: {} },
-      });
-      debug('registered delta');
-      recordEvent({ type: 'server.register', tool: 'delta', tools: [...tools.keys()] });
-      touchBarrier(barrierDir!, FS_BARRIER.deltaRegisteredAck);
-      clearBarrier(barrierDir!, FS_BARRIER.registerDelta);
-      void server.sendToolListChanged().catch((err) => {
-        console.error('sendToolListChanged delta failed', err);
-      });
-    }
-  }
-
-  if (barrierExists(barrierDir!, FS_BARRIER.removeBeta)) {
-    if (!tools.has('beta')) {
-      touchBarrier(barrierDir!, FS_BARRIER.removedBetaAck);
-      clearBarrier(barrierDir!, FS_BARRIER.removeBeta);
-    } else {
-      tools.delete('beta');
-      debug('removed beta');
-      recordEvent({ type: 'server.remove', tool: 'beta', tools: [...tools.keys()] });
-      touchBarrier(barrierDir!, FS_BARRIER.removedBetaAck);
-      clearBarrier(barrierDir!, FS_BARRIER.removeBeta);
-      void server.sendToolListChanged().catch((err) => {
-        console.error('sendToolListChanged removeBeta failed', err);
-      });
-    }
-  }
+function syncSharedVersion(server: Server): void {
+  const c = readSharedCatalog(dir);
+  if (!c || c.version <= lastSeenVersion) return;
+  lastSeenVersion = c.version;
+  void server.sendToolListChanged().catch(() => undefined);
+  recordEvent({ type: 'server.notify', reason: 'shared_version', version: c.version });
 }
 
 async function waitHold(
   server: Server,
+  seq: number,
   releaseBarrierName: string,
+  releasedAckName: string,
   timeoutMs: number,
-): Promise<void> {
+): Promise<'released' | 'timeout'> {
   const start = Date.now();
-  debug(`hold begin (${releaseBarrierName})`);
+  debug(`tools/list#${seq} hold begin (${releaseBarrierName})`);
   while (Date.now() - start < timeoutMs) {
     tryMutate(server);
-    if (barrierExists(barrierDir!, releaseBarrierName)) {
-      debug(`hold released (${releaseBarrierName})`);
-      return;
+    if (barrierExists(dir, releaseBarrierName)) {
+      debug(`tools/list#${seq} hold released (${releaseBarrierName})`);
+      recordEvent({ type: 'tools/list.release', seq, reason: 'barrier' });
+      touchBarrier(dir, releasedAckName);
+      return 'released';
     }
     await new Promise((r) => setTimeout(r, 20));
   }
-  debug(`hold timeout (${releaseBarrierName})`);
+  debug(`tools/list#${seq} hold timeout (${releaseBarrierName})`);
+  recordEvent({ type: 'tools/list.release', seq, reason: 'timeout' });
+  touchBarrier(dir, FS_BARRIER.holdTimedOut);
   console.error(`${releaseBarrierName} timed out; returning held snapshot`);
+  return 'timeout';
 }
+
+let listSeq = 0;
 
 async function main(): Promise<void> {
   const server = new Server(
@@ -164,62 +214,68 @@ async function main(): Promise<void> {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     listSeq += 1;
     const seq = listSeq;
-    const snapshotAtStart = [...tools.values()];
-    touchBarrier(barrierDir!, FS_BARRIER.listStarted);
-    recordEvent({
-      type: 'tools/list.start',
-      seq,
-      holdNextList,
-      tools: snapshotAtStart.map((t) => t.name),
-    });
-    debug(
-      `tools/list#${seq} holdNext=${holdNextList} tools=${snapshotAtStart.map((t) => t.name).join(',')}`,
-    );
+    const snapshotAtStart = liveNames();
+    const hold =
+      seq === 1 &&
+      !barrierExists(dir, FS_BARRIER.releaseHold) &&
+      claimOnce(dir, FS_BARRIER.holdClaim);
+    if (hold) touchBarrier(dir, FS_BARRIER.listStarted);
+    recordEvent({ type: 'tools/list.start', seq, held: hold, tools: snapshotAtStart });
+    debug(`tools/list#${seq} held=${hold} tools=${snapshotAtStart.join(',')}`);
 
-    if (holdNextList) {
-      holdNextList = false;
+    if (hold) {
       // Codex MCP startup times out tools/list ~30s — finish Reach well under that.
-      await waitHold(server, FS_BARRIER.releaseHold, 25_000);
-      debug(`tools/list#${seq} returning held snapshot`);
+      const outcome = await waitHold(
+        server,
+        seq,
+        FS_BARRIER.releaseHold,
+        FS_BARRIER.releasedAck,
+        25_000,
+      );
+      debug(`tools/list#${seq} returning held snapshot (${outcome})`);
       recordEvent({
         type: 'tools/list.return',
         seq,
         stale: true,
-        tools: snapshotAtStart.map((t) => t.name),
+        releasedBy: outcome,
+        tools: snapshotAtStart,
       });
-      return { tools: snapshotAtStart };
+      touchBarrier(dir, FS_BARRIER.heldListReturned);
+      return { tools: snapshotAtStart.map(toolDef) };
     }
 
-    if (seq === 2 && barrierExists(barrierDir!, FS_BARRIER.holdList2)) {
-      clearBarrier(barrierDir!, FS_BARRIER.holdList2);
-      touchBarrier(barrierDir!, FS_BARRIER.list2Started);
-      await waitHold(server, FS_BARRIER.releaseHold2, 15_000);
-      debug(`tools/list#${seq} returning held list2 snapshot`);
+    if (seq === 2 && barrierExists(dir, FS_BARRIER.holdList2)) {
+      clearBarrier(dir, FS_BARRIER.holdList2);
+      touchBarrier(dir, FS_BARRIER.list2Started);
+      const outcome = await waitHold(
+        server,
+        seq,
+        FS_BARRIER.releaseHold2,
+        FS_BARRIER.released2Ack,
+        15_000,
+      );
+      debug(`tools/list#${seq} returning held list2 snapshot (${outcome})`);
       recordEvent({
         type: 'tools/list.return',
         seq,
         stale: true,
-        tools: snapshotAtStart.map((t) => t.name),
+        releasedBy: outcome,
+        tools: snapshotAtStart,
       });
-      return { tools: snapshotAtStart };
+      return { tools: snapshotAtStart.map(toolDef) };
     }
 
     tryMutate(server);
-    const live = [...tools.values()];
-    recordEvent({
-      type: 'tools/list.return',
-      seq,
-      stale: false,
-      tools: live.map((t) => t.name),
-    });
-    return { tools: live };
+    const live = liveNames();
+    recordEvent({ type: 'tools/list.return', seq, stale: false, tools: live });
+    return { tools: live.map(toolDef) };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name = request.params.name;
     recordEvent({ type: 'tools/call', tool: name });
     tryMutate(server);
-    if (!tools.has(name)) {
+    if (!liveNames().includes(name)) {
       return { content: [{ type: 'text', text: `unknown tool: ${name}` }], isError: true };
     }
     return { content: [{ type: 'text', text: `ok:${name}` }], isError: false };
@@ -228,10 +284,12 @@ async function main(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 
-  if (process.env.RELIABILITY_BENCH_WATCH_REGISTER === '1') {
-    const timer = setInterval(() => tryMutate(server), 25);
-    timer.unref();
-  }
+  const watchRegister = process.env.RELIABILITY_BENCH_WATCH_REGISTER === '1';
+  const timer = setInterval(() => {
+    if (watchRegister) tryMutate(server);
+    syncSharedVersion(server);
+  }, 25);
+  timer.unref();
 }
 
 main().catch((err) => {

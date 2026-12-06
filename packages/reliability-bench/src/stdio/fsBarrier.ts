@@ -18,7 +18,70 @@ export const FS_BARRIER = {
   registeredAck: 'registered_ack',
   deltaRegisteredAck: 'delta_registered_ack',
   removedBetaAck: 'removed_beta_ack',
+  releasedAck: 'list_hold_released_ack',
+  released2Ack: 'list2_hold_released_ack',
+  holdTimedOut: 'list_hold_timed_out',
+  heldListReturned: 'held_list_returned',
+  holdClaim: 'hold_claim',
 } as const;
+
+/** Shared fixture truth across every aggregator process spawned for one barrier dir. */
+export const SHARED_CATALOG_FILE = 'catalog.json';
+
+export interface SharedCatalog {
+  version: number;
+  tools: string[];
+}
+
+export function readSharedCatalog(dir: string): SharedCatalog | null {
+  try {
+    const parsed = JSON.parse(
+      fs.readFileSync(path.join(dir, SHARED_CATALOG_FILE), 'utf8'),
+    ) as SharedCatalog;
+    if (typeof parsed.version !== 'number' || !Array.isArray(parsed.tools)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function writeSharedCatalog(dir: string, catalog: SharedCatalog): void {
+  const tmp = path.join(dir, `${SHARED_CATALOG_FILE}.${process.pid}.tmp`);
+  fs.writeFileSync(tmp, JSON.stringify(catalog), 'utf8');
+  fs.renameSync(tmp, path.join(dir, SHARED_CATALOG_FILE));
+}
+
+/** Atomically consume a barrier so exactly one process acts on it. */
+export function claimBarrier(dir: string, name: string): boolean {
+  try {
+    fs.renameSync(barrierPath(dir, name), barrierPath(dir, `${name}.claimed.${process.pid}`));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Create-exclusive marker; true only for the first caller across processes. */
+export function claimOnce(dir: string, name: string): boolean {
+  try {
+    fs.writeFileSync(barrierPath(dir, name), String(process.pid), { encoding: 'utf8', flag: 'wx' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readEvents(dir: string): Record<string, unknown>[] {
+  try {
+    return fs
+      .readFileSync(path.join(dir, 'events.jsonl'), 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+  } catch {
+    return [];
+  }
+}
 
 export function barrierPath(dir: string, name: string): string {
   return path.join(dir, name);
@@ -60,9 +123,14 @@ export function resetBarrierDir(dir: string): void {
   for (const name of Object.values(FS_BARRIER)) {
     clearBarrier(dir, name);
   }
-  try {
-    fs.unlinkSync(path.join(dir, 'events.jsonl'));
-  } catch {
-    /* ignore */
+  for (const entry of fs.readdirSync(dir)) {
+    if (entry.includes('.claimed.')) clearBarrier(dir, entry);
+  }
+  for (const file of ['events.jsonl', SHARED_CATALOG_FILE]) {
+    try {
+      fs.unlinkSync(path.join(dir, file));
+    } catch {
+      /* ignore */
+    }
   }
 }

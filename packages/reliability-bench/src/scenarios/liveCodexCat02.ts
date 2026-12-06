@@ -3,6 +3,7 @@
  * Grades thread-scoped mcpServerStatus/list only — not model-facing tools.
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,9 +16,25 @@ import {
   type SeedGates,
 } from '../gates';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
-import { FS_BARRIER, resetBarrierDir, touchBarrier, waitForBarrier } from '../stdio/fsBarrier';
+import {
+  FS_BARRIER,
+  readEvents,
+  readSharedCatalog,
+  resetBarrierDir,
+  touchBarrier,
+  waitForBarrier,
+} from '../stdio/fsBarrier';
 
 const SERVER_NAME = 'watchdog_agg';
+const CONVERGENCE_DEADLINE_MS = 15_000;
+
+interface ReachAck {
+  listStarted: boolean;
+  registered: boolean;
+  /** Held tools/list released by the harness barrier (not by the fixture's hold timeout). */
+  released: boolean;
+  heldListReturned: boolean;
+}
 
 export interface LiveCodexCat02SeedResult {
   seed: number;
@@ -31,11 +48,15 @@ export interface LiveCodexCat02SeedResult {
   gammaCallable: boolean | null;
   observationMethod: 'mcpServerStatus/list+threadId';
   observedHostFacing: boolean;
-  reachAck: {
-    listStarted: boolean;
-    registered: boolean;
-    released: boolean;
-  };
+  reachAck: ReachAck;
+  /** Shared fixture catalog after the run — independent of the host under test. */
+  oracleTools?: string[];
+  convergenceDeadlineMs?: number;
+  convergedAtMs?: number | null;
+  statusPolls?: Array<{ atMs: number; tools: string[] | null; error?: string }>;
+  serverProcessCount?: number;
+  harnessTimeline?: Array<{ step: string; atMs: number }>;
+  serverEvents?: Array<Record<string, unknown>>;
   schedule: RecordedSchedule | null;
   gates: SeedGates;
   verdict: BenchVerdict;
@@ -48,6 +69,11 @@ export interface LiveCodexCat02Report {
   claim_scope: 'live_codex_thread_scoped_status_catalog';
   claim: string;
   codex: { path: string; versionText: string };
+  app_server_extra_args: string[];
+  watchdog_sha: string | null;
+  mcp_sdk_version: string | null;
+  node_version: string;
+  convergence_deadline_ms: number;
   sdk_note: string;
   os: string;
   watchdog_cwd: string;
@@ -96,11 +122,24 @@ RELIABILITY_BENCH_BARRIER_DIR = ${JSON.stringify(barrierDir)}
 function gradeBarrierSeed(args: {
   observedHostFacing: boolean;
   reachOk: boolean;
+  oracleHasGamma: boolean;
   toolsMid: string[];
   toolsAfter: string[];
   gammaCallable: boolean | null;
   notes: string[];
 }): { gates: SeedGates; verdict: BenchVerdict } {
+  if (args.reachOk && !args.oracleHasGamma) {
+    const gates = scoreCatalogRaceGates({
+      staleOverwriteDetected: 'inconclusive',
+      notificationReachedClient: 'inconclusive',
+      hostRequestedUpdatedCatalog: 'inconclusive',
+      hostFacingAvailable: args.observedHostFacing,
+    });
+    gates.blocking_precondition = 'fixture_oracle';
+    gates.diagnostic_evidence = 'shared fixture catalog lacks gamma — fixture did not apply';
+    args.notes.push('Oracle lacks gamma — INCONCLUSIVE (fixture, not host)');
+    return { gates, verdict: 'INCONCLUSIVE' };
+  }
   if (!args.reachOk) {
     const gates = scoreCatalogRaceGates({
       staleOverwriteDetected: 'inconclusive',
@@ -110,7 +149,8 @@ function gradeBarrierSeed(args: {
       hostFacingAvailable: args.observedHostFacing,
     });
     gates.blocking_precondition = 'barrier_reach';
-    gates.diagnostic_evidence = 'list_started/register/release ACKs incomplete';
+    gates.diagnostic_evidence =
+      'list_started/registered/released/held_list_returned ACKs incomplete';
     args.notes.push('Reach incomplete — INCONCLUSIVE (no status-catalog FAIL)');
     return { gates, verdict: 'INCONCLUSIVE' };
   }
@@ -217,7 +257,17 @@ export async function runLiveCodexCat02(opts: {
     const recorder = new ScheduleRecorder(seed, 'CAT-02-B-barrier', 'codex-app-server');
     const notes: string[] = [];
     let client: CodexAppServerClient | null = null;
-    const reachAck = { listStarted: false, registered: false, released: false };
+    const reachAck: ReachAck = {
+      listStarted: false,
+      registered: false,
+      released: false,
+      heldListReturned: false,
+    };
+    const seedT0 = Date.now();
+    const timeline: Array<{ step: string; atMs: number }> = [];
+    const mark = (step: string): void => {
+      timeline.push({ step, atMs: Date.now() - seedT0 });
+    };
 
     try {
       client = await CodexAppServerClient.start({
@@ -316,6 +366,7 @@ export async function runLiveCodexCat02(opts: {
       } else {
         reachAck.listStarted = true;
         recorder.signal(FS_BARRIER.listStarted);
+        mark('ack:list_started');
         notes.push('ACK list_started');
       }
 
@@ -332,12 +383,13 @@ export async function runLiveCodexCat02(opts: {
         } else {
           reachAck.registered = true;
           recorder.signal(FS_BARRIER.registeredAck);
+          mark('ack:registered');
           notes.push('ACK registered_ack (gamma + list_changed)');
         }
 
-        // Dual-snapshot Detect: brief mid pull while held — hard-capped so we
+        // Dual-snapshot Detect: mid pull while held — hard-capped so we
         // still release well under Codex ~30s tools/list startup timeout.
-        await new Promise((r) => setTimeout(r, 200));
+        mark('mid_status_request');
         try {
           statusMid = await Promise.race([
             client.request(
@@ -354,39 +406,71 @@ export async function runLiveCodexCat02(opts: {
         } catch (e) {
           notes.push(`status mid-hold: ${e instanceof Error ? e.message : String(e)}`);
         }
+        mark('mid_status_done');
 
+        mark('release_signal');
         recorder.signal(FS_BARRIER.releaseHold);
         touchBarrier(barrierDir, FS_BARRIER.releaseHold);
-        reachAck.released = true;
-        notes.push('signaled list_hold_release');
+        const relAck = await waitForBarrier(barrierDir, FS_BARRIER.releasedAck, 5_000);
+        const timedOut = fs.existsSync(path.join(barrierDir, FS_BARRIER.holdTimedOut));
+        if (relAck === 'signaled' && !timedOut) {
+          reachAck.released = true;
+          mark('ack:list_hold_released');
+          notes.push('ACK list_hold_released (held tools/list released by barrier, not timeout)');
+        } else {
+          notes.push(
+            `release not ACKed by barrier (ack=${relAck}, holdTimedOut=${String(timedOut)})`,
+          );
+        }
+        const returned = await waitForBarrier(barrierDir, FS_BARRIER.heldListReturned, 5_000);
+        if (returned === 'signaled') {
+          reachAck.heldListReturned = true;
+          mark('ack:held_list_returned');
+          notes.push('ACK held_list_returned (stale [alpha,beta] handed to transport)');
+        } else {
+          notes.push('TIMEOUT waiting held_list_returned');
+        }
       }
 
-      // Capture aggregator debug log before deleting barrier dir.
-      try {
-        const dbg = fs.readFileSync(path.join(barrierDir, 'debug.log'), 'utf8');
-        notes.push(`agg_debug:\n${dbg.trim()}`);
-      } catch {
-        notes.push('agg_debug: (missing)');
-      }
-
-      // After stale tools/list can land — primary Detect snapshot.
-      await new Promise((r) => setTimeout(r, 500));
-
+      // Detect: poll thread-scoped status until gamma appears or the deadline
+      // passes. Polling interval is a rate limit, not ordering evidence.
       const statusBefore: unknown = statusMid;
       const toolsBefore: string[] = toolsMid;
       let statusAfter: unknown = null;
       let toolsAfter: string[] = [];
-      try {
-        statusAfter = await client.request(
-          'mcpServerStatus/list',
-          { threadId, serverName: SERVER_NAME, detail: 'toolsAndAuthOnly' },
-          60_000,
-        );
-        toolsAfter = toolNamesFromStatus(statusAfter);
-        notes.push(`status post-release tools=${toolsAfter.join(',') || '(none)'}`);
-      } catch (e) {
-        notes.push(`status/list after: ${e instanceof Error ? e.message : String(e)}`);
+      let convergedAtMs: number | null = null;
+      const statusPolls: Array<{ atMs: number; tools: string[] | null; error?: string }> = [];
+      const pollStart = Date.now();
+      while (Date.now() - pollStart < CONVERGENCE_DEADLINE_MS) {
+        try {
+          statusAfter = await client.request(
+            'mcpServerStatus/list',
+            { threadId, serverName: SERVER_NAME, detail: 'toolsAndAuthOnly' },
+            CONVERGENCE_DEADLINE_MS,
+          );
+          toolsAfter = toolNamesFromStatus(statusAfter);
+          statusPolls.push({ atMs: Date.now() - seedT0, tools: toolsAfter });
+          if (toolsAfter.includes('gamma')) {
+            convergedAtMs = Date.now() - pollStart;
+            break;
+          }
+        } catch (e) {
+          statusPolls.push({
+            atMs: Date.now() - seedT0,
+            tools: null,
+            error: e instanceof Error ? e.message : String(e),
+          });
+        }
+        await new Promise((r) => setTimeout(r, 250));
       }
+      mark('status_poll_done');
+      notes.push(
+        `status post-release tools=${toolsAfter.join(',') || '(none)'} polls=${statusPolls.length} convergedAtMs=${String(convergedAtMs)}`,
+      );
+
+      const oracle = readSharedCatalog(barrierDir);
+      const oracleTools = [...(oracle?.tools ?? [])].sort();
+      notes.push(`oracle (shared fixture catalog) tools=${oracleTools.join(',') || '(missing)'}`);
 
       let gammaCallable: boolean | null = null;
       try {
@@ -401,6 +485,7 @@ export async function runLiveCodexCat02(opts: {
         gammaCallable = false;
         notes.push(`gamma callable=false (${e instanceof Error ? e.message : String(e)})`);
       }
+      mark('gamma_call_done');
 
       const observedHostFacing =
         toolsAfter.length > 0 ||
@@ -408,10 +493,33 @@ export async function runLiveCodexCat02(opts: {
         (Array.isArray((statusAfter as { data?: unknown } | null)?.data) &&
           ((statusAfter as { data: unknown[] }).data?.length ?? 0) > 0);
 
-      const reachOk = reachAck.listStarted && reachAck.registered && reachAck.released;
+      const serverEvents = readEvents(barrierDir).map((e) => {
+        const { atEpochMs, ...rest } = e as { atEpochMs?: number } & Record<string, unknown>;
+        return {
+          ...rest,
+          seedMs: typeof atEpochMs === 'number' ? atEpochMs - seedT0 : null,
+        };
+      });
+      const serverPids = [...new Set(serverEvents.map((e) => (e as { pid?: unknown }).pid))].filter(
+        (p): p is number => typeof p === 'number',
+      );
+      try {
+        const dbg = fs.readFileSync(path.join(barrierDir, 'debug.log'), 'utf8');
+        notes.push(`agg_debug:\n${dbg.trim()}`);
+      } catch {
+        notes.push('agg_debug: (missing)');
+      }
+      notes.push(`server processes spawned by host=${serverPids.length}`);
+
+      const reachOk =
+        reachAck.listStarted &&
+        reachAck.registered &&
+        reachAck.released &&
+        reachAck.heldListReturned;
       const graded = gradeBarrierSeed({
         observedHostFacing,
         reachOk,
+        oracleHasGamma: oracleTools.includes('gamma'),
         toolsMid,
         toolsAfter,
         gammaCallable,
@@ -432,6 +540,13 @@ export async function runLiveCodexCat02(opts: {
         observationMethod: 'mcpServerStatus/list+threadId',
         observedHostFacing,
         reachAck,
+        oracleTools,
+        convergenceDeadlineMs: CONVERGENCE_DEADLINE_MS,
+        convergedAtMs,
+        statusPolls,
+        serverProcessCount: serverPids.length,
+        harnessTimeline: timeline,
+        serverEvents,
         schedule,
         gates: graded.gates,
         verdict: graded.verdict,
@@ -513,11 +628,40 @@ export async function runLiveCodexCat02(opts: {
       'CAT-02 status-catalog INCONCLUSIVE or mixed — see seed Reach ACKs. Not a model-facing claim. Fixtures are not this result.';
   }
 
+  let watchdogSha: string | null = null;
+  try {
+    watchdogSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    }).trim();
+  } catch {
+    /* not a git checkout */
+  }
+  let sdkVersion: string | null = null;
+  try {
+    sdkVersion =
+      (
+        JSON.parse(
+          fs.readFileSync(
+            path.join(repoRoot, 'node_modules/@modelcontextprotocol/sdk/package.json'),
+            'utf8',
+          ),
+        ) as { version?: string }
+      ).version ?? null;
+  } catch {
+    /* ignore */
+  }
+
   return {
     card_id: cardId,
     claim_scope: 'live_codex_thread_scoped_status_catalog',
     claim,
     codex: { path: binary.path, versionText: binary.versionText },
+    app_server_extra_args: appServerExtraArgs,
+    watchdog_sha: watchdogSha,
+    mcp_sdk_version: sdkVersion,
+    node_version: process.version,
+    convergence_deadline_ms: CONVERGENCE_DEADLINE_MS,
     sdk_note: 'barrier Scenario B; grade mcpServerStatus/list+threadId only',
     os: `${process.platform}/${process.arch}`,
     watchdog_cwd: repoRoot,
@@ -525,6 +669,6 @@ export async function runLiveCodexCat02(opts: {
     reproduction_rate,
     overall_verdict,
     artifact_caveat:
-      'Status-catalog claim only. Model initial tool list (ToolExposureSurface=direct) not dumped by app-server 0.174.0.',
+      'Thread-scoped status catalog (mcpServerStatus/list + threadId) only. The model-facing tool list is not observed by this run.',
   };
 }
