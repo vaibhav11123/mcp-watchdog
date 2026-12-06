@@ -22,11 +22,130 @@ Catalog reconciliation, session lifecycle, and contract-bounded recovery are **n
 
 **Progress / strong metrics (not vanity):** previously unknown failures discovered; upstream adoption of findings or regression tests; independently verified interop coverage; diagnostic precision / recall / abstention; safely completed ops vs baselines; developers who resolve real incidents; minutes for an independent engineer to reproduce a finding. Weak: test counts, PR counts, download counts, doc length.
 
-**Plan freeze (architecture):** no further architecture novels. This pass adds a concrete **continuous real-implementation testing** capability under the flagship — not a new product. Execution > more prose.
+**HARD FREEZE:** stop expanding the feature set and stop lengthening this document for its own sake. The plan is strong as a **proposal**; it is not yet a **demonstrated** contribution. Remaining work below closes fundamental gaps that could invalidate the whole approach — then execute the **first vertical slice** (§First milestone). One real counterexample > another rewrite.
 
-**Next valuable step:** install **real** Codex `0.153.4` (reported-affected) + current release; run #43642 Scenario B with barriers against a controlled aggregator; differential Claude Code + Gemini CLI; export maintainer pack. Do **not** celebrate 10k green tests against only synthetic servers we wrote.
+**vs MCP Failure Observatory / conformance:** matrices and protocol suites already exist. Watchdog must beat simpler baselines under equal budget (§Compete discovery) or simplify.
 
-**vs MCP Failure Observatory:** publishing a compatibility matrix alone is not exceptional ([Observatory](https://observatory.mcplab.dev/methodology) already records evidence-backed results). Watchdog must go further: generate unexplored sequences, minimize to executable CEs, localize component, catch **new-release regressions**, verify recovery, fold voluntary user incidents into regressions.
+---
+
+## Fundamental gaps (must close — not more features)
+
+| Gap | Severity | Required change |
+| --- | --- | --- |
+| Independent correctness oracle underspecified | Critical | Multi-layer history check; Watchdog diagnosis never ground truth |
+| Real-client automation not demonstrated | Critical | Working adapters **before** full framework |
+| Fault generation too abstract | Critical | Concrete exploration algorithms + discovery metrics |
+| Deterministic replay not guaranteed | Critical | Record scheduling decisions, not only RNG seeds |
+| No proven advantage vs existing tools | High | Equal-budget comparison vs conformance / handwritten / random |
+| Real-world workloads insufficient | High | Full agent workflows A–C, not only single RPCs |
+| Watchdog production reliability | High | Soak/fault self-tests; isolation of upstream binaries |
+| No independent external validation | High | Maintainer/user reproduction of findings |
+| Continuous testing security & cost | High | Disposable envs; no repo secrets; execution budgets |
+
+### Independent oracle that cannot lie (Jepsen principle)
+
+Filesystem “final contents look right” **misses duplicate execution** (write → lost ack → retry → same bytes twice). Collect **histories** under fault injection; check correctness criteria **independently** of Watchdog’s diagnosis.
+
+| Layer | Evidence |
+| --- | --- |
+| Protocol | Actual requests/responses (sanitized) |
+| Execution | Independent server-side operation ledger |
+| External state | Filesystem, DB rows, Git objects |
+| Host | Observed tool registry / actual invocation (when instrumented) |
+| Resources | Processes, sockets, timers, memory |
+
+Missing layers → **inconclusive**, never invent success. Borrow Jepsen’s history-check idea; do not rebuild Jepsen.
+
+### How we discover new bugs (algorithms, not slogans)
+
+Implement **four generators** and compare under equal budgets:
+
+| Approach | Purpose |
+| --- | --- |
+| Random event generation | Simple baseline |
+| State-machine-guided | Valid but unusual histories |
+| Coverage-guided | Prefer unexplored transitions/combos |
+| Differential-guided | Prefer scenarios where real impls diverge |
+
+Retain sequences that expose new transitions, divergences, or invariant hits. Example: known `Discover → Notify → Stale response` vs generated `Discover → Notify → Reconnect → New discovery → Old response → Commit`.
+
+**Discovery metrics:** unique confirmed failures / 1k executions; / compute-hour; time-to-first-discovery; % successfully re-reproduced; complexity reduction after minimize.
+
+### Deterministic vs real-implementation modes
+
+A RNG seed alone does **not** replay third-party binaries (threads, OS scheduling, timers, callbacks, model decisions). FoundationDB-style exact sim needs a controlled environment we do **not** have over Codex/Claude.
+
+| | Deterministic mode | Real implementation mode |
+| --- | --- | --- |
+| Target | Watchdog core + controllable adapters | Actual client binaries + servers |
+| Scheduling | Controlled clock + barriers | Recorded external event ordering |
+| Replay | Exact where supported | Statistical + **trace-guided** replay |
+| Purpose | Exhaustive correctness of our core | Real interop failure discovery |
+
+Every failure stores **seed + scheduling decisions** (barrier script), e.g. wait for `tools/list` → capture A → register B → deliver notify → release discovery response → reconnect → release delayed response. Barriers drive repro; sleeps do not.
+
+### Finding classification (avoid bad upstream issues)
+
+Spec language (e.g. servers *should* send list_changed) does **not** alone prove every client must refresh model-facing catalogs within a deadline. Classify each finding:
+
+| Classification | Required evidence |
+| --- | --- |
+| Protocol violation | Exact negotiated-revision requirement violated |
+| Implementation defect | Documented/established behavior contradicted |
+| Interoperability problem | Individually valid components fail when combined |
+| Product limitation | Expected behavior unsupported |
+| Inconclusive | Insufficient evidence |
+
+Always cite negotiated protocol revision + applicable requirement.
+
+### End-to-end agent workloads (not only RPCs)
+
+| Workload | Inject | Measure |
+| --- | --- | --- |
+| A — Dynamic coding env | Catalog changes during discovery | Task completion, missing-tool duration, unnecessary restarts, final code correctness |
+| B — Interrupted app workflow | Response loss after confirmed commit | Duplicates, completed tasks, unsafe retries, unresolved ops |
+| C — Long-running session | Reconnect storms, delayed responses | Resource leaks, completion, recovery latency, stale session state |
+
+### Equal-budget discovery bake-off (falsify ourselves)
+
+Held-out historical bugs whose sequences are **not** fed to the generator. Same budget for: official MCP conformance (applicable suite) · handwritten integration tests · random fault injection · Watchdog guided discovery. Question: more distinct reliability failures, fewer executions, more useful repros? If no → simplify/change algorithm.
+
+### Watchdog must survive its own failures (release gate)
+
+Wrapper must not add latency leaks, orphan children, backpressure blocks, lost messages on full buffers, or kill MCP on Watchdog crash. Soak 24h/72h; forced terminations; high concurrency; large messages; slow consumers; full buffers; multi-server failures. Measure p50/p95/p99 overhead, CPU, peak mem, process count, message integrity. Continuous upstream runs: disposable envs; **no** repo credentials / personal files / unrelated secrets; hard execution budgets.
+
+### Recoverability — what we can actually control
+
+| Failure | Watchdog may |
+| --- | --- |
+| Stale Watchdog inventory | Reconcile directly |
+| Stale third-party host inventory | Trigger **supported** refresh + verify; else diagnose only |
+| Watchdog request leaking resources | Dispose owned session resources |
+| Third-party SDK leaking resources | Diagnose + propose upstream patch |
+| Confirmed duplicate-write risk | Block unsupported auto-retries |
+| Unknown external execution | Abstain or status-lookup reconcile |
+
+No honest promise of automatic host recovery without an exposed refresh/control surface.
+
+---
+
+## First engineering milestone (execute this; defer the rest)
+
+**Do not** build full multi-client infra, recovery engine, interactive explorer, and continuous monitoring before this vertical slice works.
+
+Acceptance (proposed — not achieved):
+
+- [ ] Execute **two** actual MCP client implementations (adapters that work)
+- [ ] Independently reproduce a historical upstream failure (e.g. Codex #43642 @ `0.153.4`)
+- [ ] Run the experiment on **current** releases
+- [ ] Record and replay event ordering (seed + barrier schedule)
+- [ ] Generate previously unexplored variations automatically (≥1 of the four approaches)
+- [ ] Minimize at least one confirmed failure
+- [ ] Verify a mitigation or candidate fix (four-way where claiming a fix)
+- [ ] Produce a standalone `MCP-NNN` reproduction another engineer can run
+- [ ] Measure Watchdog contribution vs a simple baseline under equal budget
+
+Inspiration (principles, not clones): FoundationDB deterministic sim · Jepsen independent histories · MCP Conformance version-aware checks · Observatory inspectable evidence.
 
 ---
 
@@ -819,16 +938,9 @@ Ship `reproductions/MCP-NNN/` packs (§Continuous) plus explorer UI. Prefer **ev
 
 ## Engineering execution checklist (Issue A)
 
-1. [ ] Reproduce Codex #43642 on **0.153.4** and current; Scenario B barriers; with+without instrumentation.
-2. [ ] Identical race on Claude Code + Gemini CLI; hosted-vs-direct path note for [#108596](https://github.com/anthropics/claude-code/issues/108596).
-3. [ ] Automate discovery-race variations (incl. out-of-order discovery, mid-pagination, notify storms).
-4. [ ] Independent oracles on **real** servers (filesystem/memory/git/everything/aggregator) in disposable envs.
-5. [ ] Generate/minimize unreported failures; four-way fix proof when proposing mitigations.
-6. [ ] Maintainer-ready `MCP-NNN` packs + upstream evidence (not restatements).
-7. [ ] Continuous `upstream-regression` workflow + version matrix; fold user incidents into regressions.
-8. [ ] Extend same machinery to lifecycle (#2739/#2615) and ambiguous execution recovery.
+**Only the first vertical slice (§First milestone) is in scope now.** Later (after that slice works): Claude/Gemini differential, real-server oracles at scale, `upstream-regression` cadence, explorer, lifecycle/recovery engines.
 
-Do not re-expand this checklist into another architecture novel. One new upstream bug with verified RCA > twenty Watchdog features.
+Do not expand this checklist. One new upstream bug with verified RCA + baseline bake-off > twenty Watchdog features or another plan revision.
 
 ---
 
@@ -846,4 +958,4 @@ Negative findings are product outcomes. Do not keep sophisticated mechanisms bec
 
 ## Explicit non-goals
 
-Phases/week theater · plan-as-breakthrough · further plan expansion · new `reliability-core` · generic workflow engine · separate MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal clone · inventing lost-response · universal exactly-once · host-cache mind-reading · comparing unequal stdio processes as verified inconsistency · mocks pretending to be Codex/Claude · 10k green tests only against self-written servers as “upstream proof” · claiming Observatory-style matrices as novel · fault injection on arbitrary public production · major SDK migration bundled with catalog rewrite · policy solver before decision-table failure · claiming \(p=0\) from finite tests · claiming upstream bugs/fixes without independent repro + four-way proof · active recovery on a wrapper that fails observe-only equivalence · claiming “upstream fixed” because Watchdog’s health UI turned green.
+Further plan/feature expansion before the first vertical slice · treating Watchdog diagnosis as oracle · seed-only “reproducibility” without barrier schedules · filing protocol violations without cited requirements · promising host auto-recovery without a control surface · skipping equal-budget bake-off · skipping Watchdog self-soak/isolation gates · phases/week theater · new `reliability-core` · MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal/Jepsen/FoundationDB clones · mocks-as-Codex · synthetic-only “upstream proof” · Observatory matrix as novelty · fault injection on public production · claiming \(p=0\) from finite tests · claiming upstream fixed because Watchdog UI went green.
