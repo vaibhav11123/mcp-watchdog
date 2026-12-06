@@ -135,7 +135,7 @@ npm run verify-walkthrough
 | Why didn’t retry map to spawn.closed? | `classify.ts` abstention |
 | How does cancel appear? | `monitor.ts` + `cancelled` evidence |
 | Why is Doctor not inventing success? | `observationFromStatus.ts` |
-| Schema break proof + `ajv` oracle? | `packages/probe-core/src/schema/witness.ts` + `test/unit/reliability-bench/schema-witness-oracle.test.ts` |
+| Schema break proof + `ajv` oracle? | `packages/probe-core/src/schema/witness.ts` + `test/unit/schema-witness-oracle.test.ts` |
 
 More: `docs/engineering/internals/`, `docs/engineering/SUPPORT-MATRIX.md`, `docs/validation/E2E-JOURNEYS.md`, `docs/engineering/adrs/`, `.tours/` when present.
 
