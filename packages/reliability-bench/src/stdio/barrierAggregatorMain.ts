@@ -262,6 +262,7 @@ async function main(): Promise<void> {
         releasedBy: outcome,
         tools: snapshotAtStart,
       });
+      touchBarrier(dir, FS_BARRIER.heldList2Returned);
       return { tools: snapshotAtStart.map(toolDef) };
     }
 

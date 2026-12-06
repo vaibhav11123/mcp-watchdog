@@ -1,0 +1,36 @@
+# Codex 0.174.0 (--enable mcp_tool_list_changed) RUST_LOG=debug excerpts
+# Kept: tools/list span open/close (owner span in brackets), list_changed receipt,
+# prewarm Responses WebSocket connect failure, rmcp request cancellation.
+# Everything else, including span fields, is dropped. Fixture-side ordering for
+# each seed is in the matching reports/raw/live-codex-cat04/*.json.
+
+## natural prewarm, PASS (seed 7, run 2026-12-06T04-58-59-823Z): connect failure after list#3
+04:59:22.464960 INFO  [mcp_manager_init] tools/list span new
+04:59:22.488897 INFO  MCP server tool list changed
+04:59:22.509164 INFO  [mcp_manager_init] tools/list span close
+04:59:22.509314 INFO  [startup_prewarm] tools/list span new
+04:59:22.531618 INFO  MCP server tool list changed
+04:59:22.553373 INFO  [startup_prewarm] tools/list span close
+04:59:22.553425 INFO  [startup_prewarm] tools/list span new
+04:59:22.554208 INFO  [startup_prewarm] tools/list span close
+04:59:22.778031 ERROR failed to connect to Responses WebSocket stage=Unknown
+
+## natural prewarm, FAIL (seed 8, run 2026-12-06T04-58-59-823Z): connect failure inside list#2
+04:59:26.047146 INFO  [mcp_manager_init] tools/list span new
+04:59:26.091999 INFO  MCP server tool list changed
+04:59:26.113900 INFO  [mcp_manager_init] tools/list span close
+04:59:26.114049 INFO  [startup_prewarm] tools/list span new
+04:59:26.127607 ERROR failed to connect to Responses WebSocket stage=Unknown
+04:59:26.128211 INFO  [startup_prewarm] tools/list span close
+04:59:26.128918 INFO  cancelled id=3 reason="request abandoned by the caller"
+04:59:26.137556 INFO  MCP server tool list changed
+
+## gated prewarm fail_during_list2, FAIL (seed 1 primary, run 2026-12-06T05-08-58-840Z)
+05:08:59.767610 INFO  [mcp_manager_init] tools/list span new
+05:08:59.814554 INFO  MCP server tool list changed
+05:08:59.837956 INFO  [mcp_manager_init] tools/list span close
+05:08:59.840368 INFO  [startup_prewarm] tools/list span new
+05:08:59.844526 ERROR failed to connect to Responses WebSocket stage=Unknown
+05:08:59.848969 INFO  [startup_prewarm] tools/list span close
+05:08:59.849244 INFO  cancelled id=3 reason="request abandoned by the caller"
+05:08:59.864688 INFO  MCP server tool list changed

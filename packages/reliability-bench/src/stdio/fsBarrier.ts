@@ -22,6 +22,7 @@ export const FS_BARRIER = {
   released2Ack: 'list2_hold_released_ack',
   holdTimedOut: 'list_hold_timed_out',
   heldListReturned: 'held_list_returned',
+  heldList2Returned: 'held_list2_returned',
   holdClaim: 'hold_claim',
 } as const;
 

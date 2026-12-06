@@ -25,6 +25,14 @@ import {
   runLiveCodexCat02,
   type LiveCodexCat02Report,
 } from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
+import {
+  runLiveCodexCat04,
+  type CodexFlagMode,
+} from '../packages/reliability-bench/src/scenarios/liveCodexCat04';
+import {
+  PREWARM_MODES,
+  type PrewarmMode,
+} from '../packages/reliability-bench/src/scenarios/prewarmGate';
 import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
 import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
 import { runFourWayMitigationCheck } from '../packages/reliability-bench/src/scenarios/fourWayMitigation';
@@ -191,6 +199,57 @@ async function runProbeCodex(): Promise<void> {
       `live CAT-02 blocked: ${probe.blockers.join(', ')} (verdict=${probe.liveCat02Verdict})\n`,
     );
   }
+}
+
+async function runLiveCodexCat04Cli(
+  mode: CodexFlagMode,
+  seeds: number[],
+  prewarmMode: PrewarmMode,
+  withDelta: boolean,
+): Promise<void> {
+  const startedAt = new Date().toISOString().replace(/[:.]/g, '-');
+  const report = await runLiveCodexCat04({
+    codexBin: process.env.CODEX_BIN || defaultCodexPinPath(),
+    flagMode: mode,
+    seeds,
+    prewarmMode,
+    withDelta,
+  });
+  const version = /(\d+\.\d+\.\d+)/.exec(report.codex.versionText)?.[1] ?? 'unknown';
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(
+    outDir,
+    'live-codex-cat04',
+    prewarmMode === 'natural' && withDelta
+      ? `${version}-flag-${mode}-${startedAt}.json`
+      : `${version}-flag-${mode}-prewarm-${prewarmMode}${withDelta ? '' : '-nodelta'}-${startedAt}.json`,
+  );
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, `${JSON.stringify(scrubLocalPaths(report), null, 2)}\n`);
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        wrote: path.relative(process.cwd(), outPath),
+        summary: report.summary,
+        overall_verdict: report.overall_verdict,
+        seeds: report.seeds.map((s) => ({
+          seed: s.seed,
+          attempt: s.attempt,
+          verdict: s.verdict,
+          acks: Object.values(s.acks).filter(Boolean).length,
+          olderCatalogReleased: s.olderCatalogReleased,
+          finalStatusTools: s.finalStatusTools,
+          convergedAtMs: s.convergedAtMs,
+          staleOverwriteCount: s.staleOverwriteCount,
+          callable: { gamma: s.callable.gamma.ok, delta: s.callable.delta.ok },
+          serverProcessCount: s.serverProcessCount,
+        })),
+      },
+      null,
+      2,
+    )}\n`,
+  );
 }
 
 /** Summarize every live-codex-cat02-<version>.json into reproductions/MCP-002/pin-compare.json. */
@@ -518,6 +577,26 @@ async function main(): Promise<void> {
     const file = process.argv[replayIdx + 1];
     if (!file) throw new Error('--replay requires a schedule file path');
     await runReplay(file);
+    return;
+  }
+  if (process.argv.includes('--live-codex-cat04')) {
+    const flagIdx = process.argv.indexOf('--codex-flag');
+    const mode = flagIdx >= 0 ? process.argv[flagIdx + 1] : 'on';
+    if (mode !== 'on' && mode !== 'off') throw new Error('--codex-flag must be on|off');
+    const seedsIdx = process.argv.indexOf('--seeds');
+    const n = seedsIdx >= 0 ? Number(process.argv[seedsIdx + 1]) : 3;
+    if (!Number.isInteger(n) || n < 1) throw new Error('--seeds must be a positive integer');
+    const prewarmIdx = process.argv.indexOf('--prewarm');
+    const prewarm = prewarmIdx >= 0 ? process.argv[prewarmIdx + 1] : 'natural';
+    if (!(PREWARM_MODES as readonly string[]).includes(prewarm)) {
+      throw new Error(`--prewarm must be one of ${PREWARM_MODES.join('|')}`);
+    }
+    await runLiveCodexCat04Cli(
+      mode,
+      Array.from({ length: n }, (_, i) => i + 1),
+      prewarm as PrewarmMode,
+      !process.argv.includes('--no-delta'),
+    );
     return;
   }
   if (process.argv.includes('--live-codex-pin-compare')) {
