@@ -1,8 +1,3 @@
 {
-  "mcpServers": {
-    "echo": {
-      "command": "node",
-      "args": ["fixtures/echo-server.js"]
-    }
-  }
+  "mcpServers": {}
 }
