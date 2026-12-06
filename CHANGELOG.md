@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reliability bench barrier fixture: catalog truth is shared across every server process a host spawns (`catalog.json` oracle), one global hold, release/return acks, and pid-tagged events. Live CAT-02 polls status to a 15 s convergence deadline and records Watchdog SHA, SDK version, and host flags per run.
 - `MCP-002` now reports thread-scoped status only: Codex `0.153.4` and `0.174.0 --enable mcp_tool_list_changed` both converge (3/3 seeds each). The earlier `0.153.4` FAIL came from per-process fixture state and is kept under `reports/raw/superseded/`.
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
+- Public `docs/TECHNICAL.md` is now a stub; the historical design dump lives in private ops (`docs/ops/TECHNICAL.md`).
 - CI gate job `CI` also needs `docs-walkthrough`.
 
 ### Fixed
