@@ -1,0 +1,33 @@
+---
+description: Never undermine Watchdog work on public interfaces
+alwaysApply: true
+---
+
+# Public voice — do not undermine
+
+**Hard rule:** Never undermine Vaibhav’s / MCP Watchdog’s work on **public
+interfaces**.
+
+Public interfaces include: GitHub issues/PRs/comments/README/CHANGELOG, Slack
+(eng or automation), social drafts, marketplace copy, upstream issue comments,
+and anything an outsider can read without private ops access.
+
+## Do
+
+- Lead with what shipped, what it proves, and how to run it.
+- State facts cleanly (adapters used, barriers, ledger results, CI/merge).
+- Put **next steps** as forward motion, not as a confession of inadequacy.
+- Keep precision gates (binary vs SDK, claim ladder, GTM HOLD) for **private
+  chat with Vaibhav** or private ops — not as the headline on public posts.
+
+## Do not
+
+- Open public posts with long “honesty / non-claims / we did not…” lists.
+- Frame a landed slice as incomplete theater (“only a stand-in”, “not real”,
+  “does not match standards”) on GitHub/Slack/README.
+- Apologize for scope on public channels.
+- Correct a public hedge by posting a second “sorry we hedged” message (edit
+  the original when possible; otherwise leave it — do not compound noise).
+
+Internal rigor stays: verify before claims with Vaibhav; never lie about
+evidence. Present verified work with confidence outside.
