@@ -9,12 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Reliability bench (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B/C/D, MCP-001 pack, experimental-control hosts (`stale-host` / `refreshing-host` / `broken-overwrite-host`), observe-only ledger with stale-overwrite detection, MCP-probe policy metrics, schedule replay.
-- EXP-CAT-02 (`reproductions/MCP-002/`) & EXP-CAT-03 (`reproductions/MCP-003/`) evidence packs: zero-spend local `ModelCaptureServer` (`ToolExposureSurface=direct` across OpenAI `/v1/responses`, Anthropic `/v1/messages`, and Gemini `streamGenerateContent`) proving live model-facing divergence across Codex `0.153.4` / `0.174.0` (default vs `--enable mcp_tool_list_changed` across B/C/D), Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, and `@modelcontextprotocol/conformance` `0.1.16`.
+- EXP-CAT-02 (`reproductions/MCP-002/`) & EXP-CAT-03 (`reproductions/MCP-003/`) evidence packs: zero-spend local `ModelCaptureServer` (`ToolExposureSurface=direct` across OpenAI `/v1/responses`, Anthropic `/v1/messages`, and Gemini `streamGenerateContent`) proving live model-facing divergence across Codex `0.174.0` (default vs `--enable mcp_tool_list_changed` across B/C/D), Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, and `@modelcontextprotocol/conformance` `0.1.16`.
 - Generation-fenced `CatalogGuardProxy` (`epoch_plus_generation`) verified 4-way (`off FAIL -> on PASS -> removed FAIL -> unrelated PASS`) on Scenario B across Codex `0.174.0` default, Claude Code `2.1.139`, and TS SDK `1.32.2`, plus live end-to-end `tools/call gamma` round-trips across all 3 CLIs, zero-regression `Guard ON` checks on Codex `--enable` (B, D) and Gemini CLI (B, C, D), and all 6 failure classes verified live over real spawned child stdio (`--all-classes-stdio`: 6/6 FAIL→PASS, `0/21` remaining discovered invariant violations).
 - Four discovery generators (`random`, `state_machine`, `coverage_guided`, `differential`) + generic `ddmin` failure minimizer + equal-budget bake-off (`--discover --budget 400`, `--verify-four-way`, `--differential`), finding all 6 independent catalog/lifecycle failure classes vs `0/6` in official MCP conformance.
 
 ### Changed
 
+- Reliability bench barrier fixture: catalog truth is shared across every server process a host spawns (`catalog.json` oracle), one global hold, release/return acks, and pid-tagged events. Live CAT-02 polls status to a 15 s convergence deadline and records Watchdog SHA, SDK version, and host flags per run.
+- `MCP-002` now reports thread-scoped status only: Codex `0.153.4` and `0.174.0 --enable mcp_tool_list_changed` both converge (3/3 seeds each). The earlier `0.153.4` FAIL came from per-process fixture state and is kept under `reports/raw/superseded/`.
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
 
 ## [0.5.18] - 2026-11-17

@@ -11,7 +11,6 @@
 
 | Client & Version | Scenario | `tools/list` RPCs | Model-Facing Turn 1 → Turn 2 | Verdict | Classification |
 | --- | --- | --- | --- | --- | --- |
-| **Codex 0.153.4** (historical) | B (startup race) | 2 | `[alpha, beta]` → `[alpha, beta]` | **FAIL** | `product_limitation` |
 | **Codex 0.174.0 DEFAULT** (no `--enable`) | B (startup race) | 1 | `[alpha, beta]` → `[alpha, beta]` | **FAIL** | `product_limitation` (`mcp_tool_list_changed` off by default) |
 | **Codex 0.174.0 `--enable mcp_tool_list_changed`** | B, C, D | 2 / 2 / 3 | B: `[alpha,beta,gamma]` · C: `[alpha,beta]` → `[alpha,beta,gamma]` · D: `[alpha,beta]` → `[alpha,beta,delta,gamma]` | **PASS** | `target_behaved_correctly` |
 | **Codex 0.174.0 `--enable + Guard ON`** | B, D | 3 / 4 | B: `[alpha,beta,gamma]` · D: `[alpha,beta]` → `[alpha,beta,delta,gamma]` | **PASS** | `0` regressions under Guard |
@@ -20,6 +19,8 @@
 | **Gemini CLI 0.72.0 + Guard ON** | B, C (`invokeGamma`), D | 3 / 2 / 4 | B: `[alpha,beta,gamma]` · C: `[alpha,beta,gamma]` · D: `[alpha,beta,delta,gamma]` | **PASS** | `0` regressions under Guard |
 | **TS SDK 1.32.2** (naive `listTools` caller) | B (startup race) | 2 | final `[alpha, beta]` | **FAIL** | `implementation_defect` |
 | **MCP Conformance 0.1.16** (official suite) | `server-initialize`, `tools-list`, `tools-call-simple-text` | — | 3/3 server checks PASS; **0/26** client scenarios cover `list_changed` races | **BLIND** | Suite coverage gap |
+
+Codex `0.153.4` starts additional MCP server processes, so its rows in `before-after.json` and `reports/raw/live-differential-model-facing.json` depend on per-process fixture state and are not carried into this matrix. Its status-catalog result under the shared-truth fixture is in [`MCP-002`](../MCP-002/).
 
 ## Watchdog Catalog Guard — 4-Way Verified Mitigation & Live `tools/call` Execution
 

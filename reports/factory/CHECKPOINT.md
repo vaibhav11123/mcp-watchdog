@@ -1,13 +1,15 @@
 # Factory checkpoint
 
 goal: Issue A first vertical slice (#28) — model-facing multi-client reproduction, auto-discovery, 4-way Watchdog Guard, equal-budget bake-off
-current_M: Issue-A-vertical-slice-9of9
-status: passed_all_gates_ready_for_PR
+current_M: MCP-002-shared-truth-oracle
+status: first_milestone_8of9_historical_repro_not_reproduced
 done: >
-  Completed 9/9 acceptance criteria for Issue #28 vertical slice:
+  Completed 8/9 first-milestone criteria for Issue #28 vertical slice. Not met: historical
+  Codex 0.153.4 reproduction (status catalog converges 3/3 under the shared-truth fixture; MCP-002).
+  Completed:
   (1) Direct model-facing wire capture (ModelCaptureServer: OpenAI /v1/responses,
       Anthropic /v1/messages, Gemini streamGenerateContent) at zero API spend;
-  (2) Historical Codex 0.153.4 FAIL + Current Codex 0.174.0 DEFAULT FAIL vs
+  (2) Current Codex 0.174.0 DEFAULT FAIL vs
       --enable mcp_tool_list_changed PASS across B, C, and D (plus Guard ON B/D PASS);
   (3) Cross-client differential matrix + live tools/call gamma end-to-end round-trips:
       Claude Code 2.1.139 (FAIL B/C/mid_tool_use; Guard ON Scenario B + live gamma call PASS),
@@ -24,11 +26,11 @@ evidence: >
   reports/raw/live-all-classes-stdio.json
   reports/raw/equal-budget-bakeoff.json
   reports/raw/four-way-mitigation.json
-  reports/raw/live-codex-cat02-pin-compare.json
+  reproductions/MCP-002/pin-compare.json
   reproductions/MCP-002/README.md
   reproductions/MCP-003/README.md
 not_proven: post-startup idle Scenario C on passive proxy when downstream client has zero list_changed listener (honest boundary: host_ignores_post_startup_list_changed)
 blocker_class: none_for_repo_PR
-next_single_action: Open public PR -> wait for green GitHub CI -> sync Issue #28 evidence summary
-branch: reliability/issue-28-vertical-slice
+next_single_action: Merge MCP-002 shared-truth PR after green CI -> decide EXP-CAT-03 (overlapping refresh) target
+branch: fix/mcp-002-shared-truth-fixture
 ci: local_green_awaiting_PR_CI

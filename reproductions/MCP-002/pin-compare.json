@@ -1,58 +1,100 @@
 {
-  "atIso": "2026-12-06T03:05:51.669Z",
+  "card_id": "EXP-CAT-02-stale-overwrite",
   "claim_scope": "live_codex_thread_scoped_status_catalog",
-  "model_facing": "unproven",
-  "renovation": {
-    "reach": "perfect",
-    "hist_release_at_ms_p50": 11406,
-    "under_codex_tools_list_budget_30s": true
-  },
-  "pins": {
-    "current": {
-      "version": "0.174.0",
-      "overall": "PASS",
-      "reach_rate": 1,
-      "trigger_rate": 0
-    },
-    "historical": {
-      "version": "0.153.4",
-      "overall": "FAIL",
-      "reach_rate": 1,
-      "trigger_rate": 1,
+  "model_facing": "not_observed",
+  "pins": [
+    {
+      "file": "reports/raw/live-codex-cat02-0.153.4.json",
+      "codex": "codex-cli 0.153.4",
+      "app_server_extra_args": ["-c", "analytics.enabled=false"],
+      "watchdog_sha": "4933b2aa5b242bdbd2e85a4268a0477a36ba271f",
+      "mcp_sdk_version": "1.32.2",
+      "os": "darwin/arm64",
+      "overall_verdict": "PASS",
       "seeds": [
         {
           "seed": 1,
-          "verdict": "FAIL",
-          "releaseAtMs": 11661,
-          "toolsAfter": [
-            "alpha",
-            "beta"
-          ],
-          "gammaCallable": true
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": ["alpha", "beta", "gamma"],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 228,
+          "server_process_count": 4,
+          "gamma_callable": true
         },
         {
           "seed": 2,
-          "verdict": "FAIL",
-          "releaseAtMs": 11398,
-          "toolsAfter": [
-            "alpha",
-            "beta"
-          ],
-          "gammaCallable": true
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": ["alpha", "beta", "gamma"],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 226,
+          "server_process_count": 4,
+          "gamma_callable": true
         },
         {
           "seed": 3,
-          "verdict": "FAIL",
-          "releaseAtMs": 11406,
-          "toolsAfter": [
-            "alpha",
-            "beta"
-          ],
-          "gammaCallable": true
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": ["alpha", "beta", "gamma"],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 230,
+          "server_process_count": 4,
+          "gamma_callable": true
+        }
+      ]
+    },
+    {
+      "file": "reports/raw/live-codex-cat02-0.174.0.json",
+      "codex": "codex-cli 0.174.0",
+      "app_server_extra_args": [
+        "-c",
+        "analytics.enabled=false",
+        "--enable",
+        "mcp_tool_list_changed"
+      ],
+      "watchdog_sha": "4933b2aa5b242bdbd2e85a4268a0477a36ba271f",
+      "mcp_sdk_version": "1.32.2",
+      "os": "darwin/arm64",
+      "overall_verdict": "PASS",
+      "seeds": [
+        {
+          "seed": 1,
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": [],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 1,
+          "server_process_count": 1,
+          "gamma_callable": true
+        },
+        {
+          "seed": 2,
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": [],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 0,
+          "server_process_count": 1,
+          "gamma_callable": true
+        },
+        {
+          "seed": 3,
+          "verdict": "PASS",
+          "reach_acked": true,
+          "oracle_tools": ["alpha", "beta", "gamma"],
+          "status_tools_mid_hold": [],
+          "status_tools_after": ["alpha", "beta", "gamma"],
+          "converged_at_ms": 1,
+          "server_process_count": 1,
+          "gamma_callable": true
         }
       ]
     }
-  },
-  "discrimination": "H1 supported: 0.153.4 status-catalog FAIL; 0.174.0 PASS. Not model-facing.",
-  "next": "Adoption packet drafted locally; no upstream/PR until asked. Or queue EXP-CAT-03."
+  ]
 }

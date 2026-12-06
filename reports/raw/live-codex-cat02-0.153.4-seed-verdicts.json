@@ -1,0 +1,90 @@
+{
+  "card_id": "EXP-CAT-02-stale-overwrite",
+  "claim_scope": "live_codex_thread_scoped_status_catalog",
+  "codex": {
+    "path": "<repo-root>/.tools/codex-pin-hist/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.153.4"
+  },
+  "app_server_extra_args": ["-c", "analytics.enabled=false"],
+  "watchdog_sha": "4933b2aa5b242bdbd2e85a4268a0477a36ba271f",
+  "overall_verdict": "PASS",
+  "claim": "Codex status-catalog PASS under barrier Scenario B (status showed gamma). Model-facing still unproven.",
+  "reproduction_rate": 0,
+  "seeds": [
+    {
+      "seed": 1,
+      "verdict": "PASS",
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true,
+        "heldListReturned": true
+      },
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "toolsMid": ["alpha", "beta", "gamma"],
+      "toolsAfter": ["alpha", "beta", "gamma"],
+      "convergedAtMs": 228,
+      "serverProcessCount": 4,
+      "gammaCallable": true,
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=alpha,beta,gamma; toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      }
+    },
+    {
+      "seed": 2,
+      "verdict": "PASS",
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true,
+        "heldListReturned": true
+      },
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "toolsMid": ["alpha", "beta", "gamma"],
+      "toolsAfter": ["alpha", "beta", "gamma"],
+      "convergedAtMs": 226,
+      "serverProcessCount": 4,
+      "gammaCallable": true,
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=alpha,beta,gamma; toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      }
+    },
+    {
+      "seed": 3,
+      "verdict": "PASS",
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true,
+        "heldListReturned": true
+      },
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "toolsMid": ["alpha", "beta", "gamma"],
+      "toolsAfter": ["alpha", "beta", "gamma"],
+      "convergedAtMs": 230,
+      "serverProcessCount": 4,
+      "gammaCallable": true,
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=alpha,beta,gamma; toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      }
+    }
+  ]
+}
