@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Reliability bench first vertical slice (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B, independent ledger/oracle, stale-host vs refreshing-host adapters, MCP-001 reproduction pack, policy keep/kill rows (notify-only / poll / hybrid).
+- Reliability bench (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B, MCP-001 pack, experimental-control hosts (`stale-host` / `refreshing-host` / `broken-overwrite-host`), observe-only ledger with stale-overwrite detection, MCP-probe policy metrics, schedule replay.
 
 ### Changed
 

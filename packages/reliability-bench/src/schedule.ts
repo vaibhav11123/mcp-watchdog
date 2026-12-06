@@ -1,6 +1,6 @@
 /**
- * Barrier-driven schedule recording — seed alone is not enough for third-party binaries.
- * Deterministic mode: explicit wait/release steps drive the race.
+ * Barrier-driven schedule recording + independent replay.
+ * Seed alone is not enough for third-party binaries.
  */
 
 export type ScheduleStep =
@@ -16,6 +16,8 @@ export interface RecordedSchedule {
   startedAt: string;
   finishedAt?: string;
 }
+
+export type BarrierWaitResult = 'signaled' | 'timeout';
 
 export class ScheduleRecorder {
   readonly steps: ScheduleStep[] = [];
@@ -63,15 +65,25 @@ export class Barrier {
   constructor(readonly name: string) {}
 
   async wait(timeoutMs = 30_000): Promise<void> {
-    if (this.signaled) return;
-    await new Promise<void>((resolve, reject) => {
+    const result = await this.waitOutcome(timeoutMs);
+    if (result === 'timeout') {
+      throw new Error(`Barrier ${this.name} timed out after ${timeoutMs}ms`);
+    }
+  }
+
+  async waitOutcome(timeoutMs = 30_000): Promise<BarrierWaitResult> {
+    if (this.signaled) return 'signaled';
+    return await new Promise<BarrierWaitResult>((resolve) => {
       const timer = setTimeout(() => {
-        reject(new Error(`Barrier ${this.name} timed out after ${timeoutMs}ms`));
+        const idx = this.resolvers.indexOf(onSignal);
+        if (idx >= 0) this.resolvers.splice(idx, 1);
+        resolve('timeout');
       }, timeoutMs);
-      this.resolvers.push(() => {
+      const onSignal = (): void => {
         clearTimeout(timer);
-        resolve();
-      });
+        resolve('signaled');
+      };
+      this.resolvers.push(onSignal);
     });
   }
 
@@ -79,6 +91,10 @@ export class Barrier {
     this.signaled = true;
     const rs = this.resolvers.splice(0);
     for (const r of rs) r();
+  }
+
+  isSignaled(): boolean {
+    return this.signaled;
   }
 
   reset(): void {
@@ -107,7 +123,50 @@ export class BarrierSet {
     await this.get(name).wait(timeoutMs);
   }
 
+  async waitOutcome(name: string, timeoutMs?: number): Promise<BarrierWaitResult> {
+    return this.get(name).waitOutcome(timeoutMs);
+  }
+
   resetAll(): void {
     for (const b of this.map.values()) b.reset();
   }
+}
+
+export interface ScheduleReplayResult {
+  ok: boolean;
+  stepsRun: number;
+  timedOutBarrier?: string;
+  notesSkipped: number;
+}
+
+/**
+ * Independently execute a saved schedule against a live BarrierSet.
+ * Notes are skipped. Wait timeouts classify as failed replay (not silent pass).
+ */
+export async function replaySchedule(
+  schedule: RecordedSchedule,
+  barriers: BarrierSet,
+  opts?: { stepTimeoutMs?: number },
+): Promise<ScheduleReplayResult> {
+  const stepTimeoutMs = opts?.stepTimeoutMs ?? 5_000;
+  let notesSkipped = 0;
+  let stepsRun = 0;
+
+  for (const step of schedule.steps) {
+    if (step.op === 'note') {
+      notesSkipped += 1;
+      continue;
+    }
+    stepsRun += 1;
+    if (step.op === 'wait') {
+      const outcome = await barriers.waitOutcome(step.barrier, stepTimeoutMs);
+      if (outcome === 'timeout') {
+        return { ok: false, stepsRun, timedOutBarrier: step.barrier, notesSkipped };
+      }
+    } else if (step.op === 'signal') {
+      barriers.signal(step.barrier);
+    }
+  }
+
+  return { ok: true, stepsRun, notesSkipped };
 }

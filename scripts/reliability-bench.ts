@@ -1,17 +1,25 @@
 #!/usr/bin/env node
 /**
- * First vertical slice runner — catalog race Scenario B.
- * Usage: npm run reliability-bench -- --host stale-host|refreshing-host|both
+ * MCP-001 Scenario B runner (experimental-control hosts).
+ * Usage: npm run reliability-bench -- --host stale-host|refreshing-host|broken-overwrite-host|all
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { runCatalogRaceB } from '../packages/reliability-bench/src/scenarios/catalogRace';
 import type { HostKind } from '../packages/reliability-bench/src/adapters/hosts';
 
+const ALL_HOSTS: HostKind[] = ['stale-host', 'refreshing-host', 'broken-overwrite-host'];
+
+function suffixFor(host: HostKind): string {
+  if (host === 'stale-host') return 'stale';
+  if (host === 'refreshing-host') return 'refreshing';
+  return 'broken-overwrite';
+}
+
 function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogRaceB>>): string {
   const outDir = path.join(process.cwd(), 'reproductions', 'MCP-001');
   fs.mkdirSync(outDir, { recursive: true });
-  const suffix = host === 'stale-host' ? 'stale' : 'refreshing';
+  const suffix = suffixFor(host);
   fs.writeFileSync(path.join(outDir, `last-run.${suffix}.json`), JSON.stringify(result, null, 2));
   fs.writeFileSync(
     path.join(outDir, `schedule.${suffix}.json`),
@@ -21,7 +29,6 @@ function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogR
     path.join(outDir, `observation.${suffix}.json`),
     JSON.stringify(result.observation, null, 2),
   );
-  // Canonical names point at the host requested for this invocation (last wins if both).
   fs.writeFileSync(path.join(outDir, 'last-run.json'), JSON.stringify(result, null, 2));
   fs.writeFileSync(path.join(outDir, 'schedule.json'), JSON.stringify(result.schedule, null, 2));
   fs.writeFileSync(
@@ -37,45 +44,25 @@ function appendKeepKill(
 ): void {
   const ledgerPath = path.join(process.cwd(), 'reports', 'keep-kill-ledger.jsonl');
   fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
-  if (opts?.reset) {
-    fs.writeFileSync(ledgerPath, '');
-  }
-  const rows = [
-    {
-      id: 'A1-notify-only',
+  if (opts?.reset) fs.writeFileSync(ledgerPath, '');
+  const rows = [result.policies.notifyOnly, result.policies.pollOnly, result.policies.hybrid].map(
+    (p) => ({
+      id: p.id,
       scenario: 'MCP-001-B',
       client: result.host,
-      vs: 'server_truth',
-      missedNewTool: result.policies.notifyOnly.missedNewTool,
-      decision: result.policies.notifyOnly.missedNewTool ? 'kill' : 'narrow',
-      reason: result.policies.notifyOnly.missedNewTool
-        ? 'Misses gamma when notify is ignored / no re-list under Scenario B'
-        : 'Sees gamma when host refreshes after notify; still fragile alone',
-    },
-    {
-      id: 'A2-poll-only',
-      scenario: 'MCP-001-B',
-      client: result.host,
-      vs: 'server_truth',
-      missedNewTool: result.policies.pollOnly.missedNewTool,
-      decision: 'narrow',
-      reason:
-        'Catches missed notifies against server truth; overhead not measured — anti-entropy component only',
-    },
-    {
-      id: 'A3-hybrid',
-      scenario: 'MCP-001-B',
-      client: result.host,
-      vs: 'server_truth',
-      missedNewTool: result.policies.hybrid.missedNewTool,
-      decision: result.policies.hybrid.missedNewTool ? 'kill' : 'keep-candidate',
-      reason: result.policies.hybrid.missedNewTool
-        ? 'Failed to converge on gamma'
-        : 'Notify + poll converges on gamma; still needs generation fence + anti-starvation before product merge',
-    },
-  ];
-  const line = rows.map((r) => JSON.stringify(r)).join('\n') + '\n';
-  fs.appendFileSync(ledgerPath, line);
+      hostRole: result.hostRole,
+      vs: 'mcp_probe',
+      missedNewTool: p.metrics.missedNewTool,
+      protocolRequests: p.metrics.protocolRequests,
+      discoveryLatencyMs: p.metrics.discoveryLatencyMs,
+      decision: p.decision,
+      note:
+        p.id === 'A3-hybrid'
+          ? 'measure only — do not crown until fault-injection comparison completes'
+          : undefined,
+    }),
+  );
+  fs.appendFileSync(ledgerPath, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
 }
 
 async function runOne(host: HostKind, opts?: { resetLedger?: boolean }): Promise<void> {
@@ -87,9 +74,11 @@ async function runOne(host: HostKind, opts?: { resetLedger?: boolean }): Promise
       {
         ok: true,
         host: result.host,
+        hostRole: result.hostRole,
         serverTools: result.serverTools,
         hostFinalTools: result.hostFinalTools,
         observation: result.observation,
+        barrierOutcomes: result.barrierOutcomes,
         policies: result.policies,
         wrote: outDir,
       },
@@ -99,16 +88,26 @@ async function runOne(host: HostKind, opts?: { resetLedger?: boolean }): Promise
   );
 }
 
+function parseHost(raw: string | undefined): HostKind | 'all' {
+  if (!raw || raw === 'all' || raw === 'both') return 'all';
+  if (raw === 'refreshing-host' || raw === 'stale-host' || raw === 'broken-overwrite-host') {
+    return raw;
+  }
+  return 'stale-host';
+}
+
 async function main(): Promise<void> {
   const idx = process.argv.indexOf('--host');
-  const raw = idx >= 0 ? process.argv[idx + 1] : 'both';
-  if (raw === 'both') {
-    await runOne('stale-host', { resetLedger: true });
-    await runOne('refreshing-host');
+  const parsed = parseHost(idx >= 0 ? process.argv[idx + 1] : 'all');
+  if (parsed === 'all') {
+    let first = true;
+    for (const host of ALL_HOSTS) {
+      await runOne(host, { resetLedger: first });
+      first = false;
+    }
     return;
   }
-  const host: HostKind = raw === 'refreshing-host' ? 'refreshing-host' : 'stale-host';
-  await runOne(host, { resetLedger: true });
+  await runOne(parsed, { resetLedger: true });
 }
 
 main().catch((err) => {

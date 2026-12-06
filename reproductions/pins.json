@@ -36,5 +36,10 @@
   "scenario": {
     "id": "MCP-001",
     "upstream": "Codex #43642 Scenario B — notify during in-flight tools/list"
+  },
+  "mcp002": {
+    "status": "scaffold",
+    "stdioEntry": "packages/reliability-bench/src/stdio/aggregatorStdioMain.ts",
+    "callTool": true
   }
 }

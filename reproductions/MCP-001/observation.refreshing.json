@@ -3,5 +3,8 @@
   "notificationReachedClient": true,
   "hostRequestedUpdatedCatalog": true,
   "independentCatalogHasNewTool": true,
-  "clientFacingCatalogRefreshed": true
+  "clientFacingCatalogRefreshed": true,
+  "staleOverwriteDetected": false,
+  "expectedHasNewTool": true,
+  "observedHasNewTool": true
 }
