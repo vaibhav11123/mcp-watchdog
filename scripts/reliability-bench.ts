@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * MCP-001 Scenario B runner (experimental-control hosts).
- * Usage: npm run reliability-bench -- --host stale-host|refreshing-host|broken-overwrite-host|all
+ * MCP-001 / EXP-CAT-02 Scenario B runner (experimental-control hosts).
+ * Usage:
+ *   npm run reliability-bench -- --host stale-host|refreshing-host|broken-overwrite-host|all
+ *   npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +11,7 @@ import { runCatalogRaceB } from '../packages/reliability-bench/src/scenarios/cat
 import type { HostKind } from '../packages/reliability-bench/src/adapters/hosts';
 
 const ALL_HOSTS: HostKind[] = ['stale-host', 'refreshing-host', 'broken-overwrite-host'];
+const CARD_ID = 'EXP-CAT-02-stale-overwrite';
 
 function suffixFor(host: HostKind): string {
   if (host === 'stale-host') return 'stale';
@@ -16,11 +19,18 @@ function suffixFor(host: HostKind): string {
   return 'broken-overwrite';
 }
 
+function goldName(host: HostKind): string {
+  if (host === 'broken-overwrite-host') return 'gold-broken.json';
+  if (host === 'refreshing-host') return 'gold-refreshing.json';
+  return 'gold-stale.json';
+}
+
 function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogRaceB>>): string {
   const outDir = path.join(process.cwd(), 'reproductions', 'MCP-001');
   fs.mkdirSync(outDir, { recursive: true });
   const suffix = suffixFor(host);
-  fs.writeFileSync(path.join(outDir, `last-run.${suffix}.json`), JSON.stringify(result, null, 2));
+  const payload = JSON.stringify(result, null, 2);
+  fs.writeFileSync(path.join(outDir, `last-run.${suffix}.json`), payload);
   fs.writeFileSync(
     path.join(outDir, `schedule.${suffix}.json`),
     JSON.stringify(result.schedule, null, 2),
@@ -29,12 +39,17 @@ function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogR
     path.join(outDir, `observation.${suffix}.json`),
     JSON.stringify(result.observation, null, 2),
   );
-  fs.writeFileSync(path.join(outDir, 'last-run.json'), JSON.stringify(result, null, 2));
+  fs.writeFileSync(path.join(outDir, 'last-run.json'), payload);
   fs.writeFileSync(path.join(outDir, 'schedule.json'), JSON.stringify(result.schedule, null, 2));
   fs.writeFileSync(
     path.join(outDir, 'observation.json'),
     JSON.stringify(result.observation, null, 2),
   );
+
+  const rawDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(rawDir, { recursive: true });
+  fs.writeFileSync(path.join(rawDir, goldName(host)), payload);
+
   return outDir;
 }
 
@@ -65,8 +80,11 @@ function appendKeepKill(
   fs.appendFileSync(ledgerPath, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
 }
 
-async function runOne(host: HostKind, opts?: { resetLedger?: boolean }): Promise<void> {
-  const result = await runCatalogRaceB({ host, seed: 92831 });
+async function runOne(
+  host: HostKind,
+  opts?: { resetLedger?: boolean; seed?: number },
+): Promise<void> {
+  const result = await runCatalogRaceB({ host, seed: opts?.seed ?? 92831 });
   const outDir = writePack(host, result);
   appendKeepKill(result, { reset: opts?.resetLedger === true });
   process.stdout.write(
@@ -78,6 +96,9 @@ async function runOne(host: HostKind, opts?: { resetLedger?: boolean }): Promise
         serverTools: result.serverTools,
         hostFinalTools: result.hostFinalTools,
         observation: result.observation,
+        gates: result.gates,
+        verdict: result.verdict,
+        hostFacingCatalog: result.hostFacingCatalog,
         barrierOutcomes: result.barrierOutcomes,
         policies: result.policies,
         wrote: outDir,
@@ -96,7 +117,33 @@ function parseHost(raw: string | undefined): HostKind | 'all' {
   return 'stale-host';
 }
 
+function loadCardOrThrow(cardId: string): void {
+  const cardPath = path.join(process.cwd(), 'reproductions', 'MCP-002', 'experiment-card.yaml');
+  if (!fs.existsSync(cardPath)) {
+    throw new Error(`experiment card missing: ${cardPath}`);
+  }
+  const text = fs.readFileSync(cardPath, 'utf8');
+  if (!text.includes(`id: ${cardId}`) && !text.includes(`id: ${CARD_ID}`)) {
+    throw new Error(`card id mismatch; expected ${cardId} in ${cardPath}`);
+  }
+}
+
+async function runCard(cardId: string): Promise<void> {
+  loadCardOrThrow(cardId);
+  let first = true;
+  for (const host of ALL_HOSTS) {
+    await runOne(host, { resetLedger: first, seed: 92831 });
+    first = false;
+  }
+}
+
 async function main(): Promise<void> {
+  const cardIdx = process.argv.indexOf('--card');
+  if (cardIdx >= 0) {
+    const cardId = process.argv[cardIdx + 1] || CARD_ID;
+    await runCard(cardId);
+    return;
+  }
   const idx = process.argv.indexOf('--host');
   const parsed = parseHost(idx >= 0 ? process.argv[idx + 1] : 'all');
   if (parsed === 'all') {

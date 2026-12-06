@@ -6,44 +6,44 @@
     {
       "op": "note",
       "text": "start concurrent tools/list (held)",
-      "atMs": 9
+      "atMs": 13
     },
     {
       "op": "wait",
       "barrier": "list_started",
-      "atMs": 9
+      "atMs": 14
     },
     {
       "op": "note",
       "text": "discovery in flight — register backend",
-      "atMs": 10
+      "atMs": 14
     },
     {
       "op": "signal",
       "barrier": "tool_registered",
-      "atMs": 10
+      "atMs": 14
     },
     {
       "op": "note",
       "text": "list_changed sent",
-      "atMs": 10
+      "atMs": 14
     },
     {
       "op": "signal",
       "barrier": "list_hold",
-      "atMs": 10
+      "atMs": 14
     },
     {
       "op": "note",
       "text": "release stale discovery response (catalog A)",
-      "atMs": 10
+      "atMs": 14
     },
     {
       "op": "note",
       "text": "discovery returned: alpha,beta",
-      "atMs": 12
+      "atMs": 15
     }
   ],
-  "startedAt": "2026-12-06T01:07:48.128Z",
-  "finishedAt": "2026-12-06T01:07:48.143Z"
+  "startedAt": "2026-12-06T02:09:03.371Z",
+  "finishedAt": "2026-12-06T02:09:03.389Z"
 }

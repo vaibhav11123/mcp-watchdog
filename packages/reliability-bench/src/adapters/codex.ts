@@ -7,9 +7,25 @@ import { spawn } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
 
+/** How (if at all) we can observe the model-facing tool catalog. */
+export type HostFacingCatalogCapability =
+  | 'unsupported'
+  | 'status'
+  | 'threadTools'
+  | 'experimental_control';
+
 export interface CodexBinaryInfo {
   path: string;
   versionText: string;
+  /** Default unsupported until a live observe path is wired. */
+  hostFacingCatalog: HostFacingCatalogCapability;
+}
+
+/** Capability matrix row for the Codex adapter (fixture vs live). */
+export function codexHostFacingCapability(
+  mode: 'live' | 'experimental-control' = 'live',
+): HostFacingCatalogCapability {
+  return mode === 'experimental-control' ? 'experimental_control' : 'unsupported';
 }
 
 async function isExecutable(path: string): Promise<boolean> {
@@ -57,6 +73,7 @@ export async function resolveCodexBinary(preferredPath?: string): Promise<CodexB
     return {
       path,
       versionText: (ver.stdout || ver.stderr || '').trim() || 'unknown',
+      hostFacingCatalog: codexHostFacingCapability('live'),
     };
   }
   return null;

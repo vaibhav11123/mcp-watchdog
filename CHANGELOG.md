@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Reliability bench (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B, MCP-001 pack, experimental-control hosts (`stale-host` / `refreshing-host` / `broken-overwrite-host`), observe-only ledger with stale-overwrite detection, MCP-probe policy metrics, schedule replay.
+- EXP-CAT-02 factory card (`reproductions/MCP-002/experiment-card.yaml`), scoreboard/CHECKPOINT, Magma-style per-run gates, `--card` CLI, host-facing capability + INCONCLUSIVE when observe missing, publication-guard ablation helper, MCP-002 reproduce pack + queued MCP-003 next-race card.
 
 ### Changed
 

@@ -1,0 +1,8 @@
+{
+  "sdk": "1.32.2",
+  "watchdog_version": "0.5.18",
+  "codex_historical": "0.153.4",
+  "codex_current": "resolveCodexBinary at run time (CODEX_BIN or PATH)",
+  "codex_current_resolved": null,
+  "note": "Live Codex binary was not present in the implementing workspace; fixture gold uses experimental-control hosts."
+}

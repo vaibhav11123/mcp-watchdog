@@ -1,0 +1,29 @@
+{
+  "card_id": "EXP-CAT-02-stale-overwrite",
+  "watchdog_sha": null,
+  "codex_pin": "unresolved-in-workspace",
+  "mode": "diagnostic",
+  "reach_rate": 1.0,
+  "trigger_rate": 0.333,
+  "detect_rate": 0.333,
+  "replay_rate": null,
+  "minimize_preserved_rate": null,
+  "gold_controls": "pass",
+  "host_facing": "experimental_control_available; live_codex_unsupported",
+  "roadblock_histogram": {
+    "unsupported_host_signal": 1,
+    "unknown": 0
+  },
+  "HARNESS_ERROR_rate": 0,
+  "reproduce_rate_SEM": 0,
+  "ablation_id_or_none": "publication_guard_epoch_plus_generation",
+  "keep_kill": "keep",
+  "pack_ready": true,
+  "adoption": "none",
+  "andon": "clear",
+  "last_station": "S11",
+  "last_micro_step": "M021",
+  "last_evidence_path": "reproductions/MCP-002/",
+  "bootstrap_harness_exit": 0,
+  "next_card": "EXP-CAT-03-placeholder-next-race"
+}

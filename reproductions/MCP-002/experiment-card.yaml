@@ -1,0 +1,78 @@
+id: EXP-CAT-02-stale-overwrite
+hypothesis: >
+  On pinned Codex, an older in-flight tools/list response can overwrite
+  a fresher host model-facing catalog relative to fixture truth C(t), detectable
+  by independent oracle (not tools/list alone). Failure-to-change protocol required on miss.
+claim_authority: implementation
+pins:
+  codex_current: "CODEX_BIN or PATH (resolveCodexBinary); not installed in this workspace → unknown until runtime"
+  codex_historical: "0.153.4"
+  codex_historical_status: documented
+  sdk: "1.32.2"
+  watchdog_version: "0.5.18"
+  watchdog_sha: pending-at-merge
+  os: ["darwin", "linux"]
+environment:
+  how: "documented reproduce.sh / optional Docker"
+  network: "local fixture only; no third-party production"
+oracle:
+  truth: [fixture_inventory, wire_log, host_facing_catalog]
+  fail_rule: "stale_discovery_overwrite or host published older catalog after newer"
+  inconclusive_rule: "missing host_facing_catalog OR unreproducible below rate_threshold"
+  harness_error_rule: "barrier/IPC/oracle infrastructure failure"
+gold_controls:
+  - id: broken-overwrite-host
+    expect: FAIL
+  - id: refreshing-host
+    expect: PASS
+  - id: stale-host
+    expect: PASS
+  - id: healthy-no-race
+    expect: PASS
+gates_per_seed: [reach, trigger, detect, replay, minimize]
+roadblock_required: true
+modes:
+  diagnostic:
+    purpose: localize gate failures
+    seeds_pilot: [1, 2, 3, 4, 5]
+    may_claim_method_win: false
+  comparison:
+    purpose: rank methods after pilot variance known
+    sample_size: set_from_pilot
+    equal_wall_clock_and_exec_counts: true
+    held_out_scenarios: required
+    may_claim_method_win: true
+baselines:
+  methods: [fixed_scenario_b, random_v0, notify_only, poll_only]
+ablations_reconcile:
+  - poll_interval
+  - coalescing
+  - backoff
+  - invalidation_during_refresh
+  - publication_guard
+ablations_explorer:
+  - leave_one_out_N
+  - leave_one_out_D
+  - leave_one_out_V
+  - leave_one_out_L
+metrics:
+  primary: [reach_rate, trigger_rate, detect_rate, reproduce_rate, minimize_preserved]
+  secondary: [wall_time, list_rpc_count, unique_failure_classes]
+abort:
+  - "oracle self-test red"
+  - "HARNESS_ERROR rate > declared threshold"
+  - "no host_facing observation path → stop claiming FAIL"
+  - "change code without diagnostic experiment when gates disagree"
+grading_command_bootstrap: "npm run reliability-bench -- --host all"
+grading_command_target: "npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite"
+grading_command: "use bootstrap through M014; target from M015+"
+failure_to_change: required_before_non_harness_edits
+diagnostic_experiment: required_when_gate_ambiguous
+artifact_dir: reproductions/MCP-002/
+ship:
+  merge_via: PR_to_main_CI_green
+  version_bump: never_by_agent
+  publish: tag_triggers_release_yml
+  announce: only_user_visible_story_after_soak
+adoption_success: [maintainer_reproduces, accepts_regression, merges_fix]
+thresholds: set_from_pilot

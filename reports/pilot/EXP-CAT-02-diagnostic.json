@@ -1,0 +1,168 @@
+{
+  "card_id": "EXP-CAT-02-stale-overwrite",
+  "mode": "diagnostic",
+  "may_claim_method_win": false,
+  "note": "Pilot on experimental-control hosts (bootstrap). Not a method superiority claim. Seeds reuse gold schedule semantics; host×seed matrix listed.",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "rows": [
+    {
+      "seed": 1,
+      "host": "broken-overwrite-host",
+      "reach": "reached",
+      "trigger": "triggered",
+      "detect": "detected",
+      "verdict": "FAIL",
+      "roadblock": "unknown"
+    },
+    {
+      "seed": 1,
+      "host": "refreshing-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 1,
+      "host": "stale-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 2,
+      "host": "broken-overwrite-host",
+      "reach": "reached",
+      "trigger": "triggered",
+      "detect": "detected",
+      "verdict": "FAIL",
+      "roadblock": "unknown"
+    },
+    {
+      "seed": 2,
+      "host": "refreshing-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 2,
+      "host": "stale-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 3,
+      "host": "broken-overwrite-host",
+      "reach": "reached",
+      "trigger": "triggered",
+      "detect": "detected",
+      "verdict": "FAIL",
+      "roadblock": "unknown"
+    },
+    {
+      "seed": 3,
+      "host": "refreshing-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 3,
+      "host": "stale-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 4,
+      "host": "broken-overwrite-host",
+      "reach": "reached",
+      "trigger": "triggered",
+      "detect": "detected",
+      "verdict": "FAIL",
+      "roadblock": "unknown"
+    },
+    {
+      "seed": 4,
+      "host": "refreshing-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 4,
+      "host": "stale-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 5,
+      "host": "broken-overwrite-host",
+      "reach": "reached",
+      "trigger": "triggered",
+      "detect": "detected",
+      "verdict": "FAIL",
+      "roadblock": "unknown"
+    },
+    {
+      "seed": 5,
+      "host": "refreshing-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    },
+    {
+      "seed": 5,
+      "host": "stale-host",
+      "reach": "reached",
+      "trigger": "not_triggered",
+      "detect": "missed",
+      "verdict": "PASS",
+      "roadblock": "target_behaved_correctly"
+    }
+  ],
+  "rates": {
+    "reach_reached": {
+      "hits": 15,
+      "n": 15,
+      "rate": 1
+    },
+    "trigger_triggered": {
+      "hits": 5,
+      "n": 15,
+      "rate": 0.3333333333333333
+    },
+    "detect_detected": {
+      "hits": 5,
+      "n": 15,
+      "rate": 0.3333333333333333
+    }
+  },
+  "SEM_note": "n=15 host×seed cells from 3 gold hosts × 5 pilot seeds (fixture-deterministic; SEM ≈ 0 for identical schedules)"
+}
