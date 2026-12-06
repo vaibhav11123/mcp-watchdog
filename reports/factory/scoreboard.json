@@ -28,15 +28,35 @@
     "codex_0_174_0_default_scenario_B": "FAIL",
     "codex_0_174_0_flag_scenario_B": "PASS",
     "codex_0_174_0_flag_scenario_C": "PASS",
+    "codex_0_174_0_flag_scenario_D": "PASS",
+    "codex_0_174_0_flag_guard_on_B_D": "PASS",
     "claude_code_2_1_139_scenario_B": "FAIL",
     "claude_code_2_1_139_scenario_C": "FAIL",
     "claude_code_2_1_139_scenario_mid_tool_use": "FAIL",
     "gemini_cli_0_72_0_scenario_B": "PASS",
     "gemini_cli_0_72_0_scenario_C": "PASS",
     "gemini_cli_0_72_0_scenario_D": "PASS",
+    "gemini_cli_0_72_0_guard_on_B_C_D": "PASS",
     "ts_sdk_1_32_2_naive_scenario_B": "FAIL",
     "ts_sdk_1_32_2_guard_scenario_B": "PASS",
     "mcp_conformance_0_1_16_server_baseline": "3/3_PASS_0_async_race_coverage"
+  },
+  "live_tools_call_gamma_end_to_end": {
+    "codex_0_174_0_default_guard_on": true,
+    "claude_code_2_1_139_guard_on": true,
+    "gemini_cli_0_72_0_guard_on": true
+  },
+  "live_all_six_classes_real_stdio": {
+    "passed": 6,
+    "total": 6,
+    "classes": [
+      "stale_discovery_overwrite",
+      "host_discovery_invalidation",
+      "stale_refresh_ooo",
+      "removed_tool_resurrection",
+      "zombie_response_after_reconnect",
+      "false_removal_partial_discovery"
+    ]
   },
   "four_way_mitigation": {
     "codex_0_174_0_default_scenario_B": true,

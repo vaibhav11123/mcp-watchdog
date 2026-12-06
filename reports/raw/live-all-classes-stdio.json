@@ -1,0 +1,152 @@
+{
+  "generatedAtIso": "2026-12-06T03:59:23.812Z",
+  "sdkVersion": "1.32.2",
+  "transport": "real_child_stdio_jsonrpc",
+  "totalClasses": 6,
+  "passedClasses": 6,
+  "allSixPassed": true,
+  "classes": [
+    {
+      "failureClass": "stale_discovery_overwrite",
+      "scenarioCode": "B",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha",
+        "beta"
+      ],
+      "guardOnTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "serverTruthTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "liveToolCallCheck": "gamma:ok(stdio)",
+      "rejectedEventsCount": 1,
+      "passed": true
+    },
+    {
+      "failureClass": "host_discovery_invalidation",
+      "scenarioCode": "C",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha",
+        "beta"
+      ],
+      "guardOnTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "serverTruthTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "liveToolCallCheck": "ok:gamma",
+      "rejectedEventsCount": 3,
+      "passed": true
+    },
+    {
+      "failureClass": "stale_refresh_ooo",
+      "scenarioCode": "D",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "guardOnTools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "serverTruthTools": [
+        "alpha",
+        "beta",
+        "gamma",
+        "delta"
+      ],
+      "liveToolCallCheck": "ok:delta",
+      "rejectedEventsCount": 1,
+      "passed": true
+    },
+    {
+      "failureClass": "removed_tool_resurrection",
+      "scenarioCode": "E",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha",
+        "beta"
+      ],
+      "guardOnTools": [
+        "alpha"
+      ],
+      "serverTruthTools": [
+        "alpha"
+      ],
+      "liveToolCallCheck": "err:unknown tool: beta",
+      "rejectedEventsCount": 1,
+      "passed": true
+    },
+    {
+      "failureClass": "zombie_response_after_reconnect",
+      "scenarioCode": "F",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha",
+        "beta"
+      ],
+      "guardOnTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "serverTruthTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "liveToolCallCheck": "ok:gamma",
+      "rejectedEventsCount": 1,
+      "passed": true
+    },
+    {
+      "failureClass": "false_removal_partial_discovery",
+      "scenarioCode": "G",
+      "transport": "real_child_stdio_jsonrpc",
+      "guardOffVerdict": "FAIL",
+      "guardOnVerdict": "PASS",
+      "guardOffTools": [
+        "alpha"
+      ],
+      "guardOnTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "serverTruthTools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "liveToolCallCheck": "ok:gamma",
+      "rejectedEventsCount": 1,
+      "passed": true
+    }
+  ]
+}

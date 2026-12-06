@@ -1,10 +1,10 @@
 {
-  "generatedAtIso": "2026-12-06T03:33:53.030Z",
+  "generatedAtIso": "2026-12-06T04:02:42.446Z",
   "budgetExecsPerMethod": 400,
   "seed": 92831,
   "conformanceBaseline": {
     "available": true,
-    "conformancePath": "<repo>/.tools/mcp-conformance/node_modules/.bin/conformance",
+    "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
     "conformanceVersion": "0.1.16",
     "serverScenariosRun": [
       "server-initialize",
@@ -70,7 +70,7 @@
       "failuresPer1kExecs": 20,
       "avgReductionRatio": 0.6895,
       "coverageTuplesVisited": 144,
-      "wallTimeMs": 5
+      "wallTimeMs": 4
     },
     {
       "method": "state_machine",
@@ -85,7 +85,7 @@
       "failuresPer1kExecs": 65,
       "avgReductionRatio": 0.6129,
       "coverageTuplesVisited": 71,
-      "wallTimeMs": 5
+      "wallTimeMs": 4
     },
     {
       "method": "coverage_guided",
@@ -102,7 +102,7 @@
       "failuresPer1kExecs": 137.5,
       "avgReductionRatio": 0.3342,
       "coverageTuplesVisited": 115,
-      "wallTimeMs": 5
+      "wallTimeMs": 6
     },
     {
       "method": "differential",
@@ -136,7 +136,7 @@
       "totalViolationsObserved": 240,
       "failuresPer1kExecs": 600,
       "execsToFirstDiscovery": 1,
-      "timeToFirstDiscoveryMs": 1,
+      "timeToFirstDiscoveryMs": 0,
       "avgReductionRatio": 0.0833,
       "coverageTuplesVisited": 0,
       "findings": [
@@ -252,7 +252,7 @@
       "strategy": "random",
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 5,
+      "wallTimeMs": 4,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
@@ -270,7 +270,7 @@
           "failureClass": "zombie_response_after_reconnect",
           "clientModel": "zombie-reconnect-naive",
           "discoveredAtExec": 19,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 0,
           "trace": [
             {
               "op": "begin_discovery",
@@ -353,7 +353,7 @@
           "failureClass": "host_discovery_invalidation",
           "clientModel": "stale-no-refresh",
           "discoveredAtExec": 36,
-          "discoveredAtMs": 2,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect",
@@ -447,7 +447,7 @@
           "failureClass": "false_removal_partial_discovery",
           "clientModel": "partial-cancel-naive",
           "discoveredAtExec": 120,
-          "discoveredAtMs": 3,
+          "discoveredAtMs": 2,
           "trace": [
             {
               "op": "reconnect",
@@ -540,7 +540,7 @@
       "strategy": "state_machine",
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 5,
+      "wallTimeMs": 4,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
@@ -559,7 +559,7 @@
           "failureClass": "false_removal_partial_discovery",
           "clientModel": "partial-cancel-naive",
           "discoveredAtExec": 5,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 0,
           "trace": [
             {
               "op": "connect"
@@ -641,7 +641,7 @@
           "failureClass": "removed_tool_resurrection",
           "clientModel": "broken-overwrite",
           "discoveredAtExec": 12,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 0,
           "trace": [
             {
               "op": "connect"
@@ -919,7 +919,7 @@
       "strategy": "coverage_guided",
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 5,
+      "wallTimeMs": 6,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
@@ -940,7 +940,7 @@
           "failureClass": "host_discovery_invalidation",
           "clientModel": "stale-no-refresh",
           "discoveredAtExec": 1,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect"
@@ -991,7 +991,7 @@
           "failureClass": "stale_refresh_ooo",
           "clientModel": "broken-overwrite",
           "discoveredAtExec": 2,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect"
@@ -1046,7 +1046,7 @@
           "failureClass": "stale_discovery_overwrite",
           "clientModel": "broken-overwrite",
           "discoveredAtExec": 7,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect"
@@ -1178,7 +1178,7 @@
           "failureClass": "false_removal_partial_discovery",
           "clientModel": "partial-cancel-naive",
           "discoveredAtExec": 25,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 2,
           "trace": [
             {
               "op": "connect"

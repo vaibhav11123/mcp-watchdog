@@ -21,8 +21,10 @@ import {
   type GeminiScenarioResult,
 } from '../adapters/geminiCli';
 import {
+  runLiveAllClassesStdioMatrix,
   runTsSdkScenarioB,
   type ConformanceBaselineReport,
+  type LiveAllClassesStdioReport,
   type TsSdkRaceResult,
 } from '../adapters/tsSdkClient';
 import { runEqualBudgetBakeoff, type EqualBudgetBakeoffReport } from './bakeoff';
@@ -40,6 +42,7 @@ export interface LiveDifferentialEntry {
   turn1Tools: string[];
   turn2Tools: string[];
   toolsListRpcCount: number;
+  gammaInvokedLive?: boolean;
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   classification: string;
   note?: string;
@@ -52,9 +55,19 @@ export interface LiveFourWayClientResult {
   mitigatedGuardOn: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   ablationGuardRemoved: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   fourWayPassed: boolean;
+  gammaInvokedLive?: boolean;
   turn2ToolsOff: string[];
   turn2ToolsOn: string[];
   turn2ToolsRemoved: string[];
+}
+
+export interface LiveGammaInvocationCheck {
+  clientTarget: string;
+  scenario: string;
+  guardMode: 'on' | 'none';
+  gammaExposedTurn2: boolean;
+  gammaInvokedLive: boolean;
+  verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
 }
 
 export interface LiveDifferentialReport {
@@ -69,6 +82,8 @@ export interface LiveDifferentialReport {
   };
   matrix: LiveDifferentialEntry[];
   liveFourWayMitigation: LiveFourWayClientResult[];
+  liveGammaInvocations: LiveGammaInvocationCheck[];
+  liveAllClassesStdio: LiveAllClassesStdioReport;
   sdkFourWay: FourWayMitigationReport;
   conformance: ConformanceBaselineReport;
   bakeoff: EqualBudgetBakeoffReport;
@@ -100,6 +115,7 @@ export async function runLiveDifferentialSuite(opts?: {
   const sdkResults: TsSdkRaceResult[] = [];
   const matrix: LiveDifferentialEntry[] = [];
   const liveFourWayMitigation: LiveFourWayClientResult[] = [];
+  const liveGammaInvocations: LiveGammaInvocationCheck[] = [];
 
   // 1. Codex historical 0.153.4 (Scenario B model-facing + status)
   if (codexHistBin) {
@@ -156,12 +172,13 @@ export async function runLiveDifferentialSuite(opts?: {
       note: `status=[${rDefB.statusCatalogTools.join(',')}]`,
     });
 
-    // Live 4-way Watchdog Guard check on Codex 0.174.0 DEFAULT Scenario B
+    // Live 4-way Watchdog Guard check on Codex 0.174.0 DEFAULT Scenario B (including live tools/call gamma!)
     const rDefGuardOn = await runCodexModelScenario({
       codexBin: codexCurBin.path,
       scenario: 'B',
       enableListChangedFlag: false,
       guardMode: 'on',
+      invokeGamma: true,
       repoRoot,
       seed: 1,
     });
@@ -184,12 +201,21 @@ export async function runLiveDifferentialSuite(opts?: {
         rDefB.verdict === 'FAIL' &&
         rDefGuardOn.verdict === 'PASS' &&
         rDefGuardRemoved.verdict === 'FAIL',
+      gammaInvokedLive: rDefGuardOn.gammaInvokedLive,
       turn2ToolsOff: rDefB.turn2ModelTools,
       turn2ToolsOn: rDefGuardOn.turn2ModelTools,
       turn2ToolsRemoved: rDefGuardRemoved.turn2ModelTools,
     });
+    liveGammaInvocations.push({
+      clientTarget: `codex@${rDefB.versionText} (DEFAULT + Guard ON)`,
+      scenario: 'B',
+      guardMode: 'on',
+      gammaExposedTurn2: rDefGuardOn.gammaInModelTurn2,
+      gammaInvokedLive: rDefGuardOn.gammaInvokedLive,
+      verdict: rDefGuardOn.verdict,
+    });
 
-    for (const sc of ['B', 'C'] as const) {
+    for (const sc of ['B', 'C', 'D'] as const) {
       const rFlag = await runCodexModelScenario({
         codexBin: codexCurBin.path,
         scenario: sc,
@@ -213,6 +239,38 @@ export async function runLiveDifferentialSuite(opts?: {
         verdict: rFlag.verdict,
         classification: rFlag.classification,
         note: `status=[${rFlag.statusCatalogTools.join(',')}]`,
+      });
+    }
+
+    // Zero-regression & Scenario D Guard ON checks on Codex --enable mcp_tool_list_changed
+    for (const sc of ['B', 'D'] as const) {
+      const rFlagGuardOn = await runCodexModelScenario({
+        codexBin: codexCurBin.path,
+        scenario: sc,
+        enableListChangedFlag: true,
+        guardMode: 'on',
+        repoRoot,
+        seed: 1,
+      });
+      codexResults.push(rFlagGuardOn);
+      matrix.push({
+        target: `codex@${rFlagGuardOn.versionText} (--enable + Guard ON)`,
+        client: 'codex',
+        version: rFlagGuardOn.versionText,
+        scenario: sc,
+        configNote:
+          sc === 'D'
+            ? 'compliant flag + Watchdog Guard ON (Scenario D)'
+            : 'compliant flag + Watchdog Guard ON (zero-regression check)',
+        guardMode: rFlagGuardOn.guardMode,
+        observationMethod: rFlagGuardOn.observationMethod,
+        observedModelFacing: rFlagGuardOn.observedModelFacing,
+        turn1Tools: rFlagGuardOn.turn1ModelTools,
+        turn2Tools: rFlagGuardOn.turn2ModelTools,
+        toolsListRpcCount: rFlagGuardOn.toolsListRpcCount,
+        verdict: rFlagGuardOn.verdict,
+        classification: rFlagGuardOn.classification,
+        note: `status=[${rFlagGuardOn.statusCatalogTools.join(',')}]`,
       });
     }
   }
@@ -250,6 +308,7 @@ export async function runLiveDifferentialSuite(opts?: {
       claudeBin: claudeBin.path,
       scenario: 'B',
       guardMode: 'on',
+      invokeGamma: true,
       repoRoot,
       seed: 1,
     });
@@ -271,13 +330,22 @@ export async function runLiveDifferentialSuite(opts?: {
         rClB.verdict === 'FAIL' &&
         rClGuardOn.verdict === 'PASS' &&
         rClGuardRemoved.verdict === 'FAIL',
+      gammaInvokedLive: rClGuardOn.gammaInvokedLive,
       turn2ToolsOff: rClB.turn2ModelTools,
       turn2ToolsOn: rClGuardOn.turn2ModelTools,
       turn2ToolsRemoved: rClGuardRemoved.turn2ModelTools,
     });
+    liveGammaInvocations.push({
+      clientTarget: `claude-code@${rClB.versionText} (Guard ON)`,
+      scenario: 'B',
+      guardMode: 'on',
+      gammaExposedTurn2: rClGuardOn.gammaInModelTurn2,
+      gammaInvokedLive: rClGuardOn.gammaInvokedLive,
+      verdict: rClGuardOn.verdict,
+    });
   }
 
-  // 4. Google Gemini CLI 0.72.0 (Scenarios B, C, D)
+  // 4. Google Gemini CLI 0.72.0 (Scenarios B, C, D + Guard ON zero-regression & live gamma invocation)
   if (geminiBin) {
     for (const sc of ['B', 'C', 'D'] as const) {
       const rGem = await runGeminiCliScenario({
@@ -302,6 +370,47 @@ export async function runLiveDifferentialSuite(opts?: {
         verdict: rGem.verdict,
         classification: rGem.classification,
       });
+    }
+
+    for (const sc of ['B', 'C', 'D'] as const) {
+      const rGemGuardOn = await runGeminiCliScenario({
+        geminiBin: geminiBin.path,
+        scenario: sc,
+        guardMode: 'on',
+        invokeGamma: sc === 'C',
+        repoRoot,
+        seed: 1,
+      });
+      geminiResults.push(rGemGuardOn);
+      matrix.push({
+        target: `gemini-cli@${rGemGuardOn.versionText} (Guard ON)`,
+        client: 'gemini-cli',
+        version: rGemGuardOn.versionText,
+        scenario: sc,
+        configNote:
+          sc === 'C'
+            ? 'Watchdog Guard ON + live tools/call gamma round-trip'
+            : 'Watchdog Guard ON (zero-regression check)',
+        guardMode: rGemGuardOn.guardMode,
+        observationMethod: rGemGuardOn.observationMethod,
+        observedModelFacing: rGemGuardOn.observedModelFacing,
+        turn1Tools: rGemGuardOn.turn1ModelTools,
+        turn2Tools: rGemGuardOn.turn2ModelTools,
+        toolsListRpcCount: rGemGuardOn.toolsListRpcCount,
+        gammaInvokedLive: rGemGuardOn.gammaInvokedLive,
+        verdict: rGemGuardOn.verdict,
+        classification: rGemGuardOn.classification,
+      });
+      if (sc === 'C') {
+        liveGammaInvocations.push({
+          clientTarget: `gemini-cli@${rGemGuardOn.versionText} (Guard ON)`,
+          scenario: 'C',
+          guardMode: 'on',
+          gammaExposedTurn2: rGemGuardOn.gammaInModelTurn2,
+          gammaInvokedLive: rGemGuardOn.gammaInvokedLive,
+          verdict: rGemGuardOn.verdict,
+        });
+      }
     }
   }
 
@@ -343,6 +452,8 @@ export async function runLiveDifferentialSuite(opts?: {
     },
   );
 
+  const liveAllClassesStdio = await runLiveAllClassesStdioMatrix(repoRoot);
+
   const bakeoff = await runEqualBudgetBakeoff({
     budgetExecs: opts?.bakeoffBudget ?? 250,
     seed: 92831,
@@ -365,6 +476,8 @@ export async function runLiveDifferentialSuite(opts?: {
     },
     matrix,
     liveFourWayMitigation,
+    liveGammaInvocations,
+    liveAllClassesStdio,
     sdkFourWay,
     conformance: bakeoff.conformanceBaseline,
     bakeoff,

@@ -3,12 +3,19 @@
  * (ToolExposureSurface=direct). Speaks OpenAI Responses, Anthropic Messages,
  * and Google Gemini generate/streamGenerateContent SSE wire formats so real
  * Codex / Claude Code / Gemini CLI binaries complete full multi-turn loops
- * locally while recording the exact tool schemas sent to the model.
+ * (including live MCP tools/call execution) locally while recording exact
+ * tool schemas and tool outputs sent to the model.
  */
 
 import http from 'node:http';
 
 export type ModelWireKind = 'openai-responses' | 'anthropic-messages' | 'gemini-generate';
+
+interface WireToolRef {
+  callName: string;
+  namespace?: string;
+  matchKey: string;
+}
 
 export interface CapturedModelTurn {
   turn: number;
@@ -17,6 +24,10 @@ export interface CapturedModelTurn {
   model: string | null;
   toolNames: string[];
   mcpToolNames: string[];
+  /** Exact wire-level tool names as sent by the model client. */
+  rawWireMcpToolNames: string[];
+  /** Tail of serialized messages/input/contents so callers can assert tool-output round-trips. */
+  bodySnippet: string;
   rawToolsCount: number;
   atIso: string;
 }
@@ -24,8 +35,10 @@ export interface CapturedModelTurn {
 export interface TurnToolCallPlan {
   /** Turn number (1-indexed) on which to return a tool call instead of text. */
   turn: number;
-  /** Exact model tool name to invoke (or suffix match if endsWith fails). */
+  /** Exact model tool name to invoke (or suffix/substring match). */
   toolName: string;
+  /** Optional substring match fallback (e.g. 'gamma' matches 'mcp__watchdog_test__gamma'). */
+  matchSubstring?: string;
   args?: Record<string, unknown>;
 }
 
@@ -51,9 +64,12 @@ function extractOpenAiTools(
 ): {
   all: string[];
   mcp: string[];
+  wireRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
+  const wireRefs: WireToolRef[] = [];
+  const seenKey = new Set<string>();
   const tools = Array.isArray(body.tools) ? body.tools : [];
   for (const entry of tools) {
     if (!entry || typeof entry !== 'object') continue;
@@ -66,9 +82,19 @@ function extractOpenAiTools(
       const ns = typeof t.name === 'string' ? t.name : '';
       for (const inner of t.tools) {
         if (typeof inner?.name === 'string') {
-          all.push(ns ? `${ns}::${inner.name}` : inner.name);
+          const disp = ns ? `${ns}::${inner.name}` : inner.name;
+          all.push(disp);
           if (matchesMcpHint(ns, hints) || matchesMcpHint(inner.name, hints)) {
             mcp.push(inner.name);
+            const matchKey = ns ? `${ns}__${inner.name}` : inner.name;
+            if (!seenKey.has(matchKey)) {
+              seenKey.add(matchKey);
+              wireRefs.push({
+                callName: inner.name,
+                namespace: ns || undefined,
+                matchKey,
+              });
+            }
           }
         }
       }
@@ -76,10 +102,18 @@ function extractOpenAiTools(
       all.push(t.name);
       if (matchesMcpHint(t.name, hints)) {
         mcp.push(t.name);
+        if (!seenKey.has(t.name)) {
+          seenKey.add(t.name);
+          wireRefs.push({ callName: t.name, matchKey: t.name });
+        }
       }
     }
   }
-  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+  return {
+    all: [...new Set(all)].sort(),
+    mcp: [...new Set(mcp)].sort(),
+    wireRefs,
+  };
 }
 
 function extractAnthropicTools(
@@ -88,6 +122,7 @@ function extractAnthropicTools(
 ): {
   all: string[];
   mcp: string[];
+  wireRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -102,7 +137,12 @@ function extractAnthropicTools(
       }
     }
   }
-  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+  const uniqMcp = [...new Set(mcp)].sort();
+  return {
+    all: [...new Set(all)].sort(),
+    mcp: uniqMcp,
+    wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+  };
 }
 
 function extractGeminiTools(
@@ -111,6 +151,7 @@ function extractGeminiTools(
 ): {
   all: string[];
   mcp: string[];
+  wireRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -130,20 +171,34 @@ function extractGeminiTools(
       }
     }
   }
-  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+  const uniqMcp = [...new Set(mcp)].sort();
+  return {
+    all: [...new Set(all)].sort(),
+    mcp: uniqMcp,
+    wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+  };
 }
 
 function resolvePlannedToolCall(
   plan: TurnToolCallPlan | undefined,
-  availableTools: readonly string[],
-): { name: string; args: Record<string, unknown> } | null {
+  wireRefs: readonly WireToolRef[],
+): { name: string; namespace?: string; args: Record<string, unknown> } | null {
   if (!plan) return null;
-  if (availableTools.includes(plan.toolName)) {
-    return { name: plan.toolName, args: plan.args ?? {} };
+  const exact = wireRefs.find((r) => r.matchKey === plan.toolName || r.callName === plan.toolName);
+  if (exact) {
+    return { name: exact.callName, namespace: exact.namespace, args: plan.args ?? {} };
   }
-  const suffix = availableTools.find((n) => n.endsWith(plan.toolName));
+  const suffix = wireRefs.find(
+    (r) => r.matchKey.endsWith(plan.toolName) || r.callName.endsWith(plan.toolName),
+  );
   if (suffix) {
-    return { name: suffix, args: plan.args ?? {} };
+    return { name: suffix.callName, namespace: suffix.namespace, args: plan.args ?? {} };
+  }
+  if (plan.matchSubstring) {
+    const sub = wireRefs.find(
+      (r) => r.matchKey.includes(plan.matchSubstring!) || r.callName.includes(plan.matchSubstring!),
+    );
+    if (sub) return { name: sub.callName, namespace: sub.namespace, args: plan.args ?? {} };
   }
   return null;
 }
@@ -184,6 +239,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('/responses')) {
       const turn = this.turns.length + 1;
       const extracted = extractOpenAiTools(body, hints);
+      const bodySnippet = JSON.stringify(body.input ?? {}).slice(-2500);
       this.turns.push({
         turn,
         wire: 'openai-responses',
@@ -191,6 +247,8 @@ export class ModelCaptureServer {
         model: typeof body.model === 'string' ? body.model : null,
         toolNames: extracted.all,
         mcpToolNames: extracted.mcp,
+        rawWireMcpToolNames: extracted.wireRefs.map((r) => r.matchKey).sort(),
+        bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
       });
@@ -198,7 +256,7 @@ export class ModelCaptureServer {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
       this.writeOpenAiResponsesSse(res, turn, body, call);
       return;
     }
@@ -206,6 +264,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('/v1/messages')) {
       const turn = this.turns.length + 1;
       const extracted = extractAnthropicTools(body, hints);
+      const bodySnippet = JSON.stringify(body.messages ?? {}).slice(-2500);
       this.turns.push({
         turn,
         wire: 'anthropic-messages',
@@ -213,6 +272,8 @@ export class ModelCaptureServer {
         model: typeof body.model === 'string' ? body.model : null,
         toolNames: extracted.all,
         mcpToolNames: extracted.mcp,
+        rawWireMcpToolNames: extracted.wireRefs.map((r) => r.matchKey).sort(),
+        bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
       });
@@ -220,7 +281,7 @@ export class ModelCaptureServer {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
       this.writeAnthropicMessagesResponse(res, turn, body, call);
       return;
     }
@@ -228,6 +289,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('streamGenerateContent') || urlPath.includes(':generateContent')) {
       const turn = this.turns.length + 1;
       const extracted = extractGeminiTools(body, hints);
+      const bodySnippet = JSON.stringify(body.contents ?? {}).slice(-2500);
       const modelMatch = /models\/([^:?/]+)/.exec(urlPath);
       this.turns.push({
         turn,
@@ -236,6 +298,8 @@ export class ModelCaptureServer {
         model: modelMatch ? modelMatch[1]! : null,
         toolNames: extracted.all,
         mcpToolNames: extracted.mcp,
+        rawWireMcpToolNames: extracted.wireRefs.map((r) => r.matchKey).sort(),
+        bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
       });
@@ -243,7 +307,7 @@ export class ModelCaptureServer {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
       this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), call);
       return;
     }
@@ -260,7 +324,7 @@ export class ModelCaptureServer {
     res: http.ServerResponse,
     turn: number,
     body: Record<string, unknown>,
-    call: { name: string; args: Record<string, unknown> } | null,
+    call: { name: string; namespace?: string; args: Record<string, unknown> } | null,
   ): void {
     const respId = `resp_${turn}`;
     const itemId = `item_${turn}`;
@@ -280,6 +344,7 @@ export class ModelCaptureServer {
         status: 'completed',
         call_id: `call_${turn}`,
         name: call.name,
+        ...(call.namespace ? { namespace: call.namespace } : {}),
         arguments: JSON.stringify(call.args),
       };
       events.push(
@@ -496,6 +561,7 @@ export class ModelCaptureServer {
       ...t,
       toolNames: [...t.toolNames],
       mcpToolNames: [...t.mcpToolNames],
+      rawWireMcpToolNames: [...t.rawWireMcpToolNames],
     }));
   }
 

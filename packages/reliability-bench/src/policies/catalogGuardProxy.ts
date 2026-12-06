@@ -22,6 +22,7 @@ export interface GuardEvent {
     | 'guard.notify_received'
     | 'guard.rejected_stale_generation'
     | 'guard.rejected_obsolete_epoch'
+    | 'guard.rejected_partial_or_cancelled'
     | 'guard.committed'
     | 'guard.passthrough';
   epoch: number;
@@ -71,11 +72,27 @@ export class GuardedCatalogClient {
   }
 
   /**
-   * Commit a catalog snapshot only if `epoch` matches active session epoch and
-   * `generation >= committedGeneration` and no newer invalidation occurred.
+   * Commit a catalog snapshot only if `epoch` matches active session epoch,
+   * traversal was not cancelled/partial, and `generation >= committedGeneration`
+   * with no newer invalidation.
    */
-  tryCommit(snapshotEpoch: number, snapshotGen: number, incoming: Tool[]): boolean {
+  tryCommit(
+    snapshotEpoch: number,
+    snapshotGen: number,
+    incoming: Tool[],
+    opts?: { partial?: boolean; cancelled?: boolean },
+  ): boolean {
     const names = incoming.map((t) => t.name).sort();
+    if (opts?.partial || opts?.cancelled) {
+      this.events.push({
+        type: 'guard.rejected_partial_or_cancelled',
+        epoch: snapshotEpoch,
+        generation: snapshotGen,
+        tools: names,
+        detail: opts.cancelled ? 'cancelled' : 'partial_traversal',
+      });
+      return false;
+    }
     if (snapshotEpoch !== this.epoch) {
       this.events.push({
         type: 'guard.rejected_obsolete_epoch',

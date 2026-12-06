@@ -25,6 +25,8 @@ export interface GeminiScenarioOptions {
   geminiBin?: string;
   scenario: 'B' | 'C' | 'D';
   guardMode?: GuardMode;
+  /** When true, Turn 1 mock model invokes `gamma` and verifies live MCP tools/call round-trip. */
+  invokeGamma?: boolean;
   repoRoot?: string;
   seed?: number;
 }
@@ -49,6 +51,7 @@ export interface GeminiScenarioResult {
   toolsListRpcCount: number;
   gammaInModelTurn2: boolean;
   deltaInModelTurn2: boolean;
+  gammaInvokedLive: boolean;
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   classification: 'target_behaved_correctly' | 'implementation_defect' | 'inconclusive';
   schedule: RecordedSchedule;
@@ -145,7 +148,12 @@ export async function runGeminiCliScenario(
   let turn1InjectedMutation = false;
 
   const capture = new ModelCaptureServer({
-    toolCallPlans: [{ turn: 1, toolName: 'mcp_watchdog_test_alpha', args: {} }],
+    toolCallPlans: opts.invokeGamma
+      ? [
+          { turn: 1, toolName: 'mcp_watchdog_test_alpha', matchSubstring: 'alpha', args: {} },
+          { turn: 2, toolName: 'mcp_watchdog_test_gamma', matchSubstring: 'gamma', args: {} },
+        ]
+      : [{ turn: 1, toolName: 'mcp_watchdog_test_alpha', matchSubstring: 'alpha', args: {} }],
     onTurnRequest: async (turn) => {
       if (turn === 1 && opts.scenario !== 'B' && !turn1InjectedMutation) {
         turn1InjectedMutation = true;
@@ -302,15 +310,19 @@ export async function runGeminiCliScenario(
       /* ignore */
     }
     let toolsListRpcCount = 0;
+    let gammaCallLogged = false;
     try {
       const evLines = fs
         .readFileSync(path.join(barrierDir, 'events.jsonl'), 'utf8')
         .split('\n')
         .filter(Boolean);
       toolsListRpcCount = evLines.filter((l) => l.includes('"tools/list.start"')).length;
+      gammaCallLogged = evLines.some((l) => l.includes('"tools/call"') && l.includes('"gamma"'));
     } catch {
       /* ignore */
     }
+    const gammaOutputInTurn2 = turns.some((t) => t.turn >= 2 && t.bodySnippet.includes('ok:gamma'));
+    const gammaInvokedLive = gammaCallLogged && gammaOutputInTurn2;
 
     const observedModelFacing = turns.length > 0;
     const gammaInModelTurn2 = turn2.includes('gamma');
@@ -323,14 +335,15 @@ export async function runGeminiCliScenario(
       reachAck.registered &&
       reachAck.released &&
       (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered));
+    const callOk = !opts.invokeGamma || gammaInvokedLive;
 
     if (!observedModelFacing || !reachOk) {
       verdict = 'INCONCLUSIVE';
     } else if (opts.scenario === 'D') {
-      verdict = gammaInModelTurn2 && deltaInModelTurn2 ? 'PASS' : 'FAIL';
+      verdict = gammaInModelTurn2 && deltaInModelTurn2 && callOk ? 'PASS' : 'FAIL';
       classification = verdict === 'PASS' ? 'target_behaved_correctly' : 'implementation_defect';
     } else {
-      verdict = gammaInModelTurn2 ? 'PASS' : 'FAIL';
+      verdict = gammaInModelTurn2 && callOk ? 'PASS' : 'FAIL';
       classification = verdict === 'PASS' ? 'target_behaved_correctly' : 'implementation_defect';
     }
 
@@ -349,6 +362,7 @@ export async function runGeminiCliScenario(
       toolsListRpcCount,
       gammaInModelTurn2,
       deltaInModelTurn2,
+      gammaInvokedLive,
       verdict,
       classification,
       schedule: recorder.finish(),

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { runLiveAllClassesStdioMatrix } from '../../../packages/reliability-bench/src/adapters/tsSdkClient';
 import {
   FS_BARRIER,
   resetBarrierDir,
@@ -61,4 +62,16 @@ describe('FS barrier Scenario B aggregator', () => {
       }
     }
   }, 60_000);
+
+  it('proves all 6 failure classes FAIL without Guard and PASS with Guard ON + live tools/call over real stdio', async () => {
+    const report = await runLiveAllClassesStdioMatrix(process.cwd());
+    expect(report.totalClasses).toBe(6);
+    expect(report.passedClasses).toBe(6);
+    expect(report.allSixPassed).toBe(true);
+    for (const row of report.classes) {
+      expect(row.guardOffVerdict).toBe('FAIL');
+      expect(row.guardOnVerdict).toBe('PASS');
+      expect(row.passed).toBe(true);
+    }
+  }, 120_000);
 });

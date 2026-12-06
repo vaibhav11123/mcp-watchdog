@@ -11,11 +11,13 @@ export const FS_BARRIER = {
   list2Started: 'list2_started',
   register: 'register',
   registerDelta: 'register_delta',
+  removeBeta: 'remove_beta',
   releaseHold: 'list_hold_release',
   releaseHold2: 'list2_hold_release',
   holdList2: 'hold_list2',
   registeredAck: 'registered_ack',
   deltaRegisteredAck: 'delta_registered_ack',
+  removedBetaAck: 'removed_beta_ack',
 } as const;
 
 export function barrierPath(dir: string, name: string): string {
