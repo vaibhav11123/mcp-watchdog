@@ -1,28 +1,38 @@
 /**
  * Codex #43642-class catalog race — Scenario B primary (notify during in-flight list).
+ * Event order is established by barriers; timeouts only bound the experiment.
  */
 
 import { createAsyncAggregator, driveScenarioB } from '../fixtures/asyncAggregator';
 import { openHost, type HostKind } from '../adapters/hosts';
 import { IndependentLedger, type RaceObservation } from '../oracle/ledger';
-import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
-import { pollOnlyReconcile, notifyOnlyView, hybridReconcile } from '../policies/reconcile';
+import { BarrierSet, ScheduleRecorder, type RecordedSchedule } from '../schedule';
+import {
+  runHybridViaMcp,
+  runNotifyOnlyViaMcp,
+  runPollOnlyViaMcp,
+  type PolicyRunResult,
+} from '../policies/reconcile';
 
 export interface CatalogRaceResult {
   scenario: 'B';
   host: HostKind;
+  hostRole: 'experimental-control';
   seed: number;
   schedule: RecordedSchedule;
   observation: RaceObservation;
   hostFinalTools: string[];
   serverTools: string[];
+  barrierOutcomes: Record<string, 'signaled' | 'timeout' | 'skipped'>;
   policies: {
-    notifyOnly: { tools: string[]; missedNewTool: boolean };
-    pollOnly: { tools: string[]; missedNewTool: boolean };
-    hybrid: { tools: string[]; missedNewTool: boolean };
+    notifyOnly: PolicyRunResult;
+    pollOnly: PolicyRunResult;
+    hybrid: PolicyRunResult;
   };
   ledger: unknown;
 }
+
+const SETTLE_TIMEOUT_MS = 2_000;
 
 export async function runCatalogRaceB(opts: {
   host: HostKind;
@@ -33,6 +43,7 @@ export async function runCatalogRaceB(opts: {
   const newToolName = opts.newToolName ?? 'gamma';
   const ledger = new IndependentLedger();
   const recorder = new ScheduleRecorder(seed, 'catalog-race-B', opts.host);
+  const hostBarriers = new BarrierSet();
 
   const agg = await createAsyncAggregator({
     holdListUntilRelease: true,
@@ -43,7 +54,8 @@ export async function runCatalogRaceB(opts: {
     ],
   });
 
-  const host = await openHost(opts.host, agg.clientTransport, ledger);
+  const host = await openHost(opts.host, agg.clientTransport, ledger, hostBarriers);
+  const barrierOutcomes: CatalogRaceResult['barrierOutcomes'] = {};
 
   try {
     recorder.note('start concurrent tools/list (held)');
@@ -54,55 +66,114 @@ export async function runCatalogRaceB(opts: {
       description: 'late backend tool',
     });
 
+    const newToolRegisteredAtMs = ledger.nowMs();
+
+    // Bound host-side settle with barriers — do not sleep to invent order.
+    barrierOutcomes.notify_received = await hostBarriers.waitOutcome(
+      'notify_received',
+      SETTLE_TIMEOUT_MS,
+    );
+
+    if (host.refreshesOnNotify) {
+      barrierOutcomes.refresh_initiated = await hostBarriers.waitOutcome(
+        'refresh_initiated',
+        SETTLE_TIMEOUT_MS,
+      );
+      barrierOutcomes.refresh_completed = await hostBarriers.waitOutcome(
+        'refresh_completed',
+        SETTLE_TIMEOUT_MS,
+      );
+    } else {
+      barrierOutcomes.refresh_initiated = 'skipped';
+      barrierOutcomes.refresh_completed = 'skipped';
+    }
+
     const listed = await listPromise;
     recorder.note(`discovery returned: ${listed.join(',')}`);
 
-    // Give refreshing-host handler a tick to process list_changed + refresh
-    await new Promise((r) => setTimeout(r, 50));
+    // Catalog commit may come from refresh and/or in-flight completion — wait after both.
+    barrierOutcomes.catalog_committed = await hostBarriers.waitOutcome(
+      'catalog_committed',
+      SETTLE_TIMEOUT_MS,
+    );
 
     const snap = host.snapshot();
     const serverTools = agg.toolNames();
-    const observation = ledger.assessCatalogRace(newToolName);
-
-    // Policy baselines against server truth after race (Watchdog-side candidates)
-    const serverTruth = serverTools;
-    const notifyOnly = notifyOnlyView({
-      lastList: listed,
-      notifyReceived: observation.notificationReachedClient === true,
-      // notify-only without a post-notify re-list keeps stale catalog A
-      refreshedList: observation.hostRequestedUpdatedCatalog === true ? snap.finalTools : listed,
-    });
-    const pollOnly = pollOnlyReconcile({ previous: listed, current: serverTruth });
-    const hybrid = hybridReconcile({
-      previous: listed,
-      notifyReceived: observation.notificationReachedClient === true,
-      polled: serverTruth,
+    const observation = ledger.assessCatalogRace(newToolName, {
+      hostRefreshesOnNotify: host.refreshesOnNotify,
     });
 
-    return {
-      scenario: 'B',
-      host: opts.host,
-      seed,
-      schedule: recorder.finish(),
-      observation,
-      hostFinalTools: snap.finalTools,
-      serverTools,
-      policies: {
-        notifyOnly: {
-          tools: notifyOnly,
-          missedNewTool: !notifyOnly.includes(newToolName),
-        },
-        pollOnly: {
-          tools: pollOnly,
-          missedNewTool: !pollOnly.includes(newToolName),
-        },
-        hybrid: {
-          tools: hybrid,
-          missedNewTool: !hybrid.includes(newToolName),
-        },
-      },
-      ledger: ledger.toJSON(),
-    };
+    // Fair policy baseline: discover via separate MCP probe (not injected serverTruth).
+    const probe = await agg.openProbe();
+    try {
+      const notifyReceived = observation.notificationReachedClient === true;
+      const nowMs = () => ledger.nowMs();
+      const notifyOnly = await runNotifyOnlyViaMcp({
+        probe,
+        lastList: listed,
+        notifyReceived,
+        newTool: newToolName,
+        newToolRegisteredAtMs,
+        nowMs,
+      });
+      const pollOnly = await runPollOnlyViaMcp({
+        probe,
+        lastList: listed,
+        newTool: newToolName,
+        newToolRegisteredAtMs,
+        nowMs,
+      });
+      const hybrid = await runHybridViaMcp({
+        probe,
+        lastList: listed,
+        notifyReceived,
+        newTool: newToolName,
+        newToolRegisteredAtMs,
+        nowMs,
+      });
+
+      // Fault probes (dropped notify / failed poll) — recorded under same race budget.
+      const hybridDropNotify = await runHybridViaMcp({
+        probe,
+        lastList: listed,
+        notifyReceived,
+        newTool: newToolName,
+        newToolRegisteredAtMs,
+        nowMs,
+        faults: { dropNotify: true },
+      });
+      const pollFail = await runPollOnlyViaMcp({
+        probe,
+        lastList: listed,
+        newTool: newToolName,
+        newToolRegisteredAtMs,
+        nowMs,
+        faults: { failPoll: true },
+      });
+      ledger.recordProtocol('policy.fault.drop_notify', {
+        missedNewTool: hybridDropNotify.metrics.missedNewTool,
+      });
+      ledger.recordProtocol('policy.fault.fail_poll', {
+        missedNewTool: pollFail.metrics.missedNewTool,
+        fault: pollFail.metrics.fault,
+      });
+
+      return {
+        scenario: 'B',
+        host: opts.host,
+        hostRole: 'experimental-control',
+        seed,
+        schedule: recorder.finish(),
+        observation,
+        hostFinalTools: snap.finalTools,
+        serverTools,
+        barrierOutcomes,
+        policies: { notifyOnly, pollOnly, hybrid },
+        ledger: ledger.toJSON(),
+      };
+    } finally {
+      await probe.close();
+    }
   } finally {
     await host.close();
     await agg.close();

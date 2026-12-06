@@ -1,9 +1,63 @@
 /**
- * Simple Watchdog-side catalog policies for equal-budget comparison on the same race.
- * These are not product merges — keep/kill evidence for Solution 1 candidates.
+ * Watchdog-side catalog policies executed through real MCP listTools probes.
+ * Keep/kill evidence only — not product merges. Hybrid is not crowned until
+ * fault-injection comparison completes.
  */
 
-/** Notify-only: if notify seen and a refresh happened, use refreshed; else keep last list. */
+import type { PolicyProbe } from '../fixtures/asyncAggregator';
+
+export interface PolicyMetrics {
+  protocolRequests: number;
+  discoveryLatencyMs: number;
+  staleCatalogDurationMs: number | null;
+  falseRemovals: number;
+  tools: string[];
+  missedNewTool: boolean;
+  fault?: string;
+}
+
+export interface PolicyRunResult {
+  id: 'A1-notify-only' | 'A2-poll-only' | 'A3-hybrid';
+  metrics: PolicyMetrics;
+  /** kill | narrow | measure — hybrid stays measure until fault suite lands. */
+  decision: 'kill' | 'narrow' | 'measure';
+}
+
+export interface PolicyFaults {
+  /** Policy does not learn that notify arrived. */
+  dropNotify?: boolean;
+  /** Probe listTools throws once. */
+  failPoll?: boolean;
+  /** Delay before poll listTools. */
+  pollDelayMs?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function mcpList(
+  probe: PolicyProbe,
+  faults: PolicyFaults | undefined,
+  counters: { requests: number },
+): Promise<string[]> {
+  if (faults?.pollDelayMs && faults.pollDelayMs > 0) {
+    await sleep(faults.pollDelayMs);
+  }
+  if (faults?.failPoll) {
+    counters.requests += 1;
+    throw new Error('injected poll failure');
+  }
+  counters.requests += 1;
+  return probe.listTools();
+}
+
+function falseRemovals(previous: string[], next: string[]): number {
+  const nextSet = new Set(next);
+  return previous.filter((t) => !nextSet.has(t)).length;
+}
+
+/** Pure helpers retained for unit tests of reconcile math. */
 export function notifyOnlyView(args: {
   lastList: string[];
   notifyReceived: boolean;
@@ -13,13 +67,11 @@ export function notifyOnlyView(args: {
   return [...args.lastList].sort();
 }
 
-/** Poll-only: always take current server list (anti-entropy). */
 export function pollOnlyReconcile(args: { previous: string[]; current: string[] }): string[] {
   void args.previous;
   return [...args.current].sort();
 }
 
-/** Hybrid: on notify, accept poll/current; else keep previous until poll. */
 export function hybridReconcile(args: {
   previous: string[];
   notifyReceived: boolean;
@@ -27,4 +79,127 @@ export function hybridReconcile(args: {
 }): string[] {
   if (args.notifyReceived) return [...args.polled].sort();
   return [...args.previous].sort();
+}
+
+export async function runNotifyOnlyViaMcp(args: {
+  probe: PolicyProbe;
+  lastList: string[];
+  notifyReceived: boolean;
+  newTool: string;
+  newToolRegisteredAtMs: number;
+  nowMs: () => number;
+  faults?: PolicyFaults;
+}): Promise<PolicyRunResult> {
+  const t0 = args.nowMs();
+  const counters = { requests: 0 };
+  const notify = args.faults?.dropNotify ? false : args.notifyReceived;
+  let tools = [...args.lastList].sort();
+  let fault: string | undefined;
+  try {
+    if (notify) {
+      tools = await mcpList(args.probe, args.faults, counters);
+    }
+  } catch (e) {
+    fault = e instanceof Error ? e.message : String(e);
+  }
+  const latency = args.nowMs() - t0;
+  const missed = !tools.includes(args.newTool);
+  const staleMs =
+    missed && args.newToolRegisteredAtMs >= 0
+      ? Math.max(0, args.nowMs() - args.newToolRegisteredAtMs)
+      : null;
+  return {
+    id: 'A1-notify-only',
+    decision: missed ? 'kill' : 'narrow',
+    metrics: {
+      protocolRequests: counters.requests,
+      discoveryLatencyMs: latency,
+      staleCatalogDurationMs: staleMs,
+      falseRemovals: falseRemovals(args.lastList, tools),
+      tools,
+      missedNewTool: missed,
+      fault,
+    },
+  };
+}
+
+export async function runPollOnlyViaMcp(args: {
+  probe: PolicyProbe;
+  lastList: string[];
+  newTool: string;
+  newToolRegisteredAtMs: number;
+  nowMs: () => number;
+  faults?: PolicyFaults;
+}): Promise<PolicyRunResult> {
+  const t0 = args.nowMs();
+  const counters = { requests: 0 };
+  let tools = [...args.lastList].sort();
+  let fault: string | undefined;
+  try {
+    tools = await mcpList(args.probe, args.faults, counters);
+  } catch (e) {
+    fault = e instanceof Error ? e.message : String(e);
+  }
+  const latency = args.nowMs() - t0;
+  const missed = !tools.includes(args.newTool);
+  const staleMs =
+    missed && args.newToolRegisteredAtMs >= 0
+      ? Math.max(0, args.nowMs() - args.newToolRegisteredAtMs)
+      : null;
+  return {
+    id: 'A2-poll-only',
+    decision: 'narrow',
+    metrics: {
+      protocolRequests: counters.requests,
+      discoveryLatencyMs: latency,
+      staleCatalogDurationMs: staleMs,
+      falseRemovals: falseRemovals(args.lastList, tools),
+      tools,
+      missedNewTool: missed,
+      fault,
+    },
+  };
+}
+
+export async function runHybridViaMcp(args: {
+  probe: PolicyProbe;
+  lastList: string[];
+  notifyReceived: boolean;
+  newTool: string;
+  newToolRegisteredAtMs: number;
+  nowMs: () => number;
+  faults?: PolicyFaults;
+}): Promise<PolicyRunResult> {
+  const t0 = args.nowMs();
+  const counters = { requests: 0 };
+  const notify = args.faults?.dropNotify ? false : args.notifyReceived;
+  let tools = [...args.lastList].sort();
+  let fault: string | undefined;
+  try {
+    if (notify) {
+      tools = await mcpList(args.probe, args.faults, counters);
+    }
+  } catch (e) {
+    fault = e instanceof Error ? e.message : String(e);
+  }
+  const latency = args.nowMs() - t0;
+  const missed = !tools.includes(args.newTool);
+  const staleMs =
+    missed && args.newToolRegisteredAtMs >= 0
+      ? Math.max(0, args.nowMs() - args.newToolRegisteredAtMs)
+      : null;
+  return {
+    id: 'A3-hybrid',
+    // Do not crown hybrid until fault-injection comparison completes.
+    decision: 'measure',
+    metrics: {
+      protocolRequests: counters.requests,
+      discoveryLatencyMs: latency,
+      staleCatalogDurationMs: staleMs,
+      falseRemovals: falseRemovals(args.lastList, tools),
+      tools,
+      missedNewTool: missed,
+      fault,
+    },
+  };
 }

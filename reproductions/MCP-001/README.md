@@ -1,65 +1,62 @@
 # MCP-001 — Notify during in-flight `tools/list` (Codex #43642 Scenario B)
 
-**Status:** First vertical slice harness — executable in-repo.  
-**Upstream lead:** [openai/codex#43642](https://github.com/openai/codex/issues/43642) (reported against Desktop / CLI `0.153.4`).  
-**Classification when stale-host fails:** `implementation_defect` (host discovery invalidation) — **not** claimed as a fresh Codex binary run until `codex` adapter is wired.
+**Status:** Methodology-hardened experimental-control harness on `main` (see hardening PR).  
+**Upstream lead:** [openai/codex#43642](https://github.com/openai/codex/issues/43642).  
+**Next pack:** MCP-002 — released Codex binaries on the same barriers.
 
-## What this reproduces
+## What this pack proves
 
-Barrier-controlled race:
+Barrier-controlled race with an **observe-only** ledger:
 
-1. Client starts `tools/list` (response held).
-2. Server registers a new tool (`gamma`).
-3. Server emits `notifications/tools/list_changed`.
-4. Held `tools/list` returns **catalog A** (excludes `gamma`).
-5. Observe whether the client initiates a **new** list after notify.
+1. Client starts `tools/list` (first list held; snapshot-at-start).
+2. Server registers `gamma` and emits `notifications/tools/list_changed`.
+3. Concurrent refresh lists see the **live** catalog; the held list still returns catalog A.
+4. Host catalog commits are recorded as observed (oracle never suppresses stale overwrites).
+5. Reconciliation policies discover catalogs through a separate MCP probe (not injected server truth).
 
-## Clients under test
+## Experimental-control hosts (SDK)
 
-| Adapter | Behavior |
-| --- | --- |
-| `stale-host` | Real `@modelcontextprotocol/sdk` Client; ignores `list_changed` (models reported Codex Desktop behavior) |
-| `refreshing-host` | Same SDK Client with `listChanged.tools.onChanged` refresh |
+| Adapter | Role | Behavior |
+| --- | --- | --- |
+| `stale-host` | Negative control | Receives `list_changed`, does not refresh |
+| `refreshing-host` | Positive control | Refreshes on notify; discards older in-flight results |
+| `broken-overwrite-host` | Defect injection | Refreshes, then applies stale in-flight completion over the newer catalog — **oracle must detect** |
 
-Codex `0.153.4` binary adapter: **pending** (`codex` not required for this slice). Pins: [`../pins.json`](../pins.json).
+These programme known behaviors so the harness can be validated. Independent third-party clients land in MCP-002.
 
 ## Reproduce
 
 ```bash
-# Unit evidence (no network)
 npm run test:unit -- test/unit/reliability-bench/catalogRace.test.ts
-
-# Write last-run / schedule / observation JSON into this directory
-npm run reliability-bench -- --host both
-# or: --host stale-host | refreshing-host
+npm run reliability-bench -- --host all
+# or: --host stale-host | refreshing-host | broken-overwrite-host
 ```
 
+## Oracle
 
-## Independent oracle
+- Immutable protocol events (`client.tools_list.response`, notifies, server register).
+- Separate `host.catalog.commit` stream (observed state).
+- Expected catalog computed independently; compared to observed.
+- `stale_discovery_overwrite` when a commit containing `gamma` is followed by one without it.
 
-Evidence layers: protocol + execution (server tool set) + host list requests.  
-Watchdog diagnosis is **not** ground truth. In-flight list completion after notify is **not** counted as a post-notify refresh.
+## Schedule
 
-## Schedule (seed + barriers)
+`schedule.json` records wait/signal/note steps. `replaySchedule()` re-executes wait/signal against a live `BarrierSet`. Host settle uses barriers (`notify_received`, `refresh_*`, `catalog_committed`) with timeouts that classify missing events — not sleeps that invent order.
 
-See `schedule.json` after a run. Seed alone is insufficient; steps record wait/signal decisions.
+## Policy baselines (MCP probe)
 
-## Policy baselines (same race)
+| Policy | How it discovers | Decision gate |
+| --- | --- | --- |
+| A1 notify-only | On notify → one MCP `tools/list` | Empirical + drop-notify fault |
+| A2 poll-only | Always MCP `tools/list` | `narrow` (anti-entropy component) |
+| A3 hybrid | On notify → MCP `tools/list` | **`measure`** until fault-injection comparison completes |
 
-| Policy | Expectation on stale-host race |
-| --- | --- |
-| Notify-only (no re-list) | Misses `gamma` |
-| Poll-only | Sees `gamma` |
-| Hybrid (notify → poll) | Sees `gamma` |
+Metrics: protocol request count, discovery latency, stale catalog duration, false removals.
 
-## Maintainer pack layout
+## Pack layout
 
-- `README.md` (this file)
-- `versions.lock` / `../pins.json`
-- `scenario.json`
+- `README.md` · `scenario.json` · `versions.lock` · `../pins.json`
 - `reproduce.sh`
-- `schedule.{stale,refreshing}.json`, `observation.*.json`, `last-run.*.json` (generated)
-- `schedule.json` / `observation.json` / `last-run.json` (last host in the run)
+- `schedule.*.json` · `observation.*.json` · `last-run.*.json`
 - `root-cause.md`
-- `../../reports/keep-kill-ledger.jsonl` (policy A1/A2/A3 rows)
-
+- `../../reports/keep-kill-ledger.jsonl`

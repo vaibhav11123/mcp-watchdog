@@ -4,6 +4,9 @@
   "hostRequestedUpdatedCatalog": false,
   "independentCatalogHasNewTool": true,
   "clientFacingCatalogRefreshed": false,
+  "staleOverwriteDetected": false,
+  "expectedHasNewTool": false,
+  "observedHasNewTool": false,
   "suspectedFailure": "host_discovery_invalidation",
   "classification": "implementation_defect"
 }

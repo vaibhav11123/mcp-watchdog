@@ -1,0 +1,12 @@
+{
+  "serverRegisteredNewTool": true,
+  "notificationReachedClient": true,
+  "hostRequestedUpdatedCatalog": true,
+  "independentCatalogHasNewTool": true,
+  "clientFacingCatalogRefreshed": false,
+  "staleOverwriteDetected": true,
+  "expectedHasNewTool": true,
+  "observedHasNewTool": false,
+  "suspectedFailure": "stale_discovery_overwrite",
+  "classification": "implementation_defect"
+}
