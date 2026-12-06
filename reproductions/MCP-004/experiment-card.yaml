@@ -11,15 +11,16 @@ outcome: >
   without the second registration.
 claim_authority: implementation
 claim_ladder:
-  live_grade: thread_scoped_status_catalog
-  observe: [thread_scoped_status, direct_tool_call]
-  model_facing: not_observed
+  live_grade: thread_scoped_status_catalog_and_next_model_request
+  observe: [thread_scoped_status, direct_tool_call, next_turn_model_request]
+  model_facing: observed_one_turn_model_gpt-5
   upgrade_rule: always record exact binary pin, app-server flags, Watchdog SHA, prewarm mode
 pins:
   codex: '0.174.0 (.tools/codex-pin; -c analytics.enabled=false --enable mcp_tool_list_changed)'
   sdk: '1.32.2'
   node: 'v22.23.3'
   watchdog_sha: 'e6387c982488cf558610b953dae2a08baa00054f'
+  watchdog_sha_model_turn: 'ce60632a1ed7784b9cce843c7f9fdbd51f7121de'
   os: ['darwin/arm64']
 environment:
   how: 'reproduce.sh; FS barriers + loopback prewarm gate, isolated CODEX_HOME per seed, no model auth (zero spend)'
@@ -51,6 +52,15 @@ arms:
   - id: fail_after_converge
     expect: PASS
     observed: PASS_5_of_5
+  - id: fail_during_list2_model_turn
+    expect: FAIL
+    observed: 'model request alpha,beta (FAIL 5/5, replayed 5/5)'
+  - id: fail_during_list2_no_delta_model_turn
+    expect: FAIL
+    observed: 'model request alpha,beta (FAIL 5/5, replayed 5/5)'
+  - id: fail_after_converge_model_turn
+    expect: PASS
+    observed: 'model request alpha,beta,delta,gamma (PASS 5/5)'
   - id: natural
     expect: timing_dependent
     observed: 'clean PASS_10_of_10; exploratory FAIL_7_of_41 (replays PASS)'
@@ -73,6 +83,9 @@ live_evidence_2026-12-06:
     - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_after_converge-2026-12-06T05-48-17-482Z.json
     - reports/raw/live-codex-cat04/0.174.0-flag-on-2026-12-06T05-50-35-432Z.json
     - reproductions/MCP-004/codex-debug-excerpts.txt
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_during_list2-modelturn-2026-12-06T14-35-11-411Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_during_list2-nodelta-modelturn-2026-12-06T14-43-35-190Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_after_converge-modelturn-2026-12-06T14-40-46-642Z.json
   exploratory: reports/raw/live-codex-cat04/exploratory/
 ship:
   merge_via: PR_to_main_CI_green
