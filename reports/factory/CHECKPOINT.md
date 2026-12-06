@@ -1,37 +1,49 @@
 # Factory checkpoint
 
-goal: Issue A first vertical slice (#28) — model-facing multi-client reproduction, auto-discovery, 4-way Watchdog Guard, equal-budget bake-off
-current_M: MCP-004-prewarm-abort-status-catalog
+goal: Issue A first vertical slice (#28) + Product Catalog Guard & E2E Validation
+current_M: A1-reconciliation-and-release-gate
 status: first_milestone_8of9_historical_repro_not_reproduced
 done: >
-Completed 8/9 first-milestone criteria for Issue #28 vertical slice. Not met: historical
-Codex 0.153.4 reproduction (status catalog converges 3/3 under the shared-truth fixture; MCP-002).
-Completed:
-(1) Direct model-facing wire capture (ModelCaptureServer: OpenAI /v1/responses,
-Anthropic /v1/messages, Gemini streamGenerateContent) at zero API spend;
-(2) Current Codex 0.174.0 DEFAULT FAIL vs
---enable mcp_tool_list_changed PASS across B, C, and D (plus Guard ON B/D PASS);
-(3) Cross-client differential matrix + live tools/call gamma end-to-end round-trips:
-Claude Code 2.1.139 (FAIL B/C/mid_tool_use; Guard ON Scenario B + live gamma call PASS),
-Gemini CLI 0.72.0 (PASS B/C/D; Guard ON B/C/D + live gamma call PASS),
-TS SDK 1.32.2 (naive FAIL -> Guard PASS), MCP Conformance 0.1.16 (3/3 server checks PASS, 0/26 race scenarios);
-(4) 4-way CatalogGuardProxy mitigation verified live on Codex 0.174.0 DEFAULT,
-Claude Code 2.1.139, and TS SDK 1.32.2 + all 6 failure classes verified live over real spawned child stdio (--all-classes-stdio: 6/6 Guard OFF FAIL -> Guard ON PASS + live callTool) + 0/21 violations on invariant sweep;
-(5) Equal-budget bake-off (400 execs/method): coverage_guided + differential
-find 6/6 invariant failure classes vs conformance 0/6, handwritten 2/6,
-random 3/6, state_machine 4/6, minimized via ddmin;
-(6) Standalone MCP-001, MCP-002, and MCP-003 packs verified.
+  Completed 8/9 first-milestone criteria for Issue #28 vertical slice plus Workstreams A-D
+  and Validation V1-V3/E2E proofs. Open gate (1/9): historical Codex 0.153.4 #43642 failure
+  did NOT reproduce once the fixture was fixed to shared catalog truth (thread-scoped status
+  converged 3/3 in MCP-002; superseded per-process runs preserved under reports/raw/superseded/).
+  Verified work:
+  (1) Direct model-facing wire capture (ModelCaptureServer: OpenAI /v1/responses,
+  Anthropic /v1/messages, Gemini streamGenerateContent) at zero API spend with RunProvenance
+  and protocol-revision tracking (2024-11-05..2025-11-25 + 2026-07-28 subscriptions/listen);
+  (2) Current pinned CLI binaries: Codex 0.174.0 DEFAULT Scenario B FAIL vs
+  --enable mcp_tool_list_changed PASS across B/C/D/E (plus MCP-004 startup_prewarm abort FAIL 5/5);
+  Claude Code 2.1.337 Scenario B FAIL 3/3 & Scenario E (removed_tool_resurrection) FAIL 3/3,
+  while idle Scenario C, D, and mid_tool_use PASS cleanly; Gemini CLI 0.72.0 PASS across B/C/D/E;
+  (3) Modeled TypeScript SDK 1.32.2 stdio schedules (B-G, 6/6 classes Guard OFF FAIL -> Guard ON PASS
+  + live callTool), plus reference state machine, 6 invariants, mutation kills, and independent
+  ajv schema witness oracle;
+  (4) Harness equal-budget bake-off (30 seeded campaigns x 400 execs/method over frozen known=2
+  vs heldOut=4 corpora with 95% CIs and 0% guarded FPs; @modelcontextprotocol/conformance 0.1.16
+  reported separately as complementarySpecCheck);
+  (5) Production CatalogGuardBridge (packages/probe-core/src/guard/catalogGuard.ts), CLI
+  `mcp-watchdog guard`, opt-in reversible VS Code McpServerDefinitionProvider + `.vscode/mcp.json`
+  / `.cursor/mcp.json` routing, V1-V3 clean-profile VSIX smoke (VS Code 1.149.0 + Cursor 3.33.23),
+  V2 Light/Dark EH UI screenshots, and correlated E2E Monitor + Guard proof packets.
 evidence: >
-reports/raw/live-differential-model-facing.json
-reports/raw/live-all-classes-stdio.json
-reports/raw/equal-budget-bakeoff.json
-reports/raw/four-way-mitigation.json
-reproductions/MCP-002/pin-compare.json
-reproductions/MCP-002/README.md
-reproductions/MCP-003/README.md
-reproductions/MCP-004/README.md
-not_proven: post-startup idle Scenario C on passive proxy when downstream client has zero list_changed listener (honest boundary: host_ignores_post_startup_list_changed)
+  reports/raw/live-differential-model-facing.json
+  reports/raw/live-all-classes-stdio.json
+  reports/raw/equal-budget-bakeoff.json
+  reports/raw/four-way-mitigation.json
+  reports/validation/vsix-clean-profile-smoke.json
+  reports/validation/e2e-monitor-journey.json
+  reports/validation/e2e-guard-journey.json
+  docs/validation/E2E-JOURNEYS.md
+  docs/engineering/SUPPORT-MATRIX.md
+  reproductions/MCP-002/pin-compare.json
+  reproductions/MCP-003/README.md
+  reproductions/MCP-004/README.md
+not_proven: >
+  (a) Historical Codex 0.153.4 model-facing catalog without shared-status re-probe;
+  (b) post-startup idle Scenario C/E on hosts that ignore notifications or retain removed tools;
+  (c) live interactive Cursor chat GUI turn and moderated C1-C3 human pilot sessions (awaiting_human_sessions).
 blocker_class: none_for_repo_PR
-next_single_action: Merge MCP-004 model-turn PR after green CI -> Vaibhav decides on the openai/codex report (draft in reproductions/MCP-004/UPSTREAM-ISSUE.local.md)
-branch: feat/mcp-004-model-facing
-ci: local_green_awaiting_PR_CI
+next_single_action: Run final local/CI validation gate; submit external upstream issues or publish store release ONLY after explicit Vaibhav approval
+branch: main
+ci: pending_push_to_main

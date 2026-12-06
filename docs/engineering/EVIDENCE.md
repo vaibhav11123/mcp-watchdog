@@ -35,8 +35,12 @@ Bare `retry` / “try again” without spawn/config/auth/discover signals → **
 
 ## Schema witnesses
 
-`packages/probe-core/src/schema/witness.ts` — emit `x ∈ L(S_old) \ L(S_new)` when claiming incompatibility. No witness ≠ proven compatible.
+`packages/probe-core/src/schema/witness.ts` — emit `x ∈ L(S_old) \ L(S_new)` when claiming incompatibility, validated against an independent `ajv` Draft-07/2020-12 reference oracle (`test/unit/reliability-bench/schema-witness-oracle.test.ts`). No witness ≠ proven compatible.
+
+## Catalog Guard & E2E Validation
+
+`packages/probe-core/src/guard/catalogGuard.ts` + `src/guardConfigEdit.ts` + `src/catalogGuardHost.ts` — generation-fenced opt-in proxy for `stdio` servers (`SUPPORT-MATRIX.md`). End-to-end Monitor + Guard + VSIX proofs live in [`docs/validation/E2E-JOURNEYS.md`](../validation/E2E-JOURNEYS.md).
 
 ## FailureBench
 
-`packages/reliability-bench/` — held-out scenario scoring for classify/diagnose honesty. See `docs/engineering/benchmarks/`.
+`packages/reliability-bench/` — held-out scenario scoring for classify/diagnose honesty plus 30-campaign held-out vs known harness bake-off (`equal-budget-bakeoff.json`). See `docs/engineering/benchmarks/`.

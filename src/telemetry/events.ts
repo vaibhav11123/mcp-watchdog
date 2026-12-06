@@ -49,7 +49,9 @@ export type UiCommandName =
   | 'clearAcceptance'
   | 'starOnGitHub'
   | 'rateWatchdog'
-  | 'showReviewAskPreview';
+  | 'showReviewAskPreview'
+  | 'enableCatalogGuard'
+  | 'disableCatalogGuard';
 
 export type StarMethod =
   | 'gh_api'

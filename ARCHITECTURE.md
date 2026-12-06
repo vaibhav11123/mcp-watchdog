@@ -27,8 +27,11 @@ flowchart LR
   Ext[extension host] --> Mon[monitor]
   Ext --> Trust[trust / config]
   Ext --> UI[webview Doctor]
+  Ext --> GuardHost[catalogGuardHost]
+  GuardHost --> Guard[probe-core guard]
   Mon --> PC[probe-core]
-  CLI[cli package] --> PC
+  CLI[cli guard / doctor / fix] --> PC
+  CLI --> Guard
   PC --> Diag[classify diagnose evidence]
   PC --> Schema[schema witness]
   Bench[reliability-bench] --> Diag

@@ -3,6 +3,7 @@ import type { ServerStatus, ServerState } from '../monitor';
 import { sparklineSvg } from '../latencyHistory';
 import { causeSentence } from '../../packages/probe-core/src/diagnostics/index';
 import { diagnoseFailure } from '../failureTriage';
+import { redactSecrets } from '../secretRedact';
 import { STATE_LABELS } from './stateLabels';
 
 export interface OverviewSnapshot {
@@ -29,8 +30,11 @@ export interface OverviewSnapshot {
     mode?: string;
     disabled?: boolean;
     accepted?: boolean;
+    flapping?: boolean;
     watchdogOnlyCred?: boolean;
     toolCount?: number;
+    guardMode?: ServerStatus['guardMode'];
+    guardNote?: string;
     sparkline?: string;
   }>;
 }
@@ -66,7 +70,7 @@ export function statusesSnapshot(
       state: s.state,
       label: p.label,
       ping: s.lastPingMs !== undefined ? `${s.lastPingMs} ms` : '—',
-      error: needsDoctor ? undefined : s.lastError,
+      error: needsDoctor ? undefined : s.lastError ? redactSecrets(s.lastError) : undefined,
       causeSentence: diagnosis ? causeSentence(diagnosis.causeId) : undefined,
       firstActionLabel: diagnosis?.actions[0]?.label,
       firstActionId: diagnosis?.actions[0]?.id,
@@ -81,8 +85,11 @@ export function statusesSnapshot(
             : undefined,
       disabled: s.disabled,
       accepted: s.accepted,
+      flapping: s.flapping,
       watchdogOnlyCred: s.watchdogOnlyCred,
       toolCount: s.toolCount,
+      guardMode: s.guardMode,
+      guardNote: s.guardNote ? redactSecrets(s.guardNote) : undefined,
       sparkline: spark || undefined,
     };
   });
@@ -199,10 +206,11 @@ export function wrapOverviewDocument(body: string, nonce: string): string {
     .dot.warn { background: var(--vscode-editorWarning-foreground); }
     .dot.bad { background: var(--vscode-errorForeground); }
     .dot.muted { background: var(--vscode-descriptionForeground); }
-    .server-name { font-weight: 600; }
+    .server-name { font-weight: 600; overflow-wrap: anywhere; }
     .server-meta {
       font-size: 12px;
       color: var(--vscode-descriptionForeground);
+      overflow-wrap: anywhere;
     }
     .server-error {
       font-size: 11px;
@@ -233,6 +241,10 @@ export function wrapOverviewDocument(body: string, nonce: string): string {
       color: var(--vscode-button-foreground);
     }
     button:hover { background: var(--vscode-button-hoverBackground); }
+    button:focus-visible {
+      outline: 2px solid var(--vscode-focusBorder, #007fd4);
+      outline-offset: 2px;
+    }
     button.secondary {
       background: var(--vscode-button-secondaryBackground);
       color: var(--vscode-button-secondaryForeground);
@@ -357,8 +369,9 @@ function renderDashboard(data: OverviewSnapshot): string {
       <span class="dot ${s.dotClass}" aria-hidden="true"></span>
       <div style="flex:1;min-width:0">
         <div class="server-name">${escapeHtml(s.name)}${s.accepted ? ' <span class="server-meta">(Accepted)</span>' : ''}${s.sparkline ? `<span class="sparkline">${s.sparkline}</span>` : ''}</div>
-        <div class="server-meta">${escapeHtml(s.label)} · ${escapeHtml(s.ping)}${s.mode ? ` · ${escapeHtml(s.mode)}` : ''}${s.toolCount !== undefined ? ` · ${s.toolCount} tools` : ''}${s.disabled ? ' · disabled' : ''}${s.accepted ? ' · accepted' : ''}</div>
+        <div class="server-meta">${escapeHtml(s.label)} · ${escapeHtml(s.ping)}${s.mode ? ` · ${escapeHtml(s.mode)}` : ''}${s.toolCount !== undefined ? ` · ${s.toolCount} tools` : ''}${s.guardMode === 'config_wrapped' || s.guardMode === 'provider' ? ' · Catalog Guard' : s.guardMode === 'unsupported_transport' ? ' · Guard unsupported (stdio only)' : ''}${s.flapping ? ' · flapping' : ''}${s.disabled ? ' · disabled' : ''}${s.accepted ? ' · accepted' : ''}</div>
         ${s.watchdogOnlyCred ? `<div class="server-meta">Watchdog authenticated; editor may still need key</div>` : ''}
+        ${s.guardNote ? `<div class="server-meta">${escapeHtml(s.guardNote)}</div>` : ''}
         ${s.causeSentence ? `<div class="server-error">${escapeHtml(s.causeSentence)}</div>` : ''}
         ${s.error && !s.causeSentence ? `<div class="server-error">${escapeHtml(s.error)}</div>` : ''}
         ${s.hostSessionUnknown ? `<div class="server-meta">Editor session: Unknown</div>` : ''}

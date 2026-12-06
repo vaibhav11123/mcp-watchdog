@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-06T17:40:19.387Z",
+  "host": {
+    "appName": "Visual Studio Code",
+    "vscodeVersion": "1.149.0",
+    "packagedBundleVerified": true
+  },
+  "boundaryNotice": "Watchdog status reflects Watchdog independent stdio/HTTP probes only; Editor session remains explicitly Unknown unless a host exposes session telemetry.",
+  "scenarioId": "E2E-MONITOR-01",
+  "allStepsPassed": true,
+  "steps": [
+    {
+      "scenarioId": "E2E-MONITOR-01",
+      "step": "1_discover_and_approval_gate",
+      "userAction": "Open workspace with .vscode/mcp.json while requireApproval=true",
+      "productAction": "Extension lists monitor-srv as Awaiting approval without spawning child",
+      "mcpObservation": {
+        "statusState": "disconnected",
+        "lastError": "Awaiting approval"
+      },
+      "independentOracleOutcome": {
+        "spawnCountBeforeApproval": 0,
+        "passed": true
+      }
+    },
+    {
+      "scenarioId": "E2E-MONITOR-01",
+      "step": "2_approve_and_probe_healthy",
+      "userAction": "Approve monitor-srv in Trusted Servers",
+      "productAction": "Monitor spawns stdio probe, completes initialize + ping, renders healthy",
+      "mcpObservation": {
+        "statusState": "healthy",
+        "probeDistinguishedFromEditorSession": true,
+        "editorSessionTruth": "Unknown (Watchdog independent probe only)"
+      },
+      "independentOracleOutcome": {
+        "spawnCount": 3,
+        "connectedCount": 3,
+        "passed": true
+      }
+    },
+    {
+      "scenarioId": "E2E-MONITOR-01",
+      "step": "3_controlled_failure_and_triage",
+      "userAction": "Observed staged process failure in Watchdog Overview & Toast",
+      "productAction": "Classified spawn.closed, rendered Editor session: Unknown, emitted <=3 toast actions",
+      "mcpObservation": {
+        "statusState": "degraded",
+        "toastActions": [
+          "Fix…",
+          "Show Log",
+          "Mute 1h"
+        ],
+        "overviewShowsEditorSessionUnknown": true,
+        "secretNeedleAbsent": true
+      },
+      "independentOracleOutcome": {
+        "spawnEventsObserved": 3,
+        "passed": true
+      }
+    },
+    {
+      "scenarioId": "E2E-MONITOR-01",
+      "step": "4_remediate_and_verify_resolved",
+      "userAction": "Executed Retry/Refresh remediation and verified probe outcome",
+      "productAction": "Re-probed fresh server and rendered Verified: resolved alongside healthy status",
+      "mcpObservation": {
+        "statusState": "healthy",
+        "verifiedOutcome": "resolved",
+        "overviewShowsVerifiedResolved": true
+      },
+      "independentOracleOutcome": {
+        "spawnsBeforeRecover": 3,
+        "spawnsAfterRecover": 4,
+        "freshReconnectVerified": true,
+        "passed": true
+      }
+    }
+  ]
+}

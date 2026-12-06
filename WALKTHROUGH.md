@@ -17,14 +17,18 @@ MCP Watchdog is a **VS Code / Cursor extension** plus **CLI** that probes config
 | Extension activate | `src/extension.ts` |
 | Live probe / cancel | `src/monitor.ts` |
 | Trust / config | `src/trust.ts` |
+| Opt-in Catalog Guard host & backups | `src/catalogGuardHost.ts`, `src/guardConfigEdit.ts` |
+| Generation-fenced Catalog Guard core | `packages/probe-core/src/guard/catalogGuard.ts` |
 | Status → observation | `src/observationFromStatus.ts` |
 | Classify / diagnose / evidence | `packages/probe-core/src/diagnostics/*` |
-| CLI journeys | `packages/cli` / `npm run` scripts in root `package.json` |
+| CLI (`doctor`, `fix`, `guard`) | `src/cli/main.ts`, `bin/mcp-watchdog.mjs` |
 
 ```mermaid
 flowchart TB
   User[User / Host] --> Ext[extension.ts]
   Ext --> Mon[monitor.ts]
+  Ext --> GuardHost[catalogGuardHost.ts]
+  GuardHost -->|opt-in stdio wrap / provider| GuardCore[catalogGuard.ts]
   Mon --> Core[probe-core diagnostics]
   Core --> Ev[EvidenceResult]
   Ev --> Obs[observationFromStatus]
@@ -110,14 +114,14 @@ sequenceDiagram
 ## Interactive — run scenarios
 
 ```bash
-node scripts/run-walkthrough.mjs --scenario discovery-failure
-node scripts/run-walkthrough.mjs --scenario auth-failure
-node scripts/run-walkthrough.mjs --scenario recovery-verify
-node scripts/run-walkthrough.mjs --scenario retry-abstain
+node scripts/run-walkthrough.mjs --scenario discovery-failure --out-dir /tmp/wd-traces
+node scripts/run-walkthrough.mjs --scenario auth-failure --out-dir /tmp/wd-traces
+node scripts/run-walkthrough.mjs --scenario recovery-verify --out-dir /tmp/wd-traces
+node scripts/run-walkthrough.mjs --scenario retry-abstain --out-dir /tmp/wd-traces
 npm run verify-walkthrough
 ```
 
-Sanitized JSON lands under `docs/engineering/benchmarks/traces/` with `source_revision`. CI gate: `verify-walkthrough` job must be in the aggregate **CI** `needs`.
+`npm run verify-walkthrough` executes all scenarios into `os.tmpdir()` (read-only on tracked files) and checks required docs (`WALKTHROUGH.md`, `ARCHITECTURE.md`, `SUPPORT-MATRIX.md`, `docs/validation/E2E-JOURNEYS.md`) and Mermaid fences. Sanitized baseline traces live under `docs/engineering/benchmarks/traces/` with `source_revision`. CI gate: `verify-walkthrough` job must be in the aggregate **CI** `needs`.
 
 ---
 
@@ -126,12 +130,14 @@ Sanitized JSON lands under `docs/engineering/benchmarks/traces/` with `source_re
 | Question | Read first |
 |----------|------------|
 | When is a server “healthy”? | `deriveState` + Evidence AND rule |
+| How does Catalog Guard prevent stale overwrites? | `packages/probe-core/src/guard/catalogGuard.ts` |
+| How is Guard opt-in config wrap reversible? | `src/guardConfigEdit.ts` + `src/catalogGuardHost.ts` |
 | Why didn’t retry map to spawn.closed? | `classify.ts` abstention |
 | How does cancel appear? | `monitor.ts` + `cancelled` evidence |
 | Why is Doctor not inventing success? | `observationFromStatus.ts` |
-| Schema break proof? | `packages/probe-core/src/schema/witness.ts` |
+| Schema break proof + `ajv` oracle? | `packages/probe-core/src/schema/witness.ts` + `test/unit/reliability-bench/schema-witness-oracle.test.ts` |
 
-More: `docs/engineering/internals/`, `docs/engineering/adrs/`, `.tours/` when present.
+More: `docs/engineering/internals/`, `docs/engineering/SUPPORT-MATRIX.md`, `docs/validation/E2E-JOURNEYS.md`, `docs/engineering/adrs/`, `.tours/` when present.
 
 ---
 

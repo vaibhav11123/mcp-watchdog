@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { resolveCodexBinary } from '../adapters/codex';
+import { extractInitializeRecordFromEvents } from '../provenance';
 import type { BenchVerdict, SeedGates } from '../gates';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
 import {
@@ -71,6 +72,8 @@ export interface Cat04SeedResult {
   serverProcessCount: number;
   harnessTimeline: Array<{ step: string; atMs: number }>;
   serverEvents: Array<Record<string, unknown>>;
+  negotiatedProtocolRevision?: string | null;
+  notificationMechanism?: string;
   /** Present when the run takes one model turn after the status window. */
   modelTurn: Cat04ModelTurn | null;
   schedule: RecordedSchedule | null;
@@ -111,6 +114,8 @@ export interface Cat04Report {
   /** Uncommitted changes under packages/ or scripts/ when the run started. */
   watchdog_dirty: boolean | null;
   mcp_sdk_version: string | null;
+  negotiated_protocol_revisions?: string[];
+  notification_mechanism?: string;
   node_version: string;
   os: string;
   convergence_deadline_ms: number;
@@ -668,6 +673,11 @@ async function runSeed(args: {
     serverProcessCount,
     harnessTimeline: timeline,
     serverEvents,
+    negotiatedProtocolRevision:
+      extractInitializeRecordFromEvents(serverEvents).negotiatedProtocolVersion,
+    notificationMechanism: serverEvents.some((ev) => ev.type === 'server.notify')
+      ? 'legacy_tools_list_changed'
+      : 'unknown',
     modelTurn,
     schedule: recorder.finish(),
     gates: graded.gates,
@@ -777,6 +787,13 @@ export async function runLiveCodexCat04(opts: {
     /* ignore */
   }
 
+  const negotiatedRevs = [
+    ...new Set(
+      results
+        .map((r) => r.negotiatedProtocolRevision)
+        .filter((v): v is string => typeof v === 'string' && v.length > 0),
+    ),
+  ];
   return {
     card_id: 'EXP-CAT-04-overlapping-refresh',
     claim_scope: 'live_codex_thread_scoped_status_catalog',
@@ -790,6 +807,8 @@ export async function runLiveCodexCat04(opts: {
     watchdog_sha: watchdogSha,
     watchdog_dirty: watchdogDirty,
     mcp_sdk_version: sdkVersion,
+    negotiated_protocol_revisions: negotiatedRevs,
+    notification_mechanism: 'legacy_tools_list_changed',
     node_version: process.version,
     os: `${process.platform}/${process.arch}`,
     convergence_deadline_ms: CONVERGENCE_DEADLINE_MS,

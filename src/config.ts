@@ -109,17 +109,20 @@ export function loadMcpConfig(): McpConfigResult {
 
   const home = os.homedir();
   const primaryRoot = workspaceFolders[0].uri.fsPath;
-  const layers = [
-    readConfigFile(vscodeUserMcpPath(home), 'VS Code user mcp.json', primaryRoot),
-    readConfigFile(windsurfMcpPath(home), 'Windsurf mcp_config.json', primaryRoot),
-    readConfigFile(claudeCodeMcpPath(home), 'Claude Code (~/.claude.json)', primaryRoot),
-    readConfigFile(
-      claudeDesktopMcpPath(home),
-      'Claude Desktop (claude_desktop_config.json)',
-      primaryRoot,
-    ),
-    readConfigFile(path.join(home, '.cursor', 'mcp.json'), '~/.cursor/mcp.json', primaryRoot),
-  ];
+  const skipGlobal = process.env.MCP_WATCHDOG_WORKSPACE_ONLY === '1';
+  const layers = skipGlobal
+    ? []
+    : [
+        readConfigFile(vscodeUserMcpPath(home), 'VS Code user mcp.json', primaryRoot),
+        readConfigFile(windsurfMcpPath(home), 'Windsurf mcp_config.json', primaryRoot),
+        readConfigFile(claudeCodeMcpPath(home), 'Claude Code (~/.claude.json)', primaryRoot),
+        readConfigFile(
+          claudeDesktopMcpPath(home),
+          'Claude Desktop (claude_desktop_config.json)',
+          primaryRoot,
+        ),
+        readConfigFile(path.join(home, '.cursor', 'mcp.json'), '~/.cursor/mcp.json', primaryRoot),
+      ];
 
   for (const folder of workspaceFolders) {
     const root = folder.uri.fsPath;
@@ -179,27 +182,30 @@ function watchGlobalFile(filePath: string): vscode.FileSystemWatcher {
 export function watchMcpConfig(onChange: () => void): vscode.Disposable {
   const watchers: vscode.FileSystemWatcher[] = [];
   const home = os.homedir();
+  const skipGlobal = process.env.MCP_WATCHDOG_WORKSPACE_ONLY === '1';
 
-  watchers.push(
-    watchGlobalFile(vscodeUserMcpPath(home)),
-    watchGlobalFile(windsurfMcpPath(home)),
-    watchGlobalFile(claudeCodeMcpPath(home)),
-    watchGlobalFile(claudeDesktopMcpPath(home)),
-  );
+  if (!skipGlobal) {
+    watchers.push(
+      watchGlobalFile(vscodeUserMcpPath(home)),
+      watchGlobalFile(windsurfMcpPath(home)),
+      watchGlobalFile(claudeCodeMcpPath(home)),
+      watchGlobalFile(claudeDesktopMcpPath(home)),
+    );
 
-  const globalDir = path.join(home, '.cursor');
-  if (fs.existsSync(globalDir)) {
-    watchers.push(
-      vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(vscode.Uri.file(globalDir), 'mcp.json'),
-      ),
-    );
-  } else {
-    watchers.push(
-      vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(vscode.Uri.file(home), '.cursor/mcp.json'),
-      ),
-    );
+    const globalDir = path.join(home, '.cursor');
+    if (fs.existsSync(globalDir)) {
+      watchers.push(
+        vscode.workspace.createFileSystemWatcher(
+          new vscode.RelativePattern(vscode.Uri.file(globalDir), 'mcp.json'),
+        ),
+      );
+    } else {
+      watchers.push(
+        vscode.workspace.createFileSystemWatcher(
+          new vscode.RelativePattern(vscode.Uri.file(home), '.cursor/mcp.json'),
+        ),
+      );
+    }
   }
 
   const workspaceFolders = vscode.workspace.workspaceFolders;

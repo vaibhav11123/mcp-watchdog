@@ -53,23 +53,36 @@ describe('ddmin delta minimizer', () => {
 });
 
 describe('discovery generators and equal-budget bake-off', () => {
-  it('beats handwritten Scenario B and random under equal execution budget', async () => {
+  it('runs 30 seeded campaigns with held-out corpus split, confidence intervals, 0% guard FP, and separate conformance spec check', async () => {
     const bakeoff = await runEqualBudgetBakeoff({
-      budgetExecs: 400,
+      budgetExecs: 250,
       seed: 92831,
+      campaigns: 30,
       includeLiveConformance: false,
     });
 
     expect(bakeoff.beatSimpleBaselines).toBe(true);
-    const hw = bakeoff.summaries.handwritten!;
-    const cov = bakeoff.summaries.coverage_guided!;
-    const diff = bakeoff.summaries.differential!;
-    expect(hw.uniqueClassCount).toBeLessThan(cov.uniqueClassCount);
-    expect(cov.uniqueClassCount).toBeGreaterThanOrEqual(5);
-    expect(diff.uniqueClassCount).toBeGreaterThanOrEqual(5);
+    expect(bakeoff.frozenCorpora.knownCorpus).toHaveLength(2);
+    expect(bakeoff.frozenCorpora.heldOutCorpus).toHaveLength(4);
+    expect(bakeoff.complementarySpecCheck.role).toBe(
+      'protocol_spec_conformance_not_race_generator',
+    );
+    expect(bakeoff.methods.some((m) => m.method.includes('conformance'))).toBe(false);
+
+    expect(bakeoff.multiCampaign.campaignCount).toBe(30);
+    expect(bakeoff.multiCampaign.seeds).toHaveLength(30);
+
+    const hwAgg = bakeoff.multiCampaign.aggregates.find((a) => a.method === 'handwritten')!;
+    const covAgg = bakeoff.multiCampaign.aggregates.find((a) => a.method === 'coverage_guided')!;
+    const diffAgg = bakeoff.multiCampaign.aggregates.find((a) => a.method === 'differential')!;
+    expect(hwAgg.heldOutClassesFound.mean).toBeLessThan(covAgg.heldOutClassesFound.mean);
+    expect(covAgg.heldOutClassesFound.mean).toBeGreaterThanOrEqual(2.5);
+    expect(covAgg.watchdogGuardedFalsePositiveRate.mean).toBe(0);
+    expect(diffAgg.watchdogGuardedFalsePositiveRate.mean).toBe(0);
 
     const hwStandalone = await runHandwrittenScenarioBBaseline(50);
     expect(hwStandalone.uniqueClassCount).toBeLessThanOrEqual(2);
+    expect(hwStandalone.heldOutClassCount).toBe(0);
   });
 
   it('Watchdog guarded semantics eliminate all discovered catalog-race violations', async () => {

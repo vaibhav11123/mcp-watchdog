@@ -13,8 +13,35 @@ const offline = (name: string): ServerStatus => ({
   lastError: 'Awaiting approval',
 });
 
-describe('overviewHtml', () => {
-  it('untrusted with folder+servers never shows Open a folder', () => {
+describe('overviewHtml (V1 UI states)', () => {
+  it('1. no_workspace empty shows Open a folder', () => {
+    const body = renderOverviewBody(statusesSnapshot([], { kind: 'no_workspace' }, {}));
+    expect(body).toMatch(/Open a folder/);
+    expect(body).toMatch(/data-action="openFolder"/);
+  });
+
+  it('2. no_config empty prompts to create .cursor/mcp.json or .vscode/mcp.json', () => {
+    const body = renderOverviewBody(statusesSnapshot([], { kind: 'no_config' }, {}));
+    expect(body).toMatch(/Add MCP config/i);
+    expect(body).toMatch(/\.cursor\/mcp\.json/);
+    expect(body).toMatch(/data-action="openConfig"/);
+  });
+
+  it('3. empty_servers and ok empty never claim Open a folder', () => {
+    const emptyServers = renderOverviewBody(
+      statusesSnapshot([], { kind: 'empty_servers', sources: ['.vscode/mcp.json'] }, {}),
+    );
+    expect(emptyServers).toMatch(/no valid server entries/i);
+    expect(emptyServers).toMatch(/data-action="openConfig"/);
+
+    const okEmpty = renderOverviewBody(
+      statusesSnapshot([], { kind: 'ok', sources: ['.cursor/mcp.json'] }, {}),
+    );
+    expect(okEmpty).not.toMatch(/Open a folder/i);
+    expect(okEmpty).toMatch(/data-action="reviewTrust"/);
+  });
+
+  it('4. untrusted with folder+servers never shows Open a folder', () => {
     const snap = statusesSnapshot(
       [offline('exa'), offline('rea')],
       { kind: 'untrusted', sources: ['.cursor/mcp.json'], serverCount: 2 },
@@ -25,6 +52,7 @@ describe('overviewHtml', () => {
     expect(body).toMatch(/Review &amp; allow/);
     expect(body).toMatch(/need your approval/i);
     expect(body).toMatch(/exa/);
+    expect(body).toMatch(/Awaiting approval/);
   });
 
   it('untrusted empty statuses still shows approval CTA', () => {
@@ -36,19 +64,34 @@ describe('overviewHtml', () => {
     expect(body).toMatch(/3 MCP server/);
   });
 
-  it('no_workspace empty shows Open a folder', () => {
-    const body = renderOverviewBody(statusesSnapshot([], { kind: 'no_workspace' }, {}));
-    expect(body).toMatch(/Open a folder/);
-  });
-
-  it('ok empty does not claim Open a folder', () => {
+  it('5. connecting and healthy render dual-truth labels and Reconnecting metric (never Active)', () => {
     const body = renderOverviewBody(
-      statusesSnapshot([], { kind: 'ok', sources: ['.cursor/mcp.json'] }, {}),
+      statusesSnapshot(
+        [
+          { name: 'booting', state: 'connecting', retryCount: 0 },
+          {
+            name: 'echo',
+            state: 'healthy',
+            retryCount: 0,
+            lastPingMs: 10,
+            probeMode: 'persistent',
+            toolCount: 3,
+          },
+        ],
+        { kind: 'ok', sources: ['.cursor/mcp.json'] },
+        { echo: [9, 10, 12] },
+      ),
     );
-    expect(body).not.toMatch(/Open a folder/i);
+    expect(body).toMatch(/Reconnecting/);
+    expect(body).toMatch(/1 reconnecting · 1\/2 healthy/);
+    expect(body).toMatch(/echo/);
+    expect(body).toMatch(/10 ms · persistent · 3 tools/);
+    expect(body).not.toMatch(/>Active</);
+    expect(body).not.toMatch(/What this shows/);
+    expect(body).not.toMatch(/Next step:/);
   });
 
-  it('failed row shows cause sentence and first action (S-OVERVIEW-FAILED-01)', () => {
+  it('6. failed/degraded row redacts secrets, shows cause sentence, first action, and Editor session: Unknown', () => {
     const snap = statusesSnapshot(
       [
         {
@@ -56,6 +99,14 @@ describe('overviewHtml', () => {
           state: 'failed',
           retryCount: 1,
           lastError: 'No token provided. Please provide a valid token.',
+          failureContext: `Authorization: Bearer ${'sk-ant-' + 'secret1234567890'}\nGITHUB_TOKEN=${'ghp_' + 'supersecret9876543210'}\nNo token provided. Please provide a valid token.`,
+          guardNote: `Token hint OPENAI_API_KEY=${'sk-proj-' + 'abc123def456'} should redact`,
+        },
+        {
+          name: 'slow-sse',
+          state: 'degraded',
+          retryCount: 1,
+          lastError: 'MCP error -32001: Request timed out',
         },
       ],
       { kind: 'ok', sources: ['.cursor/mcp.json'] },
@@ -67,6 +118,10 @@ describe('overviewHtml', () => {
     expect(body).toMatch(/data-action="showOutput"/);
     expect(body).not.toMatch(/data-action="reconnect"/);
     expect(body).toMatch(/Editor session: Unknown/);
+    expect(body).toMatch(/Server didn't answer in time/);
+    expect(body).not.toMatch(/sk-ant-secret/);
+    expect(body).not.toMatch(/sk-proj-abc123/);
+    expect(body).not.toMatch(/ghp_supersecret/);
     expect(body).not.toMatch(/No token provided/);
   });
 
@@ -91,62 +146,153 @@ describe('overviewHtml', () => {
     expect(body).not.toMatch(/data-action="reconnect"/);
   });
 
-  it('dashboard uses Reconnecting metric and has no footer essays', () => {
+  it('7. accepted failure row keeps Accepted badge and metadata without dropping diagnosis', () => {
     const body = renderOverviewBody(
       statusesSnapshot(
-        [{ name: 'echo', state: 'healthy', retryCount: 0, lastPingMs: 10 }],
+        [
+          {
+            name: 'flaky-optional',
+            state: 'failed',
+            retryCount: 2,
+            lastError: 'connect ECONNREFUSED 127.0.0.1:9999',
+            accepted: true,
+          },
+        ],
+        { kind: 'ok', sources: ['.vscode/mcp.json'] },
+        {},
+      ),
+    );
+    expect(body).toMatch(/\(Accepted\)/);
+    expect(body).toMatch(/· accepted/);
+    expect(body).toMatch(/Network or HTTP transport failed/);
+  });
+
+  it('8. Fix outcomes surface Verified: resolved, unresolved, and worsened distinctly', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [
+          {
+            name: 'fixed-srv',
+            state: 'healthy',
+            retryCount: 0,
+            lastPingMs: 12,
+            verifiedOutcome: 'resolved',
+          },
+          {
+            name: 'stuck-srv',
+            state: 'failed',
+            retryCount: 1,
+            lastError: 'Max retries exceeded',
+            verifiedOutcome: 'unresolved',
+          },
+          {
+            name: 'worse-srv',
+            state: 'failed',
+            retryCount: 2,
+            lastError: 'spawn ENOENT',
+            verifiedOutcome: 'worsened',
+          },
+        ],
         { kind: 'ok', sources: ['.cursor/mcp.json'] },
         {},
       ),
     );
-    expect(body).toMatch(/Reconnecting/);
-    expect(body).not.toMatch(/>Active</);
-    expect(body).not.toMatch(/What this shows/);
-    expect(body).not.toMatch(/Next step:/);
-  });
-
-  it('document chrome clamps horizontal overflow (L9)', () => {
-    const doc = wrapOverviewDocument(
-      '<h1>MCP Watchdog</h1><button data-action="reconnectAll">Retry all probes</button>',
-      'nonce',
-    );
-    expect(doc).toMatch(/overflow-x:\s*hidden/);
-    expect(doc).toMatch(/data-action="reconnectAll"/);
-  });
-
-  it('failed row shows Verified: meta when verifiedOutcome set (L7 / S-VERIFY-01)', () => {
-    const snap = statusesSnapshot(
-      [
-        {
-          name: 'echo',
-          state: 'failed',
-          retryCount: 1,
-          lastError: 'Max retries exceeded',
-          verifiedOutcome: 'unresolved',
-        },
-      ],
-      { kind: 'ok', sources: ['.cursor/mcp.json'] },
-      {},
-    );
-    const body = renderOverviewBody(snap);
-    expect(body).toMatch(/Verified: unresolved/);
-  });
-
-  it('healthy row keeps Verified: resolved meta (O4 recommend punchline)', () => {
-    const snap = statusesSnapshot(
-      [
-        {
-          name: 'echo',
-          state: 'healthy',
-          retryCount: 0,
-          lastPingMs: 12,
-          verifiedOutcome: 'resolved',
-        },
-      ],
-      { kind: 'ok', sources: ['.cursor/mcp.json'] },
-      {},
-    );
-    const body = renderOverviewBody(snap);
     expect(body).toMatch(/Verified: resolved/);
+    expect(body).toMatch(/Verified: unresolved/);
+    expect(body).toMatch(/Verified: worsened/);
+  });
+
+  it('9. disabled, flapping, and multi-root sources render cleanly without leaking secrets', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [
+          {
+            name: 'muted-srv',
+            state: 'disconnected',
+            retryCount: 0,
+            disabled: true,
+            lastError: 'Disabled via settings (API_KEY=secret-should-redact)',
+          },
+          {
+            name: 'bounce-srv',
+            state: 'degraded',
+            retryCount: 4,
+            flapping: true,
+            lastError: 'Connection closed',
+          },
+        ],
+        {
+          kind: 'ok',
+          sources: ['/root-a/.vscode/mcp.json', '/root-b/.cursor/mcp.json'],
+        },
+        {},
+      ),
+    );
+    expect(body).toMatch(/· disabled/);
+    expect(body).toMatch(/· flapping/);
+    expect(body).not.toMatch(/secret-should-redact/);
+  });
+
+  it('10. Catalog Guard states (config_wrapped, provider, unsupported_transport) render bounded labels', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [
+          {
+            name: 'wrapped-stdio',
+            state: 'healthy',
+            retryCount: 0,
+            lastPingMs: 8,
+            guardMode: 'config_wrapped',
+            guardNote: 'Guarded stdio proxy active',
+          },
+          {
+            name: 'provider-stdio',
+            state: 'healthy',
+            retryCount: 0,
+            lastPingMs: 9,
+            guardMode: 'provider',
+            guardNote: 'Guarded via VS Code provider (host catalog unverified)',
+          },
+          {
+            name: 'remote-http',
+            state: 'healthy',
+            retryCount: 0,
+            lastPingMs: 25,
+            guardMode: 'unsupported_transport',
+            guardNote: 'Remote HTTP/SSE transport is outside stdio proxy guard',
+          },
+        ],
+        { kind: 'ok', sources: ['.vscode/mcp.json'] },
+        {},
+      ),
+    );
+    expect(body).toMatch(/wrapped-stdio[\s\S]*· Catalog Guard/);
+    expect(body).toMatch(/Guarded via VS Code provider \(host catalog unverified\)/);
+    expect(body).toMatch(/· Guard unsupported \(stdio only\)/);
+    expect(body).toMatch(/Remote HTTP\/SSE transport is outside stdio proxy guard/);
+  });
+
+  it('document chrome clamps horizontal overflow, adds visible keyboard focus, and escapes XSS', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [
+          {
+            name: '<script>alert(1)</script>',
+            state: 'disconnected',
+            retryCount: 0,
+            lastError: '<img src=x onerror=alert(1)>',
+          },
+        ],
+        { kind: 'ok', sources: ['.cursor/mcp.json'] },
+        {},
+      ),
+    );
+    expect(body).not.toMatch(/<script>/);
+    expect(body).toMatch(/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+
+    const doc = wrapOverviewDocument(body, 'nonce-123');
+    expect(doc).toMatch(/overflow-x:\s*hidden/);
+    expect(doc).toMatch(/button:focus-visible\s*\{[^}]*outline:/);
+    expect(doc).toMatch(/overflow-wrap:\s*anywhere/);
   });
 });

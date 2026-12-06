@@ -1,7 +1,56 @@
 {
-  "generatedAtIso": "2026-12-06T04:02:42.446Z",
+  "generatedAtIso": "2026-12-06T16:48:12.312Z",
+  "scopeNote": "Simulated harness comparison over frozen known (2) and held-out (4) catalog-race invariant classes. Does not imply superiority over protocol spec conformance tools or real-client discovery without pinned binary confirmation.",
   "budgetExecsPerMethod": 400,
   "seed": 92831,
+  "frozenCorpora": {
+    "knownCorpus": [
+      "stale_discovery_overwrite",
+      "host_discovery_invalidation"
+    ],
+    "heldOutCorpus": [
+      "stale_refresh_ooo",
+      "zombie_response_after_reconnect",
+      "removed_tool_resurrection",
+      "false_removal_partial_discovery"
+    ]
+  },
+  "complementarySpecCheck": {
+    "role": "protocol_spec_conformance_not_race_generator",
+    "note": "@modelcontextprotocol/conformance tests wire-protocol spec scenarios; it is complementary to race-schedule generators and is NOT ranked against them in methods.",
+    "report": {
+      "available": true,
+      "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
+      "conformanceVersion": "0.1.16",
+      "serverScenariosRun": [
+        "server-initialize",
+        "tools-list",
+        "tools-call-simple-text"
+      ],
+      "serverResults": [
+        {
+          "scenario": "server-initialize",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        },
+        {
+          "scenario": "tools-list",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        },
+        {
+          "scenario": "tools-call-simple-text",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        }
+      ],
+      "totalClientScenariosListed": 26,
+      "asyncCatalogRaceScenariosListed": 0
+    }
+  },
   "conformanceBaseline": {
     "available": true,
     "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
@@ -36,27 +85,26 @@
   },
   "methods": [
     {
-      "method": "mcp-conformance@0.1.16",
-      "uniqueClassCount": 0,
-      "uniqueClassesFound": [],
-      "execsToFirstDiscovery": null,
-      "failuresPer1kExecs": 0,
-      "avgReductionRatio": 0,
-      "coverageTuplesVisited": 3,
-      "wallTimeMs": 0
-    },
-    {
       "method": "handwritten",
       "uniqueClassCount": 2,
       "uniqueClassesFound": [
         "host_discovery_invalidation",
         "stale_discovery_overwrite"
       ],
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [],
+      "heldOutClassCount": 0,
+      "confirmedRootCauseCount": 2,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "execsToFirstDiscovery": 1,
       "failuresPer1kExecs": 600,
       "avgReductionRatio": 0.0833,
       "coverageTuplesVisited": 0,
-      "wallTimeMs": 3
+      "wallTimeMs": 4
     },
     {
       "method": "random",
@@ -66,11 +114,22 @@
         "host_discovery_invalidation",
         "zombie_response_after_reconnect"
       ],
+      "knownClassesFound": [
+        "host_discovery_invalidation"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 2,
+      "confirmedRootCauseCount": 3,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "execsToFirstDiscovery": 19,
       "failuresPer1kExecs": 20,
       "avgReductionRatio": 0.6895,
       "coverageTuplesVisited": 144,
-      "wallTimeMs": 4
+      "wallTimeMs": 6
     },
     {
       "method": "state_machine",
@@ -81,11 +140,23 @@
         "removed_tool_resurrection",
         "zombie_response_after_reconnect"
       ],
+      "knownClassesFound": [
+        "host_discovery_invalidation"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 3,
+      "confirmedRootCauseCount": 4,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "execsToFirstDiscovery": 5,
       "failuresPer1kExecs": 65,
       "avgReductionRatio": 0.6129,
       "coverageTuplesVisited": 71,
-      "wallTimeMs": 4
+      "wallTimeMs": 5
     },
     {
       "method": "coverage_guided",
@@ -98,6 +169,20 @@
         "stale_refresh_ooo",
         "zombie_response_after_reconnect"
       ],
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 4,
+      "confirmedRootCauseCount": 6,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "execsToFirstDiscovery": 1,
       "failuresPer1kExecs": 137.5,
       "avgReductionRatio": 0.3342,
@@ -115,24 +200,385 @@
         "stale_refresh_ooo",
         "zombie_response_after_reconnect"
       ],
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 4,
+      "confirmedRootCauseCount": 6,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "execsToFirstDiscovery": 1,
       "failuresPer1kExecs": 145,
       "avgReductionRatio": 0.3341,
       "coverageTuplesVisited": 69,
-      "wallTimeMs": 3
+      "wallTimeMs": 4
     }
   ],
+  "multiCampaign": {
+    "campaignCount": 30,
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030
+    ],
+    "aggregates": [
+      {
+        "method": "handwritten",
+        "campaigns": 30,
+        "uniqueConfirmedRootCauses": {
+          "mean": 2,
+          "stdDev": 0,
+          "ci95Low": 2,
+          "ci95High": 2,
+          "min": 2,
+          "max": 2
+        },
+        "heldOutClassesFound": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        },
+        "knownClassesFound": {
+          "mean": 2,
+          "stdDev": 0,
+          "ci95Low": 2,
+          "ci95High": 2,
+          "min": 2,
+          "max": 2
+        },
+        "execsToFirstDiscovery": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "replayRate": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "avgReductionRatio": {
+          "mean": 0.0833,
+          "stdDev": 0,
+          "ci95Low": 0.0833,
+          "ci95High": 0.0833,
+          "min": 0.0833,
+          "max": 0.0833
+        },
+        "watchdogGuardedFalsePositiveRate": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      {
+        "method": "random",
+        "campaigns": 30,
+        "uniqueConfirmedRootCauses": {
+          "mean": 3.4,
+          "stdDev": 0.6747,
+          "ci95Low": 3.1586,
+          "ci95High": 3.6414,
+          "min": 2,
+          "max": 5
+        },
+        "heldOutClassesFound": {
+          "mean": 2.3667,
+          "stdDev": 0.6687,
+          "ci95Low": 2.1274,
+          "ci95High": 2.6059,
+          "min": 1,
+          "max": 4
+        },
+        "knownClassesFound": {
+          "mean": 1.0333,
+          "stdDev": 0.1826,
+          "ci95Low": 0.968,
+          "ci95High": 1.0987,
+          "min": 1,
+          "max": 2
+        },
+        "execsToFirstDiscovery": {
+          "mean": 30.2333,
+          "stdDev": 23.2152,
+          "ci95Low": 21.9259,
+          "ci95High": 38.5408,
+          "min": 4,
+          "max": 81
+        },
+        "replayRate": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "avgReductionRatio": {
+          "mean": 0.6514,
+          "stdDev": 0.0481,
+          "ci95Low": 0.6342,
+          "ci95High": 0.6686,
+          "min": 0.5686,
+          "max": 0.7402
+        },
+        "watchdogGuardedFalsePositiveRate": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      {
+        "method": "state_machine",
+        "campaigns": 30,
+        "uniqueConfirmedRootCauses": {
+          "mean": 5.2667,
+          "stdDev": 0.7397,
+          "ci95Low": 5.002,
+          "ci95High": 5.5314,
+          "min": 4,
+          "max": 6
+        },
+        "heldOutClassesFound": {
+          "mean": 3.6333,
+          "stdDev": 0.4901,
+          "ci95Low": 3.4579,
+          "ci95High": 3.8087,
+          "min": 3,
+          "max": 4
+        },
+        "knownClassesFound": {
+          "mean": 1.6333,
+          "stdDev": 0.4901,
+          "ci95Low": 1.4579,
+          "ci95High": 1.8087,
+          "min": 1,
+          "max": 2
+        },
+        "execsToFirstDiscovery": {
+          "mean": 10.8333,
+          "stdDev": 8.5423,
+          "ci95Low": 7.7765,
+          "ci95High": 13.8902,
+          "min": 1,
+          "max": 39
+        },
+        "replayRate": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "avgReductionRatio": {
+          "mean": 0.557,
+          "stdDev": 0.0444,
+          "ci95Low": 0.5411,
+          "ci95High": 0.5729,
+          "min": 0.4603,
+          "max": 0.6548
+        },
+        "watchdogGuardedFalsePositiveRate": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      {
+        "method": "coverage_guided",
+        "campaigns": 30,
+        "uniqueConfirmedRootCauses": {
+          "mean": 5.5667,
+          "stdDev": 0.504,
+          "ci95Low": 5.3863,
+          "ci95High": 5.747,
+          "min": 5,
+          "max": 6
+        },
+        "heldOutClassesFound": {
+          "mean": 3.6,
+          "stdDev": 0.4983,
+          "ci95Low": 3.4217,
+          "ci95High": 3.7783,
+          "min": 3,
+          "max": 4
+        },
+        "knownClassesFound": {
+          "mean": 1.9667,
+          "stdDev": 0.1826,
+          "ci95Low": 1.9013,
+          "ci95High": 2.032,
+          "min": 1,
+          "max": 2
+        },
+        "execsToFirstDiscovery": {
+          "mean": 12.5333,
+          "stdDev": 13.2684,
+          "ci95Low": 7.7853,
+          "ci95High": 17.2814,
+          "min": 1,
+          "max": 54
+        },
+        "replayRate": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "avgReductionRatio": {
+          "mean": 0.5063,
+          "stdDev": 0.0757,
+          "ci95Low": 0.4792,
+          "ci95High": 0.5334,
+          "min": 0.3256,
+          "max": 0.6616
+        },
+        "watchdogGuardedFalsePositiveRate": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      {
+        "method": "differential",
+        "campaigns": 30,
+        "uniqueConfirmedRootCauses": {
+          "mean": 4.6,
+          "stdDev": 0.9322,
+          "ci95Low": 4.2664,
+          "ci95High": 4.9336,
+          "min": 3,
+          "max": 6
+        },
+        "heldOutClassesFound": {
+          "mean": 2.9,
+          "stdDev": 0.712,
+          "ci95Low": 2.6452,
+          "ci95High": 3.1548,
+          "min": 2,
+          "max": 4
+        },
+        "knownClassesFound": {
+          "mean": 1.7,
+          "stdDev": 0.4661,
+          "ci95Low": 1.5332,
+          "ci95High": 1.8668,
+          "min": 1,
+          "max": 2
+        },
+        "execsToFirstDiscovery": {
+          "mean": 16.3333,
+          "stdDev": 18.4435,
+          "ci95Low": 9.7334,
+          "ci95High": 22.9332,
+          "min": 1,
+          "max": 76
+        },
+        "replayRate": {
+          "mean": 1,
+          "stdDev": 0,
+          "ci95Low": 1,
+          "ci95High": 1,
+          "min": 1,
+          "max": 1
+        },
+        "avgReductionRatio": {
+          "mean": 0.4775,
+          "stdDev": 0.0932,
+          "ci95Low": 0.4441,
+          "ci95High": 0.5108,
+          "min": 0.3136,
+          "max": 0.6961
+        },
+        "watchdogGuardedFalsePositiveRate": {
+          "mean": 0,
+          "stdDev": 0,
+          "ci95Low": 0,
+          "ci95High": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    ]
+  },
   "summaries": {
     "handwritten": {
       "strategy": "handwritten",
+      "seed": 0,
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 3,
+      "wallTimeMs": 4,
       "uniqueClassesFound": [
         "host_discovery_invalidation",
         "stale_discovery_overwrite"
       ],
       "uniqueClassCount": 2,
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [],
+      "heldOutClassCount": 0,
+      "confirmedRootCauseCount": 2,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "totalViolationsObserved": 240,
       "failuresPer1kExecs": 600,
       "execsToFirstDiscovery": 1,
@@ -250,19 +696,31 @@
     },
     "random": {
       "strategy": "random",
+      "seed": 92831,
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 4,
+      "wallTimeMs": 6,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
         "zombie_response_after_reconnect"
       ],
       "uniqueClassCount": 3,
+      "knownClassesFound": [
+        "host_discovery_invalidation"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 2,
+      "confirmedRootCauseCount": 3,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "totalViolationsObserved": 8,
       "failuresPer1kExecs": 20,
       "execsToFirstDiscovery": 19,
-      "timeToFirstDiscoveryMs": 0,
+      "timeToFirstDiscoveryMs": 1,
       "avgReductionRatio": 0.6895,
       "coverageTuplesVisited": 144,
       "findings": [
@@ -270,7 +728,7 @@
           "failureClass": "zombie_response_after_reconnect",
           "clientModel": "zombie-reconnect-naive",
           "discoveredAtExec": 19,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "begin_discovery",
@@ -538,9 +996,10 @@
     },
     "state_machine": {
       "strategy": "state_machine",
+      "seed": 92831,
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 4,
+      "wallTimeMs": 5,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
@@ -548,10 +1007,22 @@
         "zombie_response_after_reconnect"
       ],
       "uniqueClassCount": 4,
+      "knownClassesFound": [
+        "host_discovery_invalidation"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 3,
+      "confirmedRootCauseCount": 4,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "totalViolationsObserved": 26,
       "failuresPer1kExecs": 65,
       "execsToFirstDiscovery": 5,
-      "timeToFirstDiscoveryMs": 0,
+      "timeToFirstDiscoveryMs": 1,
       "avgReductionRatio": 0.6129,
       "coverageTuplesVisited": 71,
       "findings": [
@@ -559,7 +1030,7 @@
           "failureClass": "false_removal_partial_discovery",
           "clientModel": "partial-cancel-naive",
           "discoveredAtExec": 5,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect"
@@ -641,7 +1112,7 @@
           "failureClass": "removed_tool_resurrection",
           "clientModel": "broken-overwrite",
           "discoveredAtExec": 12,
-          "discoveredAtMs": 0,
+          "discoveredAtMs": 1,
           "trace": [
             {
               "op": "connect"
@@ -834,7 +1305,7 @@
           "failureClass": "zombie_response_after_reconnect",
           "clientModel": "zombie-reconnect-naive",
           "discoveredAtExec": 24,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 2,
           "trace": [
             {
               "op": "connect"
@@ -917,6 +1388,7 @@
     },
     "coverage_guided": {
       "strategy": "coverage_guided",
+      "seed": 92831,
       "budgetExecs": 400,
       "executionsRun": 400,
       "wallTimeMs": 6,
@@ -929,10 +1401,24 @@
         "zombie_response_after_reconnect"
       ],
       "uniqueClassCount": 6,
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 4,
+      "confirmedRootCauseCount": 6,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "totalViolationsObserved": 55,
       "failuresPer1kExecs": 137.5,
       "execsToFirstDiscovery": 1,
-      "timeToFirstDiscoveryMs": 0,
+      "timeToFirstDiscoveryMs": 1,
       "avgReductionRatio": 0.3342,
       "coverageTuplesVisited": 115,
       "findings": [
@@ -1101,7 +1587,7 @@
           "failureClass": "zombie_response_after_reconnect",
           "clientModel": "zombie-reconnect-naive",
           "discoveredAtExec": 19,
-          "discoveredAtMs": 1,
+          "discoveredAtMs": 2,
           "trace": [
             {
               "op": "connect"
@@ -1259,7 +1745,7 @@
           "failureClass": "removed_tool_resurrection",
           "clientModel": "naive-dual-refresh-ooo",
           "discoveredAtExec": 73,
-          "discoveredAtMs": 2,
+          "discoveredAtMs": 3,
           "trace": [
             {
               "op": "connect"
@@ -1376,9 +1862,10 @@
     },
     "differential": {
       "strategy": "differential",
+      "seed": 92831,
       "budgetExecs": 400,
       "executionsRun": 400,
-      "wallTimeMs": 3,
+      "wallTimeMs": 4,
       "uniqueClassesFound": [
         "false_removal_partial_discovery",
         "host_discovery_invalidation",
@@ -1388,6 +1875,20 @@
         "zombie_response_after_reconnect"
       ],
       "uniqueClassCount": 6,
+      "knownClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "heldOutClassesFound": [
+        "false_removal_partial_discovery",
+        "removed_tool_resurrection",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "heldOutClassCount": 4,
+      "confirmedRootCauseCount": 6,
+      "replayRate": 1,
+      "watchdogGuardedFalsePositiveRate": 0,
       "totalViolationsObserved": 58,
       "failuresPer1kExecs": 145,
       "execsToFirstDiscovery": 1,
@@ -1834,5 +2335,5 @@
     }
   },
   "beatSimpleBaselines": true,
-  "interpretation": "At equal budget (400 execs), guided/differential discovery found 6 unique failure classes (vs handwritten=2, random=3, conformance_async_race_coverage=0)."
+  "interpretation": "Within this deterministic harness across 30 seeded campaigns (400 execs/method/campaign), coverage_guided found mean=3.6 (95% CI [3.4217, 3.7783]) held-out invariant violations (differential=2.9) vs handwritten=0 and random=2.3667, with watchdog-guarded falsePositiveRate=0. @modelcontextprotocol/conformance is reported separately as a complementary protocol spec check, not ranked as a concurrency-race generator."
 }

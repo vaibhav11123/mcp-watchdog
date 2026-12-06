@@ -1,22 +1,28 @@
 {
-  "generatedAtIso": "2026-12-06T03:59:29.439Z",
+  "generatedAtIso": "2026-12-06T16:46:08.495Z",
+  "watchdog_sha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+  "mcp_sdk_version": "1.32.2",
   "os": "darwin/arm64",
   "binariesDetected": {
     "codexCurrent": "codex-cli 0.174.0",
     "codexHistorical": "codex-cli 0.153.4",
-    "claudeCode": "2.1.139 (Claude Code)",
+    "claudeCode": "2.1.337 (Claude Code)",
     "geminiCli": "0.72.0"
   },
   "differentialMatrix": [
     {
-      "target": "codex@codex-cli 0.153.4 (default)",
+      "target": "codex@codex-cli 0.153.4 (default — historical multi-process)",
       "client": "codex",
       "version": "codex-cli 0.153.4",
       "scenario": "B",
-      "configNote": "historical pin, default config",
+      "configNote": "historical pin, default config (spawns multiple MCP server processes)",
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "superseded": true,
+      "supersededReason": "Codex 0.153.4 starts additional MCP server processes so model-facing barrier alignment is process-split; status-catalog check is tracked in MCP-002.",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -28,7 +34,30 @@
       "toolsListRpcCount": 2,
       "verdict": "FAIL",
       "classification": "product_limitation",
-      "note": "status=[alpha,beta]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.153.4",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-default",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (DEFAULT no flag)",
@@ -39,6 +68,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -50,7 +81,30 @@
       "toolsListRpcCount": 1,
       "verdict": "FAIL",
       "classification": "product_limitation",
-      "note": "status=[alpha,beta]"
+      "note": "status=[alpha,beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-default",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -61,6 +115,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -74,7 +130,32 @@
       "toolsListRpcCount": 2,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -85,6 +166,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -97,7 +180,32 @@
       "toolsListRpcCount": 2,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-C-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -108,6 +216,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -121,7 +231,80 @@
       "toolsListRpcCount": 3,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,delta,gamma]"
+      "note": "status=[alpha,beta,delta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-D-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "E",
+      "configNote": "--enable mcp_tool_list_changed",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-E-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
@@ -132,6 +315,8 @@
       "guardMode": "on",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -145,7 +330,32 @@
       "toolsListRpcCount": 3,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
@@ -156,6 +366,8 @@
       "guardMode": "on",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -169,17 +381,44 @@
       "toolsListRpcCount": 4,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,delta,gamma]"
+      "note": "status=[alpha,beta,delta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-D-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "B",
       "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
       "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -191,84 +430,54 @@
       "toolsListRpcCount": 1,
       "verdict": "FAIL",
       "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "C",
       "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
       "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta"
-      ],
-      "toolsListRpcCount": 1,
-      "verdict": "FAIL",
-      "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
-    },
-    {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
-      "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
-      "scenario": "mid_tool_use",
-      "configNote": "headless --print --input-format stream-json",
-      "guardMode": "none",
-      "observationMethod": "anthropic_messages_api+stream_json_init",
-      "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta"
-      ],
-      "toolsListRpcCount": 1,
-      "verdict": "FAIL",
-      "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
-    },
-    {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
-      "scenario": "B",
-      "configNote": "isolated HOME, functionDeclarations capture",
-      "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
-      "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta",
-        "gamma"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta",
-        "gamma"
-      ],
-      "toolsListRpcCount": 2,
-      "verdict": "PASS",
-      "classification": "target_behaved_correctly"
-    },
-    {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
-      "scenario": "C",
-      "configNote": "isolated HOME, functionDeclarations capture",
-      "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
-      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -280,17 +489,55 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "D",
-      "configNote": "isolated HOME, functionDeclarations capture",
+      "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -303,7 +550,354 @@
       ],
       "toolsListRpcCount": 3,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
+      "scenario": "E",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "FAIL",
+      "classification": "implementation_defect",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-E",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
+      "scenario": "mid_tool_use",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-mid_tool_use",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "B",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "C",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "D",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "E",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-E",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -314,6 +908,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -327,7 +923,31 @@
       "toolsListRpcCount": 3,
       "gammaInvokedLive": false,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -338,6 +958,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -350,7 +972,31 @@
       "toolsListRpcCount": 2,
       "gammaInvokedLive": true,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -361,6 +1007,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -374,17 +1022,43 @@
       "toolsListRpcCount": 4,
       "gammaInvokedLive": false,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "ts-sdk@1.32.2 (naive caller)",
       "client": "official-ts-sdk",
       "version": "1.32.2",
       "scenario": "B",
-      "configNote": "guard=off (naive listTools)",
+      "configNote": "guard=off (naive listTools; SDK stdio harness, not an LLM host)",
       "guardMode": "off",
       "observationMethod": "sdk_stdio_catalog",
-      "observedModelFacing": true,
+      "observedModelFacing": false,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -395,17 +1069,41 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "FAIL",
-      "classification": "implementation_defect"
+      "classification": "implementation_defect",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "official-ts-sdk",
+        "clientVersion": "1.32.2",
+        "clientFlags": [
+          "guard=off"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "sdk-stdio-B-off",
+        "seed": 1,
+        "observationSurface": "sdk_client_catalog",
+        "observedModelFacing": false,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "ts-sdk@1.32.2 (Watchdog Guard ON)",
       "client": "official-ts-sdk",
       "version": "1.32.2",
       "scenario": "B",
-      "configNote": "Watchdog CatalogGuardProxy + GuardedCatalogClient",
+      "configNote": "Watchdog CatalogGuardProxy + GuardedCatalogClient (SDK stdio harness)",
       "guardMode": "on",
       "observationMethod": "sdk_stdio_catalog",
-      "observedModelFacing": true,
+      "observedModelFacing": false,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -418,7 +1116,29 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "official-ts-sdk",
+        "clientVersion": "1.32.2",
+        "clientFlags": [
+          "guard=on"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "sdk-stdio-B-on",
+        "seed": 1,
+        "observationSurface": "sdk_client_catalog",
+        "observedModelFacing": false,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     }
   ],
   "liveFourWayMitigation": [
@@ -445,7 +1165,7 @@
       ]
     },
     {
-      "clientTarget": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "clientTarget": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "scenario": "B",
       "baselineGuardOff": "FAIL",
       "mitigatedGuardOn": "PASS",
@@ -477,7 +1197,7 @@
       "verdict": "PASS"
     },
     {
-      "clientTarget": "claude-code@2.1.139 (Claude Code) (Guard ON)",
+      "clientTarget": "claude-code@2.1.337 (Claude Code) (Guard ON)",
       "scenario": "B",
       "guardMode": "on",
       "gammaExposedTurn2": true,
@@ -493,8 +1213,28 @@
       "verdict": "PASS"
     }
   ],
+  "efgObservability": [
+    {
+      "failureClass": "removed_tool_resurrection",
+      "scenarioCode": "E",
+      "realClientStatus": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed):PASS; claude-code@2.1.337 (Claude Code) (--print stream-json):FAIL; gemini-cli@0.72.0:PASS",
+      "observabilityBoundary": "Direct Turn-2 model request payload (POST /v1/responses, POST /v1/messages, streamGenerateContent) directly confirms whether removed beta disappears or resurrects."
+    },
+    {
+      "failureClass": "zombie_response_after_reconnect",
+      "scenarioCode": "F",
+      "realClientStatus": "modeled_harness_schedule (not externally triggered in real CLI)",
+      "observabilityBoundary": "Requires client-initiated transport reconnect overlapping an old-epoch response; external stdio server cannot force client reconnect epoch timing without crashing transport."
+    },
+    {
+      "failureClass": "false_removal_partial_discovery",
+      "scenarioCode": "G",
+      "realClientStatus": "modeled_harness_schedule (not observed as a real-client failure)",
+      "observabilityBoundary": "Requires paginated nextCursor cancellation/truncation mid-discovery; verified in spawned SDK stdio harness rather than claimed as a real-client defect."
+    }
+  ],
   "liveAllClassesStdio": {
-    "generatedAtIso": "2026-12-06T03:59:23.812Z",
+    "generatedAtIso": "2026-12-06T16:46:03.110Z",
     "sdkVersion": "1.32.2",
     "transport": "real_child_stdio_jsonrpc",
     "totalClasses": 6,
@@ -646,7 +1386,7 @@
     ]
   },
   "sdkFourWayMitigation": {
-    "generatedAtIso": "2026-12-06T03:59:29.439Z",
+    "generatedAtIso": "2026-12-06T16:46:08.453Z",
     "surface": "sdk_stdio+protocol_bridge",
     "legs": [
       {

@@ -41,6 +41,19 @@ export type FailureClass =
   | 'removed_tool_resurrection'
   | 'false_removal_partial_discovery';
 
+/** Frozen corpus split for Workstream B3 evaluation (held-out classes are never pre-seeded). */
+export const KNOWN_CORPUS_CLASSES: readonly FailureClass[] = [
+  'stale_discovery_overwrite',
+  'host_discovery_invalidation',
+];
+
+export const HELD_OUT_CORPUS_CLASSES: readonly FailureClass[] = [
+  'stale_refresh_ooo',
+  'zombie_response_after_reconnect',
+  'removed_tool_resurrection',
+  'false_removal_partial_discovery',
+];
+
 export interface ExplorerStep {
   op: ExplorerOp;
   toolName?: string;
@@ -61,11 +74,18 @@ export interface DiscoveredFailure {
 
 export interface GeneratorRunSummary {
   strategy: 'handwritten' | 'random' | 'state_machine' | 'coverage_guided' | 'differential';
+  seed?: number;
   budgetExecs: number;
   executionsRun: number;
   wallTimeMs: number;
   uniqueClassesFound: FailureClass[];
   uniqueClassCount: number;
+  knownClassesFound: FailureClass[];
+  heldOutClassesFound: FailureClass[];
+  heldOutClassCount: number;
+  confirmedRootCauseCount: number;
+  replayRate: number;
+  watchdogGuardedFalsePositiveRate: number;
   totalViolationsObserved: number;
   failuresPer1kExecs: number;
   execsToFirstDiscovery: number | null;
@@ -551,14 +571,42 @@ export async function runHandwrittenScenarioBBaseline(
           (findings.reduce((acc, f) => acc + f.reductionRatio, 0) / findings.length).toFixed(4),
         )
       : 0;
+  const uniqueClasses = [...seen].sort();
+  const knownFound = uniqueClasses.filter((c) => KNOWN_CORPUS_CLASSES.includes(c));
+  const heldOutFound = uniqueClasses.filter((c) => HELD_OUT_CORPUS_CLASSES.includes(c));
+  const confirmedFindings = findings.filter((f) => f.replayPreserved);
+  const replayRate =
+    findings.length > 0 ? Number((confirmedFindings.length / findings.length).toFixed(4)) : 0;
+  const fpCount = findings.filter(
+    (f) => simulateProtocolTrace(f.minimizedTrace, 'watchdog-guarded').violated,
+  ).length;
+  const guardedStableCheck = simulateProtocolTrace(
+    [
+      { op: 'connect' },
+      { op: 'begin_discovery' },
+      { op: 'complete_discovery', targetRequestIndex: 'newest' },
+    ],
+    'watchdog-guarded',
+  );
+  const totalGuardedChecks = findings.length + 1;
+  const guardedFpRate = Number(
+    ((fpCount + (guardedStableCheck.violated ? 1 : 0)) / totalGuardedChecks).toFixed(4),
+  );
 
   return {
     strategy: 'handwritten',
+    seed: 0,
     budgetExecs,
     executionsRun: budgetExecs,
     wallTimeMs,
-    uniqueClassesFound: [...seen],
-    uniqueClassCount: seen.size,
+    uniqueClassesFound: uniqueClasses,
+    uniqueClassCount: uniqueClasses.length,
+    knownClassesFound: knownFound,
+    heldOutClassesFound: heldOutFound,
+    heldOutClassCount: heldOutFound.length,
+    confirmedRootCauseCount: confirmedFindings.length,
+    replayRate,
+    watchdogGuardedFalsePositiveRate: guardedFpRate,
     totalViolationsObserved: totalViolations,
     failuresPer1kExecs: Number(((totalViolations / budgetExecs) * 1000).toFixed(2)),
     execsToFirstDiscovery: execsToFirst,
@@ -675,14 +723,41 @@ export async function runDiscoveryGenerator(args: {
           (findings.reduce((acc, f) => acc + f.reductionRatio, 0) / findings.length).toFixed(4),
         )
       : 0;
+  const uniqueClasses = [...seenClasses].sort();
+  const knownFound = uniqueClasses.filter((c) => KNOWN_CORPUS_CLASSES.includes(c));
+  const heldOutFound = uniqueClasses.filter((c) => HELD_OUT_CORPUS_CLASSES.includes(c));
+  const confirmedFindings = findings.filter((f) => f.replayPreserved);
+  const replayRate =
+    findings.length > 0 ? Number((confirmedFindings.length / findings.length).toFixed(4)) : 0;
+  const fpCount = findings.filter(
+    (f) => simulateProtocolTrace(f.minimizedTrace, 'watchdog-guarded').violated,
+  ).length;
+  const guardedStableCheck = simulateProtocolTrace(
+    [
+      { op: 'connect' },
+      { op: 'begin_discovery' },
+      { op: 'complete_discovery', targetRequestIndex: 'newest' },
+    ],
+    'watchdog-guarded',
+  );
+  const guardedFpRate = Number(
+    ((fpCount + (guardedStableCheck.violated ? 1 : 0)) / (findings.length + 1)).toFixed(4),
+  );
 
   return {
     strategy: args.strategy,
+    seed: args.seed ?? 42,
     budgetExecs: args.budgetExecs,
     executionsRun,
     wallTimeMs,
-    uniqueClassesFound: [...seenClasses].sort(),
-    uniqueClassCount: seenClasses.size,
+    uniqueClassesFound: uniqueClasses,
+    uniqueClassCount: uniqueClasses.length,
+    knownClassesFound: knownFound,
+    heldOutClassesFound: heldOutFound,
+    heldOutClassCount: heldOutFound.length,
+    confirmedRootCauseCount: confirmedFindings.length,
+    replayRate,
+    watchdogGuardedFalsePositiveRate: guardedFpRate,
     totalViolationsObserved: totalViolations,
     failuresPer1kExecs: Number(((totalViolations / executionsRun) * 1000).toFixed(2)),
     execsToFirstDiscovery: execsToFirst,

@@ -10,6 +10,8 @@ export interface McpWatchdogApi {
     lastError?: string;
     accepted?: boolean;
     verifiedOutcome?: string;
+    guardMode?: 'off' | 'config_wrapped' | 'provider' | 'unsupported_transport';
+    guardNote?: string;
   }>;
   getLastAlert(): { kind: string; message: string; actions: string[]; server: string } | undefined;
   revokeTrustForTests(): Promise<void>;
@@ -20,6 +22,24 @@ export interface McpWatchdogApi {
     outcome: 'resolved' | 'unresolved' | 'unknown' | 'worsened',
   ): void;
   dispatchOverviewMessageForTests(msg: { type?: string; server?: string }): void;
+  getCatalogGuardStateForTests?: () => {
+    provideCalls: number;
+    resolveCalls: number;
+    registered: boolean;
+    activeProviderDefinitions: number;
+    enabledServers: string[];
+  };
+  setGuardProviderDefinitionsForTests?: (
+    defs: Array<{
+      label: string;
+      command: string;
+      args: string[];
+      env?: Record<string, string | null>;
+      cwd?: string;
+    }>,
+  ) => void;
+  enableCatalogGuardForTests?: (serverName: string) => Promise<boolean>;
+  disableCatalogGuardForTests?: (serverName: string) => Promise<boolean>;
 }
 
 export function delay(ms: number): Promise<void> {

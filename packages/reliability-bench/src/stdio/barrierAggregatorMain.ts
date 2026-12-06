@@ -219,7 +219,7 @@ async function main(): Promise<void> {
       seq === 1 &&
       !barrierExists(dir, FS_BARRIER.releaseHold) &&
       claimOnce(dir, FS_BARRIER.holdClaim);
-    if (hold) touchBarrier(dir, FS_BARRIER.listStarted);
+    if (seq === 1) touchBarrier(dir, FS_BARRIER.listStarted);
     recordEvent({ type: 'tools/list.start', seq, held: hold, tools: snapshotAtStart });
     debug(`tools/list#${seq} held=${hold} tools=${snapshotAtStart.join(',')}`);
 
@@ -283,6 +283,41 @@ async function main(): Promise<void> {
   });
 
   const transport = new StdioServerTransport();
+  let initReqId: string | number | null = null;
+  let requestedProtocolVersion: string | null = null;
+  let clientInfo: unknown = undefined;
+  const origStart = transport.start.bind(transport);
+  transport.start = async () => {
+    const innerOnMessage = transport.onmessage;
+    transport.onmessage = (msg) => {
+      const m = msg as { id?: string | number; method?: string; params?: Record<string, unknown> };
+      if (m.method === 'initialize') {
+        initReqId = m.id ?? null;
+        requestedProtocolVersion =
+          typeof m.params?.protocolVersion === 'string' ? m.params.protocolVersion : null;
+        clientInfo = m.params?.clientInfo;
+      }
+      innerOnMessage?.(msg);
+    };
+    const innerSend = transport.send.bind(transport);
+    transport.send = async (msg) => {
+      const m = msg as { id?: string | number; result?: Record<string, unknown> };
+      if (initReqId !== null && m.id === initReqId && m.result) {
+        const negotiated =
+          typeof m.result.protocolVersion === 'string' ? m.result.protocolVersion : null;
+        recordEvent({
+          type: 'mcp.initialize',
+          requestedProtocolVersion,
+          negotiatedProtocolVersion: negotiated,
+          clientInfo,
+        });
+        debug(`mcp.initialize requested=${requestedProtocolVersion} negotiated=${negotiated}`);
+        initReqId = null;
+      }
+      return innerSend(msg);
+    };
+    return origStart();
+  };
   await server.connect(transport);
 
   const watchRegister = process.env.RELIABILITY_BENCH_WATCH_REGISTER === '1';

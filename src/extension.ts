@@ -57,6 +57,7 @@ import {
   maybeAskForReview,
   registerReviewAskCommands,
 } from './reviewAsk';
+import { CatalogGuardHost, type CatalogGuardProviderEntry } from './catalogGuardHost';
 
 function trackUi(command: UiCommandName): void {
   telemetry.track('ui_command', { command });
@@ -107,6 +108,7 @@ let hostCaps: HostCapabilities | undefined;
 const doctorMetrics = new DoctorMetrics();
 /** Survives reloadServers/status clear so Overview can keep Verified: after Fix (O4). */
 const stickyVerified = new Map<string, VerifiedOutcome>();
+let catalogGuardHost: CatalogGuardHost | undefined;
 
 /** Joined sorted folder paths — trust key covers the full multi-root workspace. */
 function workspacePath(): string {
@@ -132,11 +134,17 @@ async function persistAccepted(): Promise<void> {
 }
 
 function annotateStatuses(list: ServerStatus[]): ServerStatus[] {
-  return list.map((s) => ({
-    ...s,
-    accepted: acceptedNames.has(s.name),
-    watchdogOnlyCred: watchdogOnlyCred.has(s.name) || undefined,
-  }));
+  return list.map((s) => {
+    const guardDesc = catalogGuardHost?.describeServerGuard(s.name, serverConfigs[s.name]);
+    return {
+      ...s,
+      accepted: acceptedNames.has(s.name),
+      watchdogOnlyCred: watchdogOnlyCred.has(s.name) || undefined,
+      ...(guardDesc && guardDesc.guardMode !== 'off'
+        ? { guardMode: guardDesc.guardMode, guardNote: guardDesc.guardNote }
+        : {}),
+    };
+  });
 }
 
 function refreshAllUi(): void {
@@ -681,6 +689,16 @@ export interface McpWatchdogApi {
    * Use `{ type: 'showOutput' }` to assert Show Log → Output, not reconnect.
    */
   dispatchOverviewMessageForTests(msg: { type?: string; server?: string }): void;
+  getCatalogGuardStateForTests(): {
+    provideCalls: number;
+    resolveCalls: number;
+    registered: boolean;
+    activeProviderDefinitions: number;
+    enabledServers: string[];
+  };
+  setGuardProviderDefinitionsForTests(defs: CatalogGuardProviderEntry[]): void;
+  enableCatalogGuardForTests(serverName: string): Promise<boolean>;
+  disableCatalogGuardForTests(serverName: string): Promise<boolean>;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<McpWatchdogApi> {
@@ -826,6 +844,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
         if (pick) await removeServer(pick.serverName, 'command');
       }
     }),
+    vscode.commands.registerCommand('mcpWatchdog.enableCatalogGuard', async (arg: unknown) => {
+      trackUi('enableCatalogGuard');
+      const name = resolveServerArg(arg);
+      await catalogGuardHost?.enableCatalogGuardInteractive(name);
+    }),
+    vscode.commands.registerCommand('mcpWatchdog.disableCatalogGuard', async (arg: unknown) => {
+      trackUi('disableCatalogGuard');
+      const name = resolveServerArg(arg);
+      await catalogGuardHost?.disableCatalogGuardInteractive(name);
+    }),
   );
 
   context.subscriptions.push(
@@ -864,6 +892,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
   logger.info(
     `[Watchdog] HostCapabilities hostId=${hostCaps.hostId} canRestartServer=${hostCaps.canRestartServer} canObserveConnectionState=${hostCaps.canObserveConnectionState}`,
   );
+
+  catalogGuardHost = new CatalogGuardHost(
+    context,
+    logger,
+    () => ({
+      configs: serverConfigs,
+      origins: serverOrigins,
+      hostCaps,
+    }),
+    () => reloadServers(),
+  );
+  context.subscriptions.push(catalogGuardHost);
 
   const debouncedSettingsReload = debounce(() => {
     logger.info('[Watchdog] Settings changed — reloading servers');
@@ -926,6 +966,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     dispatchOverviewMessageForTests: (msg: { type?: string; server?: string }) => {
       overviewProvider?.dispatchMessage(msg);
     },
+    getCatalogGuardStateForTests: () =>
+      catalogGuardHost?.getStats() ?? {
+        provideCalls: 0,
+        resolveCalls: 0,
+        registered: false,
+        activeProviderDefinitions: 0,
+        enabledServers: [],
+      },
+    setGuardProviderDefinitionsForTests: (defs: CatalogGuardProviderEntry[]) => {
+      catalogGuardHost?.setProviderDefinitions(defs);
+    },
+    enableCatalogGuardForTests: async (serverName: string) =>
+      (await catalogGuardHost?.enableCatalogGuardInteractive(serverName)) ?? false,
+    disableCatalogGuardForTests: async (serverName: string) =>
+      (await catalogGuardHost?.disableCatalogGuardInteractive(serverName)) ?? false,
   };
 }
 

@@ -56,6 +56,9 @@ export interface ServerStatus {
   flapping?: boolean;
   /** Probe generation — stale completions must not overwrite newer state. */
   probeGeneration?: number;
+  /** Optional opt-in Catalog Guard status (presentation only). */
+  guardMode?: 'off' | 'config_wrapped' | 'provider' | 'unsupported_transport';
+  guardNote?: string;
   /** Typed evidence for observationFromStatus (never invent success without these). */
   evidence?: ProbeEvidenceBundle;
 }

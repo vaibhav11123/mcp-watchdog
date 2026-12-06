@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-06T17:40:19.387Z",
+  "extensionId": "mcp-watchdog.mcp-watchdog",
+  "version": "0.5.18",
+  "vsixSizeBytes": 5800209,
+  "vsceFileCount": 19,
+  "forbiddenMatches": [],
+  "requiredRuntimeFilesPresent": true,
+  "hosts": {
+    "vscode": {
+      "version": "1.149.0",
+      "appName": "Visual Studio Code",
+      "cleanProfileInstallVerified": true,
+      "installedExtensionListing": [
+        "mcp-watchdog.mcp-watchdog@0.5.18"
+      ],
+      "executedFromUnpackedVsixDir": true,
+      "monitorJourneyPassed": true,
+      "guardJourneyPassed": true,
+      "cleanUninstallVerified": true
+    },
+    "cursor": {
+      "versionLines": [
+        "3.33.23",
+        "2e11a4762cfadb754c867325465bb36973a214e0",
+        "arm64"
+      ],
+      "cleanProfileInstallVerified": true,
+      "installedExtensionListing": [
+        "mcp-watchdog.mcp-watchdog@0.5.18"
+      ],
+      "unpackedCliGuardScenarioB": {
+        "toolNames": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "gammaCallText": "ok:gamma",
+        "upstreamList1WasStale": true,
+        "upstreamReceivedGammaCall": true
+      },
+      "cursorMcpConfigWrapAndByteRestorePassed": true,
+      "cleanUninstallVerified": true,
+      "liveGuiManualCheckNote": "Clean-profile CLI install/list/uninstall, unpacked dist/cli.js Scenario B Guard round-trip, and .cursor/mcp.json wrap/restore executed automatically; live Cursor chat GUI turn remains a manual V3 pre-release check."
+    }
+  }
+}
