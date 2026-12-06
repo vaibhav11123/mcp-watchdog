@@ -22,9 +22,135 @@ Catalog reconciliation, session lifecycle, and contract-bounded recovery are **n
 
 **Progress / strong metrics (not vanity):** previously unknown failures discovered; upstream adoption of findings or regression tests; independently verified interop coverage; diagnostic precision / recall / abstention; safely completed ops vs baselines; developers who resolve real incidents; minutes for an independent engineer to reproduce a finding. Weak: test counts, PR counts, download counts, doc length.
 
-**Plan freeze (architecture):** no further architecture novels. This pass only reframes strategy + acceptance around the flagship. Execution > more prose.
+**Plan freeze (architecture):** no further architecture novels. This pass adds a concrete **continuous real-implementation testing** capability under the flagship — not a new product. Execution > more prose.
 
-**Next valuable step:** #43642 Scenario B (notify during in-flight discovery) with barriers → differential cross-client run → mitigation race vs polling → minimized pack a maintainer can run.
+**Next valuable step:** install **real** Codex `0.153.4` (reported-affected) + current release; run #43642 Scenario B with barriers against a controlled aggregator; differential Claude Code + Gemini CLI; export maintainer pack. Do **not** celebrate 10k green tests against only synthetic servers we wrote.
+
+**vs MCP Failure Observatory:** publishing a compatibility matrix alone is not exceptional ([Observatory](https://observatory.mcplab.dev/methodology) already records evidence-backed results). Watchdog must go further: generate unexplored sequences, minimize to executable CEs, localize component, catch **new-release regressions**, verify recovery, fold voluntary user incidents into regressions.
+
+---
+
+## Continuous testing against real MCP implementations (flagship operations)
+
+**Hard rule:** install and execute **actual released** Codex / Claude Code / official SDKs / Inspector — not mocks that pretend to be them. Pin historical + current stable + upstream tip where available. Prefer local/protocol experiments without paid LLM calls; reserve authenticated Codex/Claude Code runs for verifying **model-facing** tool availability.
+
+### Real client / SDK targets
+
+| Target | Investigate | Priority |
+| --- | --- | --- |
+| OpenAI Codex | Stale catalogs, async discovery, reconnect | P0 |
+| Anthropic Claude Code | Dynamic discovery, stale schemas, session recovery | P0 |
+| Official MCP TypeScript SDK | Cancel, transport lifecycle, pagination | P0 |
+| Official MCP Python SDK | Cross-impl consistency + lifecycle | P1 |
+| Google Gemini CLI | Dynamic discovery; useful contrast (`refreshTools` on notify in source — compare whether notify-handling alone solves races vs stale async responses) | P1 |
+| MCP Inspector | Independent protocol / client behavior | P1 |
+| Official Go MCP SDK | Cross-language interop | P2 |
+
+### Upstream leads (documented reports — not Watchdog discoveries; re-verify on current releases)
+
+| Issue | Reported failure | Watchdog test focus |
+| --- | --- | --- |
+| [Codex #43642](https://github.com/openai/codex/issues/43642) | Tools appear during startup but stay invisible | Discovery ordering + cache invalidation |
+| [Claude Code #79826](https://github.com/anthropics/claude-code/issues/79826) (closed as duplicate — still useful seed) | Dynamic tools unavailable until session restart | Catalog reconcile in active session |
+| [Claude Code #108596](https://github.com/anthropics/claude-code/issues/108596) | Hosted MCP proxy serves cached catalogs despite refresh; direct HTTP refreshes | Cross-layer cache inconsistency |
+| [TS SDK #2739](https://github.com/modelcontextprotocol/typescript-sdk/issues/2739) | Requests pending after response stream ends | Request lifecycle settlement |
+| [TS SDK #2615](https://github.com/modelcontextprotocol/typescript-sdk/issues/2615) | Transport reconnect continues after request timeout | Resource ownership / cancellation |
+
+Also: Codex [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), spec [#3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394).
+
+### Worked procedure: discover a Codex bug (#43642)
+
+1. Install reported-affected Codex **`0.153.4`** and current stable; configure against an MCP aggregator whose backend registration we control (shared backend identity with any Watchdog probe).
+2. Barrier-control Scenario B: `tools/list` starts → capture catalog A → register backend tool → emit `tools/list_changed` → return old catalog A → observe whether Codex re-lists / refreshes model-facing tools.
+3. Auto ledger (illustrative columns, not measured claims): server registered new tool? notify reached host boundary? host re-list observed? independent catalog has tool? model-facing refreshed?
+4. Counterfactual: reverse notify vs discovery-completion order.
+5. Same scenario on Claude Code + Gemini CLI.
+6. Automate variations beyond the original report: notify before/during/after discovery; **two discovery responses out of order**; reconnect during discovery; tools change mid-pagination; notify faster than discovery completes. **Last four = where new discoveries are most likely.**
+7. Without Watchdog instrumentation once, to rule out observer-induced failure.
+8. Minimize → localize → export pack → (only with new evidence) open/update upstream issue. Codex prefers detailed repros/RCA over external PRs; TS SDK accepts small tested fixes after discussion for larger changes.
+
+### Real MCP servers (isolated, disposable data — not arbitrary public production)
+
+| Real server | Test | Independent ground truth |
+| --- | --- | --- |
+| MCP Filesystem | Interrupted requests, permission changes, write recovery | Actual filesystem contents |
+| MCP Memory | Interrupted updates, duplicates | Persisted knowledge graph |
+| MCP Git | Process failures mid-op | Git history / working tree |
+| MCP Everything | Protocol features, cancel, capabilities | Controlled tool behavior |
+| mcpfuse (or equiv aggregator) | Async backend startup / discovery | Actual backend inventories |
+
+Example: allow filesystem write to complete, interrupt ack before client sees it; oracle reads the file to classify never-happened vs committed-ack-lost vs unresolved — **never** use Watchdog’s diagnosis as ground truth. Fault injection only on instances we control.
+
+Reuse [MCP conformance](https://github.com/modelcontextprotocol/conformance) for negotiated-version protocol checks where it fits; do not reimplement the whole suite.
+
+### Auto invariants (spec-version-aware)
+
+| Invariant | Failure class |
+| --- | --- |
+| Old sessions cannot overwrite new session state | Stale async completion |
+| Partial discovery cannot establish tool removal | False catalog drift |
+| Completed/cancelled request must not stay logically pending | Lifecycle leak |
+| Transport reconnect must respect request ownership | Orphan network activity |
+| Health status must be supported by observed evidence | False healthy |
+| Recovery must not introduce prohibited extra effects | Duplicate writes |
+| Supported reconciliation converges under stable conditions | Permanently stale catalogs |
+
+SDK differences ≠ automatic spec violations (label per differential taxonomy).
+
+### Bench layout + commands (to build — not present today)
+
+```text
+packages/reliability-bench/
+  adapters/{codex,claude-code,gemini-cli,sdk}/
+  servers/  version-matrix/  fault-injection/
+  invariants/  scheduler/  minimizer/  oracle/
+.github/workflows/upstream-regression.yml
+reproductions/  reports/
+```
+
+Proposed CLI (interfaces to build):
+
+```bash
+watchdog bench run --client codex --version 0.153.4
+watchdog bench compare --scenario catalog-race
+watchdog bench discover --seeds 1000
+watchdog bench minimize --failure <id>
+watchdog bench export --failure <id>
+```
+
+### Continuous operation (not a one-off bench)
+
+| Trigger | Action |
+| --- | --- |
+| Every Watchdog PR | Deterministic regression suite |
+| Every new SDK release | Protocol + lifecycle invariants |
+| Nightly | Check upstream releases; explore new schedules |
+| Weekly | Deeper cross-client experiments |
+| Voluntary user incident | Convert reproducible incidents → regression tests |
+
+Record exact client/server versions, negotiated protocol, dependency hashes, seed, config, environment. On upstream behavior change: repro previous + new; **repro without instrumentation**; bisect first affected version/commit when source available; minimize; test proposed fix; emit verified regression report.
+
+### Prove a fix (four comparisons)
+
+| Check | Required |
+| --- | --- |
+| Original affected version | Must reproduce |
+| Version with proposed fix | Must pass |
+| Fix deliberately removed | Must fail again |
+| Unrelated scenarios | Must not regress |
+
+Distinguish achievements: **Detection** (Watchdog found it) · **Mitigation** (helped the app recover) · **Upstream fix** (implementation corrected). Never claim the third because Watchdog’s own health indicator improved.
+
+### Maintainer pack format
+
+```text
+reproductions/MCP-001/
+  README.md  reproduce.sh  versions.lock
+  minimal-server.ts  scenario.json  trace.jsonl
+  root-cause.md  regression-test.ts  before-after.json
+```
+
+One-command repro; readable without the whole Watchdog tree.
 
 ---
 
@@ -661,16 +787,14 @@ Upstream packs should include minimized counterexample, RCA, and regression test
 ## Where code lives
 
 ```text
-src/
-  monitor.ts, extension.ts, verifyRecovery.ts, incidents.ts
-  runtime/          # sessionScope, requestLifecycle, catalogScheduler
-  integration/      # optional: stdioObserveWrapper, executionAdapter, opJournal
-packages/
-  probe-core/src/
-    diagnostics/ schema/
-    inventory/ lifecycle/ recovery/
-  reliability-bench/
-reproductions/ reports/
+src/{runtime,integration}/
+packages/probe-core/{inventory,lifecycle,recovery,schema,diagnostics}/
+packages/reliability-bench/
+  adapters/{codex,claude-code,gemini-cli,sdk}/
+  servers/ version-matrix/ fault-injection/
+  invariants/ scheduler/ minimizer/ oracle/
+reproductions/MCP-*/  reports/
+.github/workflows/upstream-regression.yml
 ```
 
 | Layer | Owns |
@@ -678,7 +802,7 @@ reproductions/ reports/
 | probe-core | Compare, witnesses, SM transitions, chooseRecovery, consistency property types |
 | src/runtime | Network, timers, concurrency, resource ownership, disposal contracts |
 | src/integration | Opt-in host traffic observation, journal, mutation policy |
-| reliability-bench | Flagship loop: generate/minimize, differential clients, counterfactuals, independent eval |
+| reliability-bench | Continuous real-client/SDK runs, version matrix, generate/minimize, oracles, export |
 | extension + CLI + explorer | UX, dual-truth, inspectable repro packs |
 
 No competing abstractions; reuse existing files over duplicates.
@@ -687,31 +811,24 @@ No competing abstractions; reuse existing files over duplicates.
 
 ## Public contributions — evidence-first reproduction explorer
 
-Minimal packs under `reproductions/<name>/` plus an **interactive reliability reproduction explorer** (docs or product surface — not a vanity dashboard). An engineer should inspect a real history in minutes:
+Ship `reproductions/MCP-NNN/` packs (§Continuous) plus explorer UI. Prefer **evidence useful to maintainers** over PR volume (Codex: issues/repro/RCA; TS SDK: discuss then small tested fixes).
 
-- Scenario narrative (e.g. notify during in-flight discovery)
-- Sanitized protocol trace; client/server versions
-- Violated invariant; minimal reproduction command
-- Localized mechanism; counterfactual notes if available
-- Before/after mitigation comparison; related upstream issue
-
-**Publish discoveries, not features.** Possible report directions (titles = research intents, not completed novelty claims): *What Breaks When MCP Tool Catalogs Change Mid-Session?* · *Finding MCP Lifecycle Bugs Through Stateful Fault Injection* · *Where MCP Idempotency Guarantees Disappear* · *When Is an MCP Retry Actually Safe?* Each needs repro + source + baselines + failed approaches + limitations.
-
-Targets (leads — recheck): Codex [#43642](https://github.com/openai/codex/issues/43642) / [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), TS SDK [#2739](https://github.com/modelcontextprotocol/typescript-sdk/issues/2739)/[#2615](https://github.com/modelcontextprotocol/typescript-sdk/issues/2615), spec [#3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394), Observatory. Issues-only for Codex/Inspector; TS discuss-first. Follow maintainer AI-disclosure rules.
+**Publish discoveries, not features.** Report intents (not completed novelty): mid-session catalog races · stateful fault injection · idempotency disappearing across layers · when retries are safe. Each needs repro + source + baselines + failed approaches + limitations. Observatory-style matrices alone are insufficient.
 
 ---
 
-## Engineering execution checklist (Issue A — flagship loop)
+## Engineering execution checklist (Issue A)
 
-0. [ ] Reproduce #43642 Scenario B with barriers (A–D); shared backend identity; **differential** run across ≥2 clients.
-1. [ ] Comparable identities; observe-only stdio wrapper with-vs-without equivalence (no active recovery until pass).
-2. [ ] Catalog reconcile + **measured mitigation** vs polling baseline; counterfactual interventions for localization.
-3. [ ] Coverage-guided generate + **minimize**; mutation-test ownership guards; export explorer-ready pack.
-4. [ ] Publish new upstream evidence a maintainer can run (not a restatement of #43642).
-5. [ ] Extend same loop to lifecycle + ambiguous recovery (journal + cross-layer contract tests; compete vs provider idempotency).
-6. [ ] Reproduction explorer + strong-metric reporting; voluntary user export (P2) when packs exist.
+1. [ ] Reproduce Codex #43642 on **0.153.4** and current; Scenario B barriers; with+without instrumentation.
+2. [ ] Identical race on Claude Code + Gemini CLI; hosted-vs-direct path note for [#108596](https://github.com/anthropics/claude-code/issues/108596).
+3. [ ] Automate discovery-race variations (incl. out-of-order discovery, mid-pagination, notify storms).
+4. [ ] Independent oracles on **real** servers (filesystem/memory/git/everything/aggregator) in disposable envs.
+5. [ ] Generate/minimize unreported failures; four-way fix proof when proposing mitigations.
+6. [ ] Maintainer-ready `MCP-NNN` packs + upstream evidence (not restatements).
+7. [ ] Continuous `upstream-regression` workflow + version matrix; fold user incidents into regressions.
+8. [ ] Extend same machinery to lifecycle (#2739/#2615) and ambiguous execution recovery.
 
-Supporting detail remains in §§0–3 / experimental sections — do not re-expand this checklist into another architecture novel.
+Do not re-expand this checklist into another architecture novel. One new upstream bug with verified RCA > twenty Watchdog features.
 
 ---
 
@@ -729,4 +846,4 @@ Negative findings are product outcomes. Do not keep sophisticated mechanisms bec
 
 ## Explicit non-goals
 
-Phases/week theater · plan-as-breakthrough · further plan expansion · new `reliability-core` · generic workflow engine · separate MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal clone · inventing lost-response · universal exactly-once · host-cache mind-reading · comparing unequal stdio processes as verified inconsistency · major SDK migration bundled with catalog rewrite · policy solver before decision-table failure · claiming \(p=0\) from finite tests · claiming upstream bugs without independent repro · active recovery on a wrapper that fails observe-only equivalence.
+Phases/week theater · plan-as-breakthrough · further plan expansion · new `reliability-core` · generic workflow engine · separate MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal clone · inventing lost-response · universal exactly-once · host-cache mind-reading · comparing unequal stdio processes as verified inconsistency · mocks pretending to be Codex/Claude · 10k green tests only against self-written servers as “upstream proof” · claiming Observatory-style matrices as novel · fault injection on arbitrary public production · major SDK migration bundled with catalog rewrite · policy solver before decision-table failure · claiming \(p=0\) from finite tests · claiming upstream bugs/fixes without independent repro + four-way proof · active recovery on a wrapper that fails observe-only equivalence · claiming “upstream fixed” because Watchdog’s health UI turned green.
