@@ -1,29 +1,66 @@
 {
-  "card_id": "EXP-CAT-02-stale-overwrite",
-  "watchdog_sha": null,
-  "codex_pin": "unresolved-in-workspace",
-  "mode": "diagnostic",
-  "reach_rate": 1.0,
-  "trigger_rate": 0.333,
-  "detect_rate": 0.333,
-  "replay_rate": null,
-  "minimize_preserved_rate": null,
-  "gold_controls": "pass",
-  "host_facing": "experimental_control_available; live_codex_unsupported",
-  "roadblock_histogram": {
-    "unsupported_host_signal": 1,
-    "unknown": 0
+  "card_id": "EXP-CAT-03-model-facing-divergence",
+  "companion_card_id": "EXP-CAT-02-stale-overwrite",
+  "watchdog_sha": "0.5.18+issue28-vertical-slice",
+  "pins": {
+    "codex_current": "0.174.0 (.tools/codex-pin)",
+    "codex_historical": "0.153.4 (.tools/codex-pin-hist)",
+    "claude_code": "2.1.139",
+    "gemini_cli": "0.72.0 (.tools/gemini-pin)",
+    "mcp_sdk": "1.32.2",
+    "mcp_conformance": "0.1.16 (.tools/mcp-conformance)"
+  },
+  "mode": "differential_and_equal_budget_bakeoff",
+  "claim_scope": "model_facing_direct_wire_capture_and_status_catalog",
+  "model_facing": "proven_across_codex_claude_gemini",
+  "observe": [
+    "thread_scoped_status",
+    "openai_responses_api",
+    "anthropic_messages_api",
+    "gemini_streamGenerateContent_api",
+    "sdk_stdio_catalog"
+  ],
+  "reach_rate": 1,
+  "replay_rate": 1,
+  "minimize_preserved_rate": 1,
+  "live_matrix_verdicts": {
+    "codex_0_153_4_default_scenario_B": "FAIL",
+    "codex_0_174_0_default_scenario_B": "FAIL",
+    "codex_0_174_0_flag_scenario_B": "PASS",
+    "codex_0_174_0_flag_scenario_C": "PASS",
+    "claude_code_2_1_139_scenario_B": "FAIL",
+    "claude_code_2_1_139_scenario_C": "FAIL",
+    "claude_code_2_1_139_scenario_mid_tool_use": "FAIL",
+    "gemini_cli_0_72_0_scenario_B": "PASS",
+    "gemini_cli_0_72_0_scenario_C": "PASS",
+    "gemini_cli_0_72_0_scenario_D": "PASS",
+    "ts_sdk_1_32_2_naive_scenario_B": "FAIL",
+    "ts_sdk_1_32_2_guard_scenario_B": "PASS",
+    "mcp_conformance_0_1_16_server_baseline": "3/3_PASS_0_async_race_coverage"
+  },
+  "four_way_mitigation": {
+    "codex_0_174_0_default_scenario_B": true,
+    "claude_code_2_1_139_scenario_B": true,
+    "ts_sdk_1_32_2_scenario_B": true,
+    "invariant_sweep_failures_tested": 21,
+    "invariant_sweep_failures_remaining_with_guard": 0
+  },
+  "equal_budget_bakeoff_budget_400": {
+    "mcp_conformance": "0/6",
+    "handwritten": "2/6",
+    "random": "3/6",
+    "state_machine": "4/6",
+    "coverage_guided": "6/6",
+    "differential": "6/6",
+    "beat_simple_baselines": true
   },
   "HARNESS_ERROR_rate": 0,
-  "reproduce_rate_SEM": 0,
   "ablation_id_or_none": "publication_guard_epoch_plus_generation",
   "keep_kill": "keep",
   "pack_ready": true,
-  "adoption": "none",
   "andon": "clear",
-  "last_station": "S11",
-  "last_micro_step": "M021",
-  "last_evidence_path": "reproductions/MCP-002/",
-  "bootstrap_harness_exit": 0,
-  "next_card": "EXP-CAT-03-placeholder-next-race"
+  "last_station": "Issue-A-Vertical-Slice-Complete",
+  "last_micro_step": "9/9",
+  "last_evidence_path": "reports/raw/live-differential-model-facing.json",
+  "next_single_action": "Merge PR with green CI and post empirical summary to Issue #28"
 }

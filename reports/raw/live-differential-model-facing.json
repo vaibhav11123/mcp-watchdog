@@ -1,0 +1,3477 @@
+{
+  "generatedAtIso": "2026-12-06T03:34:35.435Z",
+  "watchdog_cwd": "<repo>",
+  "os": "darwin/arm64",
+  "binariesDetected": {
+    "codexCurrent": "codex-cli 0.174.0",
+    "codexHistorical": "codex-cli 0.153.4",
+    "claudeCode": "2.1.139 (Claude Code)",
+    "geminiCli": "0.72.0"
+  },
+  "matrix": [
+    {
+      "target": "codex@codex-cli 0.153.4 (default)",
+      "client": "codex",
+      "version": "codex-cli 0.153.4",
+      "scenario": "B",
+      "configNote": "historical pin, default config",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "FAIL",
+      "classification": "product_limitation",
+      "note": "status=[alpha,beta]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (DEFAULT no flag)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "B",
+      "configNote": "default out-of-the-box config (mcp_tool_list_changed off)",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 1,
+      "verdict": "FAIL",
+      "classification": "product_limitation",
+      "note": "status=[alpha,beta]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "B",
+      "configNote": "--enable mcp_tool_list_changed",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha,beta,gamma]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "C",
+      "configNote": "--enable mcp_tool_list_changed",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha,beta,gamma]"
+    },
+    {
+      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.139 (Claude Code)",
+      "scenario": "B",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 1,
+      "verdict": "FAIL",
+      "classification": "implementation_defect",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
+    },
+    {
+      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.139 (Claude Code)",
+      "scenario": "C",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 1,
+      "verdict": "FAIL",
+      "classification": "implementation_defect",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
+    },
+    {
+      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.139 (Claude Code)",
+      "scenario": "mid_tool_use",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 1,
+      "verdict": "FAIL",
+      "classification": "implementation_defect",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "B",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "C",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "D",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
+      "target": "ts-sdk@1.32.2 (naive caller)",
+      "client": "official-ts-sdk",
+      "version": "1.32.2",
+      "scenario": "B",
+      "configNote": "guard=off (naive listTools)",
+      "guardMode": "off",
+      "observationMethod": "sdk_stdio_catalog",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "FAIL",
+      "classification": "implementation_defect"
+    },
+    {
+      "target": "ts-sdk@1.32.2 (Watchdog Guard ON)",
+      "client": "official-ts-sdk",
+      "version": "1.32.2",
+      "scenario": "B",
+      "configNote": "Watchdog CatalogGuardProxy + GuardedCatalogClient",
+      "guardMode": "on",
+      "observationMethod": "sdk_stdio_catalog",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    }
+  ],
+  "liveFourWayMitigation": [
+    {
+      "clientTarget": "codex@codex-cli 0.174.0 (DEFAULT)",
+      "scenario": "B",
+      "baselineGuardOff": "FAIL",
+      "mitigatedGuardOn": "PASS",
+      "ablationGuardRemoved": "FAIL",
+      "fourWayPassed": true,
+      "turn2ToolsOff": [
+        "alpha",
+        "beta"
+      ],
+      "turn2ToolsOn": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2ToolsRemoved": [
+        "alpha",
+        "beta"
+      ]
+    },
+    {
+      "clientTarget": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "scenario": "B",
+      "baselineGuardOff": "FAIL",
+      "mitigatedGuardOn": "PASS",
+      "ablationGuardRemoved": "FAIL",
+      "fourWayPassed": true,
+      "turn2ToolsOff": [
+        "alpha",
+        "beta"
+      ],
+      "turn2ToolsOn": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2ToolsRemoved": [
+        "alpha",
+        "beta"
+      ]
+    }
+  ],
+  "sdkFourWay": {
+    "generatedAtIso": "2026-12-06T03:34:35.435Z",
+    "surface": "sdk_stdio+protocol_bridge",
+    "legs": [
+      {
+        "leg": "1_affected_baseline",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "matchedExpectation": true,
+        "detail": "SDK Scenario B guard=off finalCatalog=[alpha,beta] (missing gamma)"
+      },
+      {
+        "leg": "2_with_guard_on",
+        "expect": "PASS",
+        "actual": "PASS",
+        "matchedExpectation": true,
+        "detail": "SDK Scenario B guard=on finalCatalog=[alpha,beta,gamma] rejectedStale=1"
+      },
+      {
+        "leg": "3_guard_deliberately_removed",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "matchedExpectation": true,
+        "detail": "SDK Scenario B guard=removed finalCatalog=[alpha,beta] (failure returns)"
+      },
+      {
+        "leg": "4_unrelated_no_regression",
+        "expect": "PASS",
+        "actual": "PASS",
+        "matchedExpectation": true,
+        "detail": "listed=[alpha,beta] callAlpha=ok:alpha"
+      }
+    ],
+    "allFourPassed": true,
+    "invariantSweepAgainstGuard": {
+      "failuresTestedCount": 21,
+      "failuresRemainingWithGuard": 0
+    }
+  },
+  "conformance": {
+    "available": true,
+    "conformancePath": "<repo>/.tools/mcp-conformance/node_modules/.bin/conformance",
+    "conformanceVersion": "0.1.16",
+    "serverScenariosRun": [
+      "server-initialize",
+      "tools-list",
+      "tools-call-simple-text"
+    ],
+    "serverResults": [
+      {
+        "scenario": "server-initialize",
+        "exitCode": 0,
+        "passed": true,
+        "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+      },
+      {
+        "scenario": "tools-list",
+        "exitCode": 0,
+        "passed": true,
+        "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+      },
+      {
+        "scenario": "tools-call-simple-text",
+        "exitCode": 0,
+        "passed": true,
+        "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+      }
+    ],
+    "totalClientScenariosListed": 26,
+    "asyncCatalogRaceScenariosListed": 0
+  },
+  "bakeoff": {
+    "generatedAtIso": "2026-12-06T03:34:31.758Z",
+    "budgetExecsPerMethod": 250,
+    "seed": 92831,
+    "conformanceBaseline": {
+      "available": true,
+      "conformancePath": "<repo>/.tools/mcp-conformance/node_modules/.bin/conformance",
+      "conformanceVersion": "0.1.16",
+      "serverScenariosRun": [
+        "server-initialize",
+        "tools-list",
+        "tools-call-simple-text"
+      ],
+      "serverResults": [
+        {
+          "scenario": "server-initialize",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        },
+        {
+          "scenario": "tools-list",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        },
+        {
+          "scenario": "tools-call-simple-text",
+          "exitCode": 0,
+          "passed": true,
+          "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+        }
+      ],
+      "totalClientScenariosListed": 26,
+      "asyncCatalogRaceScenariosListed": 0
+    },
+    "methods": [
+      {
+        "method": "mcp-conformance@0.1.16",
+        "uniqueClassCount": 0,
+        "uniqueClassesFound": [],
+        "execsToFirstDiscovery": null,
+        "failuresPer1kExecs": 0,
+        "avgReductionRatio": 0,
+        "coverageTuplesVisited": 3,
+        "wallTimeMs": 0
+      },
+      {
+        "method": "handwritten",
+        "uniqueClassCount": 2,
+        "uniqueClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "execsToFirstDiscovery": 1,
+        "failuresPer1kExecs": 600,
+        "avgReductionRatio": 0.0833,
+        "coverageTuplesVisited": 0,
+        "wallTimeMs": 2
+      },
+      {
+        "method": "random",
+        "uniqueClassCount": 3,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "zombie_response_after_reconnect"
+        ],
+        "execsToFirstDiscovery": 19,
+        "failuresPer1kExecs": 24,
+        "avgReductionRatio": 0.6895,
+        "coverageTuplesVisited": 132,
+        "wallTimeMs": 3
+      },
+      {
+        "method": "state_machine",
+        "uniqueClassCount": 4,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "zombie_response_after_reconnect"
+        ],
+        "execsToFirstDiscovery": 5,
+        "failuresPer1kExecs": 68,
+        "avgReductionRatio": 0.6129,
+        "coverageTuplesVisited": 70,
+        "wallTimeMs": 3
+      },
+      {
+        "method": "coverage_guided",
+        "uniqueClassCount": 6,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "stale_discovery_overwrite",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "execsToFirstDiscovery": 1,
+        "failuresPer1kExecs": 144,
+        "avgReductionRatio": 0.3342,
+        "coverageTuplesVisited": 100,
+        "wallTimeMs": 4
+      },
+      {
+        "method": "differential",
+        "uniqueClassCount": 6,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "stale_discovery_overwrite",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "execsToFirstDiscovery": 1,
+        "failuresPer1kExecs": 132,
+        "avgReductionRatio": 0.3341,
+        "coverageTuplesVisited": 61,
+        "wallTimeMs": 2
+      }
+    ],
+    "summaries": {
+      "handwritten": {
+        "strategy": "handwritten",
+        "budgetExecs": 250,
+        "executionsRun": 250,
+        "wallTimeMs": 2,
+        "uniqueClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "uniqueClassCount": 2,
+        "totalViolationsObserved": 150,
+        "failuresPer1kExecs": 600,
+        "execsToFirstDiscovery": 1,
+        "timeToFirstDiscoveryMs": 0,
+        "avgReductionRatio": 0.0833,
+        "coverageTuplesVisited": 0,
+        "findings": [
+          {
+            "failureClass": "host_discovery_invalidation",
+            "clientModel": "stale-no-refresh",
+            "discoveredAtExec": 1,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.1667,
+            "replayPreserved": true,
+            "diagnostic": "notify delivered but client never refreshed (alpha,beta vs server alpha,beta,gamma)"
+          },
+          {
+            "failureClass": "stale_discovery_overwrite",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 2,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0,
+            "replayPreserved": true,
+            "diagnostic": "in-flight list #1 (gen=0) overwrote newer catalog (gen=1)"
+          }
+        ]
+      },
+      "random": {
+        "strategy": "random",
+        "budgetExecs": 250,
+        "executionsRun": 250,
+        "wallTimeMs": 3,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "zombie_response_after_reconnect"
+        ],
+        "uniqueClassCount": 3,
+        "totalViolationsObserved": 6,
+        "failuresPer1kExecs": 24,
+        "execsToFirstDiscovery": 19,
+        "timeToFirstDiscoveryMs": 0,
+        "avgReductionRatio": 0.6895,
+        "coverageTuplesVisited": 132,
+        "findings": [
+          {
+            "failureClass": "zombie_response_after_reconnect",
+            "clientModel": "zombie-reconnect-naive",
+            "discoveredAtExec": 19,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "drop_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.6923,
+            "replayPreserved": true,
+            "diagnostic": "epoch 1 completion [alpha,beta] overwrote active epoch 2"
+          },
+          {
+            "failureClass": "host_discovery_invalidation",
+            "clientModel": "stale-no-refresh",
+            "discoveredAtExec": 36,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "connect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.7333,
+            "replayPreserved": true,
+            "diagnostic": "notify delivered but client never refreshed (alpha vs server alpha,beta,delta,epsilon)"
+          },
+          {
+            "failureClass": "false_removal_partial_discovery",
+            "clientModel": "partial-cancel-naive",
+            "discoveredAtExec": 120,
+            "discoveredAtMs": 2,
+            "trace": [
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "connect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "drop_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.6429,
+            "replayPreserved": true,
+            "diagnostic": "cancelled partial traversal falsely removed [beta]"
+          }
+        ]
+      },
+      "state_machine": {
+        "strategy": "state_machine",
+        "budgetExecs": 250,
+        "executionsRun": 250,
+        "wallTimeMs": 3,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "zombie_response_after_reconnect"
+        ],
+        "uniqueClassCount": 4,
+        "totalViolationsObserved": 17,
+        "failuresPer1kExecs": 68,
+        "execsToFirstDiscovery": 5,
+        "timeToFirstDiscoveryMs": 0,
+        "avgReductionRatio": 0.6129,
+        "coverageTuplesVisited": 70,
+        "findings": [
+          {
+            "failureClass": "false_removal_partial_discovery",
+            "clientModel": "partial-cancel-naive",
+            "discoveredAtExec": 5,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.5833,
+            "replayPreserved": true,
+            "diagnostic": "cancelled partial traversal falsely removed [epsilon]"
+          },
+          {
+            "failureClass": "removed_tool_resurrection",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 12,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.5333,
+            "replayPreserved": true,
+            "diagnostic": "stale snapshot resurrected deleted tool(s) [beta]"
+          },
+          {
+            "failureClass": "host_discovery_invalidation",
+            "clientModel": "stale-no-refresh",
+            "discoveredAtExec": 16,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.6429,
+            "replayPreserved": true,
+            "diagnostic": "notify delivered but client never refreshed (alpha vs server alpha,beta,delta)"
+          },
+          {
+            "failureClass": "zombie_response_after_reconnect",
+            "clientModel": "zombie-reconnect-naive",
+            "discoveredAtExec": 24,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "alpha",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.6923,
+            "replayPreserved": true,
+            "diagnostic": "epoch 1 completion [alpha,beta,epsilon] overwrote active epoch 2"
+          }
+        ]
+      },
+      "coverage_guided": {
+        "strategy": "coverage_guided",
+        "budgetExecs": 250,
+        "executionsRun": 250,
+        "wallTimeMs": 4,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "stale_discovery_overwrite",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "uniqueClassCount": 6,
+        "totalViolationsObserved": 36,
+        "failuresPer1kExecs": 144,
+        "execsToFirstDiscovery": 1,
+        "timeToFirstDiscoveryMs": 1,
+        "avgReductionRatio": 0.3342,
+        "coverageTuplesVisited": 100,
+        "findings": [
+          {
+            "failureClass": "host_discovery_invalidation",
+            "clientModel": "stale-no-refresh",
+            "discoveredAtExec": 1,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.1667,
+            "replayPreserved": true,
+            "diagnostic": "notify delivered but client never refreshed (alpha,beta vs server alpha,beta,gamma)"
+          },
+          {
+            "failureClass": "stale_refresh_ooo",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 2,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0,
+            "replayPreserved": true,
+            "diagnostic": "refresh #1 (gen=0) completed after gen=1, clobbering newer refresh"
+          },
+          {
+            "failureClass": "stale_discovery_overwrite",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 7,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0,
+            "replayPreserved": true,
+            "diagnostic": "in-flight list #1 (gen=0) overwrote newer catalog (gen=1)"
+          },
+          {
+            "failureClass": "zombie_response_after_reconnect",
+            "clientModel": "zombie-reconnect-naive",
+            "discoveredAtExec": 19,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.6667,
+            "replayPreserved": true,
+            "diagnostic": "epoch 1 completion [alpha,beta,delta] overwrote active epoch 2"
+          },
+          {
+            "failureClass": "false_removal_partial_discovery",
+            "clientModel": "partial-cancel-naive",
+            "discoveredAtExec": 25,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.5833,
+            "replayPreserved": true,
+            "diagnostic": "cancelled partial traversal falsely removed [delta]"
+          },
+          {
+            "failureClass": "removed_tool_resurrection",
+            "clientModel": "naive-dual-refresh-ooo",
+            "discoveredAtExec": 73,
+            "discoveredAtMs": 2,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.5882,
+            "replayPreserved": true,
+            "diagnostic": "stale snapshot resurrected deleted tool(s) [beta]"
+          }
+        ]
+      },
+      "differential": {
+        "strategy": "differential",
+        "budgetExecs": 250,
+        "executionsRun": 250,
+        "wallTimeMs": 2,
+        "uniqueClassesFound": [
+          "false_removal_partial_discovery",
+          "host_discovery_invalidation",
+          "removed_tool_resurrection",
+          "stale_discovery_overwrite",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "uniqueClassCount": 6,
+        "totalViolationsObserved": 33,
+        "failuresPer1kExecs": 132,
+        "execsToFirstDiscovery": 1,
+        "timeToFirstDiscoveryMs": 0,
+        "avgReductionRatio": 0.3341,
+        "coverageTuplesVisited": 61,
+        "findings": [
+          {
+            "failureClass": "host_discovery_invalidation",
+            "clientModel": "stale-no-refresh",
+            "discoveredAtExec": 1,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.1667,
+            "replayPreserved": true,
+            "diagnostic": "notify delivered but client never refreshed (alpha,beta vs server alpha,beta,gamma)"
+          },
+          {
+            "failureClass": "stale_discovery_overwrite",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 2,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0,
+            "replayPreserved": true,
+            "diagnostic": "in-flight list #1 (gen=0) overwrote newer catalog (gen=1)"
+          },
+          {
+            "failureClass": "stale_refresh_ooo",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 8,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma"
+              },
+              {
+                "op": "begin_discovery"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0,
+            "replayPreserved": true,
+            "diagnostic": "refresh #1 (gen=0) completed after gen=1, clobbering newer refresh"
+          },
+          {
+            "failureClass": "zombie_response_after_reconnect",
+            "clientModel": "zombie-reconnect-naive",
+            "discoveredAtExec": 46,
+            "discoveredAtMs": 0,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.6667,
+            "replayPreserved": true,
+            "diagnostic": "epoch 1 completion [alpha] overwrote active epoch 2"
+          },
+          {
+            "failureClass": "removed_tool_resurrection",
+            "clientModel": "broken-overwrite",
+            "discoveredAtExec": 62,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "epsilon",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "gamma",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "reductionRatio": 0.5882,
+            "replayPreserved": true,
+            "diagnostic": "stale snapshot resurrected deleted tool(s) [beta]"
+          },
+          {
+            "failureClass": "false_removal_partial_discovery",
+            "clientModel": "partial-cancel-naive",
+            "discoveredAtExec": 113,
+            "discoveredAtMs": 1,
+            "trace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "register_tool",
+                "toolName": "delta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "reconnect",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "remove_tool",
+                "toolName": "beta",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "disconnect",
+                "targetRequestIndex": "oldest"
+              }
+            ],
+            "minimizedTrace": [
+              {
+                "op": "connect"
+              },
+              {
+                "op": "deliver_notify",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "begin_discovery",
+                "targetRequestIndex": "newest"
+              },
+              {
+                "op": "complete_discovery",
+                "targetRequestIndex": "oldest"
+              },
+              {
+                "op": "cancel_discovery",
+                "targetRequestIndex": "newest"
+              }
+            ],
+            "reductionRatio": 0.5833,
+            "replayPreserved": true,
+            "diagnostic": "cancelled partial traversal falsely removed [delta]"
+          }
+        ]
+      }
+    },
+    "beatSimpleBaselines": true,
+    "interpretation": "At equal budget (250 execs), guided/differential discovery found 6 unique failure classes (vs handwritten=2, random=3, conformance_async_race_coverage=0)."
+  },
+  "rawResults": {
+    "codex": [
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.153.4",
+        "binaryPath": "<repo>/.tools/codex-pin-hist/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": false,
+        "scenario": "B",
+        "guardMode": "none",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInStatus": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "product_limitation",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-B-default",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 360
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 622
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 622
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 649
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1250
+            }
+          ],
+          "startedAt": "2026-12-06T03:33:59.688Z",
+          "finishedAt": "2026-12-06T03:34:01.726Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:00.279Z aggregator start pid=28314 dir=$TMPDIR/wd-cx-model-ChO2DB/barrier\n2026-12-06T03:34:00.302Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:00.302Z hold begin (list_hold_release)\n2026-12-06T03:34:00.324Z registered gamma\n2026-12-06T03:34:00.941Z hold released (list_hold_release)\n2026-12-06T03:34:00.941Z tools/list#1 returning held snapshot\n2026-12-06T03:34:01.498Z aggregator start pid=28779 dir=$TMPDIR/wd-cx-model-ChO2DB/barrier\n2026-12-06T03:34:01.515Z tools/list#1 holdNext=false tools=alpha,beta",
+        "guardLog": "",
+        "notes": [
+          "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
+        ]
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": false,
+        "scenario": "B",
+        "guardMode": "none",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInStatus": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "product_limitation",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-B-default",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 393
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 851
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 851
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 877
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1479
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:01.790Z",
+          "finishedAt": "2026-12-06T03:34:03.528Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:02.424Z aggregator start pid=28907 dir=$TMPDIR/wd-cx-model-TZIflP/barrier\n2026-12-06T03:34:02.618Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:02.618Z hold begin (list_hold_release)\n2026-12-06T03:34:02.661Z registered gamma\n2026-12-06T03:34:03.272Z hold released (list_hold_release)\n2026-12-06T03:34:03.272Z tools/list#1 returning held snapshot",
+        "guardLog": "",
+        "notes": [
+          "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
+        ]
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": false,
+        "scenario": "B",
+        "guardMode": "on",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInStatus": true,
+        "gammaInModelTurn2": true,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-B-default",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 149
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 670
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 670
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 695
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1297
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:03.588Z",
+          "finishedAt": "2026-12-06T03:34:05.052Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:04.217Z aggregator start pid=29632 dir=$TMPDIR/wd-cx-model-yYiTGE/barrier\n2026-12-06T03:34:04.240Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:04.240Z hold begin (list_hold_release)\n2026-12-06T03:34:04.261Z registered gamma\n2026-12-06T03:34:04.899Z hold released (list_hold_release)\n2026-12-06T03:34:04.899Z tools/list#1 returning held snapshot\n2026-12-06T03:34:04.904Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T03:34:03.977Z proxy start mode=on cmd=~/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:34:04.262Z guard notify received gen=1\n2026-12-06T03:34:04.902Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:34:04.905Z guard committed gen=1 tools=alpha,beta,gamma",
+        "notes": []
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": false,
+        "scenario": "B",
+        "guardMode": "off",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInStatus": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "product_limitation",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-B-default",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 148
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 668
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 668
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 695
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1294
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:05.129Z",
+          "finishedAt": "2026-12-06T03:34:06.587Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:05.754Z aggregator start pid=30164 dir=$TMPDIR/wd-cx-model-ULehy5/barrier\n2026-12-06T03:34:05.774Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:05.774Z hold begin (list_hold_release)\n2026-12-06T03:34:05.817Z registered gamma\n2026-12-06T03:34:06.429Z hold released (list_hold_release)\n2026-12-06T03:34:06.429Z tools/list#1 returning held snapshot",
+        "guardLog": "2026-12-06T03:34:05.516Z proxy start mode=off cmd=~/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:34:05.818Z guard notify received gen=1",
+        "notes": [
+          "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
+        ]
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": true,
+        "scenario": "B",
+        "guardMode": "none",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInStatus": true,
+        "gammaInModelTurn2": true,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-B-flag",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 151
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 412
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 412
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 438
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1039
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:06.657Z",
+          "finishedAt": "2026-12-06T03:34:07.858Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:07.044Z aggregator start pid=30456 dir=$TMPDIR/wd-cx-model-hqP7iW/barrier\n2026-12-06T03:34:07.063Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:07.063Z hold begin (list_hold_release)\n2026-12-06T03:34:07.084Z registered gamma\n2026-12-06T03:34:07.718Z hold released (list_hold_release)\n2026-12-06T03:34:07.718Z tools/list#1 returning held snapshot\n2026-12-06T03:34:07.756Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "guardLog": "",
+        "notes": []
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": true,
+        "scenario": "C",
+        "guardMode": "none",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "statusCatalogTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInStatus": true,
+        "gammaInModelTurn2": true,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-C-flag",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 461
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 487
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:07.918Z",
+          "finishedAt": "2026-12-06T03:34:09.270Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:08.292Z aggregator start pid=30979 dir=$TMPDIR/wd-cx-model-u0Qbmq/barrier\n2026-12-06T03:34:08.308Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:34:08.400Z registered gamma\n2026-12-06T03:34:09.212Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "guardLog": "",
+        "notes": []
+      }
+    ],
+    "claude": [
+      {
+        "client": "claude-code",
+        "versionText": "2.1.139 (Claude Code)",
+        "binaryPath": "~/.local/bin/claude",
+        "scenario": "B",
+        "guardMode": "none",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "implementation_defect",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-B",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 3
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 575
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 575
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 602
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1203
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:09.495Z",
+          "finishedAt": "2026-12-06T03:34:11.203Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:10.035Z aggregator start pid=31482 dir=$TMPDIR/wd-claude-mYtIgx/barrier\n2026-12-06T03:34:10.051Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:10.051Z hold begin (list_hold_release)\n2026-12-06T03:34:10.072Z registered gamma\n2026-12-06T03:34:10.706Z hold released (list_hold_release)\n2026-12-06T03:34:10.707Z tools/list#1 returning held snapshot",
+        "guardLog": "",
+        "notes": [
+          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (no follow-up tools/list after notifications/tools/list_changed)."
+        ]
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.139 (Claude Code)",
+        "binaryPath": "~/.local/bin/claude",
+        "scenario": "C",
+        "guardMode": "none",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "implementation_defect",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-C",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 542
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 569
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:11.283Z",
+          "finishedAt": "2026-12-06T03:34:13.255Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:11.700Z aggregator start pid=31519 dir=$TMPDIR/wd-claude-5MqCsP/barrier\n2026-12-06T03:34:11.715Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:34:11.837Z registered gamma",
+        "guardLog": "",
+        "notes": [
+          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (no follow-up tools/list after notifications/tools/list_changed)."
+        ]
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.139 (Claude Code)",
+        "binaryPath": "~/.local/bin/claude",
+        "scenario": "mid_tool_use",
+        "guardMode": "none",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 3,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "implementation_defect",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-mid_tool_use",
+          "client": "claude-code",
+          "steps": [],
+          "startedAt": "2026-12-06T03:34:13.331Z",
+          "finishedAt": "2026-12-06T03:34:14.278Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:13.736Z aggregator start pid=31566 dir=$TMPDIR/wd-claude-TXPnyK/barrier\n2026-12-06T03:34:13.754Z tools/list#1 holdNext=false tools=alpha,beta",
+        "guardLog": "",
+        "notes": [
+          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (no follow-up tools/list after notifications/tools/list_changed)."
+        ]
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.139 (Claude Code)",
+        "binaryPath": "~/.local/bin/claude",
+        "scenario": "B",
+        "guardMode": "on",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta",
+            "mcp__watchdog_test__gamma"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta",
+            "mcp__watchdog_test__gamma"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInModelTurn1": true,
+        "gammaInModelTurn2": true,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-B",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 1
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 677
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 677
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 703
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1304
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:14.353Z",
+          "finishedAt": "2026-12-06T03:34:16.162Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:14.988Z aggregator start pid=31594 dir=$TMPDIR/wd-claude-2LwqR6/barrier\n2026-12-06T03:34:15.010Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:15.010Z hold begin (list_hold_release)\n2026-12-06T03:34:15.031Z registered gamma\n2026-12-06T03:34:15.663Z hold released (list_hold_release)\n2026-12-06T03:34:15.664Z tools/list#1 returning held snapshot\n2026-12-06T03:34:15.669Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T03:34:14.771Z proxy start mode=on cmd=~/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:34:15.032Z guard notify received gen=1\n2026-12-06T03:34:15.668Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:34:15.670Z guard committed gen=1 tools=alpha,beta,gamma",
+        "notes": []
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.139 (Claude Code)",
+        "binaryPath": "~/.local/bin/claude",
+        "scenario": "B",
+        "guardMode": "off",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 1,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": false,
+        "verdict": "FAIL",
+        "classification": "implementation_defect",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-B",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 1
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 677
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 677
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 703
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1304
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:16.253Z",
+          "finishedAt": "2026-12-06T03:34:18.061Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:16.905Z aggregator start pid=31641 dir=$TMPDIR/wd-claude-4B0678/barrier\n2026-12-06T03:34:16.927Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:16.927Z hold begin (list_hold_release)\n2026-12-06T03:34:16.947Z registered gamma\n2026-12-06T03:34:17.564Z hold released (list_hold_release)\n2026-12-06T03:34:17.565Z tools/list#1 returning held snapshot",
+        "guardLog": "2026-12-06T03:34:16.681Z proxy start mode=off cmd=~/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:34:16.948Z guard notify received gen=1",
+        "notes": [
+          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (no follow-up tools/list after notifications/tools/list_changed)."
+        ]
+      }
+    ],
+    "gemini": [
+      {
+        "client": "gemini-cli",
+        "versionText": "0.72.0",
+        "binaryPath": "<repo>/.tools/gemini-pin/node_modules/.bin/gemini",
+        "scenario": "B",
+        "guardMode": "none",
+        "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "turn1ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInModelTurn2": true,
+        "deltaInModelTurn2": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "gemini-B",
+          "client": "gemini-cli",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 2
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 1352
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 1352
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 1379
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 1980
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:19.212Z",
+          "finishedAt": "2026-12-06T03:34:21.397Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:20.522Z aggregator start pid=31755 dir=$TMPDIR/wd-gemini-PhslvM/barrier\n2026-12-06T03:34:20.540Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:34:20.540Z hold begin (list_hold_release)\n2026-12-06T03:34:20.583Z registered gamma\n2026-12-06T03:34:20.585Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:34:21.197Z hold released (list_hold_release)\n2026-12-06T03:34:21.197Z tools/list#1 returning held snapshot",
+        "guardLog": "",
+        "notes": [
+          "exitCode=0",
+          "stderrTail=perience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved.\nTool with name \"mcp_watchdog_test_alpha\" is already registered. Overwriting.\nTool with name \"mcp_watchdog_test_beta\" is already registered. Overwriting."
+        ]
+      },
+      {
+        "client": "gemini-cli",
+        "versionText": "0.72.0",
+        "binaryPath": "<repo>/.tools/gemini-pin/node_modules/.bin/gemini",
+        "scenario": "C",
+        "guardMode": "none",
+        "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInModelTurn2": true,
+        "deltaInModelTurn2": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "gemini-C",
+          "client": "gemini-cli",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 1370
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 1397
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:22.306Z",
+          "finishedAt": "2026-12-06T03:34:24.216Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:23.602Z aggregator start pid=31868 dir=$TMPDIR/wd-gemini-Rr8b0r/barrier\n2026-12-06T03:34:23.618Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:34:23.683Z registered gamma\n2026-12-06T03:34:23.685Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "guardLog": "",
+        "notes": [
+          "exitCode=0",
+          "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
+        ]
+      },
+      {
+        "client": "gemini-cli",
+        "versionText": "0.72.0",
+        "binaryPath": "<repo>/.tools/gemini-pin/node_modules/.bin/gemini",
+        "scenario": "D",
+        "guardMode": "none",
+        "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true,
+          "deltaRegistered": true
+        },
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "delta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "delta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 3,
+        "gammaInModelTurn2": true,
+        "deltaInModelTurn2": true,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "gemini-D",
+          "client": "gemini-cli",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 1449
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 1474
+            },
+            {
+              "op": "wait",
+              "barrier": "list2_started",
+              "atMs": 1474
+            },
+            {
+              "op": "signal",
+              "barrier": "list2_started",
+              "atMs": 1474
+            },
+            {
+              "op": "signal",
+              "barrier": "register_delta",
+              "atMs": 1474
+            },
+            {
+              "op": "signal",
+              "barrier": "list2_hold_release",
+              "atMs": 1802
+            }
+          ],
+          "startedAt": "2026-12-06T03:34:25.115Z",
+          "finishedAt": "2026-12-06T03:34:27.336Z"
+        },
+        "aggregatorLog": "2026-12-06T03:34:26.486Z aggregator start pid=31980 dir=$TMPDIR/wd-gemini-1v914a/barrier\n2026-12-06T03:34:26.502Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:34:26.566Z registered gamma\n2026-12-06T03:34:26.568Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:34:26.568Z hold begin (list2_hold_release)\n2026-12-06T03:34:26.592Z registered delta\n2026-12-06T03:34:26.924Z hold released (list2_hold_release)\n2026-12-06T03:34:26.925Z tools/list#2 returning held list2 snapshot\n2026-12-06T03:34:26.933Z tools/list#3 holdNext=false tools=alpha,beta,gamma,delta",
+        "guardLog": "",
+        "notes": [
+          "exitCode=0",
+          "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
+        ]
+      }
+    ],
+    "sdk": [
+      {
+        "client": "official-ts-sdk",
+        "sdkVersion": "1.32.2",
+        "guardMode": "off",
+        "scenario": "B",
+        "initialResponseTools": [
+          "alpha",
+          "beta"
+        ],
+        "finalCatalogTools": [
+          "alpha",
+          "beta"
+        ],
+        "guardEventsCount": 0,
+        "rejectedStaleCount": 0,
+        "gammaPresent": false,
+        "verdict": "FAIL"
+      },
+      {
+        "client": "official-ts-sdk",
+        "sdkVersion": "1.32.2",
+        "guardMode": "on",
+        "scenario": "B",
+        "initialResponseTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "finalCatalogTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "guardEventsCount": 3,
+        "rejectedStaleCount": 1,
+        "gammaPresent": true,
+        "verdict": "PASS"
+      }
+    ]
+  }
+}

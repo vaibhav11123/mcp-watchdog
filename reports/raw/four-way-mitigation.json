@@ -1,0 +1,39 @@
+{
+  "generatedAtIso": "2026-12-06T03:33:57.326Z",
+  "surface": "sdk_stdio+protocol_bridge",
+  "legs": [
+    {
+      "leg": "1_affected_baseline",
+      "expect": "FAIL",
+      "actual": "FAIL",
+      "matchedExpectation": true,
+      "detail": "SDK Scenario B guard=off finalCatalog=[alpha,beta] (missing gamma)"
+    },
+    {
+      "leg": "2_with_guard_on",
+      "expect": "PASS",
+      "actual": "PASS",
+      "matchedExpectation": true,
+      "detail": "SDK Scenario B guard=on finalCatalog=[alpha,beta,gamma] rejectedStale=1"
+    },
+    {
+      "leg": "3_guard_deliberately_removed",
+      "expect": "FAIL",
+      "actual": "FAIL",
+      "matchedExpectation": true,
+      "detail": "SDK Scenario B guard=removed finalCatalog=[alpha,beta] (failure returns)"
+    },
+    {
+      "leg": "4_unrelated_no_regression",
+      "expect": "PASS",
+      "actual": "PASS",
+      "matchedExpectation": true,
+      "detail": "listed=[alpha,beta] callAlpha=ok:alpha"
+    }
+  ],
+  "allFourPassed": true,
+  "invariantSweepAgainstGuard": {
+    "failuresTestedCount": 10,
+    "failuresRemainingWithGuard": 0
+  }
+}

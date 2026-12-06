@@ -1,0 +1,174 @@
+import { describe, expect, it } from 'vitest';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { ddmin } from '../../../packages/reliability-bench/src/minimizer/deltaMinimize';
+import {
+  runDiscoveryGenerator,
+  runHandwrittenScenarioBBaseline,
+  simulateProtocolTrace,
+  type ExplorerStep,
+} from '../../../packages/reliability-bench/src/discover/explorer';
+import { runEqualBudgetBakeoff } from '../../../packages/reliability-bench/src/scenarios/bakeoff';
+import {
+  GuardedCatalogClient,
+  createCatalogGuardBridge,
+} from '../../../packages/reliability-bench/src/policies/catalogGuardProxy';
+import { runFourWayMitigationCheck } from '../../../packages/reliability-bench/src/scenarios/fourWayMitigation';
+
+describe('ddmin delta minimizer', () => {
+  it('shrinks noisy failing trace while preserving exact fingerprint', async () => {
+    const noisyTrace: ExplorerStep[] = [
+      { op: 'connect' },
+      { op: 'register_tool', toolName: 'delta' },
+      { op: 'begin_discovery' },
+      { op: 'complete_discovery', targetRequestIndex: 'newest' },
+      { op: 'begin_discovery' },
+      { op: 'register_tool', toolName: 'gamma' },
+      { op: 'deliver_notify' },
+      { op: 'complete_discovery', targetRequestIndex: 'newest' },
+      { op: 'complete_discovery', targetRequestIndex: 'oldest' },
+      { op: 'register_tool', toolName: 'epsilon' },
+    ];
+
+    const out = await ddmin({
+      sequence: noisyTrace,
+      targetFingerprint: 'stale_discovery_overwrite',
+      predicate: (cand) => {
+        const res = simulateProtocolTrace(cand, 'broken-overwrite');
+        return { matches: res.violated, fingerprint: res.failureClass ?? undefined };
+      },
+    });
+
+    expect(out.minimizeGate).toBe('preserved');
+    expect(out.replayGate).toBe('replayed');
+    expect(out.minimizedLength).toBeLessThan(out.originalLength);
+    expect(out.reductionRatio).toBeGreaterThan(0);
+
+    const replay = simulateProtocolTrace(out.minimizedSequence, 'broken-overwrite');
+    expect(replay.violated).toBe(true);
+    expect(replay.failureClass).toBe('stale_discovery_overwrite');
+  });
+});
+
+describe('discovery generators and equal-budget bake-off', () => {
+  it('beats handwritten Scenario B and random under equal execution budget', async () => {
+    const bakeoff = await runEqualBudgetBakeoff({
+      budgetExecs: 400,
+      seed: 92831,
+      includeLiveConformance: false,
+    });
+
+    expect(bakeoff.beatSimpleBaselines).toBe(true);
+    const hw = bakeoff.summaries.handwritten!;
+    const cov = bakeoff.summaries.coverage_guided!;
+    const diff = bakeoff.summaries.differential!;
+    expect(hw.uniqueClassCount).toBeLessThan(cov.uniqueClassCount);
+    expect(cov.uniqueClassCount).toBeGreaterThanOrEqual(5);
+    expect(diff.uniqueClassCount).toBeGreaterThanOrEqual(5);
+
+    const hwStandalone = await runHandwrittenScenarioBBaseline(50);
+    expect(hwStandalone.uniqueClassCount).toBeLessThanOrEqual(2);
+  });
+
+  it('Watchdog guarded semantics eliminate all discovered catalog-race violations', async () => {
+    const cov = await runDiscoveryGenerator({
+      strategy: 'coverage_guided',
+      budgetExecs: 300,
+      seed: 92831,
+    });
+    expect(cov.findings.length).toBeGreaterThanOrEqual(4);
+    for (const finding of cov.findings) {
+      const guarded = simulateProtocolTrace(finding.minimizedTrace, 'watchdog-guarded');
+      expect(guarded.violated).toBe(false);
+    }
+  });
+});
+
+describe('CatalogGuardProxy and GuardedCatalogClient 4-way verification', () => {
+  it('blocks stale in-flight completion on InMemoryTransport while passing unrelated ops', async () => {
+    let holdFirst = true;
+    let releaseFirst!: () => void;
+    const heldPromise = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    const tools = new Map([
+      [
+        'alpha',
+        { name: 'alpha', description: 'A', inputSchema: { type: 'object', properties: {} } },
+      ],
+      ['beta', { name: 'beta', description: 'B', inputSchema: { type: 'object', properties: {} } }],
+    ]);
+
+    const [srvT, upCliT] = InMemoryTransport.createLinkedPair();
+    const [dnCliT, dnSrvT] = InMemoryTransport.createLinkedPair();
+
+    const upstream = new Server(
+      { name: 'mem-agg', version: '0.1.0' },
+      { capabilities: { tools: { listChanged: true } } },
+    );
+    upstream.setRequestHandler(ListToolsRequestSchema, async () => {
+      const snap = [...tools.values()];
+      if (holdFirst) {
+        holdFirst = false;
+        tools.set('gamma', {
+          name: 'gamma',
+          description: 'G',
+          inputSchema: { type: 'object', properties: {} },
+        });
+        void upstream.sendToolListChanged();
+        await heldPromise;
+      }
+      return { tools: snap };
+    });
+    upstream.setRequestHandler(CallToolRequestSchema, async (req) => ({
+      content: [{ type: 'text', text: `ok:${req.params.name}` }],
+      isError: false,
+    }));
+    await upstream.connect(srvT);
+
+    const bridge = await createCatalogGuardBridge({
+      upstreamTransport: upCliT,
+      downstreamTransport: dnSrvT,
+      mode: 'on',
+    });
+
+    const dnClient = new Client(
+      { name: 'guarded-mem-client', version: '0.1.0' },
+      { capabilities: {} },
+    );
+    await dnClient.connect(dnCliT);
+    const guardClient = new GuardedCatalogClient(dnClient);
+
+    try {
+      const pending = guardClient.reconcile();
+      await new Promise((r) => setTimeout(r, 20));
+      releaseFirst();
+      const settled = await pending;
+      const names = settled.map((t) => t.name).sort();
+      expect(names).toEqual(['alpha', 'beta', 'gamma']);
+      expect(bridge.events.some((e) => e.type === 'guard.rejected_stale_generation')).toBe(true);
+    } finally {
+      await dnClient.close();
+      await bridge.close();
+      await upstream.close();
+    }
+  });
+
+  it('passes full 4-way SDK stdio mitigation check (offline)', async () => {
+    const cov = await runDiscoveryGenerator({
+      strategy: 'coverage_guided',
+      budgetExecs: 200,
+      seed: 92831,
+    });
+    const report = await runFourWayMitigationCheck({ discoveredFailures: cov.findings });
+    expect(report.allFourPassed).toBe(true);
+    expect(report.legs).toHaveLength(4);
+    expect(report.legs[0]!.actual).toBe('FAIL');
+    expect(report.legs[1]!.actual).toBe('PASS');
+    expect(report.legs[2]!.actual).toBe('FAIL');
+    expect(report.legs[3]!.actual).toBe('PASS');
+    expect(report.invariantSweepAgainstGuard.failuresRemainingWithGuard).toBe(0);
+  }, 60_000);
+});

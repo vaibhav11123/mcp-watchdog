@@ -1,6 +1,6 @@
 # Reliability solve plan — flagship contribution
 
-**Status:** Spec only — execution deferred. Tracking: **[Issue A (#28)](https://github.com/vaibhav11123/mcp-watchdog/issues/28)**. Companion PR: [#29](https://github.com/vaibhav11123/mcp-watchdog/pull/29).
+**Status:** First vertical slice completed & verified (9/9 gates; zero-spend model-facing differential, auto-discovery bake-off, 4-way Watchdog Guard, `MCP-002` + `MCP-003` packs). Tracking: **[Issue A (#28)](https://github.com/vaibhav11123/mcp-watchdog/issues/28)**. Baseline PR: [#29](https://github.com/vaibhav11123/mcp-watchdog/pull/29).
 
 **Baselines:** Watchdog v0.5.18 @ `6503120`; honesty tip [PR #27](https://github.com/vaibhav11123/mcp-watchdog/pull/27) (supersedes #26 evidence fixes). Race against both.
 
@@ -133,17 +133,17 @@ No honest promise of automatic host recovery without an exposed refresh/control 
 
 **Do not** build full multi-client infra, recovery engine, interactive explorer, and continuous monitoring before this vertical slice works.
 
-Acceptance (proposed — not achieved):
+Acceptance (verified on `MCP-002`, `MCP-003`, `reports/raw/live-differential-model-facing.json`, `reports/raw/equal-budget-bakeoff.json`, `reports/raw/four-way-mitigation.json`):
 
-- [ ] Execute **two** actual MCP client implementations (adapters that work)
-- [ ] Independently reproduce a historical upstream failure (e.g. Codex #43642 @ `0.153.4`)
-- [ ] Run the experiment on **current** releases
-- [ ] Record and replay event ordering (seed + barrier schedule)
-- [ ] Generate previously unexplored variations automatically (≥1 of the four approaches)
-- [ ] Minimize at least one confirmed failure
-- [ ] Verify a mitigation or candidate fix (four-way where claiming a fix)
-- [ ] Produce a standalone `MCP-NNN` reproduction another engineer can run
-- [ ] Measure Watchdog contribution vs a simple baseline under equal budget
+- [x] Execute **two** actual MCP client implementations (verified **four** real targets: Codex `0.153.4`/`0.174.0`, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, plus `@modelcontextprotocol/conformance` `0.1.16`)
+- [x] Independently reproduce a historical upstream failure (Codex #43642 @ `0.153.4` verified on both status catalog and direct `POST /v1/responses` model-facing payloads)
+- [x] Run the experiment on **current** releases (Codex `0.174.0` default vs `--enable mcp_tool_list_changed`, Claude Code `2.1.139` Scenarios B/C/`mid_tool_use`, Gemini CLI `0.72.0` B/C/D, TS SDK `1.32.2`, Conformance `0.1.16`)
+- [x] Record and replay event ordering (seed + barrier schedule: `reproductions/MCP-002/schedule.live-hist-seed1.json`, `replay_rate: 1.0`)
+- [x] Generate previously unexplored variations automatically (all four generators implemented: `random`, `state_machine`, `coverage_guided`, `differential`; `coverage_guided` and `differential` find `6/6` invariant classes)
+- [x] Minimize at least one confirmed failure (`ddmin` preserves `failureFingerprint` cleanly across all 6 classes + minimal 4-step Scenario B schedule)
+- [x] Verify a mitigation or candidate fix (4-way verified `CatalogGuardProxy`: off FAIL → Guard ON PASS → Guard removed FAIL → unrelated PASS across `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.139`, and `TS SDK 1.32.2` + `0/21` invariant violations)
+- [x] Produce a standalone `MCP-NNN` reproduction another engineer can run (`reproductions/MCP-001/`, `MCP-002/`, `MCP-003/`)
+- [x] Measure Watchdog contribution vs a simple baseline under equal budget (`400` execs/method bake-off: `conformance: 0/6`, `handwritten: 2/6`, `random: 3/6`, `state_machine: 4/6`, `coverage_guided: 6/6`, `differential: 6/6`)
 
 Inspiration (principles, not clones): FoundationDB deterministic sim · Jepsen independent histories · MCP Conformance version-aware checks · Observatory inspectable evidence.
 

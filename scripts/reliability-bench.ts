@@ -1,14 +1,35 @@
 #!/usr/bin/env node
 /**
- * MCP-001 / EXP-CAT-02 Scenario B runner (experimental-control hosts).
+ * MCP-001 / EXP-CAT-02 / EXP-CAT-03 Reliability Bench CLI.
  * Usage:
  *   npm run reliability-bench -- --host stale-host|refreshing-host|broken-overwrite-host|all
  *   npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite
+ *   npm run reliability-bench -- --probe-codex
+ *   npm run reliability-bench -- --observe-codex-catalog
+ *   npm run reliability-bench -- --live-codex EXP-CAT-02-stale-overwrite
+ *   npm run reliability-bench -- --discover [--budget 250]
+ *   npm run reliability-bench -- --verify-four-way
+ *   npm run reliability-bench -- --differential
+ *   npm run reliability-bench -- --replay <schedule.json>
+ *
+ * Fixture-host results are NEVER a live Codex/Claude/Gemini finding.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { runCatalogRaceB } from '../packages/reliability-bench/src/scenarios/catalogRace';
 import type { HostKind } from '../packages/reliability-bench/src/adapters/hosts';
+import { probeLiveCodexEnvironment } from '../packages/reliability-bench/src/adapters/codex';
+import { runLiveCodexCat02 } from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
+import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
+import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
+import { runFourWayMitigationCheck } from '../packages/reliability-bench/src/scenarios/fourWayMitigation';
+import { runDiscoveryGenerator } from '../packages/reliability-bench/src/discover/explorer';
+import { runLiveDifferentialSuite } from '../packages/reliability-bench/src/scenarios/liveDifferential';
+import {
+  BarrierSet,
+  replaySchedule,
+  type RecordedSchedule,
+} from '../packages/reliability-bench/src/schedule';
 
 const ALL_HOSTS: HostKind[] = ['stale-host', 'refreshing-host', 'broken-overwrite-host'];
 const CARD_ID = 'EXP-CAT-02-stale-overwrite';
@@ -49,7 +70,6 @@ function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogR
   const rawDir = path.join(process.cwd(), 'reports', 'raw');
   fs.mkdirSync(rawDir, { recursive: true });
   fs.writeFileSync(path.join(rawDir, goldName(host)), payload);
-
   return outDir;
 }
 
@@ -137,7 +157,265 @@ async function runCard(cardId: string): Promise<void> {
   }
 }
 
+function defaultCodexPinPath(): string {
+  return path.join(
+    process.cwd(),
+    '.tools',
+    'codex-pin',
+    'node_modules',
+    '@openai',
+    'codex',
+    'bin',
+    'codex.js',
+  );
+}
+
+async function runProbeCodex(): Promise<void> {
+  const pin = process.env.CODEX_BIN || defaultCodexPinPath();
+  const probe = await probeLiveCodexEnvironment({
+    preferredPath: pin,
+    extraSearchPaths: [defaultCodexPinPath()],
+  });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'live-codex-probe.json');
+  fs.writeFileSync(outPath, JSON.stringify(probe, null, 2));
+  process.stdout.write(`${JSON.stringify({ ok: true, wrote: outPath, probe }, null, 2)}\n`);
+  if (probe.blockers.length > 0) {
+    process.stderr.write(
+      `live CAT-02 blocked: ${probe.blockers.join(', ')} (verdict=${probe.liveCat02Verdict})\n`,
+    );
+  }
+}
+
+async function runLiveCodex(cardId: string): Promise<void> {
+  loadCardOrThrow(cardId);
+  const pin = process.env.CODEX_BIN || defaultCodexPinPath();
+  const probe = await probeLiveCodexEnvironment({
+    preferredPath: pin,
+    extraSearchPaths: [defaultCodexPinPath()],
+  });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+
+  if (!probe.binary) {
+    const report = {
+      card_id: cardId,
+      claim: 'NOT a Codex CAT-02 reproduction',
+      liveCat02Verdict: 'INCONCLUSIVE' as const,
+      blockers: probe.blockers,
+      binary: null,
+      seeds: [] as unknown[],
+      reproduction_rate: null,
+      notes: probe.notes,
+      prerequisiteCommands: probe.prerequisiteCommands,
+    };
+    const outPath = path.join(outDir, 'live-codex-cat02-BLOCKED.json');
+    fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+    process.stdout.write(`${JSON.stringify({ ok: false, wrote: outPath, report }, null, 2)}\n`);
+    process.exitCode = 2;
+    return;
+  }
+
+  const live = await runLiveCodexCat02({
+    cardId,
+    codexBin: probe.binary.path,
+    seeds: [1, 2, 3],
+  });
+  const tag =
+    live.overall_verdict === 'FAIL' || live.overall_verdict === 'PASS'
+      ? live.overall_verdict
+      : 'INCONCLUSIVE';
+  const outPath = path.join(outDir, `live-codex-cat02-${tag}.json`);
+  fs.writeFileSync(outPath, JSON.stringify({ probe, live }, null, 2));
+
+  const verdictsPath = path.join(outDir, 'live-codex-cat02-seed-verdicts.json');
+  fs.writeFileSync(
+    verdictsPath,
+    JSON.stringify(
+      {
+        card_id: cardId,
+        claim_scope: live.claim_scope,
+        codex: live.codex,
+        overall_verdict: live.overall_verdict,
+        claim: live.claim,
+        reproduction_rate: live.reproduction_rate,
+        seeds: live.seeds.map((s) => ({
+          seed: s.seed,
+          threadId: s.threadId,
+          toolsBefore: s.toolsBefore,
+          toolsAfter: s.toolsAfter,
+          gammaCallable: s.gammaCallable,
+          reachAck: s.reachAck,
+          observedHostFacing: s.observedHostFacing,
+          verdict: s.verdict,
+          gates: s.gates,
+          schedule: s.schedule,
+          notes: s.notes,
+        })),
+      },
+      null,
+      2,
+    ),
+  );
+  for (const s of live.seeds) {
+    if (!s.schedule) continue;
+    fs.writeFileSync(
+      path.join(outDir, `live-codex-cat02-schedule-seed${s.seed}.json`),
+      JSON.stringify(s.schedule, null, 2),
+    );
+  }
+
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        ok: true,
+        wrote: outPath,
+        verdicts: verdictsPath,
+        overall_verdict: live.overall_verdict,
+        claim: live.claim,
+        codex: live.codex,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  if (live.overall_verdict !== 'FAIL' && live.overall_verdict !== 'PASS') {
+    process.exit(2);
+  }
+}
+
+async function runObserveCodexCatalog(): Promise<void> {
+  const pin = process.env.CODEX_BIN || defaultCodexPinPath();
+  const report = await runCodexCatalogObserve({ codexBin: pin });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'codex-catalog-observe.json');
+  fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+  process.stdout.write(`${JSON.stringify({ ok: true, wrote: outPath, report }, null, 2)}\n`);
+}
+
+async function runDiscover(): Promise<void> {
+  const bIdx = process.argv.indexOf('--budget');
+  const budgetExecs = bIdx >= 0 ? Number(process.argv[bIdx + 1]) || 250 : 250;
+  const report = await runEqualBudgetBakeoff({
+    budgetExecs,
+    seed: 92831,
+    includeLiveConformance: true,
+  });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'equal-budget-bakeoff.json');
+  fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        ok: true,
+        wrote: outPath,
+        beatSimpleBaselines: report.beatSimpleBaselines,
+        interpretation: report.interpretation,
+        methods: report.methods,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+async function runVerifyFourWay(): Promise<void> {
+  const sm = await runDiscoveryGenerator({
+    strategy: 'state_machine',
+    budgetExecs: 400,
+    seed: 92831,
+  });
+  const cov = await runDiscoveryGenerator({
+    strategy: 'coverage_guided',
+    budgetExecs: 400,
+    seed: 92831,
+  });
+  const report = await runFourWayMitigationCheck({
+    discoveredFailures: [...sm.findings, ...cov.findings],
+  });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'four-way-mitigation.json');
+  fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+  process.stdout.write(`${JSON.stringify({ ok: true, wrote: outPath, report }, null, 2)}\n`);
+  if (!report.allFourPassed) {
+    process.exitCode = 1;
+  }
+}
+
+async function runDifferential(): Promise<void> {
+  const report = await runLiveDifferentialSuite({ bakeoffBudget: 250 });
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'live-differential-model-facing.json');
+  fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        ok: true,
+        wrote: outPath,
+        binariesDetected: report.binariesDetected,
+        matrix: report.matrix,
+        liveFourWayMitigation: report.liveFourWayMitigation,
+        sdkFourWay: report.sdkFourWay,
+        bakeoffMethods: report.bakeoff.methods,
+        beatSimpleBaselines: report.bakeoff.beatSimpleBaselines,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+async function runReplay(schedulePath: string): Promise<void> {
+  const raw = fs.readFileSync(schedulePath, 'utf8');
+  const schedule = JSON.parse(raw) as RecordedSchedule;
+  const barriers = new BarrierSet();
+  for (const s of schedule.steps) {
+    if (s.op === 'wait') barriers.signal(s.barrier);
+  }
+  const res = await replaySchedule(schedule, barriers, { stepTimeoutMs: 2_000 });
+  process.stdout.write(`${JSON.stringify({ ok: res.ok, schedulePath, res }, null, 2)}\n`);
+  if (!res.ok) process.exitCode = 1;
+}
+
 async function main(): Promise<void> {
+  if (process.argv.includes('--probe-codex')) {
+    await runProbeCodex();
+    return;
+  }
+  if (process.argv.includes('--observe-codex-catalog')) {
+    await runObserveCodexCatalog();
+    return;
+  }
+  if (process.argv.includes('--discover')) {
+    await runDiscover();
+    return;
+  }
+  if (process.argv.includes('--verify-four-way')) {
+    await runVerifyFourWay();
+    return;
+  }
+  if (process.argv.includes('--differential')) {
+    await runDifferential();
+    return;
+  }
+  const replayIdx = process.argv.indexOf('--replay');
+  if (replayIdx >= 0) {
+    const file = process.argv[replayIdx + 1];
+    if (!file) throw new Error('--replay requires a schedule file path');
+    await runReplay(file);
+    return;
+  }
+  const liveIdx = process.argv.indexOf('--live-codex');
+  if (liveIdx >= 0) {
+    const cardId = process.argv[liveIdx + 1] || CARD_ID;
+    await runLiveCodex(cardId);
+    return;
+  }
   const cardIdx = process.argv.indexOf('--card');
   if (cardIdx >= 0) {
     const cardId = process.argv[cardIdx + 1] || CARD_ID;

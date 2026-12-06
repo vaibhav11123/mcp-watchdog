@@ -11,46 +11,46 @@
       {
         "op": "note",
         "text": "start concurrent tools/list (held)",
-        "atMs": 13
+        "atMs": 8
       },
       {
         "op": "wait",
         "barrier": "list_started",
-        "atMs": 14
+        "atMs": 8
       },
       {
         "op": "note",
         "text": "discovery in flight — register backend",
-        "atMs": 14
+        "atMs": 9
       },
       {
         "op": "signal",
         "barrier": "tool_registered",
-        "atMs": 14
+        "atMs": 9
       },
       {
         "op": "note",
         "text": "list_changed sent",
-        "atMs": 14
+        "atMs": 9
       },
       {
         "op": "signal",
         "barrier": "list_hold",
-        "atMs": 14
+        "atMs": 9
       },
       {
         "op": "note",
         "text": "release stale discovery response (catalog A)",
-        "atMs": 14
+        "atMs": 9
       },
       {
         "op": "note",
         "text": "discovery returned: alpha,beta",
-        "atMs": 15
+        "atMs": 10
       }
     ],
-    "startedAt": "2026-12-06T02:09:03.371Z",
-    "finishedAt": "2026-12-06T02:09:03.389Z"
+    "startedAt": "2026-12-06T03:33:46.598Z",
+    "finishedAt": "2026-12-06T03:33:46.611Z"
   },
   "observation": {
     "serverRegisteredNewTool": true,
@@ -132,7 +132,7 @@
   "ledger": {
     "events": [
       {
-        "atMs": 1,
+        "atMs": 0,
         "layer": "execution",
         "type": "server.catalog",
         "detail": {
@@ -143,7 +143,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "protocol",
         "type": "server.tools_list.begin",
         "detail": {
@@ -155,7 +155,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "execution",
         "type": "server.tool_registered",
         "detail": {
@@ -168,7 +168,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "protocol",
         "type": "notification.tools_list_changed",
         "detail": {
@@ -176,7 +176,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "protocol",
         "type": "host.list_changed_ignored",
         "detail": {
@@ -184,7 +184,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "protocol",
         "type": "server.tools_list_changed.sent",
         "detail": {
@@ -192,7 +192,7 @@
         }
       },
       {
-        "atMs": 14,
+        "atMs": 9,
         "layer": "protocol",
         "type": "server.tools_list.respond",
         "detail": {
@@ -204,7 +204,7 @@
         }
       },
       {
-        "atMs": 15,
+        "atMs": 10,
         "layer": "protocol",
         "type": "client.tools_list.response",
         "detail": {
@@ -217,7 +217,7 @@
         }
       },
       {
-        "atMs": 15,
+        "atMs": 10,
         "layer": "host",
         "type": "host.catalog.commit",
         "detail": {
@@ -230,7 +230,7 @@
         }
       },
       {
-        "atMs": 16,
+        "atMs": 11,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -242,7 +242,7 @@
         }
       },
       {
-        "atMs": 17,
+        "atMs": 11,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -254,7 +254,7 @@
         }
       },
       {
-        "atMs": 17,
+        "atMs": 12,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -266,7 +266,7 @@
         }
       },
       {
-        "atMs": 17,
+        "atMs": 12,
         "layer": "protocol",
         "type": "policy.fault.drop_notify",
         "detail": {
@@ -274,7 +274,7 @@
         }
       },
       {
-        "atMs": 17,
+        "atMs": 12,
         "layer": "protocol",
         "type": "policy.fault.fail_poll",
         "detail": {
@@ -285,7 +285,7 @@
     ],
     "hostCatalogCommits": [
       {
-        "atMs": 15,
+        "atMs": 10,
         "tools": [
           "alpha",
           "beta"

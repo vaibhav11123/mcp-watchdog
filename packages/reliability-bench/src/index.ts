@@ -26,10 +26,84 @@ export { openHost, type HostKind, type HostSession, type HostRole } from './adap
 export {
   resolveCodexBinary,
   codexHostFacingCapability,
+  probeLiveCodexEnvironment,
+  codexSupportsMcpToolListChangedFlag,
+  buildCodexAppServerExtraArgs,
+  runCodexModelScenario,
   type CodexBinaryInfo,
   type HostFacingCatalogCapability,
+  type LiveCodexEnvironmentProbe,
+  type LiveCodexBlocker,
+  type CodexModelScenarioOptions,
+  type CodexModelScenarioResult,
 } from './adapters/codex';
+export {
+  resolveClaudeBinary,
+  runClaudeCodeScenario,
+  type ClaudeBinaryInfo,
+  type ClaudeScenarioOptions,
+  type ClaudeScenarioResult,
+} from './adapters/claudeCode';
+export {
+  resolveGeminiBinary,
+  runGeminiCliScenario,
+  type GeminiBinaryInfo,
+  type GeminiScenarioOptions,
+  type GeminiScenarioResult,
+} from './adapters/geminiCli';
+export {
+  runTsSdkScenarioB,
+  runConformanceBaseline,
+  readSdkVersion,
+  type TsSdkRaceResult,
+  type ConformanceBaselineReport,
+} from './adapters/tsSdkClient';
+export {
+  ModelCaptureServer,
+  type ModelWireKind,
+  type CapturedModelTurn,
+  type TurnToolCallPlan,
+  type ModelCaptureOptions,
+} from './mock/modelCaptureServer';
+export {
+  GuardedCatalogClient,
+  createCatalogGuardBridge,
+  type GuardMode,
+  type GuardEvent,
+  type CatalogGuardBridgeHandle,
+} from './policies/catalogGuardProxy';
+export { ddmin, type MinimizeOutcome } from './minimizer/deltaMinimize';
+export {
+  simulateProtocolTrace,
+  runHandwrittenScenarioBBaseline,
+  runDiscoveryGenerator,
+  type ExplorerOp,
+  type ClientSemanticsModel,
+  type FailureClass,
+  type ExplorerStep,
+  type DiscoveredFailure,
+  type GeneratorRunSummary,
+  type SimulationOutcome,
+} from './discover/explorer';
+export { runEqualBudgetBakeoff, type EqualBudgetBakeoffReport } from './scenarios/bakeoff';
+export {
+  runFourWayMitigationCheck,
+  type FourWayCheckLeg,
+  type FourWayMitigationReport,
+} from './scenarios/fourWayMitigation';
+export {
+  runLiveDifferentialSuite,
+  type LiveDifferentialEntry,
+  type LiveFourWayClientResult,
+  type LiveDifferentialReport,
+} from './scenarios/liveDifferential';
 export { runCatalogRaceB, type CatalogRaceResult } from './scenarios/catalogRace';
+export {
+  runLiveCodexCat02,
+  type LiveCodexCat02Report,
+  type LiveCodexCat02SeedResult,
+} from './scenarios/liveCodexCat02';
+export { CodexAppServerClient } from './adapters/codexAppServer';
 export {
   notifyOnlyView,
   pollOnlyReconcile,

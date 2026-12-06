@@ -1,0 +1,34 @@
+{
+  "seed": 1,
+  "scenario": "CAT-02-B-barrier",
+  "client": "codex-app-server",
+  "steps": [
+    {
+      "op": "wait",
+      "barrier": "list_started",
+      "atMs": 8358
+    },
+    {
+      "op": "signal",
+      "barrier": "list_started",
+      "atMs": 8359
+    },
+    {
+      "op": "signal",
+      "barrier": "register",
+      "atMs": 8359
+    },
+    {
+      "op": "signal",
+      "barrier": "registered_ack",
+      "atMs": 8389
+    },
+    {
+      "op": "signal",
+      "barrier": "list_hold_release",
+      "atMs": 11593
+    }
+  ],
+  "startedAt": "2026-12-06T03:03:05.337Z",
+  "finishedAt": "2026-12-06T03:03:17.435Z"
+}

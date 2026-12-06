@@ -8,8 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Reliability bench (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B, MCP-001 pack, experimental-control hosts (`stale-host` / `refreshing-host` / `broken-overwrite-host`), observe-only ledger with stale-overwrite detection, MCP-probe policy metrics, schedule replay.
-- EXP-CAT-02 factory card (`reproductions/MCP-002/experiment-card.yaml`), scoreboard/CHECKPOINT, Magma-style per-run gates, `--card` CLI, host-facing capability + INCONCLUSIVE when observe missing, publication-guard ablation helper, MCP-002 reproduce pack + queued MCP-003 next-race card.
+- Reliability bench (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B/C/D, MCP-001 pack, experimental-control hosts (`stale-host` / `refreshing-host` / `broken-overwrite-host`), observe-only ledger with stale-overwrite detection, MCP-probe policy metrics, schedule replay.
+- EXP-CAT-02 (`reproductions/MCP-002/`) & EXP-CAT-03 (`reproductions/MCP-003/`) evidence packs: zero-spend local `ModelCaptureServer` (`ToolExposureSurface=direct` across OpenAI `/v1/responses`, Anthropic `/v1/messages`, and Gemini `streamGenerateContent`) proving live model-facing divergence across Codex `0.153.4` / `0.174.0` (default vs `--enable mcp_tool_list_changed`), Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, and `@modelcontextprotocol/conformance` `0.1.16`.
+- Generation-fenced `CatalogGuardProxy` (`epoch_plus_generation`) verified 4-way (`off FAIL -> on PASS -> removed FAIL -> unrelated PASS`) on Scenario B across Codex `0.174.0` default, Claude Code `2.1.139`, and TS SDK `1.32.2` (`0/21` remaining discovered invariant violations).
+- Four discovery generators (`random`, `state_machine`, `coverage_guided`, `differential`) + generic `ddmin` failure minimizer + equal-budget bake-off (`--discover --budget 400`, `--verify-four-way`, `--differential`), finding all 6 independent catalog/lifecycle failure classes vs `0/6` in official MCP conformance.
 
 ### Changed
 

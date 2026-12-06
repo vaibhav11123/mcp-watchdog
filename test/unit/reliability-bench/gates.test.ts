@@ -5,7 +5,10 @@ import {
   unknownGates,
 } from '../../../packages/reliability-bench/src/gates';
 import { applyCatalogPublication } from '../../../packages/reliability-bench/src/policies/reconcile';
-import { codexHostFacingCapability } from '../../../packages/reliability-bench/src/adapters/codex';
+import {
+  codexHostFacingCapability,
+  probeLiveCodexEnvironment,
+} from '../../../packages/reliability-bench/src/adapters/codex';
 import { runCatalogRaceB } from '../../../packages/reliability-bench/src/scenarios/catalogRace';
 
 describe('gates defaults', () => {
@@ -19,8 +22,8 @@ describe('gates defaults', () => {
 });
 
 describe('host-facing capability and verdict', () => {
-  it('live Codex defaults to unsupported', () => {
-    expect(codexHostFacingCapability('live')).toBe('unsupported');
+  it('live Codex reports status (thread-bound mcpServerStatus/list)', () => {
+    expect(codexHostFacingCapability('live')).toBe('status');
   });
 
   it('missing host-facing yields INCONCLUSIVE not FAIL', () => {
@@ -92,6 +95,31 @@ describe('publication guard ablation (M018)', () => {
     });
     expect(r.tools).toEqual(['alpha', 'beta', 'gamma']);
     expect(r.rejectedStale).toBe(true);
+  });
+});
+
+describe('live Codex probe never invents a finding', () => {
+  it('returns INCONCLUSIVE when binary missing', async () => {
+    const prevBin = process.env.CODEX_BIN;
+    const prevPath = process.env.PATH;
+    delete process.env.CODEX_BIN;
+    // Empty PATH so a stray `codex` on the machine cannot satisfy the probe.
+    process.env.PATH = '';
+    try {
+      const probe = await probeLiveCodexEnvironment({
+        preferredPath: '/nonexistent/codex-binary',
+        extraSearchPaths: [],
+      });
+      expect(probe.liveCat02Verdict).toBe('INCONCLUSIVE');
+      expect(probe.binary).toBeNull();
+      expect(probe.canObserveModelFacingCatalog).toBe(false);
+      expect(probe.blockers).toContain('missing_codex_binary');
+      expect(probe.blockers).not.toContain('host_facing_observe_unimplemented');
+    } finally {
+      if (prevBin === undefined) delete process.env.CODEX_BIN;
+      else process.env.CODEX_BIN = prevBin;
+      process.env.PATH = prevPath;
+    }
   });
 });
 

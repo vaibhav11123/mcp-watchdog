@@ -1,14 +1,42 @@
-id: EXP-CAT-03-placeholder-next-race
+id: EXP-CAT-03-model-facing-divergence
 hypothesis: >
-  Next independently sourced catalog race after EXP-CAT-02 exit
-  (bounded negative or pack). Freeze before coding — restart micro-queue at M001 for this card.
+  Under identical barrier-controlled dynamic MCP tool registration (Scenarios B, C, D) and
+  zero-spend wire capture of actual model API payloads (ToolExposureSurface=direct), current
+  released MCP clients diverge sharply: Gemini CLI 0.72.0 passes B/C/D, Codex 0.174.0 passes
+  only with experimental --enable mcp_tool_list_changed (failing out of the box), and Claude
+  Code 2.1.139 headless (--print stream-json) ignores notifications/tools/list_changed across
+  startup, idle, and mid-tool_use calls. Watchdog's generation-fenced CatalogGuardProxy passes
+  4-way verification for Scenario B across all clients while Watchdog's coverage-guided explorer
+  discovers 6 distinct catalog/lifecycle race classes missed by official MCP conformance.
 claim_authority: implementation
-status: queued_after_CAT02
+claim_ladder:
+  live_grade: model_facing_direct_wire_capture
+  observe:
+    - openai_responses_api
+    - anthropic_messages_api
+    - gemini_streamGenerateContent_api
+    - sdk_stdio_catalog
+  model_facing: proven_across_codex_claude_gemini
 pins:
-  sdk: "1.32.2"
+  codex_current: "0.174.0 (.tools/codex-pin)"
+  codex_historical: "0.153.4 (.tools/codex-pin-hist)"
+  claude_code: "2.1.139"
+  gemini_cli: "0.72.0 (.tools/gemini-pin)"
+  mcp_sdk: "1.32.2"
+  mcp_conformance: "0.1.16 (.tools/mcp-conformance)"
   os: ["darwin", "linux"]
-  codex_current: pending
-parent_card: EXP-CAT-02-stale-overwrite
-grading_command_bootstrap: "npm run reliability-bench -- --host all"
-artifact_dir: reproductions/MCP-003/
-thresholds: set_from_pilot
+spec_reference:
+  protocol_revision: "2025-11-25"
+  requirement: "tools/listChanged capability notification semantics + fresh discovery monotonicity"
+commands:
+  offline_suite: "bash reproductions/MCP-003/reproduce.sh"
+  full_live_differential: "npm run reliability-bench -- --differential"
+  discovery_bakeoff: "npm run reliability-bench -- --discover --budget 400"
+  four_way_mitigation: "npm run reliability-bench -- --verify-four-way"
+artifacts:
+  - reproductions/MCP-003/before-after.json
+  - reproductions/MCP-003/discovered-failures.json
+  - reproductions/MCP-003/root-cause.md
+  - reports/raw/live-differential-model-facing.json
+  - reports/raw/equal-budget-bakeoff.json
+  - reports/raw/four-way-mitigation.json

@@ -1,0 +1,461 @@
+{
+  "probe": {
+    "atIso": "2026-12-06T03:03:04.485Z",
+    "watchdogShaHint": null,
+    "binary": {
+      "path": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+      "versionText": "codex-cli 0.174.0",
+      "hostFacingCatalog": "status"
+    },
+    "searched": [
+      "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+      "codex"
+    ],
+    "canObserveModelFacingCatalog": false,
+    "hostFacingCatalog": "status",
+    "blockers": [
+      "barrier_ordering_unproven"
+    ],
+    "liveCat02Verdict": "INCONCLUSIVE",
+    "prerequisiteCommands": [
+      "npm install --prefix .tools/codex-pin @openai/codex@0.174.0",
+      "export CODEX_BIN=\"$PWD/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js\"",
+      "npm run reliability-bench -- --observe-codex-catalog",
+      "npm run reliability-bench -- --live-codex EXP-CAT-02-stale-overwrite"
+    ],
+    "notes": [
+      "Fixture-host FAIL/PASS is not a Codex finding.",
+      "Live --live-codex uses FS-barrier Scenario B and grades thread-scoped status only.",
+      "Model-facing (ToolExposureSurface=direct) remains unproven without turn/provider capture.",
+      "Probe lists barrier_ordering_unproven until a live barrier run records Reach ACKs."
+    ]
+  },
+  "live": {
+    "card_id": "EXP-CAT-02-stale-overwrite",
+    "claim_scope": "live_codex_thread_scoped_status_catalog",
+    "claim": "Codex status-catalog PASS under barrier Scenario B (status showed gamma). Model-facing still unproven.",
+    "codex": {
+      "path": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+      "versionText": "codex-cli 0.174.0"
+    },
+    "sdk_note": "barrier Scenario B; grade mcpServerStatus/list+threadId only",
+    "os": "darwin/arm64",
+    "watchdog_cwd": "<repo>",
+    "seeds": [
+      {
+        "seed": 1,
+        "threadId": "01a2494e-1c00-77f2-a4d1-f2c959730bd0",
+        "statusBefore": null,
+        "statusAfter": {
+          "data": [
+            {
+              "name": "watchdog_agg",
+              "environmentId": null,
+              "runtimeStatus": "connected",
+              "pluginId": null,
+              "httpOrigin": null,
+              "serverInfo": {
+                "name": "reliability-bench-barrier-agg",
+                "title": null,
+                "version": "0.1.0",
+                "description": null,
+                "icons": null,
+                "websiteUrl": null
+              },
+              "serverCapabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "toolListMeta": null,
+              "tools": {
+                "alpha": {
+                  "name": "alpha",
+                  "description": "tool A",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "beta": {
+                  "name": "beta",
+                  "description": "tool B",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "gamma": {
+                  "name": "gamma",
+                  "description": "tool gamma (barrier-registered)",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                }
+              },
+              "toolsError": null,
+              "resources": [],
+              "resourceTemplates": [],
+              "authStatus": "unsupported"
+            }
+          ],
+          "nextCursor": null
+        },
+        "toolsBefore": [],
+        "toolsAfter": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "gammaBefore": false,
+        "gammaAfter": true,
+        "gammaCallable": true,
+        "observationMethod": "mcpServerStatus/list+threadId",
+        "observedHostFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "schedule": {
+          "seed": 1,
+          "scenario": "CAT-02-B-barrier",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 8358
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 8359
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 8359
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 8389
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 11593
+            }
+          ],
+          "startedAt": "2026-12-06T03:03:05.337Z",
+          "finishedAt": "2026-12-06T03:03:17.435Z"
+        },
+        "gates": {
+          "reach": "reached",
+          "trigger": "not_triggered",
+          "detect": "missed",
+          "replay": "not_attempted",
+          "minimize": "not_attempted",
+          "roadblock": "target_behaved_correctly",
+          "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+        },
+        "verdict": "PASS",
+        "notes": [
+          "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+          "threadId=01a2494e-1c00-77f2-a4d1-f2c959730bd0",
+          "barrierDir=$TMPDIR/wd-barrier-1-dUvPOm",
+          "no ready notification in 8s; kicking discovery",
+          "ACK list_started",
+          "ACK registered_ack (gamma + list_changed)",
+          "status mid-hold: timeout waiting for mcpServerStatus/list",
+          "signaled list_hold_release",
+          "agg_debug:\n2026-12-06T03:03:05.902Z aggregator start pid=81691 dir=$TMPDIR/wd-barrier-1-dUvPOm\n2026-12-06T03:03:05.926Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:05.926Z hold begin\n2026-12-06T03:03:13.716Z registered gamma",
+          "alpha call settled",
+          "status post-release tools=alpha,beta,gamma",
+          "gamma callable=true",
+          "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+        ],
+        "stderrTail": "2026-12-06T03:03:05.990502Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+      },
+      {
+        "seed": 2,
+        "threadId": "01a2494e-4d9e-7fb0-a40a-274100dca2b1",
+        "statusBefore": null,
+        "statusAfter": {
+          "data": [
+            {
+              "name": "watchdog_agg",
+              "environmentId": null,
+              "runtimeStatus": "connected",
+              "pluginId": null,
+              "httpOrigin": null,
+              "serverInfo": {
+                "name": "reliability-bench-barrier-agg",
+                "title": null,
+                "version": "0.1.0",
+                "description": null,
+                "icons": null,
+                "websiteUrl": null
+              },
+              "serverCapabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "toolListMeta": null,
+              "tools": {
+                "gamma": {
+                  "name": "gamma",
+                  "description": "tool gamma (barrier-registered)",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "alpha": {
+                  "name": "alpha",
+                  "description": "tool A",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "beta": {
+                  "name": "beta",
+                  "description": "tool B",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                }
+              },
+              "toolsError": null,
+              "resources": [],
+              "resourceTemplates": [],
+              "authStatus": "unsupported"
+            }
+          ],
+          "nextCursor": null
+        },
+        "toolsBefore": [],
+        "toolsAfter": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "gammaBefore": false,
+        "gammaAfter": true,
+        "gammaCallable": true,
+        "observationMethod": "mcpServerStatus/list+threadId",
+        "observedHostFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "schedule": {
+          "seed": 2,
+          "scenario": "CAT-02-B-barrier",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 8185
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 8185
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 8185
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 8213
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 11415
+            }
+          ],
+          "startedAt": "2026-12-06T03:03:18.074Z",
+          "finishedAt": "2026-12-06T03:03:29.993Z"
+        },
+        "gates": {
+          "reach": "reached",
+          "trigger": "not_triggered",
+          "detect": "missed",
+          "replay": "not_attempted",
+          "minimize": "not_attempted",
+          "roadblock": "target_behaved_correctly",
+          "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+        },
+        "verdict": "PASS",
+        "notes": [
+          "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+          "threadId=01a2494e-4d9e-7fb0-a40a-274100dca2b1",
+          "barrierDir=$TMPDIR/wd-barrier-2-UIg4uU",
+          "no ready notification in 8s; kicking discovery",
+          "ACK list_started",
+          "ACK registered_ack (gamma + list_changed)",
+          "status mid-hold: timeout waiting for mcpServerStatus/list",
+          "signaled list_hold_release",
+          "agg_debug:\n2026-12-06T03:03:18.548Z aggregator start pid=82208 dir=$TMPDIR/wd-barrier-2-UIg4uU\n2026-12-06T03:03:18.565Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:18.565Z hold begin\n2026-12-06T03:03:26.270Z registered gamma",
+          "alpha call settled",
+          "status post-release tools=alpha,beta,gamma",
+          "gamma callable=true",
+          "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+        ],
+        "stderrTail": "2026-12-06T03:03:18.523639Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+      },
+      {
+        "seed": 3,
+        "threadId": "01a2494e-7ece-7a10-8817-fec8986c9d71",
+        "statusBefore": null,
+        "statusAfter": {
+          "data": [
+            {
+              "name": "watchdog_agg",
+              "environmentId": null,
+              "runtimeStatus": "connected",
+              "pluginId": null,
+              "httpOrigin": null,
+              "serverInfo": {
+                "name": "reliability-bench-barrier-agg",
+                "title": null,
+                "version": "0.1.0",
+                "description": null,
+                "icons": null,
+                "websiteUrl": null
+              },
+              "serverCapabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "toolListMeta": null,
+              "tools": {
+                "gamma": {
+                  "name": "gamma",
+                  "description": "tool gamma (barrier-registered)",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "alpha": {
+                  "name": "alpha",
+                  "description": "tool A",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                },
+                "beta": {
+                  "name": "beta",
+                  "description": "tool B",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                }
+              },
+              "toolsError": null,
+              "resources": [],
+              "resourceTemplates": [],
+              "authStatus": "unsupported"
+            }
+          ],
+          "nextCursor": null
+        },
+        "toolsBefore": [],
+        "toolsAfter": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "gammaBefore": false,
+        "gammaAfter": true,
+        "gammaCallable": true,
+        "observationMethod": "mcpServerStatus/list+threadId",
+        "observedHostFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true
+        },
+        "schedule": {
+          "seed": 3,
+          "scenario": "CAT-02-B-barrier",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "wait",
+              "barrier": "list_started",
+              "atMs": 8240
+            },
+            {
+              "op": "signal",
+              "barrier": "list_started",
+              "atMs": 8240
+            },
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 8240
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 8267
+            },
+            {
+              "op": "signal",
+              "barrier": "list_hold_release",
+              "atMs": 11471
+            }
+          ],
+          "startedAt": "2026-12-06T03:03:30.630Z",
+          "finishedAt": "2026-12-06T03:03:42.604Z"
+        },
+        "gates": {
+          "reach": "reached",
+          "trigger": "not_triggered",
+          "detect": "missed",
+          "replay": "not_attempted",
+          "minimize": "not_attempted",
+          "roadblock": "target_behaved_correctly",
+          "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+        },
+        "verdict": "PASS",
+        "notes": [
+          "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+          "threadId=01a2494e-7ece-7a10-8817-fec8986c9d71",
+          "barrierDir=$TMPDIR/wd-barrier-3-r4wEfK",
+          "no ready notification in 8s; kicking discovery",
+          "ACK list_started",
+          "ACK registered_ack (gamma + list_changed)",
+          "status mid-hold: timeout waiting for mcpServerStatus/list",
+          "signaled list_hold_release",
+          "agg_debug:\n2026-12-06T03:03:31.142Z aggregator start pid=82783 dir=$TMPDIR/wd-barrier-3-r4wEfK\n2026-12-06T03:03:31.161Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:31.161Z hold begin\n2026-12-06T03:03:38.883Z registered gamma",
+          "alpha call settled",
+          "status post-release tools=alpha,beta,gamma",
+          "gamma callable=true",
+          "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+        ],
+        "stderrTail": "2026-12-06T03:03:31.106655Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+      }
+    ],
+    "reproduction_rate": 0,
+    "overall_verdict": "PASS",
+    "artifact_caveat": "Status-catalog claim only. Model initial tool list (ToolExposureSurface=direct) not dumped by app-server 0.174.0."
+  }
+}
