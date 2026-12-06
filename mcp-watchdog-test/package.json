@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "tsx": "^4.19.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   }
 }
