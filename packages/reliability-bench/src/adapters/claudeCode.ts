@@ -27,6 +27,8 @@ export interface ClaudeScenarioOptions {
   scenario: 'B' | 'C' | 'mid_tool_use';
   guardMode?: GuardMode;
   useBare?: boolean;
+  /** When true, Turn 1 mock model invokes `gamma` and verifies live MCP tools/call round-trip. */
+  invokeGamma?: boolean;
   repoRoot?: string;
   seed?: number;
 }
@@ -51,6 +53,7 @@ export interface ClaudeScenarioResult {
   toolsListRpcCount: number;
   gammaInModelTurn1: boolean;
   gammaInModelTurn2: boolean;
+  gammaInvokedLive: boolean;
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   classification?:
     | 'implementation_defect'
@@ -141,8 +144,10 @@ export async function runClaudeCodeScenario(
   const capture = new ModelCaptureServer({
     toolCallPlans:
       opts.scenario === 'mid_tool_use'
-        ? [{ turn: 1, toolName: 'mcp__watchdog_test__alpha', args: {} }]
-        : undefined,
+        ? [{ turn: 1, toolName: 'mcp__watchdog_test__alpha', matchSubstring: 'alpha', args: {} }]
+        : opts.invokeGamma
+          ? [{ turn: 2, toolName: 'mcp__watchdog_test__gamma', matchSubstring: 'gamma', args: {} }]
+          : undefined,
   });
   const { baseUrl } = await capture.start();
 
@@ -290,13 +295,13 @@ export async function runClaudeCodeScenario(
         child.stdin.write(
           `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'turn 2' } })}\n`,
         );
-        await waitResultsCount(2, 15_000);
+        await waitResultsCount(2, 25_000);
       } else {
         // Send second user message too so we see both continuation and next turn.
         child.stdin.write(
           `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'turn 2' } })}\n`,
         );
-        await waitResultsCount(2, 15_000);
+        await waitResultsCount(2, 25_000);
       }
 
       child.stdin.end();
@@ -330,34 +335,39 @@ export async function runClaudeCodeScenario(
       /* ignore */
     }
     let toolsListRpcCount = 0;
+    let gammaCallLogged = false;
     try {
       const evLines = fs
         .readFileSync(path.join(barrierDir, 'events.jsonl'), 'utf8')
         .split('\n')
         .filter(Boolean);
       toolsListRpcCount = evLines.filter((l) => l.includes('"tools/list.start"')).length;
+      gammaCallLogged = evLines.some((l) => l.includes('"tools/call"') && l.includes('"gamma"'));
     } catch {
       /* ignore */
     }
+    const gammaOutputInTurn2 = turns.some((t) => t.turn >= 2 && t.bodySnippet.includes('ok:gamma'));
+    const gammaInvokedLive = gammaCallLogged && gammaOutputInTurn2;
 
     const observedModelFacing = turns.length > 0;
     const gamma1 = turn1.includes('gamma');
     const gamma2 = turn2.includes('gamma');
     const reachOk =
       reachAck.listStarted && (opts.scenario === 'mid_tool_use' || reachAck.registered);
+    const callOk = !opts.invokeGamma || gammaInvokedLive;
 
     let verdict: ClaudeScenarioResult['verdict'] = 'INCONCLUSIVE';
     let classification: ClaudeScenarioResult['classification'] = 'inconclusive';
     if (!observedModelFacing || !reachOk) {
       verdict = 'INCONCLUSIVE';
-    } else if (gamma2) {
+    } else if (gamma2 && callOk) {
       verdict = 'PASS';
       classification = 'target_behaved_correctly';
     } else {
       verdict = 'FAIL';
       classification = 'implementation_defect';
       notes.push(
-        `Model-facing Turn 2 POST /v1/messages tools remained [${turn2.join(', ')}]; tools/list RPC count=${toolsListRpcCount} (no follow-up tools/list after notifications/tools/list_changed).`,
+        `Model-facing Turn 2 POST /v1/messages tools remained [${turn2.join(', ')}]; tools/list RPC count=${toolsListRpcCount} (invokeOk=${callOk}).`,
       );
     }
 
@@ -377,6 +387,7 @@ export async function runClaudeCodeScenario(
       toolsListRpcCount,
       gammaInModelTurn1: gamma1,
       gammaInModelTurn2: gamma2,
+      gammaInvokedLive,
       verdict,
       classification,
       schedule: recorder.finish(),

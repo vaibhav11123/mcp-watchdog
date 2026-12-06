@@ -261,7 +261,7 @@ Standalone packs under [`reproductions/`](./reproductions/) isolate barrier-cont
 
 - [`MCP-001`](./reproductions/MCP-001/): Experimental-control harness (`stale-host`, `refreshing-host`, `broken-overwrite-host`) + schedule replay.
 - [`MCP-002`](./reproductions/MCP-002/): Pinned Codex #43642 reproduction comparing historical `0.153.4` (FAIL) vs `0.174.0` DEFAULT (FAIL) vs `0.174.0 --enable mcp_tool_list_changed` (PASS) on both `mcpServerStatus/list` and `POST /v1/responses`.
-- [`MCP-003`](./reproductions/MCP-003/): Multi-client differential matrix (Codex, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, `@modelcontextprotocol/conformance` `0.1.16`), 4-way verified `CatalogGuardProxy` mitigation on Scenario B, and 400-exec equal-budget discovery bake-off (`coverage_guided` & `differential` uncover 6/6 invariant classes vs 0/6 in MCP Conformance).
+- [`MCP-003`](./reproductions/MCP-003/): Multi-client differential matrix (Codex B/C/D, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, `@modelcontextprotocol/conformance` `0.1.16`), 4-way verified `CatalogGuardProxy` mitigation + live `tools/call gamma` round-trips across all 3 real CLIs, all 6 failure classes verified live over real spawned child stdio (`--all-classes-stdio`), and 400-exec equal-budget discovery bake-off (`coverage_guided` & `differential` uncover 6/6 invariant classes vs 0/6 in MCP Conformance).
 
 Run offline pack: `bash reproductions/MCP-003/reproduce.sh`. Run live multi-client model-facing differential: `npm run reliability-bench -- --differential`.
 

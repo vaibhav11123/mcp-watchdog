@@ -7,7 +7,8 @@
 
 ### A. OpenAI Codex CLI `0.174.0` (DEFAULT vs `--enable mcp_tool_list_changed`)
 - **Finding (DEFAULT config):** Model-facing `POST /v1/responses` `body.tools` and `mcpServerStatus/list` stay frozen at `['alpha', 'beta']` after Scenario B `register + notifications/tools/list_changed`, with `tools/list` RPC count = `1`.
-- **Finding (`--enable mcp_tool_list_changed`):** Fires follow-up `tools/list` (`RPC count = 2`), updates `status`, and exposes `['alpha', 'beta', 'gamma']` in both Turn 1 and Turn 2 `POST /v1/responses` (PASS in Scenarios B & C).
+- **Finding (`--enable mcp_tool_list_changed`):** Refreshes lazily on `mcpServerStatus/list` / `turn/start` (`RPC count = 2` on B/C, `3` on D), exposing `['alpha', 'beta', 'gamma']` in B/C and `['alpha', 'beta', 'delta', 'gamma']` in Scenario D (PASS across B, C, and D, and 0 regressions with Watchdog `Guard ON`).
+- **Live `tools/call gamma` round-trip:** Under Watchdog `Guard ON` on `codex@0.174.0 DEFAULT`, Turn 2 exposes `gamma` in `POST /v1/responses`, Codex calls `tools/call gamma` (`events.jsonl`), and Turn 3 receives `ok:gamma` (`gammaInvokedLive: true`).
 - **Historical (`0.153.4`):** Rejects `--enable mcp_tool_list_changed` on `app-server` (`Unknown feature flag`) and fails both status and model-facing Turn 2.
 - **Classification:** `product_limitation` on default config (`mcp_tool_list_changed` remains behind an experimental flag in `0.174.0`, leaving default installations vulnerable to Scenario B/C stale catalogs); `target_behaved_correctly` when flag enabled.
 
@@ -31,6 +32,8 @@
 
 - **What Watchdog's `CatalogGuardProxy` (`epoch_plus_generation` fence) solves:**
   - During in-flight discovery (**Scenario B**), when upstream emits `notifications/tools/list_changed` before `tools/list` finishes, the guard detects `generation > startGen`, rejects the stale in-flight snapshot, re-lists upstream, and returns `['alpha', 'beta', 'gamma']` cleanly to downstream.
-  - Verified **4-way** on `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.139`, and `TS SDK 1.32.2` (`off FAIL → on PASS → removed FAIL → unrelated PASS`), plus `0 / 21` remaining violations across all auto-discovered invariant traces.
+  - **Verified live across all layers:**
+    - **4-way Scenario B proof:** `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.139`, and `TS SDK 1.32.2` (`off FAIL → on PASS → removed FAIL → unrelated PASS`), plus live `tools/call gamma` end-to-end execution across all three real clients (`Codex`, `Claude Code`, `Gemini CLI`) and zero regressions on compliant `Codex --enable` (B, D) and `Gemini CLI` (B, C, D).
+    - **All 6 failure classes over real child stdio (`--all-classes-stdio`):** `stale_discovery_overwrite` (B), `host_discovery_invalidation` (C), `stale_refresh_ooo` (D), `removed_tool_resurrection` (E), `zombie_response_after_reconnect` (F), and `false_removal_partial_discovery` (G) all reproduce `FAIL` without Guard and `PASS` (with live `callTool`) under Watchdog Guard (`0/21` remaining discovered invariant violations).
 - **What cannot be healed at a passive stdio proxy:**
   - Post-startup idle notifications (**Scenario C**) on a host that silently ignores `notifications/tools/list_changed` (`Claude Code 2.1.139 --print`, `Codex 0.174.0 DEFAULT`) without any active downstream `tools/list` pull. Watchdog classifies this as `host_ignores_post_startup_list_changed` rather than pretending auto-recovery works without host cooperation.

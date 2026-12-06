@@ -1,5 +1,5 @@
 {
-  "generatedAtIso": "2026-12-06T03:34:35.435Z",
+  "generatedAtIso": "2026-12-06T03:59:29.439Z",
   "os": "darwin/arm64",
   "binariesDetected": {
     "codexCurrent": "codex-cli 0.174.0",
@@ -98,6 +98,78 @@
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
       "note": "status=[alpha,beta,gamma]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "D",
+      "configNote": "--enable mcp_tool_list_changed",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha,beta,delta,gamma]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "B",
+      "configNote": "compliant flag + Watchdog Guard ON (zero-regression check)",
+      "guardMode": "on",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha,beta,gamma]"
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "D",
+      "configNote": "compliant flag + Watchdog Guard ON (Scenario D)",
+      "guardMode": "on",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 4,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha,beta,delta,gamma]"
     },
     {
       "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
@@ -234,6 +306,77 @@
       "classification": "target_behaved_correctly"
     },
     {
+      "target": "gemini-cli@0.72.0 (Guard ON)",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "B",
+      "configNote": "Watchdog Guard ON (zero-regression check)",
+      "guardMode": "on",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "gammaInvokedLive": false,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
+      "target": "gemini-cli@0.72.0 (Guard ON)",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "C",
+      "configNote": "Watchdog Guard ON + live tools/call gamma round-trip",
+      "guardMode": "on",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "gammaInvokedLive": true,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
+      "target": "gemini-cli@0.72.0 (Guard ON)",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "D",
+      "configNote": "Watchdog Guard ON (zero-regression check)",
+      "guardMode": "on",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 4,
+      "gammaInvokedLive": false,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly"
+    },
+    {
       "target": "ts-sdk@1.32.2 (naive caller)",
       "client": "official-ts-sdk",
       "version": "1.32.2",
@@ -286,6 +429,7 @@
       "mitigatedGuardOn": "PASS",
       "ablationGuardRemoved": "FAIL",
       "fourWayPassed": true,
+      "gammaInvokedLive": true,
       "turn2ToolsOff": [
         "alpha",
         "beta"
@@ -307,6 +451,7 @@
       "mitigatedGuardOn": "PASS",
       "ablationGuardRemoved": "FAIL",
       "fourWayPassed": true,
+      "gammaInvokedLive": true,
       "turn2ToolsOff": [
         "alpha",
         "beta"
@@ -322,8 +467,186 @@
       ]
     }
   ],
+  "liveGammaInvocations": [
+    {
+      "clientTarget": "codex@codex-cli 0.174.0 (DEFAULT + Guard ON)",
+      "scenario": "B",
+      "guardMode": "on",
+      "gammaExposedTurn2": true,
+      "gammaInvokedLive": true,
+      "verdict": "PASS"
+    },
+    {
+      "clientTarget": "claude-code@2.1.139 (Claude Code) (Guard ON)",
+      "scenario": "B",
+      "guardMode": "on",
+      "gammaExposedTurn2": true,
+      "gammaInvokedLive": true,
+      "verdict": "PASS"
+    },
+    {
+      "clientTarget": "gemini-cli@0.72.0 (Guard ON)",
+      "scenario": "C",
+      "guardMode": "on",
+      "gammaExposedTurn2": true,
+      "gammaInvokedLive": true,
+      "verdict": "PASS"
+    }
+  ],
+  "liveAllClassesStdio": {
+    "generatedAtIso": "2026-12-06T03:59:23.812Z",
+    "sdkVersion": "1.32.2",
+    "transport": "real_child_stdio_jsonrpc",
+    "totalClasses": 6,
+    "passedClasses": 6,
+    "allSixPassed": true,
+    "classes": [
+      {
+        "failureClass": "stale_discovery_overwrite",
+        "scenarioCode": "B",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha",
+          "beta"
+        ],
+        "guardOnTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "serverTruthTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "liveToolCallCheck": "gamma:ok(stdio)",
+        "rejectedEventsCount": 1,
+        "passed": true
+      },
+      {
+        "failureClass": "host_discovery_invalidation",
+        "scenarioCode": "C",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha",
+          "beta"
+        ],
+        "guardOnTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "serverTruthTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "liveToolCallCheck": "ok:gamma",
+        "rejectedEventsCount": 3,
+        "passed": true
+      },
+      {
+        "failureClass": "stale_refresh_ooo",
+        "scenarioCode": "D",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "guardOnTools": [
+          "alpha",
+          "beta",
+          "delta",
+          "gamma"
+        ],
+        "serverTruthTools": [
+          "alpha",
+          "beta",
+          "gamma",
+          "delta"
+        ],
+        "liveToolCallCheck": "ok:delta",
+        "rejectedEventsCount": 1,
+        "passed": true
+      },
+      {
+        "failureClass": "removed_tool_resurrection",
+        "scenarioCode": "E",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha",
+          "beta"
+        ],
+        "guardOnTools": [
+          "alpha"
+        ],
+        "serverTruthTools": [
+          "alpha"
+        ],
+        "liveToolCallCheck": "err:unknown tool: beta",
+        "rejectedEventsCount": 1,
+        "passed": true
+      },
+      {
+        "failureClass": "zombie_response_after_reconnect",
+        "scenarioCode": "F",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha",
+          "beta"
+        ],
+        "guardOnTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "serverTruthTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "liveToolCallCheck": "ok:gamma",
+        "rejectedEventsCount": 1,
+        "passed": true
+      },
+      {
+        "failureClass": "false_removal_partial_discovery",
+        "scenarioCode": "G",
+        "transport": "real_child_stdio_jsonrpc",
+        "guardOffVerdict": "FAIL",
+        "guardOnVerdict": "PASS",
+        "guardOffTools": [
+          "alpha"
+        ],
+        "guardOnTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "serverTruthTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "liveToolCallCheck": "ok:gamma",
+        "rejectedEventsCount": 1,
+        "passed": true
+      }
+    ]
+  },
   "sdkFourWayMitigation": {
-    "generatedAtIso": "2026-12-06T03:33:57.326Z",
+    "generatedAtIso": "2026-12-06T03:59:29.439Z",
     "surface": "sdk_stdio+protocol_bridge",
     "legs": [
       {
@@ -357,13 +680,13 @@
     ],
     "allFourPassed": true,
     "invariantSweepAgainstGuard": {
-      "failuresTestedCount": 10,
+      "failuresTestedCount": 21,
       "failuresRemainingWithGuard": 0
     }
   },
   "conformanceBaseline": {
     "available": true,
-    "conformancePath": "<repo>/.tools/mcp-conformance/node_modules/.bin/conformance",
+    "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
     "conformanceVersion": "0.1.16",
     "serverScenariosRun": [
       "server-initialize",

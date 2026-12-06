@@ -4,9 +4,13 @@
 .agents/**
 .claude/**
 .codex/**
+.tools/**
+.gitmodules
 src/**
 packages/**
 docs/**
+reproductions/**
+reports/**
 # Product-making process only — never ship in Marketplace VSIX
 # (GTM drafts, SIGN-OFF / live QA packs, agent checklists, research notes)
 tasks/**

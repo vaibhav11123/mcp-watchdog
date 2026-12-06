@@ -1,13 +1,14 @@
 /**
- * Scenario B/C/D stdio aggregator with FS barriers (Magma Reach).
+ * Scenario B/C/D/E/F/G stdio aggregator with FS barriers (Magma Reach).
  *
  * Env:
- *   RELIABILITY_BENCH_BARRIER_DIR   — required; rendezvous directory
- *   RELIABILITY_BENCH_WATCH_REGISTER — optional ('1'): poll register/register_delta
- *                                      in background for Scenario C/D idle notifications
+ *   RELIABILITY_BENCH_BARRIER_DIR    — required; rendezvous directory
+ *   RELIABILITY_BENCH_WATCH_REGISTER — optional ('1'): poll register/register_delta/remove_beta
+ *                                      in background for Scenario C/D/E idle/async mutations
+ *   RELIABILITY_BENCH_INITIAL_TOOLS  — optional comma-separated initial tool names (default: alpha,beta)
  *
  * First tools/list: snapshot-at-start, touch list_started, hold until
- * list_hold_release. While held, poll for register -> add gamma + list_changed
+ * list_hold_release. While held, poll for register / register_delta / remove_beta
  * (ACK before notify to avoid deadlock). Later tools/list returns live catalog,
  * unless hold_list2 is present (Scenario D dual-refresh out-of-order test).
  */
@@ -57,21 +58,26 @@ function recordEvent(event: Record<string, unknown>): void {
 
 debug(`aggregator start pid=${process.pid} dir=${barrierDir}`);
 
-const tools = new Map<string, Tool>([
-  [
-    'alpha',
-    { name: 'alpha', description: 'tool A', inputSchema: { type: 'object', properties: {} } },
-  ],
-  [
-    'beta',
-    { name: 'beta', description: 'tool B', inputSchema: { type: 'object', properties: {} } },
-  ],
-]);
+const initialToolNames = (process.env.RELIABILITY_BENCH_INITIAL_TOOLS ?? 'alpha,beta')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const tools = new Map<string, Tool>(
+  initialToolNames.map((name) => [
+    name,
+    {
+      name,
+      description: `tool ${name}`,
+      inputSchema: { type: 'object', properties: {} },
+    },
+  ]),
+);
 
 let holdNextList = !barrierExists(barrierDir, FS_BARRIER.releaseHold);
 let listSeq = 0;
 
-function tryRegister(server: Server): void {
+function tryMutate(server: Server): void {
   if (barrierExists(barrierDir!, FS_BARRIER.register)) {
     if (tools.has('gamma')) {
       touchBarrier(barrierDir!, FS_BARRIER.registeredAck);
@@ -112,6 +118,22 @@ function tryRegister(server: Server): void {
       });
     }
   }
+
+  if (barrierExists(barrierDir!, FS_BARRIER.removeBeta)) {
+    if (!tools.has('beta')) {
+      touchBarrier(barrierDir!, FS_BARRIER.removedBetaAck);
+      clearBarrier(barrierDir!, FS_BARRIER.removeBeta);
+    } else {
+      tools.delete('beta');
+      debug('removed beta');
+      recordEvent({ type: 'server.remove', tool: 'beta', tools: [...tools.keys()] });
+      touchBarrier(barrierDir!, FS_BARRIER.removedBetaAck);
+      clearBarrier(barrierDir!, FS_BARRIER.removeBeta);
+      void server.sendToolListChanged().catch((err) => {
+        console.error('sendToolListChanged removeBeta failed', err);
+      });
+    }
+  }
 }
 
 async function waitHold(
@@ -122,7 +144,7 @@ async function waitHold(
   const start = Date.now();
   debug(`hold begin (${releaseBarrierName})`);
   while (Date.now() - start < timeoutMs) {
-    tryRegister(server);
+    tryMutate(server);
     if (barrierExists(barrierDir!, releaseBarrierName)) {
       debug(`hold released (${releaseBarrierName})`);
       return;
@@ -182,7 +204,7 @@ async function main(): Promise<void> {
       return { tools: snapshotAtStart };
     }
 
-    tryRegister(server);
+    tryMutate(server);
     const live = [...tools.values()];
     recordEvent({
       type: 'tools/list.return',
@@ -196,7 +218,7 @@ async function main(): Promise<void> {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name = request.params.name;
     recordEvent({ type: 'tools/call', tool: name });
-    tryRegister(server);
+    tryMutate(server);
     if (!tools.has(name)) {
       return { content: [{ type: 'text', text: `unknown tool: ${name}` }], isError: true };
     }
@@ -207,7 +229,7 @@ async function main(): Promise<void> {
   await server.connect(transport);
 
   if (process.env.RELIABILITY_BENCH_WATCH_REGISTER === '1') {
-    const timer = setInterval(() => tryRegister(server), 25);
+    const timer = setInterval(() => tryMutate(server), 25);
     timer.unref();
   }
 }

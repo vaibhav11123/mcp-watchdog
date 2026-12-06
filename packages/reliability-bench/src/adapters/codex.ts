@@ -216,6 +216,8 @@ export interface CodexModelScenarioOptions {
   scenario: 'B' | 'C' | 'D';
   enableListChangedFlag: boolean;
   guardMode?: GuardMode;
+  /** When true, Turn 1 mock model invokes `gamma` and verifies live MCP tools/call round-trip. */
+  invokeGamma?: boolean;
   repoRoot?: string;
   seed?: number;
 }
@@ -242,6 +244,8 @@ export interface CodexModelScenarioResult {
   toolsListRpcCount: number;
   gammaInStatus: boolean;
   gammaInModelTurn2: boolean;
+  deltaInModelTurn2: boolean;
+  gammaInvokedLive: boolean;
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   classification:
     | 'target_behaved_correctly'
@@ -294,7 +298,11 @@ export async function runCodexModelScenario(
     touchBarrier(barrierDir, FS_BARRIER.holdList2);
   }
 
-  const capture = new ModelCaptureServer();
+  const capture = new ModelCaptureServer({
+    toolCallPlans: opts.invokeGamma
+      ? [{ turn: 2, toolName: 'gamma', matchSubstring: 'gamma', args: {} }]
+      : undefined,
+  });
   const { openAiBaseUrl } = await capture.start();
   const recorder = new ScheduleRecorder(
     seed,
@@ -349,6 +357,12 @@ supports_websockets = false
 command = ${JSON.stringify(mcpCommand)}
 args = [${mcpArgs.map((a) => JSON.stringify(a)).join(', ')}]
 cwd = ${JSON.stringify(repoRoot)}
+
+[mcp_servers.watchdog_test.tools.alpha]
+approval_mode = "approve"
+
+[mcp_servers.watchdog_test.tools.gamma]
+approval_mode = "approve"
 
 [mcp_servers.watchdog_test.env]
 ${envLines}
@@ -423,8 +437,18 @@ ${envLines}
       if (reachAck.registered) recorder.signal(FS_BARRIER.registeredAck);
 
       if (opts.scenario === 'D') {
-        // Trigger/wait for refresh #2, inject delta+list_changed during held refresh
-        const sawL2 = await waitForBarrier(barrierDir, FS_BARRIER.list2Started, 6_000);
+        // Codex --enable mcp_tool_list_changed refreshes lazily when status or turn/start runs.
+        // Kick mcpServerStatus/list concurrently while watching for tools/list #2 (held at holdList2),
+        // then inject delta + list_changed during that held refresh!
+        const appClient = client;
+        const statusKick = appClient
+          .request('mcpServerStatus/list', {
+            threadId,
+            serverName: 'watchdog_test',
+            detail: 'toolsAndAuthOnly',
+          })
+          .catch(() => null);
+        const sawL2 = await waitForBarrier(barrierDir, FS_BARRIER.list2Started, 8_000);
         if (sawL2 === 'signaled') {
           recorder.signal(FS_BARRIER.list2Started);
           recorder.signal(FS_BARRIER.registerDelta);
@@ -434,6 +458,26 @@ ${envLines}
           await new Promise((r) => setTimeout(r, 400));
           recorder.signal(FS_BARRIER.releaseHold2);
           touchBarrier(barrierDir, FS_BARRIER.releaseHold2);
+          await statusKick;
+          await new Promise((r) => setTimeout(r, 400));
+        } else {
+          // Fallback: release holdList2 so Turn 2 never hangs if client refreshes on turn/start instead
+          const turnKick = appClient
+            .request('turn/start', { threadId, input: [{ type: 'text', text: 'trigger refresh' }] })
+            .then(() => appClient.waitForNotification((n) => n.method === 'turn/completed', 20_000))
+            .catch(() => {});
+          const sawL2Turn = await waitForBarrier(barrierDir, FS_BARRIER.list2Started, 8_000);
+          if (sawL2Turn === 'signaled') {
+            recorder.signal(FS_BARRIER.list2Started);
+            recorder.signal(FS_BARRIER.registerDelta);
+            touchBarrier(barrierDir, FS_BARRIER.registerDelta);
+            const dAck = await waitForBarrier(barrierDir, FS_BARRIER.deltaRegisteredAck, 5_000);
+            reachAck.deltaRegistered = dAck === 'signaled';
+            await new Promise((r) => setTimeout(r, 400));
+          }
+          recorder.signal(FS_BARRIER.releaseHold2);
+          touchBarrier(barrierDir, FS_BARRIER.releaseHold2);
+          await turnKick;
           await new Promise((r) => setTimeout(r, 400));
         }
       } else {
@@ -451,7 +495,7 @@ ${envLines}
 
     // Turn 2
     await client.request('turn/start', { threadId, input: [{ type: 'text', text: 'turn 2' }] });
-    await client.waitForNotification((n) => n.method === 'turn/completed', 10_000).catch(() => {});
+    await client.waitForNotification((n) => n.method === 'turn/completed', 20_000).catch(() => {});
 
     const turns = capture.getTurns();
     const turn1ModelTools = turns[0] ? [...turns[0].mcpToolNames].sort() : [];
@@ -471,26 +515,39 @@ ${envLines}
       /* ignore */
     }
     let toolsListRpcCount = 0;
+    let gammaCallLogged = false;
     try {
       const evLines = fs
         .readFileSync(path.join(barrierDir, 'events.jsonl'), 'utf8')
         .split('\n')
         .filter(Boolean);
       toolsListRpcCount = evLines.filter((l) => l.includes('"tools/list.start"')).length;
+      gammaCallLogged = evLines.some((l) => l.includes('"tools/call"') && l.includes('"gamma"'));
     } catch {
       /* ignore */
     }
+    const gammaOutputInTurn2 = turns.some((t) => t.turn >= 2 && t.bodySnippet.includes('ok:gamma'));
+    const gammaInvokedLive = gammaCallLogged && gammaOutputInTurn2;
 
     const observedModelFacing = turns.length > 0;
     const gammaInStatus = statusCatalogTools.includes('gamma');
     const gammaInModelTurn2 = turn2ModelTools.includes('gamma');
-    const reachOk = reachAck.listStarted && reachAck.registered && reachAck.released;
+    const deltaInModelTurn2 = turn2ModelTools.includes('delta');
+    const reachOk =
+      reachAck.listStarted &&
+      reachAck.registered &&
+      reachAck.released &&
+      (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered));
 
     let verdict: CodexModelScenarioResult['verdict'] = 'INCONCLUSIVE';
     let classification: CodexModelScenarioResult['classification'] = 'inconclusive';
+    const wantDelta = opts.scenario === 'D';
+    const hasTools = gammaInModelTurn2 && (!wantDelta || deltaInModelTurn2);
+    const callOk = !opts.invokeGamma || gammaInvokedLive;
+
     if (!observedModelFacing || !reachOk) {
       verdict = 'INCONCLUSIVE';
-    } else if (gammaInModelTurn2) {
+    } else if (hasTools && callOk) {
       verdict = 'PASS';
       classification = 'target_behaved_correctly';
     } else {
@@ -498,7 +555,7 @@ ${envLines}
       classification = opts.enableListChangedFlag ? 'implementation_defect' : 'product_limitation';
       notes.push(
         opts.enableListChangedFlag
-          ? `gamma absent from Turn 2 POST /v1/responses tools=[${turn2ModelTools.join(', ')}]`
+          ? `Turn 2 POST /v1/responses tools=[${turn2ModelTools.join(', ')}] (invokeOk=${callOk})`
           : `mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [${turn2ModelTools.join(', ')}]`,
       );
     }
@@ -520,6 +577,8 @@ ${envLines}
       toolsListRpcCount,
       gammaInStatus,
       gammaInModelTurn2,
+      deltaInModelTurn2,
+      gammaInvokedLive,
       verdict,
       classification,
       schedule: recorder.finish(),

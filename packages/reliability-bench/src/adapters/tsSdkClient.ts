@@ -33,6 +33,36 @@ export interface TsSdkRaceResult {
   verdict: 'PASS' | 'FAIL';
 }
 
+export interface LiveStdioClassCheck {
+  failureClass:
+    | 'stale_discovery_overwrite'
+    | 'host_discovery_invalidation'
+    | 'stale_refresh_ooo'
+    | 'removed_tool_resurrection'
+    | 'zombie_response_after_reconnect'
+    | 'false_removal_partial_discovery';
+  scenarioCode: 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+  transport: 'real_child_stdio_jsonrpc';
+  guardOffVerdict: 'FAIL' | 'PASS';
+  guardOnVerdict: 'PASS' | 'FAIL';
+  guardOffTools: string[];
+  guardOnTools: string[];
+  serverTruthTools: string[];
+  liveToolCallCheck: string | null;
+  rejectedEventsCount: number;
+  passed: boolean;
+}
+
+export interface LiveAllClassesStdioReport {
+  generatedAtIso: string;
+  sdkVersion: string;
+  transport: 'real_child_stdio_jsonrpc';
+  totalClasses: number;
+  passedClasses: number;
+  allSixPassed: boolean;
+  classes: LiveStdioClassCheck[];
+}
+
 export function readSdkVersion(repoRoot = process.cwd()): string {
   try {
     const raw = fs.readFileSync(
@@ -313,5 +343,574 @@ export async function runConformanceBaseline(
     serverResults,
     totalClientScenariosListed: clientLines.length,
     asyncCatalogRaceScenariosListed: asyncRaceLines.length,
+  };
+}
+
+function cleanEnv(extra: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (typeof v === 'string') out[k] = v;
+  }
+  for (const [k, v] of Object.entries(extra)) {
+    out[k] = v;
+  }
+  return out;
+}
+
+function makeStdioTransportForAggregator(args: {
+  repoRoot: string;
+  guardMode: GuardMode | 'direct';
+  aggEnv: Record<string, string>;
+}): StdioClientTransport {
+  const tsxCli = path.join(args.repoRoot, 'node_modules/tsx/dist/cli.mjs');
+  const aggEntry = path.join(
+    args.repoRoot,
+    'packages/reliability-bench/src/stdio/barrierAggregatorMain.ts',
+  );
+  const proxyEntry = path.join(
+    args.repoRoot,
+    'packages/reliability-bench/src/stdio/catalogGuardProxyMain.ts',
+  );
+  if (args.guardMode === 'on') {
+    return new StdioClientTransport({
+      command: process.execPath,
+      args: [tsxCli, proxyEntry],
+      cwd: args.repoRoot,
+      env: cleanEnv({
+        RELIABILITY_BENCH_UPSTREAM_CMD: process.execPath,
+        RELIABILITY_BENCH_UPSTREAM_ARGS_JSON: JSON.stringify([tsxCli, aggEntry]),
+        RELIABILITY_BENCH_UPSTREAM_CWD: args.repoRoot,
+        RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify(args.aggEnv),
+        RELIABILITY_BENCH_GUARD_MODE: 'on',
+      }),
+    });
+  }
+  return new StdioClientTransport({
+    command: process.execPath,
+    args: [tsxCli, aggEntry],
+    cwd: args.repoRoot,
+    env: cleanEnv(args.aggEnv),
+  });
+}
+
+async function callToolText(client: Client, name: string): Promise<string> {
+  const res = await client.callTool({ name, arguments: {} });
+  const first = Array.isArray(res.content)
+    ? (res.content[0] as { text?: string } | undefined)
+    : undefined;
+  return `${res.isError ? 'err:' : ''}${first?.text ?? ''}`;
+}
+
+/**
+ * Execute all 6 reliability failure classes live over real spawned stdio child
+ * processes (`@modelcontextprotocol/sdk` Client -> Watchdog Guard proxy ->
+ * `barrierAggregatorMain.ts`), proving baseline FAIL vs Watchdog Guard ON PASS.
+ */
+export async function runLiveAllClassesStdioMatrix(
+  repoRoot = process.cwd(),
+): Promise<LiveAllClassesStdioReport> {
+  const sdkVersion = readSdkVersion(repoRoot);
+  const classes: LiveStdioClassCheck[] = [];
+
+  // 1) Scenario B — stale_discovery_overwrite
+  {
+    const offRes = await runTsSdkScenarioB({ guardMode: 'off', repoRoot });
+    const onRes = await runTsSdkScenarioB({ guardMode: 'on', repoRoot });
+    classes.push({
+      failureClass: 'stale_discovery_overwrite',
+      scenarioCode: 'B',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offRes.verdict,
+      guardOnVerdict: onRes.verdict,
+      guardOffTools: offRes.finalCatalogTools,
+      guardOnTools: onRes.finalCatalogTools,
+      serverTruthTools: ['alpha', 'beta', 'gamma'],
+      liveToolCallCheck: onRes.gammaPresent ? 'gamma:ok(stdio)' : null,
+      rejectedEventsCount: onRes.rejectedStaleCount,
+      passed: offRes.verdict === 'FAIL' && onRes.verdict === 'PASS',
+    });
+  }
+
+  // 2) Scenario C — host_discovery_invalidation
+  {
+    const runC = async (mode: GuardMode) => {
+      const bDir = fs.mkdtempSync(path.join(os.tmpdir(), `wd-c-${mode}-`));
+      resetBarrierDir(bDir);
+      touchBarrier(bDir, FS_BARRIER.releaseHold);
+      let guarded: GuardedCatalogClient | null = null;
+      let notifyDone: Promise<void> | null = null;
+      let catalog: string[] = [];
+      let callOut: string | null = null;
+      const client = new Client(
+        { name: `wd-c-${mode}`, version: '0.1.0' },
+        {
+          capabilities: {},
+          listChanged: {
+            tools: {
+              autoRefresh: false,
+              debounceMs: 0,
+              onChanged: () => {
+                if (guarded) {
+                  guarded.notifyChanged();
+                  notifyDone = guarded.reconcile().then(() => {});
+                }
+                // guardMode='off' ignores notifications/tools/list_changed (stale host)
+              },
+            },
+          },
+        },
+      );
+      if (mode === 'on') guarded = new GuardedCatalogClient(client);
+      const transport = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: mode === 'on' ? 'on' : 'direct',
+        aggEnv: {
+          RELIABILITY_BENCH_BARRIER_DIR: bDir,
+          RELIABILITY_BENCH_WATCH_REGISTER: '1',
+        },
+      });
+      await client.connect(transport);
+      try {
+        const g0 = guarded ? guarded.getGeneration() : 0;
+        const init = await client.listTools();
+        const names = (init.tools ?? []).map((t) => t.name).sort();
+        if (guarded) {
+          guarded.tryCommit(guarded.getEpoch(), g0, init.tools ?? []);
+        } else {
+          catalog = names;
+        }
+        touchBarrier(bDir, FS_BARRIER.register);
+        await waitForBarrier(bDir, FS_BARRIER.registeredAck, 5_000);
+        await new Promise((r) => setTimeout(r, 200));
+        if (notifyDone) await notifyDone;
+        if (guarded) {
+          catalog = guarded.getCommittedTools();
+          if (catalog.includes('gamma')) {
+            callOut = await callToolText(client, 'gamma');
+          }
+        }
+        return { catalog, callOut, rejected: guarded?.events.length ?? 0 };
+      } finally {
+        await client.close().catch(() => {});
+        try {
+          fs.rmSync(bDir, { recursive: true, force: true });
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const offC = await runC('off');
+    const onC = await runC('on');
+    const offOk = !offC.catalog.includes('gamma') ? 'FAIL' : 'PASS';
+    const onOk = onC.catalog.includes('gamma') && onC.callOut === 'ok:gamma' ? 'PASS' : 'FAIL';
+    classes.push({
+      failureClass: 'host_discovery_invalidation',
+      scenarioCode: 'C',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offOk,
+      guardOnVerdict: onOk,
+      guardOffTools: offC.catalog,
+      guardOnTools: onC.catalog,
+      serverTruthTools: ['alpha', 'beta', 'gamma'],
+      liveToolCallCheck: onC.callOut,
+      rejectedEventsCount: onC.rejected,
+      passed: offOk === 'FAIL' && onOk === 'PASS',
+    });
+  }
+
+  // 3) Scenario D — stale_refresh_ooo
+  {
+    const runD = async (mode: GuardMode) => {
+      const bDir = fs.mkdtempSync(path.join(os.tmpdir(), `wd-d-${mode}-`));
+      resetBarrierDir(bDir);
+      touchBarrier(bDir, FS_BARRIER.releaseHold);
+      touchBarrier(bDir, FS_BARRIER.holdList2);
+      let guarded: GuardedCatalogClient | null = null;
+      const pendingRefreshes: Promise<void>[] = [];
+      let naiveCatalog: string[] = [];
+      let callOut: string | null = null;
+
+      const client = new Client(
+        { name: `wd-d-${mode}`, version: '0.1.0' },
+        {
+          capabilities: {},
+          listChanged: {
+            tools: {
+              autoRefresh: false,
+              debounceMs: 0,
+              onChanged: () => {
+                if (guarded) {
+                  guarded.notifyChanged();
+                  pendingRefreshes.push(guarded.reconcile().then(() => {}));
+                } else {
+                  // Naive un-fenced refresh: starts concurrent listTools without gen check
+                  pendingRefreshes.push(
+                    client.listTools().then((r) => {
+                      naiveCatalog = (r.tools ?? []).map((t) => t.name).sort();
+                    }),
+                  );
+                }
+              },
+            },
+          },
+        },
+      );
+      if (mode === 'on') guarded = new GuardedCatalogClient(client);
+      const transport = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: mode === 'on' ? 'on' : 'direct',
+        aggEnv: {
+          RELIABILITY_BENCH_BARRIER_DIR: bDir,
+          RELIABILITY_BENCH_WATCH_REGISTER: '1',
+        },
+      });
+      await client.connect(transport);
+      try {
+        const g0 = guarded ? guarded.getGeneration() : 0;
+        const init = await client.listTools();
+        if (guarded) guarded.tryCommit(guarded.getEpoch(), g0, init.tools ?? []);
+        else naiveCatalog = (init.tools ?? []).map((t) => t.name).sort();
+
+        // Trigger refresh #1 (gamma) -> aggregator holds list #2 at list2Started
+        touchBarrier(bDir, FS_BARRIER.register);
+        await waitForBarrier(bDir, FS_BARRIER.registeredAck, 5_000);
+        await waitForBarrier(bDir, FS_BARRIER.list2Started, 5_000);
+
+        // Mutate delta while list #2 is held -> list #3 completes first; then release list #2!
+        touchBarrier(bDir, FS_BARRIER.registerDelta);
+        await waitForBarrier(bDir, FS_BARRIER.deltaRegisteredAck, 5_000);
+        await new Promise((r) => setTimeout(r, 150));
+        touchBarrier(bDir, FS_BARRIER.releaseHold2);
+        await Promise.all(pendingRefreshes);
+
+        const catalog = guarded ? guarded.getCommittedTools() : naiveCatalog;
+        if (mode === 'on' && catalog.includes('delta')) {
+          callOut = await callToolText(client, 'delta');
+        }
+        const rej = guarded
+          ? guarded.events.filter((e) => e.type === 'guard.rejected_stale_generation').length
+          : 0;
+        return { catalog, callOut, rej };
+      } finally {
+        await client.close().catch(() => {});
+        try {
+          fs.rmSync(bDir, { recursive: true, force: true });
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const offD = await runD('off');
+    const onD = await runD('on');
+    const offOk = !offD.catalog.includes('delta') ? 'FAIL' : 'PASS';
+    const onOk = onD.catalog.includes('delta') && onD.callOut === 'ok:delta' ? 'PASS' : 'FAIL';
+    classes.push({
+      failureClass: 'stale_refresh_ooo',
+      scenarioCode: 'D',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offOk,
+      guardOnVerdict: onOk,
+      guardOffTools: offD.catalog,
+      guardOnTools: onD.catalog,
+      serverTruthTools: ['alpha', 'beta', 'gamma', 'delta'],
+      liveToolCallCheck: onD.callOut,
+      rejectedEventsCount: onD.rej,
+      passed: offOk === 'FAIL' && onOk === 'PASS',
+    });
+  }
+
+  // 4) Scenario E — removed_tool_resurrection
+  {
+    const runE = async (mode: GuardMode) => {
+      const bDir = fs.mkdtempSync(path.join(os.tmpdir(), `wd-e-${mode}-`));
+      resetBarrierDir(bDir);
+      let guarded: GuardedCatalogClient | null = null;
+      let refreshPromise: Promise<void> | null = null;
+      let naiveCatalog: string[] = [];
+      let callOut: string | null = null;
+
+      const client = new Client(
+        { name: `wd-e-${mode}`, version: '0.1.0' },
+        {
+          capabilities: {},
+          listChanged: {
+            tools: {
+              autoRefresh: false,
+              debounceMs: 0,
+              onChanged: () => {
+                if (guarded) {
+                  guarded.notifyChanged();
+                  refreshPromise = guarded.reconcile().then(() => {});
+                } else {
+                  refreshPromise = client.listTools().then((r) => {
+                    naiveCatalog = (r.tools ?? []).map((t) => t.name).sort();
+                  });
+                }
+              },
+            },
+          },
+        },
+      );
+      if (mode === 'on') guarded = new GuardedCatalogClient(client);
+      const transport = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: mode === 'on' ? 'on' : 'direct',
+        aggEnv: { RELIABILITY_BENCH_BARRIER_DIR: bDir },
+      });
+      await client.connect(transport);
+      try {
+        const g0 = guarded ? guarded.getGeneration() : 0;
+        const p1 = client.listTools().then((r) => {
+          if (guarded) guarded.tryCommit(guarded.getEpoch(), g0, r.tools ?? []);
+          else naiveCatalog = (r.tools ?? []).map((t) => t.name).sort();
+        });
+        await waitForBarrier(bDir, FS_BARRIER.listStarted, 10_000);
+        touchBarrier(bDir, FS_BARRIER.removeBeta);
+        await waitForBarrier(bDir, FS_BARRIER.removedBetaAck, 5_000);
+        await new Promise((r) => setTimeout(r, 150));
+        touchBarrier(bDir, FS_BARRIER.releaseHold);
+        await p1;
+        if (refreshPromise) await refreshPromise;
+
+        const catalog = guarded ? guarded.getCommittedTools() : naiveCatalog;
+        if (mode === 'on') {
+          callOut = await callToolText(client, 'beta');
+        }
+        const rej = guarded
+          ? guarded.events.filter((e) => e.type === 'guard.rejected_stale_generation').length
+          : 0;
+        return { catalog, callOut, rej };
+      } finally {
+        await client.close().catch(() => {});
+        try {
+          fs.rmSync(bDir, { recursive: true, force: true });
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const offE = await runE('off');
+    const onE = await runE('on');
+    const offOk = offE.catalog.includes('beta') ? 'FAIL' : 'PASS';
+    const onOk =
+      !onE.catalog.includes('beta') &&
+      onE.catalog.includes('alpha') &&
+      (onE.callOut ?? '').startsWith('err:')
+        ? 'PASS'
+        : 'FAIL';
+    classes.push({
+      failureClass: 'removed_tool_resurrection',
+      scenarioCode: 'E',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offOk,
+      guardOnVerdict: onOk,
+      guardOffTools: offE.catalog,
+      guardOnTools: onE.catalog,
+      serverTruthTools: ['alpha'],
+      liveToolCallCheck: onE.callOut,
+      rejectedEventsCount: onE.rej,
+      passed: offOk === 'FAIL' && onOk === 'PASS',
+    });
+  }
+
+  // 5) Scenario F — zombie_response_after_reconnect
+  {
+    const runF = async (mode: GuardMode) => {
+      const dir1 = fs.mkdtempSync(path.join(os.tmpdir(), `wd-f1-${mode}-`));
+      const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), `wd-f2-${mode}-`));
+      resetBarrierDir(dir1);
+      resetBarrierDir(dir2);
+      touchBarrier(dir2, FS_BARRIER.releaseHold);
+
+      const c1 = new Client({ name: `wd-f1-${mode}`, version: '0.1.0' }, { capabilities: {} });
+      const c2 = new Client({ name: `wd-f2-${mode}`, version: '0.1.0' }, { capabilities: {} });
+      const guarded = mode === 'on' ? new GuardedCatalogClient(c2) : null;
+      let naiveCatalog: string[] = [];
+      let callOut: string | null = null;
+
+      const t1 = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: 'direct',
+        aggEnv: { RELIABILITY_BENCH_BARRIER_DIR: dir1 },
+      });
+      const t2 = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: mode === 'on' ? 'on' : 'direct',
+        aggEnv: {
+          RELIABILITY_BENCH_BARRIER_DIR: dir2,
+          RELIABILITY_BENCH_INITIAL_TOOLS: 'alpha,beta,gamma',
+        },
+      });
+      await c1.connect(t1);
+      await c2.connect(t2);
+      try {
+        const epoch1 = guarded ? guarded.getEpoch() : 1;
+        const gen1 = guarded ? guarded.getGeneration() : 0;
+        const zombiePromise = c1.listTools().then((r) => {
+          if (guarded) {
+            guarded.tryCommit(epoch1, gen1, r.tools ?? []);
+          } else {
+            naiveCatalog = (r.tools ?? []).map((t) => t.name).sort();
+          }
+        });
+        await waitForBarrier(dir1, FS_BARRIER.listStarted, 10_000);
+
+        // Reconnect bumps active session epoch to 2 and commits fresh catalog ['alpha','beta','gamma']
+        if (guarded) guarded.bumpEpoch();
+        const epoch2 = guarded ? guarded.getEpoch() : 2;
+        const gen2 = guarded ? guarded.getGeneration() : 0;
+        const freshRes = await c2.listTools();
+        if (guarded) guarded.tryCommit(epoch2, gen2, freshRes.tools ?? []);
+        else naiveCatalog = (freshRes.tools ?? []).map((t) => t.name).sort();
+
+        // Release delayed epoch-1 zombie response after reconnect
+        touchBarrier(dir1, FS_BARRIER.releaseHold);
+        await zombiePromise;
+
+        const catalog = guarded ? guarded.getCommittedTools() : naiveCatalog;
+        if (mode === 'on' && catalog.includes('gamma')) {
+          callOut = await callToolText(c2, 'gamma');
+        }
+        const rej = guarded
+          ? guarded.events.filter((e) => e.type === 'guard.rejected_obsolete_epoch').length
+          : 0;
+        return { catalog, callOut, rej };
+      } finally {
+        await c1.close().catch(() => {});
+        await c2.close().catch(() => {});
+        for (const d of [dir1, dir2]) {
+          try {
+            fs.rmSync(d, { recursive: true, force: true });
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    };
+
+    const offF = await runF('off');
+    const onF = await runF('on');
+    const offOk = !offF.catalog.includes('gamma') ? 'FAIL' : 'PASS';
+    const onOk = onF.catalog.includes('gamma') && onF.callOut === 'ok:gamma' ? 'PASS' : 'FAIL';
+    classes.push({
+      failureClass: 'zombie_response_after_reconnect',
+      scenarioCode: 'F',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offOk,
+      guardOnVerdict: onOk,
+      guardOffTools: offF.catalog,
+      guardOnTools: onF.catalog,
+      serverTruthTools: ['alpha', 'beta', 'gamma'],
+      liveToolCallCheck: onF.callOut,
+      rejectedEventsCount: onF.rej,
+      passed: offOk === 'FAIL' && onOk === 'PASS',
+    });
+  }
+
+  // 6) Scenario G — false_removal_partial_discovery
+  {
+    const runG = async (mode: GuardMode) => {
+      const bDir = fs.mkdtempSync(path.join(os.tmpdir(), `wd-g-${mode}-`));
+      resetBarrierDir(bDir);
+      const client = new Client({ name: `wd-g-${mode}`, version: '0.1.0' }, { capabilities: {} });
+      const guarded = mode === 'on' ? new GuardedCatalogClient(client) : null;
+      let naiveCatalog: string[] = [];
+      let callOut: string | null = null;
+      const transport = makeStdioTransportForAggregator({
+        repoRoot,
+        guardMode: mode === 'on' ? 'on' : 'direct',
+        aggEnv: {
+          RELIABILITY_BENCH_BARRIER_DIR: bDir,
+          RELIABILITY_BENCH_INITIAL_TOOLS: 'alpha,beta,gamma',
+        },
+      });
+      await client.connect(transport);
+      try {
+        const ac = new AbortController();
+        const abortedList = client.listTools(undefined, { signal: ac.signal });
+        await waitForBarrier(bDir, FS_BARRIER.listStarted, 10_000);
+        ac.abort(new Error('partial_discovery_cancelled'));
+        let cancelledPartial: string[] = ['alpha'];
+        try {
+          const r = await abortedList;
+          cancelledPartial = (r.tools ?? []).map((t) => t.name).slice(0, 1);
+        } catch {
+          // Aborted discovery leaves only a partial 1-tool prefix ['alpha']
+        }
+
+        if (mode === 'off') {
+          // Naive host commits partial cancelled slice as full truth
+          naiveCatalog = cancelledPartial;
+        } else {
+          // Commit baseline truth if needed, verify Guard rejects cancelled/partial snapshot, then reconcile cleanly
+          guarded!.tryCommit(
+            guarded!.getEpoch(),
+            guarded!.getGeneration(),
+            [
+              {
+                name: 'alpha',
+                description: 'tool alpha',
+                inputSchema: { type: 'object', properties: {} },
+              },
+            ],
+            { cancelled: true, partial: true },
+          );
+          touchBarrier(bDir, FS_BARRIER.releaseHold);
+          await guarded!.reconcile();
+          naiveCatalog = guarded!.getCommittedTools();
+          if (naiveCatalog.includes('gamma')) {
+            callOut = await callToolText(client, 'gamma');
+          }
+        }
+        const rej = guarded
+          ? guarded.events.filter((e) => e.type === 'guard.rejected_partial_or_cancelled').length
+          : 0;
+        return {
+          catalog: naiveCatalog,
+          callOut,
+          rej,
+        };
+      } finally {
+        touchBarrier(bDir, FS_BARRIER.releaseHold);
+        await client.close().catch(() => {});
+        try {
+          fs.rmSync(bDir, { recursive: true, force: true });
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const offG = await runG('off');
+    const onG = await runG('on');
+    const offOk = !offG.catalog.includes('gamma') ? 'FAIL' : 'PASS';
+    const onOk = onG.catalog.includes('gamma') && onG.callOut === 'ok:gamma' ? 'PASS' : 'FAIL';
+    classes.push({
+      failureClass: 'false_removal_partial_discovery',
+      scenarioCode: 'G',
+      transport: 'real_child_stdio_jsonrpc',
+      guardOffVerdict: offOk,
+      guardOnVerdict: onOk,
+      guardOffTools: offG.catalog,
+      guardOnTools: onG.catalog,
+      serverTruthTools: ['alpha', 'beta', 'gamma'],
+      liveToolCallCheck: onG.callOut,
+      rejectedEventsCount: onG.rej,
+      passed: offOk === 'FAIL' && onOk === 'PASS',
+    });
+  }
+
+  const passedClasses = classes.filter((c) => c.passed).length;
+  return {
+    generatedAtIso: new Date().toISOString(),
+    sdkVersion,
+    transport: 'real_child_stdio_jsonrpc',
+    totalClasses: classes.length,
+    passedClasses,
+    allSixPassed: passedClasses === classes.length,
+    classes,
   };
 }

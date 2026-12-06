@@ -15,10 +15,12 @@
  * Fixture-host results are NEVER a live Codex/Claude/Gemini finding.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { runCatalogRaceB } from '../packages/reliability-bench/src/scenarios/catalogRace';
 import type { HostKind } from '../packages/reliability-bench/src/adapters/hosts';
 import { probeLiveCodexEnvironment } from '../packages/reliability-bench/src/adapters/codex';
+import { runLiveAllClassesStdioMatrix } from '../packages/reliability-bench/src/adapters/tsSdkClient';
 import { runLiveCodexCat02 } from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
 import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
 import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
@@ -298,11 +300,13 @@ async function runObserveCodexCatalog(): Promise<void> {
 async function runDiscover(): Promise<void> {
   const bIdx = process.argv.indexOf('--budget');
   const budgetExecs = bIdx >= 0 ? Number(process.argv[bIdx + 1]) || 250 : 250;
-  const report = await runEqualBudgetBakeoff({
-    budgetExecs,
-    seed: 92831,
-    includeLiveConformance: true,
-  });
+  const report = scrubLocalPaths(
+    await runEqualBudgetBakeoff({
+      budgetExecs,
+      seed: 92831,
+      includeLiveConformance: true,
+    }),
+  );
   const outDir = path.join(process.cwd(), 'reports', 'raw');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'equal-budget-bakeoff.json');
@@ -322,6 +326,18 @@ async function runDiscover(): Promise<void> {
   );
 }
 
+function scrubLocalPaths<T>(value: T): T {
+  const cwd = process.cwd();
+  const home = os.homedir();
+  const raw = JSON.stringify(value)
+    .split(cwd)
+    .join('<repo-root>')
+    .split(home)
+    .join('<home>')
+    .replace(/\/var\/folders\/[^\s"\\]+/g, '<tmpdir>');
+  return JSON.parse(raw) as T;
+}
+
 async function runVerifyFourWay(): Promise<void> {
   const sm = await runDiscoveryGenerator({
     strategy: 'state_machine',
@@ -336,30 +352,63 @@ async function runVerifyFourWay(): Promise<void> {
   const report = await runFourWayMitigationCheck({
     discoveredFailures: [...sm.findings, ...cov.findings],
   });
+  const allClassesStdio = await runLiveAllClassesStdioMatrix();
   const outDir = path.join(process.cwd(), 'reports', 'raw');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'four-way-mitigation.json');
-  fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
-  process.stdout.write(`${JSON.stringify({ ok: true, wrote: outPath, report }, null, 2)}\n`);
-  if (!report.allFourPassed) {
+  const stdioPath = path.join(outDir, 'live-all-classes-stdio.json');
+  fs.writeFileSync(outPath, JSON.stringify(scrubLocalPaths(report), null, 2));
+  fs.writeFileSync(stdioPath, JSON.stringify(scrubLocalPaths(allClassesStdio), null, 2));
+  process.stdout.write(
+    `${JSON.stringify({ ok: true, wrote: [outPath, stdioPath], report, allClassesStdio }, null, 2)}\n`,
+  );
+  if (!report.allFourPassed || !allClassesStdio.allSixPassed) {
     process.exitCode = 1;
   }
 }
 
+async function runAllClassesStdio(): Promise<void> {
+  const report = await runLiveAllClassesStdioMatrix();
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'live-all-classes-stdio.json');
+  fs.writeFileSync(outPath, JSON.stringify(scrubLocalPaths(report), null, 2));
+  process.stdout.write(
+    `${JSON.stringify({ ok: report.allSixPassed, wrote: outPath, report }, null, 2)}\n`,
+  );
+  if (!report.allSixPassed) process.exitCode = 1;
+}
+
 async function runDifferential(): Promise<void> {
-  const report = await runLiveDifferentialSuite({ bakeoffBudget: 250 });
+  const report = scrubLocalPaths(await runLiveDifferentialSuite({ bakeoffBudget: 250 }));
   const outDir = path.join(process.cwd(), 'reports', 'raw');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'live-differential-model-facing.json');
+  const stdioPath = path.join(outDir, 'live-all-classes-stdio.json');
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+  fs.writeFileSync(stdioPath, JSON.stringify(report.liveAllClassesStdio, null, 2));
   process.stdout.write(
     `${JSON.stringify(
       {
         ok: true,
-        wrote: outPath,
+        wrote: [outPath, stdioPath],
         binariesDetected: report.binariesDetected,
         matrix: report.matrix,
         liveFourWayMitigation: report.liveFourWayMitigation,
+        liveGammaInvocations: report.liveGammaInvocations,
+        liveAllClassesStdio: {
+          passedClasses: report.liveAllClassesStdio.passedClasses,
+          totalClasses: report.liveAllClassesStdio.totalClasses,
+          allSixPassed: report.liveAllClassesStdio.allSixPassed,
+          classes: report.liveAllClassesStdio.classes.map((c) => ({
+            failureClass: c.failureClass,
+            scenarioCode: c.scenarioCode,
+            guardOffVerdict: c.guardOffVerdict,
+            guardOnVerdict: c.guardOnVerdict,
+            liveToolCallCheck: c.liveToolCallCheck,
+            passed: c.passed,
+          })),
+        },
         sdkFourWay: report.sdkFourWay,
         bakeoffMethods: report.bakeoff.methods,
         beatSimpleBaselines: report.bakeoff.beatSimpleBaselines,
@@ -397,6 +446,10 @@ async function main(): Promise<void> {
   }
   if (process.argv.includes('--verify-four-way')) {
     await runVerifyFourWay();
+    return;
+  }
+  if (process.argv.includes('--all-classes-stdio')) {
+    await runAllClassesStdio();
     return;
   }
   if (process.argv.includes('--differential')) {

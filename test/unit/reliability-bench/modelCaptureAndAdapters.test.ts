@@ -7,17 +7,21 @@ import { codexHostFacingCapability } from '../../../packages/reliability-bench/s
 describe('ModelCaptureServer (ToolExposureSurface=direct)', () => {
   it('captures OpenAI Responses namespace tools, Anthropic messages tools, and Gemini functionDeclarations', async () => {
     const server = new ModelCaptureServer({
-      toolCallPlans: [{ turn: 3, toolName: 'mcp_watchdog_test_alpha', args: {} }],
+      toolCallPlans: [
+        { turn: 1, toolName: 'gamma', matchSubstring: 'gamma', args: {} },
+        { turn: 3, toolName: 'mcp_watchdog_test_alpha', args: {} },
+      ],
     });
     const { baseUrl, openAiBaseUrl } = await server.start();
 
     try {
-      // 1. OpenAI Responses API wire capture (namespace format)
+      // 1. OpenAI Responses API wire capture (namespace format) + planned namespace function_call
       const r1 = await fetch(`${openAiBaseUrl}/responses`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           model: 'gpt-5',
+          input: [{ type: 'message', role: 'user', content: 'run gamma' }],
           tools: [
             {
               type: 'namespace',
@@ -28,7 +32,10 @@ describe('ModelCaptureServer (ToolExposureSurface=direct)', () => {
         }),
       });
       expect(r1.status).toBe(200);
-      expect(await r1.text()).toContain('response.completed');
+      const r1Text = await r1.text();
+      expect(r1Text).toContain('response.completed');
+      expect(r1Text).toContain('"name":"gamma"');
+      expect(r1Text).toContain('"namespace":"mcp__watchdog_test"');
 
       // 2. Anthropic Messages API wire capture
       const r2 = await fetch(`${baseUrl}/v1/messages`, {
