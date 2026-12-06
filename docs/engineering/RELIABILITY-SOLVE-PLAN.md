@@ -94,8 +94,8 @@ Faster detection alone is insufficient if the user still cannot invoke missing t
 - **Primary eng (when executed):** (1) host-observable async inventory failure as end-to-end driver, (2) catalog reconciliation with multi-property consistency + anti-starvation, (3) session ownership with disposal contracts, then lifecycle harness, then contract-bounded recovery with crash journal. Update private `docs/ops/STATUS.md` / `docs/ops/tasks/todo.md` at execution start. GTM announce HOLD.
 - **No new `reliability-core`.** Extend [`packages/probe-core`](../../packages/probe-core) (pure algorithms) + thin `src/runtime/` + optional `src/integration/` (stdio wrapper / execution adapter). Extension/CLI stay the UX surface.
 - Continuous OBSERVE→RACE→SHIP remains the operating cadence; each ship is a named algorithm with guarantees below.
-- Static inspection findings below are **not** yet runtime-proven bugs. Reproduce before claiming. Upstream issues are **leads** — recheck status/fixes before filing. Prefer discovering **deeper unknown mechanisms** seeded by known issues (§10).
-- **Do not** compensate for gaps with another package, research framework, MCP gateway product, LLM-for-every-error, or arbitrary benchmark N without experimental justification.
+- Static inspection findings below are **not** yet runtime-proven bugs. Reproduce before claiming. Upstream issues are **leads** — recheck status/fixes before filing. Prefer discovering **deeper unknown mechanisms** via model-based minimize.
+- **Do not** compensate for gaps with another package, research framework, MCP gateway product, LLM-for-every-error, arbitrary benchmark N, or another plan rewrite.
 
 ## Existing weaknesses (build on these)
 
