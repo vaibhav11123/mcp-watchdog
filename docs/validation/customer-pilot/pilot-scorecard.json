@@ -1,0 +1,19 @@
+{
+  "status": "awaiting_human_sessions",
+  "note": "Formative usability & pilot release gates pre-registered before human sessions. Zero sessions simulated or fabricated.",
+  "sessionsCompleted": 0,
+  "targetSampleSize": 5,
+  "provisionalGates": {
+    "unaidedFirstRunSetup": { "requiredPass": 4, "outOf": 5, "actualPass": 0 },
+    "dualTruthComprehension": { "requiredPass": 5, "outOf": 5, "actualPass": 0 },
+    "unaidedGuardEnableAndRestore": { "requiredPass": 5, "outOf": 5, "actualPass": 0 },
+    "realIncidentFollowupValue": { "requiredRealIncidents": 2, "actualRealIncidents": 0 }
+  },
+  "hardBlockers": {
+    "unauthorizedProcessLaunchBeforeApproval": 0,
+    "configLossOrBrokenRestore": 0,
+    "secretValueExposure": 0,
+    "falseVerifiedClaimWithoutHostObservation": 0
+  },
+  "sessions": []
+}

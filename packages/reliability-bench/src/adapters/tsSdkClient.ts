@@ -19,18 +19,25 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { GuardedCatalogClient, type GuardMode } from '../policies/catalogGuardProxy';
 import { FS_BARRIER, resetBarrierDir, touchBarrier, waitForBarrier } from '../stdio/fsBarrier';
+import {
+  collectRunProvenance,
+  extractInitializeRecordFromJsonl,
+  type RunProvenance,
+} from '../provenance';
 
 export interface TsSdkRaceResult {
   client: 'official-ts-sdk';
   sdkVersion: string;
   guardMode: GuardMode;
   scenario: 'B';
+  negotiatedProtocolRevision?: string | null;
   initialResponseTools: string[];
   finalCatalogTools: string[];
   guardEventsCount: number;
   rejectedStaleCount: number;
   gammaPresent: boolean;
   verdict: 'PASS' | 'FAIL';
+  provenance?: RunProvenance;
 }
 
 export interface LiveStdioClassCheck {
@@ -185,6 +192,23 @@ export async function runTsSdkScenarioB(opts: {
       ? guarded.events.filter((e) => e.type === 'guard.rejected_stale_generation').length
       : 0;
     const gammaPresent = finalCatalogTools.includes('gamma');
+    const initRec = extractInitializeRecordFromJsonl(path.join(barrierDir, 'events.jsonl'));
+    const verdict = gammaPresent ? 'PASS' : 'FAIL';
+    const provenance = collectRunProvenance({
+      repoRoot,
+      clientName: 'official-ts-sdk',
+      clientVersion: sdkVersion,
+      clientFlags: [`guard=${opts.guardMode}`],
+      transport: 'stdio',
+      negotiatedProtocolRevision: initRec.negotiatedProtocolVersion,
+      notificationMechanism: 'legacy_tools_list_changed',
+      scheduleId: `sdk-stdio-B-${opts.guardMode}`,
+      seed: 1,
+      observationSurface: 'sdk_client_catalog',
+      observedModelFacing: false,
+      rawLogCaptured: fs.existsSync(path.join(barrierDir, 'events.jsonl')),
+      verdict,
+    });
 
     void notifyCount;
     return {
@@ -192,12 +216,14 @@ export async function runTsSdkScenarioB(opts: {
       sdkVersion,
       guardMode: opts.guardMode,
       scenario: 'B',
+      negotiatedProtocolRevision: initRec.negotiatedProtocolVersion,
       initialResponseTools,
       finalCatalogTools,
       guardEventsCount: guarded?.events.length ?? 0,
       rejectedStaleCount,
       gammaPresent,
-      verdict: gammaPresent ? 'PASS' : 'FAIL',
+      verdict,
+      provenance,
     };
   } finally {
     await client.close();

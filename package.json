@@ -64,7 +64,8 @@
       },
       {
         "command": "mcpWatchdog.reconnectAll",
-        "title": "MCP Watchdog: Retry All Probes"
+        "title": "MCP Watchdog: Retry All Probes",
+        "icon": "$(debug-restart)"
       },
       {
         "command": "mcpWatchdog.reconnectServer",
@@ -72,7 +73,8 @@
       },
       {
         "command": "mcpWatchdog.reconnectOne",
-        "title": "MCP Watchdog: Retry Probe"
+        "title": "MCP Watchdog: Retry Probe",
+        "icon": "$(refresh)"
       },
       {
         "command": "mcpWatchdog.focusServersView",
@@ -80,7 +82,8 @@
       },
       {
         "command": "mcpWatchdog.openMcpConfig",
-        "title": "MCP Watchdog: Open MCP Config"
+        "title": "MCP Watchdog: Open MCP Config",
+        "icon": "$(json)"
       },
       {
         "command": "mcpWatchdog.showOutput",
@@ -126,6 +129,14 @@
       {
         "command": "mcpWatchdog.showReviewAskPreview",
         "title": "MCP Watchdog: Preview review ask"
+      },
+      {
+        "command": "mcpWatchdog.enableCatalogGuard",
+        "title": "MCP Watchdog: Enable Catalog Guard (Opt-in)…"
+      },
+      {
+        "command": "mcpWatchdog.disableCatalogGuard",
+        "title": "MCP Watchdog: Disable Catalog Guard & Restore…"
       }
     ],
     "menus": {
@@ -249,6 +260,12 @@
         }
       ]
     },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "mcpWatchdog.guardedServers",
+        "label": "MCP Watchdog (Catalog Guard)"
+      }
+    ],
     "configuration": {
       "title": "MCP Watchdog",
       "properties": {
@@ -403,6 +420,14 @@
             "usesOnlineServices"
           ],
           "description": "Anonymous product usage via PostHog (activation, triage, commands). Default on. Also requires the editor’s telemetry setting. Never sends env/header values or secrets."
+        },
+        "mcpWatchdog.catalogGuard.enabledServers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Opt-in stdio servers routed through Watchdog's Catalog Guard proxy to block generation-stale tools/list overwrites. Managed via Enable/Disable Catalog Guard commands with reversible .mcp-watchdog/backups/ snapshots."
         }
       }
     }
@@ -443,6 +468,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^3.1.0",
+    "ajv": "^8.20.0",
     "esbuild": "^0.28.1",
     "eslint": "^9.28.0",
     "mocha": "^11.2.2",

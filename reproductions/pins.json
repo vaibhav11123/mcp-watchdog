@@ -5,8 +5,8 @@
       "sha": "65031201a57205de87fdfcd8a7c38834e2583c08"
     },
     "tip": {
-      "note": "Honesty tip PR #27 when landed; until then use released + this branch tip",
-      "pr": 27
+      "note": "Workstreams A-D landed on main; see VERSION/CHANGELOG",
+      "pr": 38
     }
   },
   "sdk": {
@@ -15,22 +15,27 @@
   },
   "clients": {
     "codex": {
-      "historicalAffected": "0.153.4",
-      "current": "pin-at-run-time",
+      "historicalCandidate": "0.153.4 (superseded per-process FAIL; shared-truth thread-scoped status converges 3/3 in MCP-002)",
+      "current": "0.174.0",
       "issue": "https://github.com/openai/codex/issues/43642",
-      "adapter": "pending-binary",
-      "standIn": "stale-host (ignores tools/list_changed — models reported Desktop behavior)"
+      "adapter": "packages/reliability-bench/src/adapters/codexAppServer.ts",
+      "standIn": "stale-host (modeled offline control)"
     },
     "claudeCode": {
+      "current": "2.1.337",
       "issues": [
         "https://github.com/anthropics/claude-code/issues/79826",
         "https://github.com/anthropics/claude-code/issues/108596"
       ],
-      "adapter": "pending-binary"
+      "adapter": "packages/reliability-bench/src/adapters/claudeCodeCli.ts"
+    },
+    "geminiCli": {
+      "current": "0.72.0",
+      "adapter": "packages/reliability-bench/src/adapters/geminiCli.ts"
     },
     "sdkTs": {
       "package": "@modelcontextprotocol/sdk",
-      "role": "refreshing-host (re-lists on list_changed)"
+      "role": "refreshing-host & modeled B-G stdio controls"
     }
   },
   "scenario": {
@@ -38,8 +43,8 @@
     "upstream": "Codex #43642 Scenario B — notify during in-flight tools/list"
   },
   "mcp002": {
-    "status": "scaffold",
-    "stdioEntry": "packages/reliability-bench/src/stdio/aggregatorStdioMain.ts",
+    "status": "verified_thread_status_converged_3_of_3",
+    "stdioEntry": "packages/reliability-bench/src/stdio/barrierAggregatorMain.ts",
     "callTool": true
   }
 }

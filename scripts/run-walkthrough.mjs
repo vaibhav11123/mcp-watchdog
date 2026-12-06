@@ -18,7 +18,13 @@ const root = path.join(__dirname, '..');
 const args = process.argv.slice(2);
 const idx = args.indexOf('--scenario');
 const scenario = idx >= 0 ? args[idx + 1] : 'discovery-failure';
-const outDir = path.join(root, 'docs/engineering/benchmarks/traces');
+const outIdx = args.indexOf('--out-dir');
+const outDir =
+  outIdx >= 0 && args[outIdx + 1]
+    ? path.resolve(root, args[outIdx + 1])
+    : process.env.WALKTHROUGH_OUT_DIR
+      ? path.resolve(process.env.WALKTHROUGH_OUT_DIR)
+      : path.join(root, 'docs/engineering/benchmarks/traces');
 fs.mkdirSync(outDir, { recursive: true });
 
 const sha = process.env.GITHUB_SHA || require('child_process').execSync('git rev-parse HEAD', { cwd: root }).toString().trim();

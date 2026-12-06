@@ -7,6 +7,7 @@ import { mapPool } from './mapPool';
 import { probeServerOnce } from './probeOnce';
 import { restoreMcpJsonFromBackup } from './restore';
 import { runCliRate } from './rate';
+import { runGuardCli } from './guardCommand';
 
 const HOSTS = new Set(['claude-code', 'pi', 'codex', 'opencode', 'auto']);
 const PROBE_CONCURRENCY = 4;
@@ -15,7 +16,7 @@ export function parseArgs(argv: string[]): {
   host: string;
   cwd: string;
   help: boolean;
-  command: 'doctor' | 'status' | 'fix' | 'restore' | 'rate';
+  command: 'doctor' | 'status' | 'fix' | 'restore' | 'rate' | 'guard';
   yes: boolean;
   pretty: boolean;
   from?: string;
@@ -24,20 +25,28 @@ export function parseArgs(argv: string[]): {
     host: 'auto',
     cwd: process.cwd(),
     help: false,
-    command: 'doctor' as 'doctor' | 'status' | 'fix' | 'restore' | 'rate',
+    command: 'doctor' as 'doctor' | 'status' | 'fix' | 'restore' | 'rate' | 'guard',
     yes: false,
     pretty: false,
     from: undefined as string | undefined,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (a === '--') break;
     if (a === '-h' || a === '--help') out.help = true;
     else if (a === '--host' && argv[i + 1]) out.host = argv[++i]!;
     else if (a === '--cwd' && argv[i + 1]) out.cwd = path.resolve(argv[++i]!);
     else if (a === '--from' && argv[i + 1]) out.from = argv[++i]!;
     else if (a === '--yes' || a === '-y') out.yes = true;
     else if (a === '--full' || a === '--pretty') out.pretty = true;
-    else if (a === 'doctor' || a === 'status' || a === 'fix' || a === 'restore' || a === 'rate') {
+    else if (
+      a === 'doctor' ||
+      a === 'status' ||
+      a === 'fix' ||
+      a === 'restore' ||
+      a === 'rate' ||
+      a === 'guard'
+    ) {
       out.command = a;
     }
   }
@@ -50,6 +59,7 @@ export function usage(): string {
 Supported invoke (repo clone after npm run build — not on PATH from a VSIX install):
   node bin/mcp-watchdog.mjs [--host claude-code|pi|codex|opencode|auto] [--cwd <path>] [--full]
                             [doctor|status|fix|restore|rate] [--yes] [--from <backup>]
+  node bin/mcp-watchdog.mjs guard [--off] [--strict-tools-only] [--cwd <dir>] -- <cmd> [args...]
 
 Notes:
   - Same Doctor taxonomy as the VS Code/Cursor extension (causeId + Fix).
@@ -60,6 +70,7 @@ Notes:
   - Kill switch: MCP_WATCHDOG_FIX=0 disables mutate.
   - Rate limit: max 3 mutates per cwd per 5 minutes.
   - restore --from <path>: restore .mcp.json from .mcp-watchdog/backups/ only.
+  - guard: Catalog Guard stdio proxy preventing stale in-flight tools/list overwrites.
   - rate: try gh star + open one store listing (does not auto-post reviews).
   - v1 loader: Claude Code (~/.claude.json + <cwd>/.mcp.json).
 `;
@@ -67,6 +78,9 @@ Notes:
 
 export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
+  if (args.command === 'guard') {
+    return runGuardCli(argv);
+  }
   if (args.help) {
     process.stdout.write(usage());
     return 0;

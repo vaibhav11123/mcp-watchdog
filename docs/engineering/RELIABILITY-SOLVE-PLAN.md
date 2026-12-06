@@ -135,15 +135,15 @@ No honest promise of automatic host recovery without an exposed refresh/control 
 
 Acceptance (verified on `MCP-002`, `MCP-003`, `reports/raw/live-differential-model-facing.json`, `reports/raw/equal-budget-bakeoff.json`, `reports/raw/four-way-mitigation.json`):
 
-- [x] Execute **two** actual MCP client implementations (verified **four** real targets: Codex `0.153.4`/`0.174.0`, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, plus `@modelcontextprotocol/conformance` `0.1.16`)
-- [ ] Independently reproduce a historical upstream failure (Codex #43642 @ `0.153.4`: under the shared-truth fixture the thread-scoped status catalog converges 3/3, see `reproductions/MCP-002/`; not reproduced)
-- [x] Run the experiment on **current** releases (Codex `0.174.0` default vs `--enable mcp_tool_list_changed`, Claude Code `2.1.139` Scenarios B/C/`mid_tool_use`, Gemini CLI `0.72.0` B/C/D, TS SDK `1.32.2`, Conformance `0.1.16`)
-- [x] Record and replay event ordering (seed + barrier schedule: `reports/raw/live-codex-cat02-<version>-schedule-seed{1,2,3}.json`, `replay_rate: 1.0`)
-- [x] Generate previously unexplored variations automatically (all four generators implemented: `random`, `state_machine`, `coverage_guided`, `differential`; `coverage_guided` and `differential` find `6/6` invariant classes)
-- [x] Minimize at least one confirmed failure (`ddmin` preserves `failureFingerprint` cleanly across all 6 classes + minimal 4-step Scenario B schedule)
-- [x] Verify a mitigation or candidate fix (4-way verified `CatalogGuardProxy`: off FAIL → Guard ON PASS → Guard removed FAIL → unrelated PASS across `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.139`, and `TS SDK 1.32.2` + `0/21` invariant violations)
-- [x] Produce a standalone `MCP-NNN` reproduction another engineer can run (`reproductions/MCP-001/`, `MCP-002/`, `MCP-003/`)
-- [x] Measure Watchdog contribution vs a simple baseline under equal budget (`400` execs/method bake-off: `conformance: 0/6`, `handwritten: 2/6`, `random: 3/6`, `state_machine: 4/6`, `coverage_guided: 6/6`, `differential: 6/6`)
+- [x] Execute **two** actual MCP client implementations (verified real CLI binaries **Codex `0.174.0`**, **Claude Code `2.1.337`**, **Gemini CLI `0.72.0`**, plus historical **`Codex 0.153.4`** status check in `MCP-002` and `@modelcontextprotocol/sdk` `1.32.2` modeled schedules; complementary `@modelcontextprotocol/conformance` `0.1.16` baseline)
+- [ ] Independently reproduce a historical upstream failure (Codex #43642 @ `0.153.4`: under the shared-truth fixture the thread-scoped status catalog converges 3/3, see `reproductions/MCP-002/`; old per-process FAIL is preserved under `reports/raw/superseded/` — gate remains open at **8/9**)
+- [x] Run the experiment on **current** releases (Codex `0.174.0` default vs `--enable mcp_tool_list_changed` + `MCP-004` prewarm abort, Claude Code `2.1.337` Scenarios B & E FAIL / C, D, `mid_tool_use` PASS, Gemini CLI `0.72.0` B/C/D/E PASS, TS SDK `1.32.2` modeled B–G across `2024-11-05`..`2026-07-28`, Conformance `0.1.16`)
+- [x] Record and replay event ordering (seed + barrier schedule + full `RunProvenance` + protocol revision/`subscriptions/listen`: `reports/raw/live-codex-cat02-<version>-schedule-seed{1,2,3}.json`, `replay_rate: 1.0`)
+- [x] Generate previously unexplored variations automatically (all four generators implemented: `random`, `state_machine`, `coverage_guided`, `differential` across 6 modeled invariant classes + single-condition mutation kills in `test/unit/reliability-bench/invariants.test.ts` + independent `ajv` witness oracle)
+- [x] Minimize at least one confirmed failure (`ddmin` preserves `failureFingerprint` cleanly across all 6 modeled classes + minimal Scenario B/E schedules)
+- [x] Verify a mitigation or candidate fix (4-way verified `CatalogGuardBridge` in `packages/probe-core/src/guard/catalogGuard.ts`: off FAIL → Guard ON PASS → Guard removed FAIL → unrelated PASS across `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.337`, and `TS SDK 1.32.2`, plus opt-in reversible VS Code `McpServerDefinitionProvider` & `.vscode/mcp.json` / `.cursor/mcp.json` product routing verified end-to-end)
+- [x] Produce a standalone `MCP-NNN` reproduction another engineer can run (`reproductions/MCP-001/`, `MCP-002/`, `MCP-003/`, `MCP-004/`)
+- [x] Measure Watchdog contribution vs baselines in the deterministic harness (`30` seeded campaigns × `400` execs/method over frozen `known: 2` vs `heldOut: 4` corpora with 95% CIs and `0%` guarded FPs; `@modelcontextprotocol/conformance` `0.1.16` reported separately under `complementarySpecCheck`, never ranked against race generators)
 
 Inspiration (principles, not clones): FoundationDB deterministic sim · Jepsen independent histories · MCP Conformance version-aware checks · Observatory inspectable evidence.
 

@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-12-06T17:40:19.387Z",
+  "host": {
+    "appName": "Visual Studio Code",
+    "vscodeVersion": "1.149.0",
+    "packagedBundleVerified": true
+  },
+  "boundaryNotice": "Catalog Guard prevents stale snapshot overwrites during guarded discovery and notifies the host; host model-facing tool exposure here is verified via VS Code vscode.lm.tools + vscode.lm.invokeTool.",
+  "scenarioId": "E2E-GUARD-01",
+  "allStepsPassed": true,
+  "steps": [
+    {
+      "scenarioId": "E2E-GUARD-01",
+      "step": "1_opt_in_wrap_and_backup",
+      "userAction": "Enabled Catalog Guard opt-in for guarded-b",
+      "productAction": "Saved backup in .mcp-watchdog/backups/ and wrapped .vscode/mcp.json via dist/cli.js guard",
+      "mcpObservation": {
+        "wrappedCommand": "node",
+        "wrappedArgsTail": [
+          "--",
+          "node",
+          "guard-spike-server.js"
+        ],
+        "backupCount": 2
+      },
+      "independentOracleOutcome": {
+        "backupCreated": true,
+        "passed": true
+      }
+    },
+    {
+      "scenarioId": "E2E-GUARD-01",
+      "step": "2_host_launches_guard_and_blocks_stale_overwrite",
+      "userAction": "VS Code host starts Guard provider for guarded-b-e2e under Scenario B mutation",
+      "productAction": "dist/cli.js guard detects generation bump during held tools/list#1 and re-lists before replying",
+      "mcpObservation": {
+        "hostObservedToolsSample": [
+          "mcp_mcp-watchdog-_alpha",
+          "mcp_mcp-watchdog-_beta",
+          "mcp_mcp-watchdog-_gamma",
+          "mcp_mcp-watchdog2_alpha",
+          "mcp_mcp-watchdog2_beta",
+          "mcp_mcp-watchdog2_gamma"
+        ],
+        "gammaExposedToHost": true,
+        "hostToolCallResult": "ok:gamma"
+      },
+      "independentOracleOutcome": {
+        "upstreamList1ReturnedStale": true,
+        "upstreamList1Tools": [
+          "alpha",
+          "beta"
+        ],
+        "upstreamReceivedGammaCall": true,
+        "passed": true
+      }
+    },
+    {
+      "scenarioId": "E2E-GUARD-01",
+      "step": "3_disable_guard_and_byte_identical_restore",
+      "userAction": "Executed Disable Catalog Guard & Restore for guarded-b",
+      "productAction": "Restored original .vscode/mcp.json from .mcp-watchdog/backups/",
+      "mcpObservation": {
+        "restoredOk": true,
+        "configMatchesOriginalBytes": true
+      },
+      "independentOracleOutcome": {
+        "originalSha256": "26959dfc057233de669a71be664825651b255b5238245e5535bee4e7989429d0",
+        "restoredSha256": "26959dfc057233de669a71be664825651b255b5238245e5535bee4e7989429d0",
+        "passed": true
+      }
+    }
+  ]
+}

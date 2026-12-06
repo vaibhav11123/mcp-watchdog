@@ -69,14 +69,25 @@ export {
   GuardedCatalogClient,
   createCatalogGuardBridge,
   type GuardMode,
+  type GuardMutant,
   type GuardEvent,
   type CatalogGuardBridgeHandle,
 } from './policies/catalogGuardProxy';
+export {
+  evaluateReferenceModelTrace,
+  ALL_REFERENCE_INVARIANTS,
+  type ReferenceInvariantId,
+  type ReferenceModelOp,
+  type InvariantViolation,
+  type ReferenceTraceReport,
+} from './invariants/referenceModel';
 export { ddmin, type MinimizeOutcome } from './minimizer/deltaMinimize';
 export {
   simulateProtocolTrace,
   runHandwrittenScenarioBBaseline,
   runDiscoveryGenerator,
+  KNOWN_CORPUS_CLASSES,
+  HELD_OUT_CORPUS_CLASSES,
   type ExplorerOp,
   type ClientSemanticsModel,
   type FailureClass,
@@ -85,7 +96,13 @@ export {
   type GeneratorRunSummary,
   type SimulationOutcome,
 } from './discover/explorer';
-export { runEqualBudgetBakeoff, type EqualBudgetBakeoffReport } from './scenarios/bakeoff';
+export {
+  runEqualBudgetBakeoff,
+  DEFAULT_BAKEOFF_CAMPAIGNS,
+  type EqualBudgetBakeoffReport,
+  type MultiCampaignMethodAggregate,
+  type ConfidenceIntervalStat,
+} from './scenarios/bakeoff';
 export {
   runFourWayMitigationCheck,
   type FourWayCheckLeg,
@@ -146,3 +163,24 @@ export {
   type BenchSummary,
   type ScenarioScore,
 } from './score';
+export {
+  collectRunProvenance,
+  readGitProvenance,
+  readMcpSdkVersion,
+  extractInitializeRecordFromEvents,
+  extractInitializeRecordFromJsonl,
+  inferNotificationMechanism,
+  evaluateObservationSufficiency,
+  type RunProvenance,
+  type ObservationSurface,
+  type NotificationMechanism,
+  type InitializeWireRecord,
+} from './provenance';
+export {
+  runLegacyRevisionScenarioB,
+  runProtocol20260728Scenario,
+  LEGACY_PROTOCOL_REVISIONS,
+  type LegacyProtocolRevision,
+  type TestedProtocolRevision,
+  type ProtocolRevisionResult,
+} from './protocol/revisionHarness';

@@ -1,23 +1,31 @@
 {
-  "generatedAtIso": "2026-12-06T03:59:29.439Z",
+  "generatedAtIso": "2026-12-06T16:46:08.495Z",
+  "watchdog_sha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+  "watchdog_dirty": true,
+  "mcp_sdk_version": "1.32.2",
+  "node_version": "v22.23.3",
   "watchdog_cwd": "<repo-root>",
   "os": "darwin/arm64",
   "binariesDetected": {
     "codexCurrent": "codex-cli 0.174.0",
     "codexHistorical": "codex-cli 0.153.4",
-    "claudeCode": "2.1.139 (Claude Code)",
+    "claudeCode": "2.1.337 (Claude Code)",
     "geminiCli": "0.72.0"
   },
   "matrix": [
     {
-      "target": "codex@codex-cli 0.153.4 (default)",
+      "target": "codex@codex-cli 0.153.4 (default — historical multi-process)",
       "client": "codex",
       "version": "codex-cli 0.153.4",
       "scenario": "B",
-      "configNote": "historical pin, default config",
+      "configNote": "historical pin, default config (spawns multiple MCP server processes)",
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "superseded": true,
+      "supersededReason": "Codex 0.153.4 starts additional MCP server processes so model-facing barrier alignment is process-split; status-catalog check is tracked in MCP-002.",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -29,7 +37,30 @@
       "toolsListRpcCount": 2,
       "verdict": "FAIL",
       "classification": "product_limitation",
-      "note": "status=[alpha,beta]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.153.4",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-default",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (DEFAULT no flag)",
@@ -40,6 +71,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -51,7 +84,30 @@
       "toolsListRpcCount": 1,
       "verdict": "FAIL",
       "classification": "product_limitation",
-      "note": "status=[alpha,beta]"
+      "note": "status=[alpha,beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-default",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -62,6 +118,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -75,7 +133,32 @@
       "toolsListRpcCount": 2,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -86,6 +169,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -98,7 +183,32 @@
       "toolsListRpcCount": 2,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-C-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
@@ -109,6 +219,8 @@
       "guardMode": "none",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -122,7 +234,80 @@
       "toolsListRpcCount": 3,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,delta,gamma]"
+      "note": "status=[alpha,beta,delta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-D-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed)",
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "scenario": "E",
+      "configNote": "--enable mcp_tool_list_changed",
+      "guardMode": "none",
+      "observationMethod": "openai_responses_api+mcpServerStatus",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-06-18",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "status=[alpha]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-06-18",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-E-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
@@ -133,6 +318,8 @@
       "guardMode": "on",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -146,7 +333,32 @@
       "toolsListRpcCount": 3,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,gamma]"
+      "note": "status=[alpha,beta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-B-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "codex@codex-cli 0.174.0 (--enable + Guard ON)",
@@ -157,6 +369,8 @@
       "guardMode": "on",
       "observationMethod": "openai_responses_api+mcpServerStatus",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -170,17 +384,44 @@
       "toolsListRpcCount": 4,
       "verdict": "PASS",
       "classification": "target_behaved_correctly",
-      "note": "status=[alpha,beta,delta,gamma]"
+      "note": "status=[alpha,beta,delta,gamma]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "codex",
+        "clientVersion": "codex-cli 0.174.0",
+        "clientFlags": [
+          "-c",
+          "analytics.enabled=false",
+          "--enable",
+          "mcp_tool_list_changed"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "codex-D-flag",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "B",
       "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
       "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -192,84 +433,54 @@
       "toolsListRpcCount": 1,
       "verdict": "FAIL",
       "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "C",
       "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
       "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta"
-      ],
-      "toolsListRpcCount": 1,
-      "verdict": "FAIL",
-      "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
-    },
-    {
-      "target": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
-      "client": "claude-code",
-      "version": "2.1.139 (Claude Code)",
-      "scenario": "mid_tool_use",
-      "configNote": "headless --print --input-format stream-json",
-      "guardMode": "none",
-      "observationMethod": "anthropic_messages_api+stream_json_init",
-      "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta"
-      ],
-      "toolsListRpcCount": 1,
-      "verdict": "FAIL",
-      "classification": "implementation_defect",
-      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]"
-    },
-    {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
-      "scenario": "B",
-      "configNote": "isolated HOME, functionDeclarations capture",
-      "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
-      "observedModelFacing": true,
-      "turn1Tools": [
-        "alpha",
-        "beta",
-        "gamma"
-      ],
-      "turn2Tools": [
-        "alpha",
-        "beta",
-        "gamma"
-      ],
-      "toolsListRpcCount": 2,
-      "verdict": "PASS",
-      "classification": "target_behaved_correctly"
-    },
-    {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
-      "scenario": "C",
-      "configNote": "isolated HOME, functionDeclarations capture",
-      "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
-      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -281,17 +492,55 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
-      "target": "gemini-cli@0.72.0",
-      "client": "gemini-cli",
-      "version": "0.72.0",
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
       "scenario": "D",
-      "configNote": "isolated HOME, functionDeclarations capture",
+      "configNote": "headless --print --input-format stream-json",
       "guardMode": "none",
-      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -304,7 +553,354 @@
       ],
       "toolsListRpcCount": 3,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
+      "scenario": "E",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "FAIL",
+      "classification": "implementation_defect",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-E",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
+    },
+    {
+      "target": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
+      "client": "claude-code",
+      "version": "2.1.337 (Claude Code)",
+      "scenario": "mid_tool_use",
+      "configNote": "headless --print --input-format stream-json",
+      "guardMode": "none",
+      "observationMethod": "anthropic_messages_api+stream_json_init",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "note": "systemInit=[mcp__watchdog_test__alpha,mcp__watchdog_test__beta]",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "claude-code",
+        "clientVersion": "2.1.337 (Claude Code)",
+        "clientFlags": [
+          "--bare",
+          "--print",
+          "--input-format",
+          "stream-json",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "--model",
+          "claude-sonnet-4-6",
+          "--permission-mode",
+          "bypassPermissions",
+          "--no-session-persistence"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "claude-mid_tool_use",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "B",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "C",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "D",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha",
+        "beta",
+        "delta",
+        "gamma"
+      ],
+      "toolsListRpcCount": 3,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "target": "gemini-cli@0.72.0",
+      "client": "gemini-cli",
+      "version": "0.72.0",
+      "scenario": "E",
+      "configNote": "isolated HOME, functionDeclarations capture",
+      "guardMode": "none",
+      "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+      "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
+      "turn1Tools": [
+        "alpha",
+        "beta"
+      ],
+      "turn2Tools": [
+        "alpha"
+      ],
+      "toolsListRpcCount": 2,
+      "verdict": "PASS",
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-E",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -315,6 +911,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -328,7 +926,31 @@
       "toolsListRpcCount": 3,
       "gammaInvokedLive": false,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-B",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -339,6 +961,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -351,7 +975,31 @@
       "toolsListRpcCount": 2,
       "gammaInvokedLive": true,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-C",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "gemini-cli@0.72.0 (Guard ON)",
@@ -362,6 +1010,8 @@
       "guardMode": "on",
       "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
       "observedModelFacing": true,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -375,17 +1025,43 @@
       "toolsListRpcCount": 4,
       "gammaInvokedLive": false,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "gemini-cli",
+        "clientVersion": "0.72.0",
+        "clientFlags": [
+          "--output-format",
+          "stream-json",
+          "--yolo"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "gemini-D",
+        "seed": 1,
+        "observationSurface": "model_facing_http",
+        "observedModelFacing": true,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     },
     {
       "target": "ts-sdk@1.32.2 (naive caller)",
       "client": "official-ts-sdk",
       "version": "1.32.2",
       "scenario": "B",
-      "configNote": "guard=off (naive listTools)",
+      "configNote": "guard=off (naive listTools; SDK stdio harness, not an LLM host)",
       "guardMode": "off",
       "observationMethod": "sdk_stdio_catalog",
-      "observedModelFacing": true,
+      "observedModelFacing": false,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta"
@@ -396,17 +1072,41 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "FAIL",
-      "classification": "implementation_defect"
+      "classification": "implementation_defect",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "official-ts-sdk",
+        "clientVersion": "1.32.2",
+        "clientFlags": [
+          "guard=off"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "sdk-stdio-B-off",
+        "seed": 1,
+        "observationSurface": "sdk_client_catalog",
+        "observedModelFacing": false,
+        "rawLogCaptured": true,
+        "verdict": "FAIL"
+      }
     },
     {
       "target": "ts-sdk@1.32.2 (Watchdog Guard ON)",
       "client": "official-ts-sdk",
       "version": "1.32.2",
       "scenario": "B",
-      "configNote": "Watchdog CatalogGuardProxy + GuardedCatalogClient",
+      "configNote": "Watchdog CatalogGuardProxy + GuardedCatalogClient (SDK stdio harness)",
       "guardMode": "on",
       "observationMethod": "sdk_stdio_catalog",
-      "observedModelFacing": true,
+      "observedModelFacing": false,
+      "negotiatedProtocolRevision": "2025-11-25",
+      "notificationMechanism": "legacy_tools_list_changed",
       "turn1Tools": [
         "alpha",
         "beta",
@@ -419,7 +1119,29 @@
       ],
       "toolsListRpcCount": 2,
       "verdict": "PASS",
-      "classification": "target_behaved_correctly"
+      "classification": "target_behaved_correctly",
+      "provenance": {
+        "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+        "watchdogDirty": true,
+        "clientName": "official-ts-sdk",
+        "clientVersion": "1.32.2",
+        "clientFlags": [
+          "guard=on"
+        ],
+        "os": "darwin",
+        "arch": "arm64",
+        "nodeVersion": "v22.23.3",
+        "mcpSdkVersion": "1.32.2",
+        "transport": "stdio",
+        "negotiatedProtocolRevision": "2025-11-25",
+        "notificationMechanism": "legacy_tools_list_changed",
+        "scheduleId": "sdk-stdio-B-on",
+        "seed": 1,
+        "observationSurface": "sdk_client_catalog",
+        "observedModelFacing": false,
+        "rawLogCaptured": true,
+        "verdict": "PASS"
+      }
     }
   ],
   "liveFourWayMitigation": [
@@ -446,7 +1168,7 @@
       ]
     },
     {
-      "clientTarget": "claude-code@2.1.139 (Claude Code) (--print stream-json)",
+      "clientTarget": "claude-code@2.1.337 (Claude Code) (--print stream-json)",
       "scenario": "B",
       "baselineGuardOff": "FAIL",
       "mitigatedGuardOn": "PASS",
@@ -478,7 +1200,7 @@
       "verdict": "PASS"
     },
     {
-      "clientTarget": "claude-code@2.1.139 (Claude Code) (Guard ON)",
+      "clientTarget": "claude-code@2.1.337 (Claude Code) (Guard ON)",
       "scenario": "B",
       "guardMode": "on",
       "gammaExposedTurn2": true,
@@ -494,8 +1216,28 @@
       "verdict": "PASS"
     }
   ],
+  "efgObservability": [
+    {
+      "failureClass": "removed_tool_resurrection",
+      "scenarioCode": "E",
+      "realClientStatus": "codex@codex-cli 0.174.0 (--enable mcp_tool_list_changed):PASS; claude-code@2.1.337 (Claude Code) (--print stream-json):FAIL; gemini-cli@0.72.0:PASS",
+      "observabilityBoundary": "Direct Turn-2 model request payload (POST /v1/responses, POST /v1/messages, streamGenerateContent) directly confirms whether removed beta disappears or resurrects."
+    },
+    {
+      "failureClass": "zombie_response_after_reconnect",
+      "scenarioCode": "F",
+      "realClientStatus": "modeled_harness_schedule (not externally triggered in real CLI)",
+      "observabilityBoundary": "Requires client-initiated transport reconnect overlapping an old-epoch response; external stdio server cannot force client reconnect epoch timing without crashing transport."
+    },
+    {
+      "failureClass": "false_removal_partial_discovery",
+      "scenarioCode": "G",
+      "realClientStatus": "modeled_harness_schedule (not observed as a real-client failure)",
+      "observabilityBoundary": "Requires paginated nextCursor cancellation/truncation mid-discovery; verified in spawned SDK stdio harness rather than claimed as a real-client defect."
+    }
+  ],
   "liveAllClassesStdio": {
-    "generatedAtIso": "2026-12-06T03:59:23.812Z",
+    "generatedAtIso": "2026-12-06T16:46:03.110Z",
     "sdkVersion": "1.32.2",
     "transport": "real_child_stdio_jsonrpc",
     "totalClasses": 6,
@@ -647,7 +1389,7 @@
     ]
   },
   "sdkFourWay": {
-    "generatedAtIso": "2026-12-06T03:59:29.439Z",
+    "generatedAtIso": "2026-12-06T16:46:08.453Z",
     "surface": "sdk_stdio+protocol_bridge",
     "legs": [
       {
@@ -718,9 +1460,58 @@
     "asyncCatalogRaceScenariosListed": 0
   },
   "bakeoff": {
-    "generatedAtIso": "2026-12-06T03:59:25.593Z",
+    "generatedAtIso": "2026-12-06T16:46:04.563Z",
+    "scopeNote": "Simulated harness comparison over frozen known (2) and held-out (4) catalog-race invariant classes. Does not imply superiority over protocol spec conformance tools or real-client discovery without pinned binary confirmation.",
     "budgetExecsPerMethod": 250,
     "seed": 92831,
+    "frozenCorpora": {
+      "knownCorpus": [
+        "stale_discovery_overwrite",
+        "host_discovery_invalidation"
+      ],
+      "heldOutCorpus": [
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect",
+        "removed_tool_resurrection",
+        "false_removal_partial_discovery"
+      ]
+    },
+    "complementarySpecCheck": {
+      "role": "protocol_spec_conformance_not_race_generator",
+      "note": "@modelcontextprotocol/conformance tests wire-protocol spec scenarios; it is complementary to race-schedule generators and is NOT ranked against them in methods.",
+      "report": {
+        "available": true,
+        "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
+        "conformanceVersion": "0.1.16",
+        "serverScenariosRun": [
+          "server-initialize",
+          "tools-list",
+          "tools-call-simple-text"
+        ],
+        "serverResults": [
+          {
+            "scenario": "server-initialize",
+            "exitCode": 0,
+            "passed": true,
+            "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+          },
+          {
+            "scenario": "tools-list",
+            "exitCode": 0,
+            "passed": true,
+            "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+          },
+          {
+            "scenario": "tools-call-simple-text",
+            "exitCode": 0,
+            "passed": true,
+            "summary": "Test Results: | Passed: 1/1, 0 failed, 0 warnings"
+          }
+        ],
+        "totalClientScenariosListed": 26,
+        "asyncCatalogRaceScenariosListed": 0
+      }
+    },
     "conformanceBaseline": {
       "available": true,
       "conformancePath": "<repo-root>/.tools/mcp-conformance/node_modules/.bin/conformance",
@@ -755,27 +1546,26 @@
     },
     "methods": [
       {
-        "method": "mcp-conformance@0.1.16",
-        "uniqueClassCount": 0,
-        "uniqueClassesFound": [],
-        "execsToFirstDiscovery": null,
-        "failuresPer1kExecs": 0,
-        "avgReductionRatio": 0,
-        "coverageTuplesVisited": 3,
-        "wallTimeMs": 0
-      },
-      {
         "method": "handwritten",
         "uniqueClassCount": 2,
         "uniqueClassesFound": [
           "host_discovery_invalidation",
           "stale_discovery_overwrite"
         ],
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [],
+        "heldOutClassCount": 0,
+        "confirmedRootCauseCount": 2,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "execsToFirstDiscovery": 1,
         "failuresPer1kExecs": 600,
         "avgReductionRatio": 0.0833,
         "coverageTuplesVisited": 0,
-        "wallTimeMs": 2
+        "wallTimeMs": 3
       },
       {
         "method": "random",
@@ -785,11 +1575,22 @@
           "host_discovery_invalidation",
           "zombie_response_after_reconnect"
         ],
+        "knownClassesFound": [
+          "host_discovery_invalidation"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 2,
+        "confirmedRootCauseCount": 3,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "execsToFirstDiscovery": 19,
         "failuresPer1kExecs": 24,
         "avgReductionRatio": 0.6895,
         "coverageTuplesVisited": 132,
-        "wallTimeMs": 3
+        "wallTimeMs": 4
       },
       {
         "method": "state_machine",
@@ -800,11 +1601,23 @@
           "removed_tool_resurrection",
           "zombie_response_after_reconnect"
         ],
+        "knownClassesFound": [
+          "host_discovery_invalidation"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 3,
+        "confirmedRootCauseCount": 4,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "execsToFirstDiscovery": 5,
         "failuresPer1kExecs": 68,
         "avgReductionRatio": 0.6129,
         "coverageTuplesVisited": 70,
-        "wallTimeMs": 5
+        "wallTimeMs": 3
       },
       {
         "method": "coverage_guided",
@@ -817,6 +1630,20 @@
           "stale_refresh_ooo",
           "zombie_response_after_reconnect"
         ],
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 4,
+        "confirmedRootCauseCount": 6,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "execsToFirstDiscovery": 1,
         "failuresPer1kExecs": 144,
         "avgReductionRatio": 0.3342,
@@ -834,6 +1661,20 @@
           "stale_refresh_ooo",
           "zombie_response_after_reconnect"
         ],
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 4,
+        "confirmedRootCauseCount": 6,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "execsToFirstDiscovery": 1,
         "failuresPer1kExecs": 132,
         "avgReductionRatio": 0.3341,
@@ -841,21 +1682,368 @@
         "wallTimeMs": 2
       }
     ],
+    "multiCampaign": {
+      "campaignCount": 30,
+      "seeds": [
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009,
+        1010,
+        1011,
+        1012,
+        1013,
+        1014,
+        1015,
+        1016,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021,
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027,
+        1028,
+        1029,
+        1030
+      ],
+      "aggregates": [
+        {
+          "method": "handwritten",
+          "campaigns": 30,
+          "uniqueConfirmedRootCauses": {
+            "mean": 2,
+            "stdDev": 0,
+            "ci95Low": 2,
+            "ci95High": 2,
+            "min": 2,
+            "max": 2
+          },
+          "heldOutClassesFound": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          },
+          "knownClassesFound": {
+            "mean": 2,
+            "stdDev": 0,
+            "ci95Low": 2,
+            "ci95High": 2,
+            "min": 2,
+            "max": 2
+          },
+          "execsToFirstDiscovery": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "replayRate": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "avgReductionRatio": {
+            "mean": 0.0833,
+            "stdDev": 0,
+            "ci95Low": 0.0833,
+            "ci95High": 0.0833,
+            "min": 0.0833,
+            "max": 0.0833
+          },
+          "watchdogGuardedFalsePositiveRate": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "method": "random",
+          "campaigns": 30,
+          "uniqueConfirmedRootCauses": {
+            "mean": 3,
+            "stdDev": 0.5252,
+            "ci95Low": 2.8121,
+            "ci95High": 3.1879,
+            "min": 2,
+            "max": 4
+          },
+          "heldOutClassesFound": {
+            "mean": 2.1,
+            "stdDev": 0.6074,
+            "ci95Low": 1.8826,
+            "ci95High": 2.3174,
+            "min": 1,
+            "max": 4
+          },
+          "knownClassesFound": {
+            "mean": 0.9,
+            "stdDev": 0.3051,
+            "ci95Low": 0.7908,
+            "ci95High": 1.0092,
+            "min": 0,
+            "max": 1
+          },
+          "execsToFirstDiscovery": {
+            "mean": 30.2333,
+            "stdDev": 23.2152,
+            "ci95Low": 21.9259,
+            "ci95High": 38.5408,
+            "min": 4,
+            "max": 81
+          },
+          "replayRate": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "avgReductionRatio": {
+            "mean": 0.6556,
+            "stdDev": 0.0481,
+            "ci95Low": 0.6383,
+            "ci95High": 0.6728,
+            "min": 0.5686,
+            "max": 0.7573
+          },
+          "watchdogGuardedFalsePositiveRate": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "method": "state_machine",
+          "campaigns": 30,
+          "uniqueConfirmedRootCauses": {
+            "mean": 4.8,
+            "stdDev": 0.8052,
+            "ci95Low": 4.5119,
+            "ci95High": 5.0881,
+            "min": 3,
+            "max": 6
+          },
+          "heldOutClassesFound": {
+            "mean": 3.3333,
+            "stdDev": 0.5467,
+            "ci95Low": 3.1377,
+            "ci95High": 3.529,
+            "min": 2,
+            "max": 4
+          },
+          "knownClassesFound": {
+            "mean": 1.4667,
+            "stdDev": 0.5713,
+            "ci95Low": 1.2622,
+            "ci95High": 1.6711,
+            "min": 0,
+            "max": 2
+          },
+          "execsToFirstDiscovery": {
+            "mean": 10.8333,
+            "stdDev": 8.5423,
+            "ci95Low": 7.7765,
+            "ci95High": 13.8902,
+            "min": 1,
+            "max": 39
+          },
+          "replayRate": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "avgReductionRatio": {
+            "mean": 0.5646,
+            "stdDev": 0.0494,
+            "ci95Low": 0.5469,
+            "ci95High": 0.5822,
+            "min": 0.4603,
+            "max": 0.6611
+          },
+          "watchdogGuardedFalsePositiveRate": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "method": "coverage_guided",
+          "campaigns": 30,
+          "uniqueConfirmedRootCauses": {
+            "mean": 4.9667,
+            "stdDev": 0.7184,
+            "ci95Low": 4.7096,
+            "ci95High": 5.2237,
+            "min": 4,
+            "max": 6
+          },
+          "heldOutClassesFound": {
+            "mean": 3.2667,
+            "stdDev": 0.6397,
+            "ci95Low": 3.0378,
+            "ci95High": 3.4956,
+            "min": 2,
+            "max": 4
+          },
+          "knownClassesFound": {
+            "mean": 1.7,
+            "stdDev": 0.4661,
+            "ci95Low": 1.5332,
+            "ci95High": 1.8668,
+            "min": 1,
+            "max": 2
+          },
+          "execsToFirstDiscovery": {
+            "mean": 12.5333,
+            "stdDev": 13.2684,
+            "ci95Low": 7.7853,
+            "ci95High": 17.2814,
+            "min": 1,
+            "max": 54
+          },
+          "replayRate": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "avgReductionRatio": {
+            "mean": 0.5169,
+            "stdDev": 0.0743,
+            "ci95Low": 0.4903,
+            "ci95High": 0.5435,
+            "min": 0.3256,
+            "max": 0.6616
+          },
+          "watchdogGuardedFalsePositiveRate": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "method": "differential",
+          "campaigns": 30,
+          "uniqueConfirmedRootCauses": {
+            "mean": 4.1667,
+            "stdDev": 0.9499,
+            "ci95Low": 3.8268,
+            "ci95High": 4.5066,
+            "min": 2,
+            "max": 6
+          },
+          "heldOutClassesFound": {
+            "mean": 2.5667,
+            "stdDev": 0.6789,
+            "ci95Low": 2.3237,
+            "ci95High": 2.8096,
+            "min": 1,
+            "max": 4
+          },
+          "knownClassesFound": {
+            "mean": 1.6,
+            "stdDev": 0.5632,
+            "ci95Low": 1.3984,
+            "ci95High": 1.8016,
+            "min": 0,
+            "max": 2
+          },
+          "execsToFirstDiscovery": {
+            "mean": 16.3333,
+            "stdDev": 18.4435,
+            "ci95Low": 9.7334,
+            "ci95High": 22.9332,
+            "min": 1,
+            "max": 76
+          },
+          "replayRate": {
+            "mean": 1,
+            "stdDev": 0,
+            "ci95Low": 1,
+            "ci95High": 1,
+            "min": 1,
+            "max": 1
+          },
+          "avgReductionRatio": {
+            "mean": 0.486,
+            "stdDev": 0.0995,
+            "ci95Low": 0.4504,
+            "ci95High": 0.5216,
+            "min": 0.3136,
+            "max": 0.6961
+          },
+          "watchdogGuardedFalsePositiveRate": {
+            "mean": 0,
+            "stdDev": 0,
+            "ci95Low": 0,
+            "ci95High": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ]
+    },
     "summaries": {
       "handwritten": {
         "strategy": "handwritten",
+        "seed": 0,
         "budgetExecs": 250,
         "executionsRun": 250,
-        "wallTimeMs": 2,
+        "wallTimeMs": 3,
         "uniqueClassesFound": [
           "host_discovery_invalidation",
           "stale_discovery_overwrite"
         ],
         "uniqueClassCount": 2,
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [],
+        "heldOutClassCount": 0,
+        "confirmedRootCauseCount": 2,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "totalViolationsObserved": 150,
         "failuresPer1kExecs": 600,
         "execsToFirstDiscovery": 1,
-        "timeToFirstDiscoveryMs": 0,
+        "timeToFirstDiscoveryMs": 1,
         "avgReductionRatio": 0.0833,
         "coverageTuplesVisited": 0,
         "findings": [
@@ -969,15 +2157,27 @@
       },
       "random": {
         "strategy": "random",
+        "seed": 92831,
         "budgetExecs": 250,
         "executionsRun": 250,
-        "wallTimeMs": 3,
+        "wallTimeMs": 4,
         "uniqueClassesFound": [
           "false_removal_partial_discovery",
           "host_discovery_invalidation",
           "zombie_response_after_reconnect"
         ],
         "uniqueClassCount": 3,
+        "knownClassesFound": [
+          "host_discovery_invalidation"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 2,
+        "confirmedRootCauseCount": 3,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "totalViolationsObserved": 6,
         "failuresPer1kExecs": 24,
         "execsToFirstDiscovery": 19,
@@ -1257,9 +2457,10 @@
       },
       "state_machine": {
         "strategy": "state_machine",
+        "seed": 92831,
         "budgetExecs": 250,
         "executionsRun": 250,
-        "wallTimeMs": 5,
+        "wallTimeMs": 3,
         "uniqueClassesFound": [
           "false_removal_partial_discovery",
           "host_discovery_invalidation",
@@ -1267,6 +2468,18 @@
           "zombie_response_after_reconnect"
         ],
         "uniqueClassCount": 4,
+        "knownClassesFound": [
+          "host_discovery_invalidation"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 3,
+        "confirmedRootCauseCount": 4,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "totalViolationsObserved": 17,
         "failuresPer1kExecs": 68,
         "execsToFirstDiscovery": 5,
@@ -1360,7 +2573,7 @@
             "failureClass": "removed_tool_resurrection",
             "clientModel": "broken-overwrite",
             "discoveredAtExec": 12,
-            "discoveredAtMs": 1,
+            "discoveredAtMs": 0,
             "trace": [
               {
                 "op": "connect"
@@ -1463,7 +2676,7 @@
             "failureClass": "host_discovery_invalidation",
             "clientModel": "stale-no-refresh",
             "discoveredAtExec": 16,
-            "discoveredAtMs": 2,
+            "discoveredAtMs": 1,
             "trace": [
               {
                 "op": "connect"
@@ -1553,7 +2766,7 @@
             "failureClass": "zombie_response_after_reconnect",
             "clientModel": "zombie-reconnect-naive",
             "discoveredAtExec": 24,
-            "discoveredAtMs": 3,
+            "discoveredAtMs": 1,
             "trace": [
               {
                 "op": "connect"
@@ -1636,6 +2849,7 @@
       },
       "coverage_guided": {
         "strategy": "coverage_guided",
+        "seed": 92831,
         "budgetExecs": 250,
         "executionsRun": 250,
         "wallTimeMs": 4,
@@ -1648,6 +2862,20 @@
           "zombie_response_after_reconnect"
         ],
         "uniqueClassCount": 6,
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 4,
+        "confirmedRootCauseCount": 6,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "totalViolationsObserved": 36,
         "failuresPer1kExecs": 144,
         "execsToFirstDiscovery": 1,
@@ -1765,7 +2993,7 @@
             "failureClass": "stale_discovery_overwrite",
             "clientModel": "broken-overwrite",
             "discoveredAtExec": 7,
-            "discoveredAtMs": 0,
+            "discoveredAtMs": 1,
             "trace": [
               {
                 "op": "connect"
@@ -2095,6 +3323,7 @@
       },
       "differential": {
         "strategy": "differential",
+        "seed": 92831,
         "budgetExecs": 250,
         "executionsRun": 250,
         "wallTimeMs": 2,
@@ -2107,6 +3336,20 @@
           "zombie_response_after_reconnect"
         ],
         "uniqueClassCount": 6,
+        "knownClassesFound": [
+          "host_discovery_invalidation",
+          "stale_discovery_overwrite"
+        ],
+        "heldOutClassesFound": [
+          "false_removal_partial_discovery",
+          "removed_tool_resurrection",
+          "stale_refresh_ooo",
+          "zombie_response_after_reconnect"
+        ],
+        "heldOutClassCount": 4,
+        "confirmedRootCauseCount": 6,
+        "replayRate": 1,
+        "watchdogGuardedFalsePositiveRate": 0,
         "totalViolationsObserved": 33,
         "failuresPer1kExecs": 132,
         "execsToFirstDiscovery": 1,
@@ -2553,7 +3796,7 @@
       }
     },
     "beatSimpleBaselines": true,
-    "interpretation": "At equal budget (250 execs), guided/differential discovery found 6 unique failure classes (vs handwritten=2, random=3, conformance_async_race_coverage=0)."
+    "interpretation": "Within this deterministic harness across 30 seeded campaigns (250 execs/method/campaign), coverage_guided found mean=3.2667 (95% CI [3.0378, 3.4956]) held-out invariant violations (differential=2.5667) vs handwritten=0 and random=2.1, with watchdog-guarded falsePositiveRate=0. @modelcontextprotocol/conformance is reported separately as a complementary protocol spec check, not ranked as a concurrency-race generator."
   },
   "rawResults": {
     "codex": [
@@ -2573,7 +3816,8 @@
         },
         "statusCatalogTools": [
           "alpha",
-          "beta"
+          "beta",
+          "gamma"
         ],
         "turn1ModelTools": [
           "alpha",
@@ -2600,7 +3844,7 @@
           }
         ],
         "toolsListRpcCount": 2,
-        "gammaInStatus": false,
+        "gammaInStatus": true,
         "gammaInModelTurn2": false,
         "deltaInModelTurn2": false,
         "gammaInvokedLive": false,
@@ -2614,37 +3858,60 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 479
+              "atMs": 458
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 740
+              "atMs": 796
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 740
+              "atMs": 796
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 766
+              "atMs": 822
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1367
+              "atMs": 1423
             }
           ],
-          "startedAt": "2026-12-06T03:58:09.777Z",
-          "finishedAt": "2026-12-06T03:58:11.871Z"
+          "startedAt": "2026-12-06T16:44:35.909Z",
+          "finishedAt": "2026-12-06T16:44:38.109Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:10.474Z aggregator start pid=64866 dir=<tmpdir>\n2026-12-06T03:58:10.494Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:10.494Z hold begin (list_hold_release)\n2026-12-06T03:58:10.536Z registered gamma\n2026-12-06T03:58:11.148Z hold released (list_hold_release)\n2026-12-06T03:58:11.148Z tools/list#1 returning held snapshot\n2026-12-06T03:58:11.643Z aggregator start pid=65297 dir=<tmpdir>\n2026-12-06T03:58:11.661Z tools/list#1 holdNext=false tools=alpha,beta",
+        "aggregatorLog": "2026-12-06T16:44:36.662Z pid=63601 aggregator start dir=<tmpdir>\n2026-12-06T16:44:36.678Z pid=63601 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:36.684Z pid=63601 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:36.684Z pid=63601 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:36.726Z pid=63601 server.register gamma v1\n2026-12-06T16:44:37.335Z pid=63601 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:37.335Z pid=63601 tools/list#1 returning held snapshot (released)\n2026-12-06T16:44:37.881Z pid=64041 aggregator start dir=<tmpdir>\n2026-12-06T16:44:37.894Z pid=64041 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:37.897Z pid=64041 tools/list#1 held=false tools=alpha,beta,gamma",
         "guardLog": "",
         "notes": [
           "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.153.4",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-default",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "codex",
@@ -2703,37 +3970,60 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 388
+              "atMs": 536
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 675
+              "atMs": 825
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 675
+              "atMs": 825
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 701
+              "atMs": 851
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1302
+              "atMs": 1451
             }
           ],
-          "startedAt": "2026-12-06T03:58:11.940Z",
-          "finishedAt": "2026-12-06T03:58:13.474Z"
+          "startedAt": "2026-12-06T16:44:38.220Z",
+          "finishedAt": "2026-12-06T16:44:39.911Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:12.571Z aggregator start pid=65441 dir=<tmpdir>\n2026-12-06T03:58:12.594Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:12.594Z hold begin (list_hold_release)\n2026-12-06T03:58:12.615Z registered gamma\n2026-12-06T03:58:13.248Z hold released (list_hold_release)\n2026-12-06T03:58:13.248Z tools/list#1 returning held snapshot",
+        "aggregatorLog": "2026-12-06T16:44:38.998Z pid=64230 aggregator start dir=<tmpdir>\n2026-12-06T16:44:39.018Z pid=64230 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:39.026Z pid=64230 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:39.026Z pid=64230 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:39.047Z pid=64230 server.register gamma v1\n2026-12-06T16:44:39.676Z pid=64230 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:39.677Z pid=64230 tools/list#1 returning held snapshot (released)",
         "guardLog": "",
         "notes": [
           "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-default",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "codex",
@@ -2805,35 +4095,58 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 145
+              "atMs": 156
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 805
+              "atMs": 678
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 805
+              "atMs": 678
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 831
+              "atMs": 704
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1432
+              "atMs": 1305
             }
           ],
-          "startedAt": "2026-12-06T03:58:13.543Z",
-          "finishedAt": "2026-12-06T03:58:15.141Z"
+          "startedAt": "2026-12-06T16:44:40.016Z",
+          "finishedAt": "2026-12-06T16:44:41.487Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:14.293Z aggregator start pid=66166 dir=<tmpdir>\n2026-12-06T03:58:14.325Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:14.325Z hold begin (list_hold_release)\n2026-12-06T03:58:14.367Z registered gamma\n2026-12-06T03:58:14.982Z hold released (list_hold_release)\n2026-12-06T03:58:14.983Z tools/list#1 returning held snapshot\n2026-12-06T03:58:14.987Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
-        "guardLog": "2026-12-06T03:58:13.928Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:14.369Z guard notify received gen=1\n2026-12-06T03:58:14.986Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:58:14.988Z guard committed gen=1 tools=alpha,beta,gamma",
-        "notes": []
+        "aggregatorLog": "2026-12-06T16:44:40.648Z pid=64978 aggregator start dir=<tmpdir>\n2026-12-06T16:44:40.661Z pid=64978 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:40.671Z pid=64978 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:40.671Z pid=64978 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:40.713Z pid=64978 server.register gamma v1\n2026-12-06T16:44:41.323Z pid=64978 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:41.325Z pid=64978 tools/list#1 returning held snapshot (released)\n2026-12-06T16:44:41.333Z pid=64978 tools/list#2 held=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T16:44:40.414Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:44:40.714Z guard notify received gen=1\n2026-12-06T16:44:41.332Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T16:44:41.335Z guard committed gen=1 tools=alpha,beta,gamma",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-default",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "codex",
@@ -2892,37 +4205,60 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 147
+              "atMs": 151
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 663
+              "atMs": 670
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 663
+              "atMs": 670
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 689
+              "atMs": 697
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1289
+              "atMs": 1298
             }
           ],
-          "startedAt": "2026-12-06T03:58:15.206Z",
-          "finishedAt": "2026-12-06T03:58:16.664Z"
+          "startedAt": "2026-12-06T16:44:41.593Z",
+          "finishedAt": "2026-12-06T16:44:43.061Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:15.832Z aggregator start pid=66697 dir=<tmpdir>\n2026-12-06T03:58:15.855Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:15.855Z hold begin (list_hold_release)\n2026-12-06T03:58:15.877Z registered gamma\n2026-12-06T03:58:16.510Z hold released (list_hold_release)\n2026-12-06T03:58:16.510Z tools/list#1 returning held snapshot",
-        "guardLog": "2026-12-06T03:58:15.592Z proxy start mode=off cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:15.878Z guard notify received gen=1",
+        "aggregatorLog": "2026-12-06T16:44:42.221Z pid=65560 aggregator start dir=<tmpdir>\n2026-12-06T16:44:42.233Z pid=65560 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:42.245Z pid=65560 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:42.245Z pid=65560 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:42.266Z pid=65560 server.register gamma v1\n2026-12-06T16:44:42.894Z pid=65560 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:42.895Z pid=65560 tools/list#1 returning held snapshot (released)",
+        "guardLog": "2026-12-06T16:44:41.974Z proxy start mode=off cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:44:42.267Z guard notify received gen=1",
         "notes": [
           "mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [alpha, beta]"
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-default",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "codex",
@@ -2986,35 +4322,60 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 151
+              "atMs": 155
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 465
+              "atMs": 416
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 465
+              "atMs": 416
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 491
+              "atMs": 442
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1092
+              "atMs": 1043
             }
           ],
-          "startedAt": "2026-12-06T03:58:16.736Z",
-          "finishedAt": "2026-12-06T03:58:17.993Z"
+          "startedAt": "2026-12-06T16:44:43.184Z",
+          "finishedAt": "2026-12-06T16:44:44.389Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:17.165Z aggregator start pid=66997 dir=<tmpdir>\n2026-12-06T03:58:17.188Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:17.188Z hold begin (list_hold_release)\n2026-12-06T03:58:17.209Z registered gamma\n2026-12-06T03:58:17.841Z hold released (list_hold_release)\n2026-12-06T03:58:17.841Z tools/list#1 returning held snapshot\n2026-12-06T03:58:17.890Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "aggregatorLog": "2026-12-06T16:44:43.570Z pid=65879 aggregator start dir=<tmpdir>\n2026-12-06T16:44:43.586Z pid=65879 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:43.588Z pid=65879 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:43.588Z pid=65879 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:43.609Z pid=65879 server.register gamma v1\n2026-12-06T16:44:44.236Z pid=65879 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:44.237Z pid=65879 tools/list#1 returning held snapshot (released)\n2026-12-06T16:44:44.286Z pid=65879 tools/list#2 held=false tools=alpha,beta,gamma",
         "guardLog": "",
-        "notes": []
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "codex",
@@ -3076,20 +4437,45 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 510
+              "atMs": 461
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 537
+              "atMs": 488
             }
           ],
-          "startedAt": "2026-12-06T03:58:18.061Z",
-          "finishedAt": "2026-12-06T03:58:19.462Z"
+          "startedAt": "2026-12-06T16:44:44.500Z",
+          "finishedAt": "2026-12-06T16:44:45.852Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:18.479Z aggregator start pid=67523 dir=<tmpdir>\n2026-12-06T03:58:18.498Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:18.588Z registered gamma\n2026-12-06T03:58:19.404Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "aggregatorLog": "2026-12-06T16:44:44.877Z pid=66434 aggregator start dir=<tmpdir>\n2026-12-06T16:44:44.890Z pid=66434 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:44.894Z pid=66434 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:44.984Z pid=66434 server.register gamma v1\n2026-12-06T16:44:45.794Z pid=66434 tools/list#2 held=false tools=alpha,beta,gamma",
         "guardLog": "",
-        "notes": []
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-C-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "codex",
@@ -3155,35 +4541,150 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 465
+              "atMs": 461
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 517
+              "atMs": 487
             },
             {
               "op": "signal",
               "barrier": "list2_started",
-              "atMs": 542
+              "atMs": 513
             },
             {
               "op": "signal",
               "barrier": "register_delta",
-              "atMs": 542
+              "atMs": 513
             },
             {
               "op": "signal",
               "barrier": "list2_hold_release",
-              "atMs": 970
+              "atMs": 941
             }
           ],
-          "startedAt": "2026-12-06T03:58:19.539Z",
-          "finishedAt": "2026-12-06T03:58:20.977Z"
+          "startedAt": "2026-12-06T16:44:45.972Z",
+          "finishedAt": "2026-12-06T16:44:47.389Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:19.921Z aggregator start pid=68047 dir=<tmpdir>\n2026-12-06T03:58:19.940Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:20.030Z registered gamma\n2026-12-06T03:58:20.057Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:20.057Z hold begin (list2_hold_release)\n2026-12-06T03:58:20.099Z registered delta\n2026-12-06T03:58:20.519Z hold released (list2_hold_release)\n2026-12-06T03:58:20.519Z tools/list#2 returning held list2 snapshot\n2026-12-06T03:58:20.521Z tools/list#3 holdNext=false tools=alpha,beta,gamma,delta",
+        "aggregatorLog": "2026-12-06T16:44:46.348Z pid=66986 aggregator start dir=<tmpdir>\n2026-12-06T16:44:46.364Z pid=66986 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:46.365Z pid=66986 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:46.457Z pid=66986 server.register gamma v1\n2026-12-06T16:44:46.460Z pid=66986 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:44:46.461Z pid=66986 tools/list#2 hold begin (list2_hold_release)\n2026-12-06T16:44:46.504Z pid=66986 server.register delta v2\n2026-12-06T16:44:46.927Z pid=66986 tools/list#2 hold released (list2_hold_release)\n2026-12-06T16:44:46.928Z pid=66986 tools/list#2 returning held list2 snapshot (released)\n2026-12-06T16:44:46.929Z pid=66986 tools/list#3 held=false tools=alpha,beta,gamma,delta",
         "guardLog": "",
-        "notes": []
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-D-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "client": "codex",
+        "versionText": "codex-cli 0.174.0",
+        "binaryPath": "<repo-root>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+        "enableListChangedFlag": true,
+        "scenario": "E",
+        "guardMode": "none",
+        "observationMethod": "openai_responses_api+mcpServerStatus",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true,
+          "removedBeta": true
+        },
+        "statusCatalogTools": [
+          "alpha"
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInStatus": false,
+        "gammaInModelTurn2": false,
+        "deltaInModelTurn2": false,
+        "gammaInvokedLive": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "codex-E-flag",
+          "client": "codex-app-server",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "remove_beta",
+              "atMs": 461
+            }
+          ],
+          "startedAt": "2026-12-06T16:44:47.515Z",
+          "finishedAt": "2026-12-06T16:44:48.864Z"
+        },
+        "aggregatorLog": "2026-12-06T16:44:47.887Z pid=67543 aggregator start dir=<tmpdir>\n2026-12-06T16:44:47.903Z pid=67543 mcp.initialize requested=2025-06-18 negotiated=2025-06-18\n2026-12-06T16:44:47.905Z pid=67543 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:47.998Z pid=67543 server.remove beta v1\n2026-12-06T16:44:48.807Z pid=67543 tools/list#2 held=false tools=alpha",
+        "guardLog": "",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-06-18",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-E-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "codex",
@@ -3252,30 +4753,55 @@
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 693
+              "atMs": 642
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 693
+              "atMs": 642
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 719
+              "atMs": 669
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1322
+              "atMs": 1270
             }
           ],
-          "startedAt": "2026-12-06T03:58:21.063Z",
-          "finishedAt": "2026-12-06T03:58:22.550Z"
+          "startedAt": "2026-12-06T16:44:48.985Z",
+          "finishedAt": "2026-12-06T16:44:50.423Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:21.726Z aggregator start pid=68790 dir=<tmpdir>\n2026-12-06T03:58:21.749Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:21.749Z hold begin (list_hold_release)\n2026-12-06T03:58:21.770Z registered gamma\n2026-12-06T03:58:22.407Z hold released (list_hold_release)\n2026-12-06T03:58:22.407Z tools/list#1 returning held snapshot\n2026-12-06T03:58:22.413Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:22.447Z tools/list#3 holdNext=false tools=alpha,beta,gamma",
-        "guardLog": "2026-12-06T03:58:21.469Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:21.772Z guard notify received gen=1\n2026-12-06T03:58:22.411Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:58:22.414Z guard committed gen=1 tools=alpha,beta,gamma\n2026-12-06T03:58:22.449Z guard committed gen=1 tools=alpha,beta,gamma",
-        "notes": []
+        "aggregatorLog": "2026-12-06T16:44:49.602Z pid=68319 aggregator start dir=<tmpdir>\n2026-12-06T16:44:49.615Z pid=68319 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:49.626Z pid=68319 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:49.626Z pid=68319 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:49.647Z pid=68319 server.register gamma v1\n2026-12-06T16:44:50.258Z pid=68319 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:50.260Z pid=68319 tools/list#1 returning held snapshot (released)\n2026-12-06T16:44:50.266Z pid=68319 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:44:50.320Z pid=68319 tools/list#3 held=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T16:44:49.366Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:44:49.648Z guard notify received gen=1\n2026-12-06T16:44:50.264Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T16:44:50.267Z guard committed gen=1 tools=alpha,beta,gamma\n2026-12-06T16:44:50.321Z guard committed gen=1 tools=alpha,beta,gamma",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-B-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "codex",
@@ -3341,42 +4867,67 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 748
+              "atMs": 719
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 774
+              "atMs": 745
             },
             {
               "op": "signal",
               "barrier": "list2_started",
-              "atMs": 800
+              "atMs": 770
             },
             {
               "op": "signal",
               "barrier": "register_delta",
-              "atMs": 800
+              "atMs": 770
             },
             {
               "op": "signal",
               "barrier": "list2_hold_release",
-              "atMs": 1227
+              "atMs": 1198
             }
           ],
-          "startedAt": "2026-12-06T03:58:22.623Z",
-          "finishedAt": "2026-12-06T03:58:24.321Z"
+          "startedAt": "2026-12-06T16:44:50.537Z",
+          "finishedAt": "2026-12-06T16:44:52.214Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:23.272Z aggregator start pid=69318 dir=<tmpdir>\n2026-12-06T03:58:23.293Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:23.381Z registered gamma\n2026-12-06T03:58:23.399Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:23.400Z hold begin (list2_hold_release)\n2026-12-06T03:58:23.433Z registered delta\n2026-12-06T03:58:23.858Z hold released (list2_hold_release)\n2026-12-06T03:58:23.858Z tools/list#2 returning held list2 snapshot\n2026-12-06T03:58:23.860Z tools/list#3 holdNext=false tools=alpha,beta,gamma,delta\n2026-12-06T03:58:23.862Z tools/list#4 holdNext=false tools=alpha,beta,gamma,delta",
-        "guardLog": "2026-12-06T03:58:23.030Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:23.294Z guard committed gen=0 tools=alpha,beta\n2026-12-06T03:58:23.382Z guard notify received gen=1\n2026-12-06T03:58:23.435Z guard notify received gen=2\n2026-12-06T03:58:23.859Z guard rejected stale snapshot gen=1 < current=2; re-fetching\n2026-12-06T03:58:23.861Z guard committed gen=2 tools=alpha,beta,gamma,delta\n2026-12-06T03:58:23.862Z guard committed gen=2 tools=alpha,beta,gamma,delta",
-        "notes": []
+        "aggregatorLog": "2026-12-06T16:44:51.155Z pid=68872 aggregator start dir=<tmpdir>\n2026-12-06T16:44:51.168Z pid=68872 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:51.179Z pid=68872 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:51.265Z pid=68872 server.register gamma v1\n2026-12-06T16:44:51.284Z pid=68872 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:44:51.284Z pid=68872 tools/list#2 hold begin (list2_hold_release)\n2026-12-06T16:44:51.316Z pid=68872 server.register delta v2\n2026-12-06T16:44:51.745Z pid=68872 tools/list#2 hold released (list2_hold_release)\n2026-12-06T16:44:51.746Z pid=68872 tools/list#2 returning held list2 snapshot (released)\n2026-12-06T16:44:51.750Z pid=68872 tools/list#3 held=false tools=alpha,beta,gamma,delta\n2026-12-06T16:44:51.753Z pid=68872 tools/list#4 held=false tools=alpha,beta,gamma,delta",
+        "guardLog": "2026-12-06T16:44:50.916Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:44:51.180Z guard committed gen=0 tools=alpha,beta\n2026-12-06T16:44:51.266Z guard notify received gen=1\n2026-12-06T16:44:51.317Z guard notify received gen=2\n2026-12-06T16:44:51.748Z guard rejected stale snapshot gen=1 < current=2; re-fetching\n2026-12-06T16:44:51.751Z guard committed gen=2 tools=alpha,beta,gamma,delta\n2026-12-06T16:44:51.754Z guard committed gen=2 tools=alpha,beta,gamma,delta",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "codex",
+          "clientVersion": "codex-cli 0.174.0",
+          "clientFlags": [
+            "-c",
+            "analytics.enabled=false",
+            "--enable",
+            "mcp_tool_list_changed"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "codex-D-flag",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       }
     ],
     "claude": [
       {
         "client": "claude-code",
-        "versionText": "2.1.139 (Claude Code)",
-        "binaryPath": "<home>/.local/bin/claude",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
         "scenario": "B",
         "guardMode": "none",
         "observationMethod": "anthropic_messages_api+stream_json_init",
@@ -3434,42 +4985,77 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 4
+              "atMs": 3
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 654
+              "atMs": 624
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 654
+              "atMs": 624
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 680
+              "atMs": 650
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1359
+              "atMs": 1252
             }
           ],
-          "startedAt": "2026-12-06T03:58:25.057Z",
-          "finishedAt": "2026-12-06T03:58:27.375Z"
+          "startedAt": "2026-12-06T16:44:52.399Z",
+          "finishedAt": "2026-12-06T16:44:54.156Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:25.688Z aggregator start pid=69609 dir=<tmpdir>\n2026-12-06T03:58:25.706Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:25.706Z hold begin (list_hold_release)\n2026-12-06T03:58:25.728Z registered gamma\n2026-12-06T03:58:26.553Z hold released (list_hold_release)\n2026-12-06T03:58:26.556Z tools/list#1 returning held snapshot",
+        "aggregatorLog": "2026-12-06T16:44:52.999Z pid=69194 aggregator start dir=<tmpdir>\n2026-12-06T16:44:53.015Z pid=69194 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:53.020Z pid=69194 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:44:53.020Z pid=69194 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:44:53.040Z pid=69194 server.register gamma v1\n2026-12-06T16:44:53.652Z pid=69194 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:44:53.652Z pid=69194 tools/list#1 returning held snapshot (released)",
         "guardLog": "",
         "notes": [
           "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (invokeOk=true)."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-B",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "claude-code",
-        "versionText": "2.1.139 (Claude Code)",
-        "binaryPath": "<home>/.local/bin/claude",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
         "scenario": "C",
         "guardMode": "none",
         "observationMethod": "anthropic_messages_api+stream_json_init",
@@ -3486,7 +5072,254 @@
           ],
           [
             "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta",
+            "mcp__watchdog_test__gamma"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": true,
+        "gammaInvokedLive": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-C",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 595
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 622
+            }
+          ],
+          "startedAt": "2026-12-06T16:44:54.231Z",
+          "finishedAt": "2026-12-06T16:44:56.258Z"
+        },
+        "aggregatorLog": "2026-12-06T16:44:54.689Z pid=69262 aggregator start dir=<tmpdir>\n2026-12-06T16:44:54.704Z pid=69262 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:54.708Z pid=69262 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:54.850Z pid=69262 server.register gamma v1\n2026-12-06T16:44:54.881Z pid=69262 tools/list#2 held=false tools=alpha,beta,gamma",
+        "guardLog": "",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-C",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
+        "scenario": "D",
+        "guardMode": "none",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true,
+          "deltaRegistered": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
             "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta",
+            "mcp__watchdog_test__delta",
+            "mcp__watchdog_test__gamma"
+          ]
+        ],
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha",
+          "beta",
+          "delta",
+          "gamma"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha",
+              "beta",
+              "delta",
+              "gamma"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 3,
+        "gammaInModelTurn1": false,
+        "gammaInModelTurn2": true,
+        "gammaInvokedLive": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "claude-D",
+          "client": "claude-code",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 595
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 622
+            },
+            {
+              "op": "signal",
+              "barrier": "list2_started",
+              "atMs": 647
+            },
+            {
+              "op": "signal",
+              "barrier": "register_delta",
+              "atMs": 647
+            },
+            {
+              "op": "signal",
+              "barrier": "list2_hold_release",
+              "atMs": 1076
+            }
+          ],
+          "startedAt": "2026-12-06T16:44:56.350Z",
+          "finishedAt": "2026-12-06T16:44:59.834Z"
+        },
+        "aggregatorLog": "2026-12-06T16:44:56.805Z pid=69337 aggregator start dir=<tmpdir>\n2026-12-06T16:44:56.820Z pid=69337 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:44:56.824Z pid=69337 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:44:56.966Z pid=69337 server.register gamma v1\n2026-12-06T16:44:56.996Z pid=69337 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:44:56.996Z pid=69337 tools/list#2 hold begin (list2_hold_release)\n2026-12-06T16:44:57.018Z pid=69337 server.register delta v2\n2026-12-06T16:44:57.436Z pid=69337 tools/list#2 hold released (list2_hold_release)\n2026-12-06T16:44:57.436Z pid=69337 tools/list#2 returning held list2 snapshot (released)\n2026-12-06T16:44:58.447Z pid=69337 tools/list#3 held=false tools=alpha,beta,gamma,delta",
+        "guardLog": "",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-D",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "client": "claude-code",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
+        "scenario": "E",
+        "guardMode": "none",
+        "observationMethod": "anthropic_messages_api+stream_json_init",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true,
+          "removedBeta": true
+        },
+        "systemInitTools": [
+          [
+            "mcp__watchdog_test__alpha",
+            "mcp__watchdog_test__beta"
+          ],
+          [
+            "mcp__watchdog_test__alpha"
           ]
         ],
         "turn1ModelTools": [
@@ -3513,7 +5346,7 @@
             ]
           }
         ],
-        "toolsListRpcCount": 1,
+        "toolsListRpcCount": 2,
         "gammaInModelTurn1": false,
         "gammaInModelTurn2": false,
         "gammaInvokedLive": false,
@@ -3521,33 +5354,63 @@
         "classification": "implementation_defect",
         "schedule": {
           "seed": 1,
-          "scenario": "claude-C",
+          "scenario": "claude-E",
           "client": "claude-code",
           "steps": [
             {
               "op": "signal",
-              "barrier": "register",
-              "atMs": 567
-            },
-            {
-              "op": "signal",
-              "barrier": "registered_ack",
-              "atMs": 594
+              "barrier": "remove_beta",
+              "atMs": 621
             }
           ],
-          "startedAt": "2026-12-06T03:58:27.640Z",
-          "finishedAt": "2026-12-06T03:58:29.636Z"
+          "startedAt": "2026-12-06T16:44:59.965Z",
+          "finishedAt": "2026-12-06T16:45:03.017Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:28.082Z aggregator start pid=69669 dir=<tmpdir>\n2026-12-06T03:58:28.099Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:28.217Z registered gamma",
+        "aggregatorLog": "2026-12-06T16:45:00.447Z pid=69430 aggregator start dir=<tmpdir>\n2026-12-06T16:45:00.465Z pid=69430 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:00.469Z pid=69430 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:00.611Z pid=69430 server.remove beta v1\n2026-12-06T16:45:00.646Z pid=69430 tools/list#2 held=false tools=alpha",
         "guardLog": "",
         "notes": [
-          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (invokeOk=true)."
-        ]
+          "Scenario E removed beta remained in Turn 2 POST /v1/messages tools=[alpha, beta]; tools/list RPC count=2."
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-E",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "claude-code",
-        "versionText": "2.1.139 (Claude Code)",
-        "binaryPath": "<home>/.local/bin/claude",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
         "scenario": "mid_tool_use",
         "guardMode": "none",
         "observationMethod": "anthropic_messages_api+stream_json_init",
@@ -3564,7 +5427,8 @@
           ],
           [
             "mcp__watchdog_test__alpha",
-            "mcp__watchdog_test__beta"
+            "mcp__watchdog_test__beta",
+            "mcp__watchdog_test__gamma"
           ]
         ],
         "turn1ModelTools": [
@@ -3573,7 +5437,8 @@
         ],
         "turn2ModelTools": [
           "alpha",
-          "beta"
+          "beta",
+          "gamma"
         ],
         "allTurns": [
           {
@@ -3594,34 +5459,79 @@
             "turn": 3,
             "mcpToolNames": [
               "alpha",
-              "beta"
+              "beta",
+              "gamma"
             ]
           }
         ],
-        "toolsListRpcCount": 1,
+        "toolsListRpcCount": 2,
         "gammaInModelTurn1": false,
-        "gammaInModelTurn2": false,
+        "gammaInModelTurn2": true,
         "gammaInvokedLive": false,
-        "verdict": "FAIL",
-        "classification": "implementation_defect",
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
         "schedule": {
           "seed": 1,
           "scenario": "claude-mid_tool_use",
           "client": "claude-code",
-          "steps": [],
-          "startedAt": "2026-12-06T03:58:29.701Z",
-          "finishedAt": "2026-12-06T03:58:30.679Z"
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "register",
+              "atMs": 690
+            },
+            {
+              "op": "signal",
+              "barrier": "registered_ack",
+              "atMs": 763
+            }
+          ],
+          "startedAt": "2026-12-06T16:45:03.127Z",
+          "finishedAt": "2026-12-06T16:45:05.799Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:30.140Z aggregator start pid=69716 dir=<tmpdir>\n2026-12-06T03:58:30.157Z tools/list#1 holdNext=false tools=alpha,beta",
+        "aggregatorLog": "2026-12-06T16:45:03.756Z pid=69519 aggregator start dir=<tmpdir>\n2026-12-06T16:45:03.772Z pid=69519 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:03.777Z pid=69519 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:03.849Z pid=69519 server.register gamma v1\n2026-12-06T16:45:03.860Z pid=69519 tools/list#2 held=false tools=alpha,beta,gamma",
         "guardLog": "",
-        "notes": [
-          "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (invokeOk=true)."
-        ]
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-mid_tool_use",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "claude-code",
-        "versionText": "2.1.139 (Claude Code)",
-        "binaryPath": "<home>/.local/bin/claude",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
         "scenario": "B",
         "guardMode": "on",
         "observationMethod": "anthropic_messages_api+stream_json_init",
@@ -3698,35 +5608,70 @@
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 678
+              "atMs": 725
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 678
+              "atMs": 725
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 703
+              "atMs": 752
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1303
+              "atMs": 1352
             }
           ],
-          "startedAt": "2026-12-06T03:58:30.762Z",
-          "finishedAt": "2026-12-06T03:58:32.570Z"
+          "startedAt": "2026-12-06T16:45:05.893Z",
+          "finishedAt": "2026-12-06T16:45:07.849Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:31.419Z aggregator start pid=69743 dir=<tmpdir>\n2026-12-06T03:58:31.440Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:31.440Z hold begin (list_hold_release)\n2026-12-06T03:58:31.440Z registered gamma\n2026-12-06T03:58:32.077Z hold released (list_hold_release)\n2026-12-06T03:58:32.078Z tools/list#1 returning held snapshot\n2026-12-06T03:58:32.081Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
-        "guardLog": "2026-12-06T03:58:31.188Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:31.441Z guard notify received gen=1\n2026-12-06T03:58:32.080Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:58:32.081Z guard committed gen=1 tools=alpha,beta,gamma",
-        "notes": []
+        "aggregatorLog": "2026-12-06T16:45:06.586Z pid=69611 aggregator start dir=<tmpdir>\n2026-12-06T16:45:06.598Z pid=69611 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:06.613Z pid=69611 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:45:06.613Z pid=69611 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:45:06.634Z pid=69611 server.register gamma v1\n2026-12-06T16:45:07.266Z pid=69611 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:45:07.267Z pid=69611 tools/list#1 returning held snapshot (released)\n2026-12-06T16:45:07.273Z pid=69611 tools/list#2 held=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T16:45:06.364Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:45:06.635Z guard notify received gen=1\n2026-12-06T16:45:07.271Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T16:45:07.274Z guard committed gen=1 tools=alpha,beta,gamma",
+        "notes": [],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-B",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "claude-code",
-        "versionText": "2.1.139 (Claude Code)",
-        "binaryPath": "<home>/.local/bin/claude",
+        "versionText": "2.1.337 (Claude Code)",
+        "binaryPath": "<repo-root>/.tools/claude-pin/node_modules/.bin/claude",
         "scenario": "B",
         "guardMode": "off",
         "observationMethod": "anthropic_messages_api+stream_json_init",
@@ -3784,37 +5729,72 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 1
+              "atMs": 0
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 730
+              "atMs": 728
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 730
+              "atMs": 728
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 756
+              "atMs": 754
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 1357
+              "atMs": 1355
             }
           ],
-          "startedAt": "2026-12-06T03:58:32.639Z",
-          "finishedAt": "2026-12-06T03:58:34.500Z"
+          "startedAt": "2026-12-06T16:45:07.950Z",
+          "finishedAt": "2026-12-06T16:45:09.810Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:33.348Z aggregator start pid=69799 dir=<tmpdir>\n2026-12-06T03:58:33.369Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:33.369Z hold begin (list_hold_release)\n2026-12-06T03:58:33.390Z registered gamma\n2026-12-06T03:58:34.005Z hold released (list_hold_release)\n2026-12-06T03:58:34.005Z tools/list#1 returning held snapshot",
-        "guardLog": "2026-12-06T03:58:33.109Z proxy start mode=off cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:33.392Z guard notify received gen=1",
+        "aggregatorLog": "2026-12-06T16:45:08.630Z pid=69677 aggregator start dir=<tmpdir>\n2026-12-06T16:45:08.641Z pid=69677 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:08.657Z pid=69677 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:45:08.657Z pid=69677 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:45:08.680Z pid=69677 server.register gamma v1\n2026-12-06T16:45:09.307Z pid=69677 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:45:09.309Z pid=69677 tools/list#1 returning held snapshot (released)",
+        "guardLog": "2026-12-06T16:45:08.407Z proxy start mode=off cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:45:08.681Z guard notify received gen=1",
         "notes": [
           "Model-facing Turn 2 POST /v1/messages tools remained [alpha, beta]; tools/list RPC count=1 (invokeOk=true)."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "claude-code",
+          "clientVersion": "2.1.337 (Claude Code)",
+          "clientFlags": [
+            "--bare",
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "--model",
+            "claude-sonnet-4-6",
+            "--permission-mode",
+            "bypassPermissions",
+            "--no-session-persistence"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "claude-B",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       }
     ],
     "gemini": [
@@ -3873,38 +5853,62 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 1
+              "atMs": 2
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 1376
+              "atMs": 2169
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1376
+              "atMs": 2169
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1402
+              "atMs": 2196
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 2004
+              "atMs": 2797
             }
           ],
-          "startedAt": "2026-12-06T03:58:35.528Z",
-          "finishedAt": "2026-12-06T03:58:37.754Z"
+          "startedAt": "2026-12-06T16:45:11.021Z",
+          "finishedAt": "2026-12-06T16:45:14.165Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:36.872Z aggregator start pid=69912 dir=<tmpdir>\n2026-12-06T03:58:36.891Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:36.891Z hold begin (list_hold_release)\n2026-12-06T03:58:36.913Z registered gamma\n2026-12-06T03:58:36.915Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:37.548Z hold released (list_hold_release)\n2026-12-06T03:58:37.548Z tools/list#1 returning held snapshot",
+        "aggregatorLog": "2026-12-06T16:45:13.153Z pid=69861 aggregator start dir=<tmpdir>\n2026-12-06T16:45:13.174Z pid=69861 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:13.181Z pid=69861 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:45:13.181Z pid=69861 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:45:13.203Z pid=69861 server.register gamma v1\n2026-12-06T16:45:13.205Z pid=69861 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:45:13.834Z pid=69861 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:45:13.835Z pid=69861 tools/list#1 returning held snapshot (released)",
         "guardLog": "",
         "notes": [
           "exitCode=0",
           "stderrTail=perience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved.\nTool with name \"mcp_watchdog_test_alpha\" is already registered. Overwriting.\nTool with name \"mcp_watchdog_test_beta\" is already registered. Overwriting."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-B",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "gemini-cli",
@@ -3959,23 +5963,47 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1474
+              "atMs": 1637
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1501
+              "atMs": 1664
             }
           ],
-          "startedAt": "2026-12-06T03:58:38.662Z",
-          "finishedAt": "2026-12-06T03:58:40.676Z"
+          "startedAt": "2026-12-06T16:45:15.337Z",
+          "finishedAt": "2026-12-06T16:45:17.532Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:40.056Z aggregator start pid=70024 dir=<tmpdir>\n2026-12-06T03:58:40.071Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:40.137Z registered gamma\n2026-12-06T03:58:40.139Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
+        "aggregatorLog": "2026-12-06T16:45:16.878Z pid=70014 aggregator start dir=<tmpdir>\n2026-12-06T16:45:16.893Z pid=70014 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:16.897Z pid=70014 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:16.988Z pid=70014 server.register gamma v1\n2026-12-06T16:45:16.990Z pid=70014 tools/list#2 held=false tools=alpha,beta,gamma",
         "guardLog": "",
         "notes": [
           "exitCode=0",
           "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-C",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "gemini-cli",
@@ -4033,43 +6061,154 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1539
+              "atMs": 1476
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1566
+              "atMs": 1503
             },
             {
               "op": "wait",
               "barrier": "list2_started",
-              "atMs": 1566
+              "atMs": 1503
             },
             {
               "op": "signal",
               "barrier": "list2_started",
-              "atMs": 1566
+              "atMs": 1503
             },
             {
               "op": "signal",
               "barrier": "register_delta",
-              "atMs": 1566
+              "atMs": 1503
             },
             {
               "op": "signal",
               "barrier": "list2_hold_release",
-              "atMs": 1893
+              "atMs": 1830
             }
           ],
-          "startedAt": "2026-12-06T03:58:41.639Z",
-          "finishedAt": "2026-12-06T03:58:43.945Z"
+          "startedAt": "2026-12-06T16:45:18.698Z",
+          "finishedAt": "2026-12-06T16:45:20.945Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:43.092Z aggregator start pid=70139 dir=<tmpdir>\n2026-12-06T03:58:43.109Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:43.199Z registered gamma\n2026-12-06T03:58:43.202Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:43.202Z hold begin (list2_hold_release)\n2026-12-06T03:58:43.224Z registered delta\n2026-12-06T03:58:43.537Z hold released (list2_hold_release)\n2026-12-06T03:58:43.539Z tools/list#2 returning held list2 snapshot\n2026-12-06T03:58:43.551Z tools/list#3 holdNext=false tools=alpha,beta,gamma,delta",
+        "aggregatorLog": "2026-12-06T16:45:20.080Z pid=70162 aggregator start dir=<tmpdir>\n2026-12-06T16:45:20.095Z pid=70162 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:20.099Z pid=70162 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:20.190Z pid=70162 server.register gamma v1\n2026-12-06T16:45:20.193Z pid=70162 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:45:20.194Z pid=70162 tools/list#2 hold begin (list2_hold_release)\n2026-12-06T16:45:20.216Z pid=70162 server.register delta v2\n2026-12-06T16:45:20.549Z pid=70162 tools/list#2 hold released (list2_hold_release)\n2026-12-06T16:45:20.550Z pid=70162 tools/list#2 returning held list2 snapshot (released)\n2026-12-06T16:45:20.555Z pid=70162 tools/list#3 held=false tools=alpha,beta,gamma,delta",
         "guardLog": "",
         "notes": [
           "exitCode=0",
           "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-D",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "client": "gemini-cli",
+        "versionText": "0.72.0",
+        "binaryPath": "<repo-root>/.tools/gemini-pin/node_modules/.bin/gemini",
+        "scenario": "E",
+        "guardMode": "none",
+        "observationMethod": "gemini_streamGenerateContent_functionDeclarations",
+        "observedModelFacing": true,
+        "reachAck": {
+          "listStarted": true,
+          "registered": true,
+          "released": true,
+          "removedBeta": true
+        },
+        "turn1ModelTools": [
+          "alpha",
+          "beta"
+        ],
+        "turn2ModelTools": [
+          "alpha"
+        ],
+        "allTurns": [
+          {
+            "turn": 1,
+            "mcpToolNames": [
+              "alpha",
+              "beta"
+            ]
+          },
+          {
+            "turn": 2,
+            "mcpToolNames": [
+              "alpha"
+            ]
+          }
+        ],
+        "toolsListRpcCount": 2,
+        "gammaInModelTurn2": false,
+        "deltaInModelTurn2": false,
+        "gammaInvokedLive": false,
+        "verdict": "PASS",
+        "classification": "target_behaved_correctly",
+        "schedule": {
+          "seed": 1,
+          "scenario": "gemini-E",
+          "client": "gemini-cli",
+          "steps": [
+            {
+              "op": "signal",
+              "barrier": "remove_beta",
+              "atMs": 1563
+            }
+          ],
+          "startedAt": "2026-12-06T16:45:21.930Z",
+          "finishedAt": "2026-12-06T16:45:24.035Z"
+        },
+        "aggregatorLog": "2026-12-06T16:45:23.398Z pid=70329 aggregator start dir=<tmpdir>\n2026-12-06T16:45:23.417Z pid=70329 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:23.423Z pid=70329 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:23.510Z pid=70329 server.remove beta v1\n2026-12-06T16:45:23.512Z pid=70329 tools/list#2 held=false tools=alpha",
+        "guardLog": "",
+        "notes": [
+          "exitCode=0",
+          "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-E",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "gemini-cli",
@@ -4126,38 +6265,62 @@
             {
               "op": "wait",
               "barrier": "list_started",
-              "atMs": 1
+              "atMs": 2
             },
             {
               "op": "signal",
               "barrier": "list_started",
-              "atMs": 1581
+              "atMs": 1718
             },
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1581
+              "atMs": 1718
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1607
+              "atMs": 1743
             },
             {
               "op": "signal",
               "barrier": "list_hold_release",
-              "atMs": 2208
+              "atMs": 2344
             }
           ],
-          "startedAt": "2026-12-06T03:58:44.858Z",
-          "finishedAt": "2026-12-06T03:58:49.327Z"
+          "startedAt": "2026-12-06T16:45:25.035Z",
+          "finishedAt": "2026-12-06T16:45:29.669Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:46.408Z aggregator start pid=70258 dir=<tmpdir>\n2026-12-06T03:58:46.430Z tools/list#1 holdNext=true tools=alpha,beta\n2026-12-06T03:58:46.431Z hold begin (list_hold_release)\n2026-12-06T03:58:46.452Z registered gamma\n2026-12-06T03:58:46.456Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:47.085Z hold released (list_hold_release)\n2026-12-06T03:58:47.085Z tools/list#1 returning held snapshot\n2026-12-06T03:58:47.088Z tools/list#3 holdNext=false tools=alpha,beta,gamma",
-        "guardLog": "2026-12-06T03:58:46.174Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:46.453Z guard notify received gen=1\n2026-12-06T03:58:46.457Z guard committed gen=1 tools=alpha,beta,gamma\n2026-12-06T03:58:47.087Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T03:58:47.090Z guard committed gen=1 tools=alpha,beta,gamma",
+        "aggregatorLog": "2026-12-06T16:45:26.716Z pid=70505 aggregator start dir=<tmpdir>\n2026-12-06T16:45:26.728Z pid=70505 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:26.739Z pid=70505 tools/list#1 held=true tools=alpha,beta\n2026-12-06T16:45:26.739Z pid=70505 tools/list#1 hold begin (list_hold_release)\n2026-12-06T16:45:26.761Z pid=70505 server.register gamma v1\n2026-12-06T16:45:26.764Z pid=70505 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:45:27.396Z pid=70505 tools/list#1 hold released (list_hold_release)\n2026-12-06T16:45:27.397Z pid=70505 tools/list#1 returning held snapshot (released)\n2026-12-06T16:45:27.400Z pid=70505 tools/list#3 held=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T16:45:26.431Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:45:26.762Z guard notify received gen=1\n2026-12-06T16:45:26.766Z guard committed gen=1 tools=alpha,beta,gamma\n2026-12-06T16:45:27.399Z guard rejected stale snapshot gen=0 < current=1; re-fetching\n2026-12-06T16:45:27.401Z guard committed gen=1 tools=alpha,beta,gamma",
         "notes": [
           "exitCode=0",
           "stderrTail=.\nYOLO mode is enabled. All tool calls will be automatically approved.\nTool with name \"mcp_watchdog_test_alpha\" is already registered. Overwriting.\nTool with name \"mcp_watchdog_test_beta\" is already registered. Overwriting.\nTool with name \"mcp_watchdog_test_gamma\" is already registered. Overwriting."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-B",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "gemini-cli",
@@ -4220,23 +6383,47 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1595
+              "atMs": 1654
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1621
+              "atMs": 1681
             }
           ],
-          "startedAt": "2026-12-06T03:58:50.241Z",
-          "finishedAt": "2026-12-06T03:58:54.465Z"
+          "startedAt": "2026-12-06T16:45:30.676Z",
+          "finishedAt": "2026-12-06T16:45:34.940Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:51.751Z aggregator start pid=70393 dir=<tmpdir>\n2026-12-06T03:58:51.774Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:51.859Z registered gamma\n2026-12-06T03:58:51.863Z tools/list#2 holdNext=false tools=alpha,beta,gamma",
-        "guardLog": "2026-12-06T03:58:51.515Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:51.776Z guard committed gen=0 tools=alpha,beta\n2026-12-06T03:58:51.860Z guard notify received gen=1\n2026-12-06T03:58:51.863Z guard committed gen=1 tools=alpha,beta,gamma",
+        "aggregatorLog": "2026-12-06T16:45:32.239Z pid=70688 aggregator start dir=<tmpdir>\n2026-12-06T16:45:32.252Z pid=70688 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:32.263Z pid=70688 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:32.349Z pid=70688 server.register gamma v1\n2026-12-06T16:45:32.352Z pid=70688 tools/list#2 held=false tools=alpha,beta,gamma",
+        "guardLog": "2026-12-06T16:45:32.002Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:45:32.265Z guard committed gen=0 tools=alpha,beta\n2026-12-06T16:45:32.350Z guard notify received gen=1\n2026-12-06T16:45:32.352Z guard committed gen=1 tools=alpha,beta,gamma",
         "notes": [
           "exitCode=0",
           "stderrTail=r with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved."
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-C",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       },
       {
         "client": "gemini-cli",
@@ -4294,43 +6481,67 @@
             {
               "op": "signal",
               "barrier": "register",
-              "atMs": 1624
+              "atMs": 1676
             },
             {
               "op": "signal",
               "barrier": "registered_ack",
-              "atMs": 1650
+              "atMs": 1703
             },
             {
               "op": "wait",
               "barrier": "list2_started",
-              "atMs": 1650
+              "atMs": 1703
             },
             {
               "op": "signal",
               "barrier": "list2_started",
-              "atMs": 1650
+              "atMs": 1703
             },
             {
               "op": "signal",
               "barrier": "register_delta",
-              "atMs": 1650
+              "atMs": 1703
             },
             {
               "op": "signal",
               "barrier": "list2_hold_release",
-              "atMs": 1977
+              "atMs": 2030
             }
           ],
-          "startedAt": "2026-12-06T03:58:55.522Z",
-          "finishedAt": "2026-12-06T03:58:59.984Z"
+          "startedAt": "2026-12-06T16:45:35.919Z",
+          "finishedAt": "2026-12-06T16:45:40.419Z"
         },
-        "aggregatorLog": "2026-12-06T03:58:57.065Z aggregator start pid=70547 dir=<tmpdir>\n2026-12-06T03:58:57.086Z tools/list#1 holdNext=false tools=alpha,beta\n2026-12-06T03:58:57.147Z registered gamma\n2026-12-06T03:58:57.151Z tools/list#2 holdNext=false tools=alpha,beta,gamma\n2026-12-06T03:58:57.151Z hold begin (list2_hold_release)\n2026-12-06T03:58:57.194Z registered delta\n2026-12-06T03:58:57.508Z hold released (list2_hold_release)\n2026-12-06T03:58:57.508Z tools/list#2 returning held list2 snapshot\n2026-12-06T03:58:57.512Z tools/list#3 holdNext=false tools=alpha,beta,gamma,delta\n2026-12-06T03:58:57.521Z tools/list#4 holdNext=false tools=alpha,beta,gamma,delta",
-        "guardLog": "2026-12-06T03:58:56.835Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T03:58:57.087Z guard committed gen=0 tools=alpha,beta\n2026-12-06T03:58:57.148Z guard notify received gen=1\n2026-12-06T03:58:57.195Z guard notify received gen=2\n2026-12-06T03:58:57.510Z guard rejected stale snapshot gen=1 < current=2; re-fetching\n2026-12-06T03:58:57.514Z guard committed gen=2 tools=alpha,beta,gamma,delta\n2026-12-06T03:58:57.522Z guard committed gen=2 tools=alpha,beta,gamma,delta",
+        "aggregatorLog": "2026-12-06T16:45:37.501Z pid=70869 aggregator start dir=<tmpdir>\n2026-12-06T16:45:37.516Z pid=70869 mcp.initialize requested=2025-11-25 negotiated=2025-11-25\n2026-12-06T16:45:37.526Z pid=70869 tools/list#1 held=false tools=alpha,beta\n2026-12-06T16:45:37.609Z pid=70869 server.register gamma v1\n2026-12-06T16:45:37.613Z pid=70869 tools/list#2 held=false tools=alpha,beta,gamma\n2026-12-06T16:45:37.613Z pid=70869 tools/list#2 hold begin (list2_hold_release)\n2026-12-06T16:45:37.635Z pid=70869 server.register delta v2\n2026-12-06T16:45:37.970Z pid=70869 tools/list#2 hold released (list2_hold_release)\n2026-12-06T16:45:37.971Z pid=70869 tools/list#2 returning held list2 snapshot (released)\n2026-12-06T16:45:37.977Z pid=70869 tools/list#3 held=false tools=alpha,beta,gamma,delta\n2026-12-06T16:45:37.986Z pid=70869 tools/list#4 held=false tools=alpha,beta,gamma,delta",
+        "guardLog": "2026-12-06T16:45:37.267Z proxy start mode=on cmd=<home>/.nvm/versions/node/v22.23.3/bin/node\n2026-12-06T16:45:37.528Z guard committed gen=0 tools=alpha,beta\n2026-12-06T16:45:37.610Z guard notify received gen=1\n2026-12-06T16:45:37.636Z guard notify received gen=2\n2026-12-06T16:45:37.974Z guard rejected stale snapshot gen=1 < current=2; re-fetching\n2026-12-06T16:45:37.979Z guard committed gen=2 tools=alpha,beta,gamma,delta\n2026-12-06T16:45:37.986Z guard committed gen=2 tools=alpha,beta,gamma,delta",
         "notes": [
           "exitCode=0",
           "stderrTail=etter visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved.\nDiscovery failed during refresh: Client is not connected, must connect before interacting with the server. Current state is disconnecting"
-        ]
+        ],
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "gemini-cli",
+          "clientVersion": "0.72.0",
+          "clientFlags": [
+            "--output-format",
+            "stream-json",
+            "--yolo"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "gemini-D",
+          "seed": 1,
+          "observationSurface": "model_facing_http",
+          "observedModelFacing": true,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       }
     ],
     "sdk": [
@@ -4339,6 +6550,7 @@
         "sdkVersion": "1.32.2",
         "guardMode": "off",
         "scenario": "B",
+        "negotiatedProtocolRevision": "2025-11-25",
         "initialResponseTools": [
           "alpha",
           "beta"
@@ -4350,13 +6562,36 @@
         "guardEventsCount": 0,
         "rejectedStaleCount": 0,
         "gammaPresent": false,
-        "verdict": "FAIL"
+        "verdict": "FAIL",
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "official-ts-sdk",
+          "clientVersion": "1.32.2",
+          "clientFlags": [
+            "guard=off"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "sdk-stdio-B-off",
+          "seed": 1,
+          "observationSurface": "sdk_client_catalog",
+          "observedModelFacing": false,
+          "rawLogCaptured": true,
+          "verdict": "FAIL"
+        }
       },
       {
         "client": "official-ts-sdk",
         "sdkVersion": "1.32.2",
         "guardMode": "on",
         "scenario": "B",
+        "negotiatedProtocolRevision": "2025-11-25",
         "initialResponseTools": [
           "alpha",
           "beta",
@@ -4370,7 +6605,29 @@
         "guardEventsCount": 3,
         "rejectedStaleCount": 1,
         "gammaPresent": true,
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "provenance": {
+          "watchdogSha": "7b6cc401dabf20c6cd87e15eed948962b5043482",
+          "watchdogDirty": true,
+          "clientName": "official-ts-sdk",
+          "clientVersion": "1.32.2",
+          "clientFlags": [
+            "guard=on"
+          ],
+          "os": "darwin",
+          "arch": "arm64",
+          "nodeVersion": "v22.23.3",
+          "mcpSdkVersion": "1.32.2",
+          "transport": "stdio",
+          "negotiatedProtocolRevision": "2025-11-25",
+          "notificationMechanism": "legacy_tools_list_changed",
+          "scheduleId": "sdk-stdio-B-on",
+          "seed": 1,
+          "observationSurface": "sdk_client_catalog",
+          "observedModelFacing": false,
+          "rawLogCaptured": true,
+          "verdict": "PASS"
+        }
       }
     ]
   }

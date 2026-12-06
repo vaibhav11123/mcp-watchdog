@@ -169,6 +169,8 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 - **MCP Watchdog: Fix Failure…** — Guided remediation QuickPick.
 - **MCP Watchdog: Remove Server** — Delete the key from the owning mcp.json (or Disable monitoring).
 - **MCP Watchdog: Review Trusted Servers** — Change the approved subset or revoke trust.
+- **MCP Watchdog: Enable Catalog Guard (Opt-in)…** — Inspect exact config diff, save `.mcp-watchdog/backups/` snapshot, and wrap a `stdio` server through Watchdog's generation-fenced `CatalogGuardBridge` (`stdio` only; HTTP/SSE entries remain unsupported in v1).
+- **MCP Watchdog: Disable Catalog Guard & Restore…** — Atomically restore the original `mcp.json` from `.mcp-watchdog/backups/` (or unwrap the guard entry).
 - **MCP Watchdog: Retry All Probes** / **Retry Probe…**
 - **MCP Watchdog: Open Servers View** — Focus the **Servers** tree.
 - **MCP Watchdog: Open MCP Config** — Open or create `.cursor/mcp.json` / `.vscode/mcp.json`.
@@ -198,6 +200,7 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 | `cloudBridge.enabled`    | `false`    | Opt-in: POST names-only incidents to self-hosted Watchdog Cloud.                                                                                                                                                 |
 | `cloudBridge.url`        | `""`       | Cloud base URL (e.g. `http://127.0.0.1:8787`).                                                                                                                                                                   |
 | `telemetry.enabled`      | `true`     | Anonymous product usage via PostHog (allowlisted events). Also requires the editor’s telemetry setting.                                                                                                          |
+| `catalogGuard.enabledServers` | `[]`  | Opt-in `stdio` server names wrapped via Watchdog Catalog Guard (managed via Enable/Disable Catalog Guard commands with `.mcp-watchdog/backups/` rollback).                                                       |
 | `perServer.*.authProbe`  | unset      | Optional post-ping `tools/call` to verify credentials (may have side effects).                                                                                                                                   |
 
 ### Opt-in advisories
@@ -261,15 +264,15 @@ See **Screenshots** above for the Marketplace / README visuals.
 Standalone packs under [`reproductions/`](./reproductions/) isolate barrier-controlled MCP catalog & lifecycle races using independent wire/state ledgers and direct zero-spend model-facing payload capture (`ModelCaptureServer` across `POST /v1/responses`, `POST /v1/messages`, and Gemini `streamGenerateContent`):
 
 - [`MCP-001`](./reproductions/MCP-001/): Experimental-control harness (`stale-host`, `refreshing-host`, `broken-overwrite-host`) + schedule replay.
-- [`MCP-002`](./reproductions/MCP-002/): Pinned Codex `0.153.4` and `0.174.0 --enable mcp_tool_list_changed` under ack-proven Scenario B with a shared-truth fixture oracle; thread-scoped `mcpServerStatus/list` converges on both pins (3/3 seeds each). One-command reproduction: `bash reproductions/MCP-002/reproduce.sh`.
-- [`MCP-003`](./reproductions/MCP-003/): Multi-client differential matrix (Codex B/C/D, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, `@modelcontextprotocol/conformance` `0.1.16`), 4-way verified `CatalogGuardProxy` mitigation + live `tools/call gamma` round-trips across all 3 real CLIs, all 6 failure classes verified live over real spawned child stdio (`--all-classes-stdio`), and 400-exec equal-budget discovery bake-off (`coverage_guided` & `differential` uncover 6/6 invariant classes vs 0/6 in MCP Conformance).
+- [`MCP-002`](./reproductions/MCP-002/): Pinned Codex `0.153.4` and `0.174.0 --enable mcp_tool_list_changed` under ack-proven Scenario B with a shared-truth fixture oracle; thread-scoped `mcpServerStatus/list` converges on both pins (3/3 seeds each). Earlier per-process `0.153.4` runs are preserved with explanation under [`reports/raw/superseded/`](./reports/raw/superseded/). One-command reproduction: `bash reproductions/MCP-002/reproduce.sh`.
+- [`MCP-003`](./reproductions/MCP-003/): Real CLI model-facing differential (`Codex 0.174.0` default vs `--enable` across B/C/D/E, `Claude Code 2.1.337` Scenarios B & E FAIL 3/3 vs idle C/D/`mid_tool_use` PASS, `Gemini CLI 0.72.0` B/C/D/E PASS), 4-way verified `CatalogGuardBridge` mitigation + live `tools/call gamma` round-trips across all 3 real CLIs, six modeled `@modelcontextprotocol/sdk` `1.32.2` stdio race schedules (`--all-classes-stdio`: B–G), and a 30-campaign × 400-exec deterministic harness bake-off over frozen `known` (`2`) vs `heldOut` (`4`) corpora (`@modelcontextprotocol/conformance@0.1.16` reported separately as a complementary spec check).
 - [`MCP-004`](./reproductions/MCP-004/): Codex `0.174.0 --enable mcp_tool_list_changed` — when the thread's startup prewarm fails its model connection while the prewarm-owned `tools/list` is in flight, the thread-scoped status catalog and the next turn's model request stay at the startup snapshot (5/5 seeds, 5/5 replays on each surface; also 5/5 with no overlapping change). Controls with the prewarm held open or failed after convergence converge 10/10. Loopback prewarm gate, zero spend. One-command reproduction: `bash reproductions/MCP-004/reproduce.sh`.
 
 Run offline pack: `bash reproductions/MCP-003/reproduce.sh`. Run live multi-client model-facing differential: `npm run reliability-bench -- --differential`.
 
 ## Engineering walkthrough
 
-For how probes, evidence, abstention, and recovery actually work (not store copy): **[WALKTHROUGH.md](./WALKTHROUGH.md)** · **[ARCHITECTURE.md](./ARCHITECTURE.md)** · [docs/engineering/EVIDENCE.md](./docs/engineering/EVIDENCE.md). Run `npm run verify-walkthrough`.
+For how probes, evidence, abstention, Catalog Guard, and E2E validation actually work (not store copy): **[WALKTHROUGH.md](./WALKTHROUGH.md)** · **[ARCHITECTURE.md](./ARCHITECTURE.md)** · [`docs/engineering/EVIDENCE.md`](./docs/engineering/EVIDENCE.md) · [`docs/engineering/SUPPORT-MATRIX.md`](./docs/engineering/SUPPORT-MATRIX.md) · [`docs/validation/E2E-JOURNEYS.md`](./docs/validation/E2E-JOURNEYS.md). Run `npm run verify-walkthrough`.
 
 ## Maintainers
 

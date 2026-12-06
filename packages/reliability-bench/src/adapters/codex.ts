@@ -16,6 +16,11 @@ import { ModelCaptureServer } from '../mock/modelCaptureServer';
 import type { GuardMode } from '../policies/catalogGuardProxy';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
 import { FS_BARRIER, resetBarrierDir, touchBarrier, waitForBarrier } from '../stdio/fsBarrier';
+import {
+  collectRunProvenance,
+  extractInitializeRecordFromJsonl,
+  type RunProvenance,
+} from '../provenance';
 
 /** How (if at all) we can observe the model-facing tool catalog. */
 export type HostFacingCatalogCapability =
@@ -213,7 +218,7 @@ export async function probeLiveCodexEnvironment(opts?: {
 
 export interface CodexModelScenarioOptions {
   codexBin: string;
-  scenario: 'B' | 'C' | 'D';
+  scenario: 'B' | 'C' | 'D' | 'E';
   enableListChangedFlag: boolean;
   guardMode?: GuardMode;
   /** When true, Turn 1 mock model invokes `gamma` and verifies live MCP tools/call round-trip. */
@@ -227,7 +232,7 @@ export interface CodexModelScenarioResult {
   versionText: string;
   binaryPath: string;
   enableListChangedFlag: boolean;
-  scenario: 'B' | 'C' | 'D';
+  scenario: 'B' | 'C' | 'D' | 'E';
   guardMode: GuardMode | 'none';
   observationMethod: 'openai_responses_api+mcpServerStatus';
   observedModelFacing: boolean;
@@ -236,6 +241,7 @@ export interface CodexModelScenarioResult {
     registered: boolean;
     released: boolean;
     deltaRegistered?: boolean;
+    removedBeta?: boolean;
   };
   statusCatalogTools: string[];
   turn1ModelTools: string[];
@@ -256,6 +262,7 @@ export interface CodexModelScenarioResult {
   aggregatorLog: string;
   guardLog: string;
   notes: string[];
+  provenance?: RunProvenance;
 }
 
 /**
@@ -429,7 +436,14 @@ ${envLines}
     await client.request('turn/start', { threadId, input: [{ type: 'text', text: 'turn 1' }] });
     await client.waitForNotification((n) => n.method === 'turn/completed', 10_000).catch(() => {});
 
-    if (opts.scenario === 'C' || opts.scenario === 'D') {
+    if (opts.scenario === 'E') {
+      recorder.signal(FS_BARRIER.removeBeta);
+      touchBarrier(barrierDir, FS_BARRIER.removeBeta);
+      const remRes = await waitForBarrier(barrierDir, FS_BARRIER.removedBetaAck, 5_000);
+      reachAck.removedBeta = remRes === 'signaled';
+      reachAck.registered = reachAck.removedBeta;
+      await new Promise((r) => setTimeout(r, 800));
+    } else if (opts.scenario === 'C' || opts.scenario === 'D') {
       recorder.signal(FS_BARRIER.register);
       touchBarrier(barrierDir, FS_BARRIER.register);
       const regRes = await waitForBarrier(barrierDir, FS_BARRIER.registeredAck, 5_000);
@@ -516,13 +530,14 @@ ${envLines}
     }
     let toolsListRpcCount = 0;
     let gammaCallLogged = false;
+    let notifySent = false;
+    const eventsPath = path.join(barrierDir, 'events.jsonl');
+    const initRecord = extractInitializeRecordFromJsonl(eventsPath);
     try {
-      const evLines = fs
-        .readFileSync(path.join(barrierDir, 'events.jsonl'), 'utf8')
-        .split('\n')
-        .filter(Boolean);
+      const evLines = fs.readFileSync(eventsPath, 'utf8').split('\n').filter(Boolean);
       toolsListRpcCount = evLines.filter((l) => l.includes('"tools/list.start"')).length;
       gammaCallLogged = evLines.some((l) => l.includes('"tools/call"') && l.includes('"gamma"'));
+      notifySent = evLines.some((l) => l.includes('"server.notify"'));
     } catch {
       /* ignore */
     }
@@ -533,16 +548,22 @@ ${envLines}
     const gammaInStatus = statusCatalogTools.includes('gamma');
     const gammaInModelTurn2 = turn2ModelTools.includes('gamma');
     const deltaInModelTurn2 = turn2ModelTools.includes('delta');
+    const betaInModelTurn2 = turn2ModelTools.includes('beta');
     const reachOk =
       reachAck.listStarted &&
       reachAck.registered &&
       reachAck.released &&
-      (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered));
+      notifySent &&
+      (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered)) &&
+      (opts.scenario !== 'E' || Boolean(reachAck.removedBeta));
 
     let verdict: CodexModelScenarioResult['verdict'] = 'INCONCLUSIVE';
     let classification: CodexModelScenarioResult['classification'] = 'inconclusive';
     const wantDelta = opts.scenario === 'D';
-    const hasTools = gammaInModelTurn2 && (!wantDelta || deltaInModelTurn2);
+    const hasTools =
+      opts.scenario === 'E'
+        ? !betaInModelTurn2 && turn2ModelTools.includes('alpha')
+        : gammaInModelTurn2 && (!wantDelta || deltaInModelTurn2);
     const callOk = !opts.invokeGamma || gammaInvokedLive;
 
     if (!observedModelFacing || !reachOk) {
@@ -559,6 +580,29 @@ ${envLines}
           : `mcp_tool_list_changed off by default; Turn 2 POST /v1/responses tools stayed [${turn2ModelTools.join(', ')}]`,
       );
     }
+
+    const schedule = recorder.finish();
+    const provenance = collectRunProvenance({
+      repoRoot,
+      clientName: 'codex',
+      clientVersion: binary.versionText,
+      clientFlags: [...extraArgs],
+      transport: 'stdio',
+      negotiatedProtocolRevision: initRecord.negotiatedProtocolVersion,
+      notificationMechanism: notifySent ? 'legacy_tools_list_changed' : 'unknown',
+      scheduleId: schedule.scenario,
+      seed,
+      observationSurface: 'model_facing_http',
+      observedModelFacing,
+      rawLogCaptured: Boolean(aggLog || fs.existsSync(eventsPath)),
+      verdict,
+      inconclusiveReason:
+        verdict === 'INCONCLUSIVE'
+          ? !observedModelFacing
+            ? 'no_model_facing_request_captured'
+            : 'missing_barrier_or_notify_acks'
+          : undefined,
+    });
 
     return {
       client: 'codex',
@@ -581,10 +625,11 @@ ${envLines}
       gammaInvokedLive,
       verdict,
       classification,
-      schedule: recorder.finish(),
+      schedule,
       aggregatorLog: aggLog,
       guardLog,
       notes,
+      provenance,
     };
   } finally {
     await client?.close();

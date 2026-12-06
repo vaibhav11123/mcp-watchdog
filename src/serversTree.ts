@@ -27,10 +27,13 @@ class ServerTreeItem extends vscode.TreeItem {
           ? ` · ${status.toolCount} tools`
           : '';
     const accepted = status.accepted ? ' · accepted' : '';
+    const guarded =
+      status.guardMode === 'config_wrapped' || status.guardMode === 'provider' ? ' · guarded' : '';
     this.description =
       formatTreeDescription(status.state, status.lastPingMs) +
       modeSuffix +
       toolsSuffix +
+      guarded +
       flapping +
       disabled +
       accepted;
@@ -64,6 +67,9 @@ class ServerTreeItem extends vscode.TreeItem {
     }
     if (status.disabled) {
       md.appendMarkdown('Monitoring: **disabled** (per-server setting)\n\n');
+    }
+    if (status.guardNote) {
+      md.appendMarkdown(`${escapeMarkdownPlain(status.guardNote)}\n\n`);
     }
     if (status.retryCount > 0) {
       md.appendMarkdown(`Retries: ${status.retryCount}\n\n`);

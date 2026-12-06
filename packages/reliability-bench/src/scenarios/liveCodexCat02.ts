@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { buildCodexAppServerExtraArgs, resolveCodexBinary } from '../adapters/codex';
+import { extractInitializeRecordFromEvents } from '../provenance';
 import {
   catalogRaceVerdict,
   scoreCatalogRaceGates,
@@ -57,6 +58,8 @@ export interface LiveCodexCat02SeedResult {
   serverProcessCount?: number;
   harnessTimeline?: Array<{ step: string; atMs: number }>;
   serverEvents?: Array<Record<string, unknown>>;
+  negotiatedProtocolRevision?: string | null;
+  notificationMechanism?: string;
   schedule: RecordedSchedule | null;
   gates: SeedGates;
   verdict: BenchVerdict;
@@ -72,6 +75,8 @@ export interface LiveCodexCat02Report {
   app_server_extra_args: string[];
   watchdog_sha: string | null;
   mcp_sdk_version: string | null;
+  negotiated_protocol_revisions?: string[];
+  notification_mechanism?: string;
   node_version: string;
   convergence_deadline_ms: number;
   sdk_note: string;
@@ -527,6 +532,9 @@ export async function runLiveCodexCat02(opts: {
       });
 
       const schedule = recorder.finish();
+      const rawEvents = serverEvents as Array<Record<string, unknown>>;
+      const initRec = extractInitializeRecordFromEvents(rawEvents);
+      const notifySent = rawEvents.some((ev) => ev.type === 'server.notify');
       results.push({
         seed,
         threadId,
@@ -547,6 +555,8 @@ export async function runLiveCodexCat02(opts: {
         serverProcessCount: serverPids.length,
         harnessTimeline: timeline,
         serverEvents,
+        negotiatedProtocolRevision: initRec.negotiatedProtocolVersion,
+        notificationMechanism: notifySent ? 'legacy_tools_list_changed' : 'unknown',
         schedule,
         gates: graded.gates,
         verdict: graded.verdict,
@@ -652,6 +662,13 @@ export async function runLiveCodexCat02(opts: {
     /* ignore */
   }
 
+  const negotiatedRevs = [
+    ...new Set(
+      results
+        .map((r) => r.negotiatedProtocolRevision)
+        .filter((v): v is string => typeof v === 'string' && v.length > 0),
+    ),
+  ];
   return {
     card_id: cardId,
     claim_scope: 'live_codex_thread_scoped_status_catalog',
@@ -660,6 +677,8 @@ export async function runLiveCodexCat02(opts: {
     app_server_extra_args: appServerExtraArgs,
     watchdog_sha: watchdogSha,
     mcp_sdk_version: sdkVersion,
+    negotiated_protocol_revisions: negotiatedRevs,
+    notification_mechanism: 'legacy_tools_list_changed',
     node_version: process.version,
     convergence_deadline_ms: CONVERGENCE_DEADLINE_MS,
     sdk_note: 'barrier Scenario B; grade mcpServerStatus/list+threadId only',

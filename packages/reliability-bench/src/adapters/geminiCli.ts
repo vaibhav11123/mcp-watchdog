@@ -15,6 +15,11 @@ import { ModelCaptureServer } from '../mock/modelCaptureServer';
 import type { GuardMode } from '../policies/catalogGuardProxy';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
 import { FS_BARRIER, resetBarrierDir, touchBarrier, waitForBarrier } from '../stdio/fsBarrier';
+import {
+  collectRunProvenance,
+  extractInitializeRecordFromJsonl,
+  type RunProvenance,
+} from '../provenance';
 
 export interface GeminiBinaryInfo {
   path: string;
@@ -23,7 +28,7 @@ export interface GeminiBinaryInfo {
 
 export interface GeminiScenarioOptions {
   geminiBin?: string;
-  scenario: 'B' | 'C' | 'D';
+  scenario: 'B' | 'C' | 'D' | 'E';
   guardMode?: GuardMode;
   /** When true, Turn 1 mock model invokes `gamma` and verifies live MCP tools/call round-trip. */
   invokeGamma?: boolean;
@@ -35,7 +40,7 @@ export interface GeminiScenarioResult {
   client: 'gemini-cli';
   versionText: string;
   binaryPath: string;
-  scenario: 'B' | 'C' | 'D';
+  scenario: 'B' | 'C' | 'D' | 'E';
   guardMode: GuardMode | 'none';
   observationMethod: 'gemini_streamGenerateContent_functionDeclarations';
   observedModelFacing: boolean;
@@ -44,6 +49,7 @@ export interface GeminiScenarioResult {
     registered: boolean;
     released: boolean;
     deltaRegistered?: boolean;
+    removedBeta?: boolean;
   };
   turn1ModelTools: string[];
   turn2ModelTools: string[];
@@ -58,6 +64,7 @@ export interface GeminiScenarioResult {
   aggregatorLog: string;
   guardLog: string;
   notes: string[];
+  provenance?: RunProvenance;
 }
 
 async function isExecutable(p: string): Promise<boolean> {
@@ -157,6 +164,15 @@ export async function runGeminiCliScenario(
     onTurnRequest: async (turn) => {
       if (turn === 1 && opts.scenario !== 'B' && !turn1InjectedMutation) {
         turn1InjectedMutation = true;
+        if (opts.scenario === 'E') {
+          recorder.signal(FS_BARRIER.removeBeta);
+          touchBarrier(barrierDir, FS_BARRIER.removeBeta);
+          const rem = await waitForBarrier(barrierDir, FS_BARRIER.removedBetaAck, 5_000);
+          reachAck.removedBeta = rem === 'signaled';
+          reachAck.registered = Boolean(reachAck.removedBeta);
+          await new Promise((r) => setTimeout(r, 400));
+          return;
+        }
         recorder.signal(FS_BARRIER.register);
         touchBarrier(barrierDir, FS_BARRIER.register);
         const reg = await waitForBarrier(barrierDir, FS_BARRIER.registeredAck, 5_000);
@@ -311,13 +327,14 @@ export async function runGeminiCliScenario(
     }
     let toolsListRpcCount = 0;
     let gammaCallLogged = false;
+    let notifySent = false;
+    const eventsPath = path.join(barrierDir, 'events.jsonl');
+    const initRecord = extractInitializeRecordFromJsonl(eventsPath);
     try {
-      const evLines = fs
-        .readFileSync(path.join(barrierDir, 'events.jsonl'), 'utf8')
-        .split('\n')
-        .filter(Boolean);
+      const evLines = fs.readFileSync(eventsPath, 'utf8').split('\n').filter(Boolean);
       toolsListRpcCount = evLines.filter((l) => l.includes('"tools/list.start"')).length;
       gammaCallLogged = evLines.some((l) => l.includes('"tools/call"') && l.includes('"gamma"'));
+      notifySent = evLines.some((l) => l.includes('"server.notify"'));
     } catch {
       /* ignore */
     }
@@ -327,6 +344,7 @@ export async function runGeminiCliScenario(
     const observedModelFacing = turns.length > 0;
     const gammaInModelTurn2 = turn2.includes('gamma');
     const deltaInModelTurn2 = turn2.includes('delta');
+    const betaInModelTurn2 = turn2.includes('beta');
 
     let verdict: GeminiScenarioResult['verdict'] = 'INCONCLUSIVE';
     let classification: GeminiScenarioResult['classification'] = 'inconclusive';
@@ -334,11 +352,16 @@ export async function runGeminiCliScenario(
       reachAck.listStarted &&
       reachAck.registered &&
       reachAck.released &&
-      (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered));
+      notifySent &&
+      (opts.scenario !== 'D' || Boolean(reachAck.deltaRegistered)) &&
+      (opts.scenario !== 'E' || Boolean(reachAck.removedBeta));
     const callOk = !opts.invokeGamma || gammaInvokedLive;
 
     if (!observedModelFacing || !reachOk) {
       verdict = 'INCONCLUSIVE';
+    } else if (opts.scenario === 'E') {
+      verdict = !betaInModelTurn2 && turn2.includes('alpha') ? 'PASS' : 'FAIL';
+      classification = verdict === 'PASS' ? 'target_behaved_correctly' : 'implementation_defect';
     } else if (opts.scenario === 'D') {
       verdict = gammaInModelTurn2 && deltaInModelTurn2 && callOk ? 'PASS' : 'FAIL';
       classification = verdict === 'PASS' ? 'target_behaved_correctly' : 'implementation_defect';
@@ -346,6 +369,29 @@ export async function runGeminiCliScenario(
       verdict = gammaInModelTurn2 && callOk ? 'PASS' : 'FAIL';
       classification = verdict === 'PASS' ? 'target_behaved_correctly' : 'implementation_defect';
     }
+
+    const schedule = recorder.finish();
+    const provenance = collectRunProvenance({
+      repoRoot,
+      clientName: 'gemini-cli',
+      clientVersion: binary.versionText,
+      clientFlags: ['--output-format', 'stream-json', '--yolo'],
+      transport: 'stdio',
+      negotiatedProtocolRevision: initRecord.negotiatedProtocolVersion,
+      notificationMechanism: notifySent ? 'legacy_tools_list_changed' : 'unknown',
+      scheduleId: schedule.scenario,
+      seed,
+      observationSurface: 'model_facing_http',
+      observedModelFacing,
+      rawLogCaptured: Boolean(aggLog || fs.existsSync(eventsPath)),
+      verdict,
+      inconclusiveReason:
+        verdict === 'INCONCLUSIVE'
+          ? !observedModelFacing
+            ? 'no_model_facing_request_captured'
+            : 'missing_barrier_or_notify_acks'
+          : undefined,
+    });
 
     return {
       client: 'gemini-cli',
@@ -365,10 +411,11 @@ export async function runGeminiCliScenario(
       gammaInvokedLive,
       verdict,
       classification,
-      schedule: recorder.finish(),
+      schedule,
       aggregatorLog: aggLog,
       guardLog,
       notes,
+      provenance,
     };
   } finally {
     await capture.close();

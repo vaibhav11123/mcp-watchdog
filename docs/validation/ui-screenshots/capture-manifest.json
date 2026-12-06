@@ -1,0 +1,65 @@
+{
+  "generatedAtIso": "2026-12-06T17:05:49.346Z",
+  "host": "vscode-1.149.0-extension-host",
+  "screenshots": [
+    {
+      "file": "docs/validation/ui-screenshots/01-untrusted-approval-dark.png",
+      "theme": "Default Dark Modern",
+      "viewport": "1160x780",
+      "state": "untrusted_quickpick",
+      "bytes": 272538
+    },
+    {
+      "file": "docs/validation/ui-screenshots/02-healthy-and-guard-dark.png",
+      "theme": "Default Dark Modern",
+      "viewport": "1160x780",
+      "state": "healthy_and_guarded",
+      "bytes": 210061
+    },
+    {
+      "file": "docs/validation/ui-screenshots/03-failure-toast-and-overview-dark.png",
+      "theme": "Default Dark Modern",
+      "viewport": "1160x780",
+      "state": "failure_toast_and_overview",
+      "alert": {
+        "kind": "error",
+        "server": "echo",
+        "message": "MCP echo: Process closed the connection — check stderr and command/cwd.",
+        "actions": [
+          "Fix…",
+          "Show Log",
+          "Mute 1h"
+        ]
+      },
+      "bytes": 223146
+    },
+    {
+      "file": "docs/validation/ui-screenshots/04-fix-quickpick-dark.png",
+      "theme": "Default Dark Modern",
+      "viewport": "1160x780",
+      "state": "fix_quickpick",
+      "bytes": 258848
+    },
+    {
+      "file": "docs/validation/ui-screenshots/05-verified-resolved-dark.png",
+      "theme": "Default Dark Modern",
+      "viewport": "1160x780",
+      "state": "verified_resolved",
+      "bytes": 208319
+    },
+    {
+      "file": "docs/validation/ui-screenshots/06-guard-selector-light.png",
+      "theme": "Default Light Modern",
+      "viewport": "1320x840",
+      "state": "guard_server_selector_light",
+      "bytes": 253508
+    },
+    {
+      "file": "docs/validation/ui-screenshots/07-narrow-sidebar-light.png",
+      "theme": "Default Light Modern",
+      "viewport": "880x760",
+      "state": "narrow_sidebar_light_and_unsupported_guard",
+      "bytes": 201207
+    }
+  ]
+}

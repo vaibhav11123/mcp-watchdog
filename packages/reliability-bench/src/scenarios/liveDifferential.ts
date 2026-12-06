@@ -29,6 +29,7 @@ import {
 } from '../adapters/tsSdkClient';
 import { runEqualBudgetBakeoff, type EqualBudgetBakeoffReport } from './bakeoff';
 import { runFourWayMitigationCheck, type FourWayMitigationReport } from './fourWayMitigation';
+import { readGitProvenance, readMcpSdkVersion, type RunProvenance } from '../provenance';
 
 export interface LiveDifferentialEntry {
   target: string;
@@ -39,6 +40,10 @@ export interface LiveDifferentialEntry {
   guardMode: 'none' | 'off' | 'on';
   observationMethod: string;
   observedModelFacing: boolean;
+  negotiatedProtocolRevision?: string | null;
+  notificationMechanism?: string;
+  superseded?: boolean;
+  supersededReason?: string;
   turn1Tools: string[];
   turn2Tools: string[];
   toolsListRpcCount: number;
@@ -46,6 +51,7 @@ export interface LiveDifferentialEntry {
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
   classification: string;
   note?: string;
+  provenance?: RunProvenance;
 }
 
 export interface LiveFourWayClientResult {
@@ -70,8 +76,22 @@ export interface LiveGammaInvocationCheck {
   verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'HARNESS_ERROR';
 }
 
+export interface EfgRealClientObservability {
+  failureClass:
+    | 'removed_tool_resurrection'
+    | 'zombie_response_after_reconnect'
+    | 'false_removal_partial_discovery';
+  scenarioCode: 'E' | 'F' | 'G';
+  realClientStatus: string;
+  observabilityBoundary: string;
+}
+
 export interface LiveDifferentialReport {
   generatedAtIso: string;
+  watchdog_sha?: string | null;
+  watchdog_dirty?: boolean | null;
+  mcp_sdk_version?: string | null;
+  node_version?: string;
   watchdog_cwd: string;
   os: string;
   binariesDetected: {
@@ -83,6 +103,7 @@ export interface LiveDifferentialReport {
   matrix: LiveDifferentialEntry[];
   liveFourWayMitigation: LiveFourWayClientResult[];
   liveGammaInvocations: LiveGammaInvocationCheck[];
+  efgObservability: EfgRealClientObservability[];
   liveAllClassesStdio: LiveAllClassesStdioReport;
   sdkFourWay: FourWayMitigationReport;
   conformance: ConformanceBaselineReport;
@@ -106,7 +127,10 @@ export async function runLiveDifferentialSuite(opts?: {
   const codexHistBin = await resolveCodexBinary(
     path.join(repoRoot, '.tools/codex-pin-hist/node_modules/@openai/codex/bin/codex.js'),
   );
-  const claudeBin = await resolveClaudeBinary();
+  const claudeBin =
+    (await resolveClaudeBinary(
+      path.join(repoRoot, '.tools/claude-pin/node_modules/.bin/claude'),
+    )) ?? (await resolveClaudeBinary());
   const geminiBin = await resolveGeminiBinary(undefined, repoRoot);
 
   const codexResults: CodexModelScenarioResult[] = [];
@@ -117,7 +141,7 @@ export async function runLiveDifferentialSuite(opts?: {
   const liveFourWayMitigation: LiveFourWayClientResult[] = [];
   const liveGammaInvocations: LiveGammaInvocationCheck[] = [];
 
-  // 1. Codex historical 0.153.4 (Scenario B model-facing + status)
+  // 1. Codex historical 0.153.4 (Scenario B model-facing + status — superseded by shared-truth MCP-002 note)
   if (codexHistBin) {
     const r = await runCodexModelScenario({
       codexBin: codexHistBin.path,
@@ -128,20 +152,26 @@ export async function runLiveDifferentialSuite(opts?: {
     });
     codexResults.push(r);
     matrix.push({
-      target: `codex@${r.versionText} (default)`,
+      target: `codex@${r.versionText} (default — historical multi-process)`,
       client: 'codex',
       version: r.versionText,
       scenario: 'B',
-      configNote: 'historical pin, default config',
+      configNote: 'historical pin, default config (spawns multiple MCP server processes)',
       guardMode: r.guardMode,
       observationMethod: r.observationMethod,
       observedModelFacing: r.observedModelFacing,
+      negotiatedProtocolRevision: r.provenance?.negotiatedProtocolRevision ?? null,
+      notificationMechanism: r.provenance?.notificationMechanism ?? 'unknown',
+      superseded: true,
+      supersededReason:
+        'Codex 0.153.4 starts additional MCP server processes so model-facing barrier alignment is process-split; status-catalog check is tracked in MCP-002.',
       turn1Tools: r.turn1ModelTools,
       turn2Tools: r.turn2ModelTools,
       toolsListRpcCount: r.toolsListRpcCount,
       verdict: r.verdict,
       classification: r.classification,
       note: `status=[${r.statusCatalogTools.join(',')}]`,
+      provenance: r.provenance,
     });
   }
 
@@ -164,12 +194,15 @@ export async function runLiveDifferentialSuite(opts?: {
       guardMode: rDefB.guardMode,
       observationMethod: rDefB.observationMethod,
       observedModelFacing: rDefB.observedModelFacing,
+      negotiatedProtocolRevision: rDefB.provenance?.negotiatedProtocolRevision ?? null,
+      notificationMechanism: rDefB.provenance?.notificationMechanism ?? 'unknown',
       turn1Tools: rDefB.turn1ModelTools,
       turn2Tools: rDefB.turn2ModelTools,
       toolsListRpcCount: rDefB.toolsListRpcCount,
       verdict: rDefB.verdict,
       classification: rDefB.classification,
       note: `status=[${rDefB.statusCatalogTools.join(',')}]`,
+      provenance: rDefB.provenance,
     });
 
     // Live 4-way Watchdog Guard check on Codex 0.174.0 DEFAULT Scenario B (including live tools/call gamma!)
@@ -215,7 +248,7 @@ export async function runLiveDifferentialSuite(opts?: {
       verdict: rDefGuardOn.verdict,
     });
 
-    for (const sc of ['B', 'C', 'D'] as const) {
+    for (const sc of ['B', 'C', 'D', 'E'] as const) {
       const rFlag = await runCodexModelScenario({
         codexBin: codexCurBin.path,
         scenario: sc,
@@ -233,12 +266,15 @@ export async function runLiveDifferentialSuite(opts?: {
         guardMode: rFlag.guardMode,
         observationMethod: rFlag.observationMethod,
         observedModelFacing: rFlag.observedModelFacing,
+        negotiatedProtocolRevision: rFlag.provenance?.negotiatedProtocolRevision ?? null,
+        notificationMechanism: rFlag.provenance?.notificationMechanism ?? 'unknown',
         turn1Tools: rFlag.turn1ModelTools,
         turn2Tools: rFlag.turn2ModelTools,
         toolsListRpcCount: rFlag.toolsListRpcCount,
         verdict: rFlag.verdict,
         classification: rFlag.classification,
         note: `status=[${rFlag.statusCatalogTools.join(',')}]`,
+        provenance: rFlag.provenance,
       });
     }
 
@@ -265,19 +301,22 @@ export async function runLiveDifferentialSuite(opts?: {
         guardMode: rFlagGuardOn.guardMode,
         observationMethod: rFlagGuardOn.observationMethod,
         observedModelFacing: rFlagGuardOn.observedModelFacing,
+        negotiatedProtocolRevision: rFlagGuardOn.provenance?.negotiatedProtocolRevision ?? null,
+        notificationMechanism: rFlagGuardOn.provenance?.notificationMechanism ?? 'unknown',
         turn1Tools: rFlagGuardOn.turn1ModelTools,
         turn2Tools: rFlagGuardOn.turn2ModelTools,
         toolsListRpcCount: rFlagGuardOn.toolsListRpcCount,
         verdict: rFlagGuardOn.verdict,
         classification: rFlagGuardOn.classification,
         note: `status=[${rFlagGuardOn.statusCatalogTools.join(',')}]`,
+        provenance: rFlagGuardOn.provenance,
       });
     }
   }
 
-  // 3. Claude Code 2.1.139 (Scenarios B, C, mid_tool_use + 4-way Scenario B Guard check)
+  // 3. Claude Code (Scenarios B, C, D, E, mid_tool_use + 4-way Scenario B Guard check)
   if (claudeBin) {
-    for (const sc of ['B', 'C', 'mid_tool_use'] as const) {
+    for (const sc of ['B', 'C', 'D', 'E', 'mid_tool_use'] as const) {
       const rCl = await runClaudeCodeScenario({
         claudeBin: claudeBin.path,
         scenario: sc,
@@ -294,12 +333,15 @@ export async function runLiveDifferentialSuite(opts?: {
         guardMode: rCl.guardMode,
         observationMethod: rCl.observationMethod,
         observedModelFacing: rCl.observedModelFacing,
+        negotiatedProtocolRevision: rCl.provenance?.negotiatedProtocolRevision ?? null,
+        notificationMechanism: rCl.provenance?.notificationMechanism ?? 'unknown',
         turn1Tools: rCl.turn1ModelTools,
         turn2Tools: rCl.turn2ModelTools,
         toolsListRpcCount: rCl.toolsListRpcCount,
         verdict: rCl.verdict,
         classification: rCl.classification ?? 'inconclusive',
         note: `systemInit=[${(rCl.systemInitTools[0] ?? []).join(',')}]`,
+        provenance: rCl.provenance,
       });
     }
 
@@ -345,9 +387,9 @@ export async function runLiveDifferentialSuite(opts?: {
     });
   }
 
-  // 4. Google Gemini CLI 0.72.0 (Scenarios B, C, D + Guard ON zero-regression & live gamma invocation)
+  // 4. Google Gemini CLI 0.72.0 (Scenarios B, C, D, E + Guard ON zero-regression & live gamma invocation)
   if (geminiBin) {
-    for (const sc of ['B', 'C', 'D'] as const) {
+    for (const sc of ['B', 'C', 'D', 'E'] as const) {
       const rGem = await runGeminiCliScenario({
         geminiBin: geminiBin.path,
         scenario: sc,
@@ -364,11 +406,14 @@ export async function runLiveDifferentialSuite(opts?: {
         guardMode: rGem.guardMode,
         observationMethod: rGem.observationMethod,
         observedModelFacing: rGem.observedModelFacing,
+        negotiatedProtocolRevision: rGem.provenance?.negotiatedProtocolRevision ?? null,
+        notificationMechanism: rGem.provenance?.notificationMechanism ?? 'unknown',
         turn1Tools: rGem.turn1ModelTools,
         turn2Tools: rGem.turn2ModelTools,
         toolsListRpcCount: rGem.toolsListRpcCount,
         verdict: rGem.verdict,
         classification: rGem.classification,
+        provenance: rGem.provenance,
       });
     }
 
@@ -394,12 +439,15 @@ export async function runLiveDifferentialSuite(opts?: {
         guardMode: rGemGuardOn.guardMode,
         observationMethod: rGemGuardOn.observationMethod,
         observedModelFacing: rGemGuardOn.observedModelFacing,
+        negotiatedProtocolRevision: rGemGuardOn.provenance?.negotiatedProtocolRevision ?? null,
+        notificationMechanism: rGemGuardOn.provenance?.notificationMechanism ?? 'unknown',
         turn1Tools: rGemGuardOn.turn1ModelTools,
         turn2Tools: rGemGuardOn.turn2ModelTools,
         toolsListRpcCount: rGemGuardOn.toolsListRpcCount,
         gammaInvokedLive: rGemGuardOn.gammaInvokedLive,
         verdict: rGemGuardOn.verdict,
         classification: rGemGuardOn.classification,
+        provenance: rGemGuardOn.provenance,
       });
       if (sc === 'C') {
         liveGammaInvocations.push({
@@ -424,31 +472,37 @@ export async function runLiveDifferentialSuite(opts?: {
       client: 'official-ts-sdk',
       version: sdkOff.sdkVersion,
       scenario: 'B',
-      configNote: 'guard=off (naive listTools)',
+      configNote: 'guard=off (naive listTools; SDK stdio harness, not an LLM host)',
       guardMode: 'off',
       observationMethod: 'sdk_stdio_catalog',
-      observedModelFacing: true,
+      observedModelFacing: false,
+      negotiatedProtocolRevision: sdkOff.negotiatedProtocolRevision ?? null,
+      notificationMechanism: 'legacy_tools_list_changed',
       turn1Tools: sdkOff.initialResponseTools,
       turn2Tools: sdkOff.finalCatalogTools,
       toolsListRpcCount: 2,
       verdict: sdkOff.verdict,
       classification:
         sdkOff.verdict === 'FAIL' ? 'implementation_defect' : 'target_behaved_correctly',
+      provenance: sdkOff.provenance,
     },
     {
       target: `ts-sdk@${sdkOn.sdkVersion} (Watchdog Guard ON)`,
       client: 'official-ts-sdk',
       version: sdkOn.sdkVersion,
       scenario: 'B',
-      configNote: 'Watchdog CatalogGuardProxy + GuardedCatalogClient',
+      configNote: 'Watchdog CatalogGuardProxy + GuardedCatalogClient (SDK stdio harness)',
       guardMode: 'on',
       observationMethod: 'sdk_stdio_catalog',
-      observedModelFacing: true,
+      observedModelFacing: false,
+      negotiatedProtocolRevision: sdkOn.negotiatedProtocolRevision ?? null,
+      notificationMechanism: 'legacy_tools_list_changed',
       turn1Tools: sdkOn.initialResponseTools,
       turn2Tools: sdkOn.finalCatalogTools,
       toolsListRpcCount: 2,
       verdict: sdkOn.verdict,
       classification: 'target_behaved_correctly',
+      provenance: sdkOn.provenance,
     },
   );
 
@@ -463,9 +517,40 @@ export async function runLiveDifferentialSuite(opts?: {
 
   const discovered = Object.values(bakeoff.summaries).flatMap((s) => s.findings);
   const sdkFourWay = await runFourWayMitigationCheck({ discoveredFailures: discovered, repoRoot });
+  const gitProv = readGitProvenance(repoRoot);
+  const eRows = matrix.filter((m) => m.scenario === 'E');
+  const efgObservability: EfgRealClientObservability[] = [
+    {
+      failureClass: 'removed_tool_resurrection',
+      scenarioCode: 'E',
+      realClientStatus: eRows.length
+        ? eRows.map((r) => `${r.target}:${r.verdict}`).join('; ')
+        : 'not_run',
+      observabilityBoundary:
+        'Direct Turn-2 model request payload (POST /v1/responses, POST /v1/messages, streamGenerateContent) directly confirms whether removed beta disappears or resurrects.',
+    },
+    {
+      failureClass: 'zombie_response_after_reconnect',
+      scenarioCode: 'F',
+      realClientStatus: 'modeled_harness_schedule (not externally triggered in real CLI)',
+      observabilityBoundary:
+        'Requires client-initiated transport reconnect overlapping an old-epoch response; external stdio server cannot force client reconnect epoch timing without crashing transport.',
+    },
+    {
+      failureClass: 'false_removal_partial_discovery',
+      scenarioCode: 'G',
+      realClientStatus: 'modeled_harness_schedule (not observed as a real-client failure)',
+      observabilityBoundary:
+        'Requires paginated nextCursor cancellation/truncation mid-discovery; verified in spawned SDK stdio harness rather than claimed as a real-client defect.',
+    },
+  ];
 
   return {
     generatedAtIso: new Date().toISOString(),
+    watchdog_sha: gitProv.sha,
+    watchdog_dirty: gitProv.dirty,
+    mcp_sdk_version: readMcpSdkVersion(repoRoot),
+    node_version: process.version,
     watchdog_cwd: repoRoot,
     os: `${process.platform}/${process.arch}`,
     binariesDetected: {
@@ -477,6 +562,7 @@ export async function runLiveDifferentialSuite(opts?: {
     matrix,
     liveFourWayMitigation,
     liveGammaInvocations,
+    efgObservability,
     liveAllClassesStdio,
     sdkFourWay,
     conformance: bakeoff.conformanceBaseline,

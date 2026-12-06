@@ -1,18 +1,18 @@
 {
   "card_id": "EXP-CAT-03-model-facing-divergence",
   "companion_card_id": "EXP-CAT-02-stale-overwrite",
-  "watchdog_sha": "0.5.18+issue28-vertical-slice",
+  "watchdog_sha": "0.5.18+workstreams-a-d",
+  "milestone_status": "8/9 (historical Codex 0.153.4 failure invalidated under shared-truth oracle; see MCP-002)",
   "pins": {
     "codex_current": "0.174.0 (.tools/codex-pin)",
-    "codex_historical": "0.153.4 (.tools/codex-pin-hist)",
-    "claude_code": "2.1.139",
+    "codex_historical": "0.153.4 (.tools/codex-pin-hist, thread-scoped status PASS 3/3 in MCP-002; old FAIL superseded)",
+    "claude_code": "2.1.337 (.tools/claude-pin)",
     "gemini_cli": "0.72.0 (.tools/gemini-pin)",
     "mcp_sdk": "1.32.2",
     "mcp_conformance": "0.1.16 (.tools/mcp-conformance)"
   },
   "mode": "differential_and_equal_budget_bakeoff",
-  "claim_scope": "model_facing_direct_wire_capture_and_status_catalog",
-  "model_facing": "proven_across_codex_claude_gemini",
+  "claim_scope": "real_cli_model_facing_plus_modeled_sdk_schedules_separated",
   "observe": [
     "thread_scoped_status",
     "openai_responses_api",
@@ -23,30 +23,23 @@
   "reach_rate": 1,
   "replay_rate": 1,
   "minimize_preserved_rate": 1,
-  "live_matrix_verdicts": {
-    "codex_0_153_4_default_scenario_B": "FAIL",
+  "live_cli_verdicts": {
+    "codex_0_153_4_thread_status_scenario_B": "PASS_3_OF_3 (MCP-002 shared-truth; earlier FAIL superseded)",
     "codex_0_174_0_default_scenario_B": "FAIL",
     "codex_0_174_0_flag_scenario_B": "PASS",
     "codex_0_174_0_flag_scenario_C": "PASS",
     "codex_0_174_0_flag_scenario_D": "PASS",
-    "codex_0_174_0_flag_guard_on_B_D": "PASS",
-    "claude_code_2_1_139_scenario_B": "FAIL",
-    "claude_code_2_1_139_scenario_C": "FAIL",
-    "claude_code_2_1_139_scenario_mid_tool_use": "FAIL",
-    "gemini_cli_0_72_0_scenario_B": "PASS",
-    "gemini_cli_0_72_0_scenario_C": "PASS",
-    "gemini_cli_0_72_0_scenario_D": "PASS",
-    "gemini_cli_0_72_0_guard_on_B_C_D": "PASS",
-    "ts_sdk_1_32_2_naive_scenario_B": "FAIL",
-    "ts_sdk_1_32_2_guard_scenario_B": "PASS",
-    "mcp_conformance_0_1_16_server_baseline": "3/3_PASS_0_async_race_coverage"
+    "codex_0_174_0_flag_scenario_E": "PASS",
+    "codex_0_174_0_flag_prewarm_abort_MCP004": "FAIL_5_OF_5 (replayed 5/5)",
+    "claude_code_2_1_337_scenario_B": "FAIL_3_OF_3",
+    "claude_code_2_1_337_scenario_C": "PASS",
+    "claude_code_2_1_337_scenario_D": "PASS",
+    "claude_code_2_1_337_scenario_mid_tool_use": "PASS",
+    "claude_code_2_1_337_scenario_E": "FAIL_3_OF_3 (removed_tool_resurrection)",
+    "gemini_cli_0_72_0_scenario_B_C_D_E": "PASS"
   },
-  "live_tools_call_gamma_end_to_end": {
-    "codex_0_174_0_default_guard_on": true,
-    "claude_code_2_1_139_guard_on": true,
-    "gemini_cli_0_72_0_guard_on": true
-  },
-  "live_all_six_classes_real_stdio": {
+  "modeled_sdk_1_32_2_stdio_schedules": {
+    "note": "Spawned TypeScript SDK 1.32.2 stdio schedules verifying Watchdog guard & INV-1..INV-6; not third-party coding CLI host failures",
     "passed": 6,
     "total": 6,
     "classes": [
@@ -58,29 +51,35 @@
       "false_removal_partial_discovery"
     ]
   },
-  "four_way_mitigation": {
-    "codex_0_174_0_default_scenario_B": true,
-    "claude_code_2_1_139_scenario_B": true,
-    "ts_sdk_1_32_2_scenario_B": true,
+  "four_way_mitigation_scenario_B": {
+    "codex_0_174_0_default": true,
+    "claude_code_2_1_337": true,
+    "ts_sdk_1_32_2": true,
     "invariant_sweep_failures_tested": 21,
     "invariant_sweep_failures_remaining_with_guard": 0
   },
-  "equal_budget_bakeoff_budget_400": {
-    "mcp_conformance": "0/6",
-    "handwritten": "2/6",
-    "random": "3/6",
-    "state_machine": "4/6",
-    "coverage_guided": "6/6",
-    "differential": "6/6",
-    "beat_simple_baselines": true
+  "harness_bakeoff_30_campaigns_budget_400": {
+    "note": "Deterministic harness comparison over frozen known=2 and heldOut=4 corpora; seeds 1001..1030",
+    "handwritten_mean_total_of_6": 2.0,
+    "random_mean_total_of_6": 3.4,
+    "state_machine_mean_total_of_6": 5.27,
+    "coverage_guided_mean_total_of_6": 5.57,
+    "differential_mean_total_of_6": 4.6,
+    "guarded_false_positive_rate": 0,
+    "complementarySpecCheck": {
+      "tool": "@modelcontextprotocol/conformance@0.1.16",
+      "serverBaselinePassed": "3/3",
+      "clientAsyncListChangedRaceCoverage": "0/26",
+      "rankedAgainstRaceGenerators": false
+    }
   },
   "HARNESS_ERROR_rate": 0,
   "ablation_id_or_none": "publication_guard_epoch_plus_generation",
   "keep_kill": "keep",
   "pack_ready": true,
   "andon": "clear",
-  "last_station": "Issue-A-Vertical-Slice-Complete",
-  "last_micro_step": "9/9",
-  "last_evidence_path": "reports/raw/live-differential-model-facing.json",
-  "next_single_action": "Merge PR with green CI and post empirical summary to Issue #28"
+  "last_station": "Workstreams-A-D-and-Validation-Complete",
+  "last_micro_step": "8/9",
+  "last_evidence_path": "reports/raw/equal-budget-bakeoff.json",
+  "next_single_action": "Merge/push verified main after CI; gate external upstream reports and version release on explicit owner approval"
 }

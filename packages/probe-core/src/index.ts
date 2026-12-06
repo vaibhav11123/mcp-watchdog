@@ -12,11 +12,7 @@ export {
   type WitnessReport,
   type WitnessVerdict,
 } from './schema/witness';
-export {
-  normalizeTools,
-  toolsSnapshotHash,
-  type ToolDefinition,
-} from './schema/normalize';
+export { normalizeTools, toolsSnapshotHash, type ToolDefinition } from './schema/normalize';
 export { computeToolsFingerprint } from './fingerprint';
 export {
   BRIDGE_SCHEMA_VERSION,
@@ -68,3 +64,13 @@ export {
   type ProbeEvidenceBundle,
   type RecoveryRequirement,
 } from './diagnostics/index';
+export {
+  GuardedCatalogClient,
+  createCatalogGuardBridge,
+  UnsupportedUpstreamCapabilitiesError,
+  type GuardMode,
+  type GuardMutant,
+  type GuardCapabilityPolicy,
+  type GuardEvent,
+  type CatalogGuardBridgeHandle,
+} from './guard/catalogGuard';
