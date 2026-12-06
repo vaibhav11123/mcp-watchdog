@@ -1,0 +1,199 @@
+{
+  "scenario": "B",
+  "host": "stale-host",
+  "seed": 92831,
+  "schedule": {
+    "seed": 92831,
+    "scenario": "catalog-race-B",
+    "client": "stale-host",
+    "steps": [
+      {
+        "op": "note",
+        "text": "start concurrent tools/list (held)",
+        "atMs": 23
+      },
+      {
+        "op": "wait",
+        "barrier": "list_started",
+        "atMs": 23
+      },
+      {
+        "op": "note",
+        "text": "discovery in flight — register backend",
+        "atMs": 23
+      },
+      {
+        "op": "signal",
+        "barrier": "tool_registered",
+        "atMs": 24
+      },
+      {
+        "op": "note",
+        "text": "list_changed sent",
+        "atMs": 24
+      },
+      {
+        "op": "signal",
+        "barrier": "list_hold",
+        "atMs": 24
+      },
+      {
+        "op": "note",
+        "text": "release stale discovery response (catalog A)",
+        "atMs": 24
+      },
+      {
+        "op": "note",
+        "text": "discovery returned: alpha,beta",
+        "atMs": 32
+      }
+    ],
+    "startedAt": "2026-12-06T00:44:38.752Z",
+    "finishedAt": "2026-12-06T00:44:38.841Z"
+  },
+  "observation": {
+    "serverRegisteredNewTool": true,
+    "notificationReachedClient": true,
+    "hostRequestedUpdatedCatalog": false,
+    "independentCatalogHasNewTool": true,
+    "clientFacingCatalogRefreshed": false,
+    "suspectedFailure": "host_discovery_invalidation",
+    "classification": "implementation_defect"
+  },
+  "hostFinalTools": [
+    "alpha",
+    "beta"
+  ],
+  "serverTools": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "policies": {
+    "notifyOnly": {
+      "tools": [
+        "alpha",
+        "beta"
+      ],
+      "missedNewTool": true
+    },
+    "pollOnly": {
+      "tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "missedNewTool": false
+    },
+    "hybrid": {
+      "tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "missedNewTool": false
+    }
+  },
+  "ledger": {
+    "events": [
+      {
+        "atMs": 0,
+        "layer": "execution",
+        "type": "server.catalog",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 23,
+        "layer": "protocol",
+        "type": "server.tools_list.begin",
+        "detail": {
+          "count": 2,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 23,
+        "layer": "execution",
+        "type": "server.tool_registered",
+        "detail": {
+          "name": "gamma",
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 24,
+        "layer": "protocol",
+        "type": "notification.tools_list_changed",
+        "detail": {
+          "count": 1
+        }
+      },
+      {
+        "atMs": 24,
+        "layer": "protocol",
+        "type": "host.list_changed_ignored",
+        "detail": {
+          "host": "stale-host"
+        }
+      },
+      {
+        "atMs": 24,
+        "layer": "protocol",
+        "type": "server.tools_list_changed.sent",
+        "detail": {
+          "name": "gamma"
+        }
+      },
+      {
+        "atMs": 24,
+        "layer": "protocol",
+        "type": "server.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ],
+          "held": true
+        }
+      },
+      {
+        "atMs": 32,
+        "layer": "host",
+        "type": "client.tools_list",
+        "detail": {
+          "requestN": 1,
+          "initiatedAfterNotify": false,
+          "appliedToCatalog": true,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      }
+    ],
+    "serverTools": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "clientTools": [
+      "alpha",
+      "beta"
+    ],
+    "listChangedDelivered": 1,
+    "clientListRequests": 1,
+    "clientListInitiatedAfterNotify": 0
+  }
+}

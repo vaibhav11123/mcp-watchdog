@@ -11,9 +11,15 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@mcp-watchdog/probe-core": ["./packages/probe-core/src/index.ts"]
+      "@mcp-watchdog/probe-core": ["./packages/probe-core/src/index.ts"],
+      "@mcp-watchdog/reliability-bench": ["./packages/reliability-bench/src/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "packages/probe-core/src/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "packages/probe-core/src/**/*.ts",
+    "packages/reliability-bench/src/**/*.ts",
+    "scripts/reliability-bench.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

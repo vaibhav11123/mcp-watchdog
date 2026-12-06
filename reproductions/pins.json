@@ -1,0 +1,40 @@
+{
+  "watchdog": {
+    "released": {
+      "version": "0.5.18",
+      "sha": "65031201a57205de87fdfcd8a7c38834e2583c08"
+    },
+    "tip": {
+      "note": "Honesty tip PR #27 when landed; until then use released + this branch tip",
+      "pr": 27
+    }
+  },
+  "sdk": {
+    "package": "@modelcontextprotocol/sdk",
+    "version": "1.32.2"
+  },
+  "clients": {
+    "codex": {
+      "historicalAffected": "0.153.4",
+      "current": "pin-at-run-time",
+      "issue": "https://github.com/openai/codex/issues/43642",
+      "adapter": "pending-binary",
+      "standIn": "stale-host (ignores tools/list_changed — models reported Desktop behavior)"
+    },
+    "claudeCode": {
+      "issues": [
+        "https://github.com/anthropics/claude-code/issues/79826",
+        "https://github.com/anthropics/claude-code/issues/108596"
+      ],
+      "adapter": "pending-binary"
+    },
+    "sdkTs": {
+      "package": "@modelcontextprotocol/sdk",
+      "role": "refreshing-host (re-lists on list_changed)"
+    }
+  },
+  "scenario": {
+    "id": "MCP-001",
+    "upstream": "Codex #43642 Scenario B — notify during in-flight tools/list"
+  }
+}

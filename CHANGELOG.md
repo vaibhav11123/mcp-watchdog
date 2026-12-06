@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Reliability bench first vertical slice (`packages/reliability-bench`, `npm run reliability-bench`): barrier-controlled Codex #43642 Scenario B, independent ledger/oracle, stale-host vs refreshing-host adapters, MCP-001 reproduction pack, policy keep/kill rows (notify-only / poll / hybrid).
+
 ### Changed
 
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).

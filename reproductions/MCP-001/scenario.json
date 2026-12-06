@@ -1,0 +1,10 @@
+{
+  "id": "MCP-001",
+  "scenario": "B",
+  "name": "notification during in-flight tools/list",
+  "upstream": "https://github.com/openai/codex/issues/43642",
+  "seed": 92831,
+  "barriers": ["list_started", "tool_registered", "list_hold"],
+  "newTool": "gamma",
+  "initialTools": ["alpha", "beta"]
+}

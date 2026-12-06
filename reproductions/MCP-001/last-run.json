@@ -1,0 +1,233 @@
+{
+  "scenario": "B",
+  "host": "refreshing-host",
+  "seed": 92831,
+  "schedule": {
+    "seed": 92831,
+    "scenario": "catalog-race-B",
+    "client": "refreshing-host",
+    "steps": [
+      {
+        "op": "note",
+        "text": "start concurrent tools/list (held)",
+        "atMs": 3
+      },
+      {
+        "op": "wait",
+        "barrier": "list_started",
+        "atMs": 3
+      },
+      {
+        "op": "note",
+        "text": "discovery in flight — register backend",
+        "atMs": 3
+      },
+      {
+        "op": "signal",
+        "barrier": "tool_registered",
+        "atMs": 3
+      },
+      {
+        "op": "note",
+        "text": "list_changed sent",
+        "atMs": 3
+      },
+      {
+        "op": "signal",
+        "barrier": "list_hold",
+        "atMs": 3
+      },
+      {
+        "op": "note",
+        "text": "release stale discovery response (catalog A)",
+        "atMs": 3
+      },
+      {
+        "op": "note",
+        "text": "discovery returned: alpha,beta",
+        "atMs": 3
+      }
+    ],
+    "startedAt": "2026-12-06T00:44:38.844Z",
+    "finishedAt": "2026-12-06T00:44:38.899Z"
+  },
+  "observation": {
+    "serverRegisteredNewTool": true,
+    "notificationReachedClient": true,
+    "hostRequestedUpdatedCatalog": true,
+    "independentCatalogHasNewTool": true,
+    "clientFacingCatalogRefreshed": true
+  },
+  "hostFinalTools": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "serverTools": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "policies": {
+    "notifyOnly": {
+      "tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "missedNewTool": false
+    },
+    "pollOnly": {
+      "tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "missedNewTool": false
+    },
+    "hybrid": {
+      "tools": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "missedNewTool": false
+    }
+  },
+  "ledger": {
+    "events": [
+      {
+        "atMs": 1,
+        "layer": "execution",
+        "type": "server.catalog",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "server.tools_list.begin",
+        "detail": {
+          "count": 2,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "execution",
+        "type": "server.tool_registered",
+        "detail": {
+          "name": "gamma",
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "notification.tools_list_changed",
+        "detail": {
+          "count": 1
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "server.tools_list.begin",
+        "detail": {
+          "count": 3,
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "server.tools_list_changed.sent",
+        "detail": {
+          "name": "gamma"
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "server.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ],
+          "held": true
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "protocol",
+        "type": "server.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "held": true
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "host",
+        "type": "client.tools_list",
+        "detail": {
+          "requestN": 1,
+          "initiatedAfterNotify": false,
+          "appliedToCatalog": true,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 3,
+        "layer": "host",
+        "type": "client.tools_list",
+        "detail": {
+          "requestN": 2,
+          "initiatedAfterNotify": true,
+          "appliedToCatalog": true,
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      }
+    ],
+    "serverTools": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "clientTools": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "listChangedDelivered": 1,
+    "clientListRequests": 2,
+    "clientListInitiatedAfterNotify": 1
+  }
+}
