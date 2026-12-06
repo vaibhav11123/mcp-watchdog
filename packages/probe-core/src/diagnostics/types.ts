@@ -52,6 +52,15 @@ export interface Diagnosis {
   actions: DoctorAction[];
   /** True when max-retries noise was peeled; never a root cause alone. */
   retryExhausted: boolean;
+  /**
+   * True when the engine refuses to assert a root cause (symptom-only).
+   * Example: bare retry exhaustion without deeper probe evidence.
+   */
+  abstained?: boolean;
+  /** What would strengthen the diagnosis. */
+  missingEvidence?: string[];
+  /** Observable symptom when distinct from asserted cause. */
+  symptom?: string;
 }
 
 export type VerifiedOutcome = 'resolved' | 'unresolved' | 'unknown' | 'worsened';

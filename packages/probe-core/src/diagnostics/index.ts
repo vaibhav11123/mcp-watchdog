@@ -24,14 +24,20 @@ export {
 export { recommendActions, type RecommendInput } from './recommend';
 export { deriveServerState, type DeriveStateInput } from './deriveState';
 export { causeSentence } from './causeSentence';
+export { diagnose, emptyObservation, verifyRecovery, type DiagnoseInput } from './diagnose';
+export { softStopFromToolDrift, type ContractStatus, type SoftStopSignal } from './softStop';
 export {
-  diagnose,
-  emptyObservation,
-  verifyRecovery,
-  type DiagnoseInput,
-} from './diagnose';
-export {
-  softStopFromToolDrift,
-  type ContractStatus,
-  type SoftStopSignal,
-} from './softStop';
+  EVIDENCE_INVARIANTS,
+  evidenceFailure,
+  evidenceNotTested,
+  evidenceSuccess,
+  inferRecoveryRequirements,
+  isObservedSuccess,
+  isStale,
+  type Evidence,
+  type EvidenceInvariantId,
+  type EvidenceSource,
+  type EvidenceState,
+  type ProbeEvidenceBundle,
+  type RecoveryRequirement,
+} from './evidence';

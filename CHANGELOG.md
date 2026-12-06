@@ -13,12 +13,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Generation-fenced `CatalogGuardProxy` (`epoch_plus_generation`) verified 4-way (`off FAIL -> on PASS -> removed FAIL -> unrelated PASS`) on Scenario B across Codex `0.174.0` default, Claude Code `2.1.139`, and TS SDK `1.32.2`, plus live end-to-end `tools/call gamma` round-trips across all 3 CLIs, zero-regression `Guard ON` checks on Codex `--enable` (B, D) and Gemini CLI (B, C, D), and all 6 failure classes verified live over real spawned child stdio (`--all-classes-stdio`: 6/6 FAIL→PASS, `0/21` remaining discovered invariant violations).
 - EXP-CAT-04 (`reproductions/MCP-004/`, `npm run reliability-bench -- --live-codex-cat04 --prewarm <mode> [--no-delta]`): overlapping-refresh harness for Codex app-server with a loopback prewarm gate (`hold`, `fail_during_list2`, `fail_after_converge`, `natural`). On Codex `0.174.0 --enable mcp_tool_list_changed`, a prewarm connect failure during the prewarm-owned `tools/list` leaves the thread-scoped status catalog at the startup snapshot (5/5, replayed 5/5, reproduced without the second change); controls converge 10/10. `--model-turn` captures the next turn's model request on the same loopback port: it offers only the startup tools in 5/5 trigger seeds (replayed 5/5) and every tool in 5/5 controls.
 - Four discovery generators (`random`, `state_machine`, `coverage_guided`, `differential`) + generic `ddmin` failure minimizer + equal-budget bake-off (`--discover --budget 400`, `--verify-four-way`, `--differential`), finding all 6 independent catalog/lifecycle failure classes vs `0/6` in official MCP conformance.
+- Evidence-first probe model (`Evidence<T>` + generation) with six named invariants; diagnosis abstention on bare retry; recovery postconditions via `verifyRecovery`.
+- Schema backward-compat witnesses (`findBackwardCompatWitness`) — fragment analyzer only; no counterexample ≠ proof of compatibility.
+- FailureBench (`packages/reliability-bench`) catalog + scoring against fixture ground truth (not claimed-healthy heuristics alone).
+- Engineering walkthrough hub: `WALKTHROUGH.md`, `ARCHITECTURE.md`, `docs/engineering/EVIDENCE.md`, ADRs, CodeTour `.tours/evidence-probe.tour`; `npm run walkthrough` / `verify-walkthrough` (traces are **illustrative** fixtures until live capture lands).
 
 ### Changed
 
 - Reliability bench barrier fixture: catalog truth is shared across every server process a host spawns (`catalog.json` oracle), one global hold, release/return acks, and pid-tagged events. Live CAT-02 polls status to a 15 s convergence deadline and records Watchdog SHA, SDK version, and host flags per run.
 - `MCP-002` now reports thread-scoped status only: Codex `0.153.4` and `0.174.0 --enable mcp_tool_list_changed` both converge (3/3 seeds each). The earlier `0.153.4` FAIL came from per-process fixture state and is kept under `reports/raw/superseded/`.
 - README + CLI usage/`next`/`confirmCommand`: explicit clone-only `node bin/mcp-watchdog.mjs …` (no VSIX PATH; no npm CLI publish).
+- CI gate job `CI` also needs `docs-walkthrough`.
+
+### Fixed
+
+- Connect no longer implies healthy; listTools failure demotes health; observation adapter does not invent discovery/auth/execution success without probe evidence.
+- Bare retry exhaustion abstains instead of forcing `spawn.closed`.
 
 ## [0.5.18] - 2026-11-17
 

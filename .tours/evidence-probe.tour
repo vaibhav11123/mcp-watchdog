@@ -1,0 +1,35 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Evidence-first probe path",
+  "description": "Connect ≠ healthy; generation; abstention; recovery postcondition.",
+  "steps": [
+    {
+      "file": "src/monitor.ts",
+      "description": "Monitor owns probeGeneration and must not mark healthy on connect alone."
+    },
+    {
+      "file": "packages/probe-core/src/diagnostics/evidence.ts",
+      "description": "Evidence<T> states and EVIDENCE_INVARIANTS."
+    },
+    {
+      "file": "packages/probe-core/src/diagnostics/deriveState.ts",
+      "description": "healthy requires discovery AND execution evidence."
+    },
+    {
+      "file": "packages/probe-core/src/diagnostics/classify.ts",
+      "description": "Bare retry → abstain, not spawn.closed."
+    },
+    {
+      "file": "packages/probe-core/src/diagnostics/diagnose.ts",
+      "description": "verifyRecovery demands matching postcondition after the act."
+    },
+    {
+      "file": "src/observationFromStatus.ts",
+      "description": "Adapter must not invent discovery/execution success."
+    },
+    {
+      "file": "WALKTHROUGH.md",
+      "description": "Human walkthrough + diagrams D1–D3."
+    }
+  ]
+}

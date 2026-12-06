@@ -1,0 +1,38 @@
+{
+  "scenario": "discovery-failure",
+  "kind": "illustrative",
+  "source_revision": "3e6c564fbd4cac3eb4c0b852bb0cd2106f836343",
+  "generation": 1,
+  "initialization": "success",
+  "ping": "success",
+  "discovery": "failure",
+  "execution": "not_tested",
+  "hostConnection": "unknown",
+  "events": [
+    {
+      "component": "monitor",
+      "event": "connect_ok",
+      "timestamp_ms": 0
+    },
+    {
+      "component": "monitor",
+      "event": "ping_ok",
+      "timestamp_ms": 5
+    },
+    {
+      "component": "monitor",
+      "event": "listTools_failed",
+      "timestamp_ms": 12
+    },
+    {
+      "component": "diagnose",
+      "event": "discovery_failure",
+      "timestamp_ms": 13
+    },
+    {
+      "component": "ui",
+      "event": "hostConnection_unknown",
+      "timestamp_ms": 14
+    }
+  ]
+}

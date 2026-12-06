@@ -431,7 +431,9 @@
     "lint": "eslint src test packages/reliability-bench/src scripts/reliability-bench.ts",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"packages/reliability-bench/src/**/*.ts\" \"scripts/reliability-bench.ts\"",
     "test": "npm run compile && npm run build && npm run lint && npm run format:check && npm run test:unit && npm run smoke && node scripts/test-integration.mjs",
-    "ci:local": "npm run lint && npm run format:check && npm run compile && npm run test:unit && npm run build"
+    "ci:local": "npm run lint && npm run format:check && npm run compile && npm run test:unit && npm run build",
+    "walkthrough": "node scripts/run-walkthrough.mjs",
+    "verify-walkthrough": "node scripts/verify-walkthrough.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",

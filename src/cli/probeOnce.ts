@@ -27,6 +27,10 @@ export interface CliServerReport {
   actions?: Array<{ id: string; label: string }>;
   hostConnection: 'unknown';
   lastError?: string;
+  lastPingMs?: number;
+  toolCount?: number;
+  /** Forwarded for evidence-first verifyRecovery (never invent success). */
+  evidence?: ServerStatus['evidence'];
   origin?: { path: string; label: string };
 }
 
@@ -87,6 +91,9 @@ export async function probeServerOnce(
       name,
       state: status.state,
       hostConnection: 'unknown',
+      lastPingMs: status.lastPingMs,
+      toolCount: status.toolCount,
+      evidence: status.evidence,
       origin: undefined,
     };
   }
@@ -107,5 +114,8 @@ export async function probeServerOnce(
     actions: diagnosis.actions.map((a) => ({ id: a.id, label: a.label })),
     hostConnection: 'unknown',
     lastError: status.lastError ? redactSecrets(String(status.lastError)).slice(0, 200) : undefined,
+    lastPingMs: status.lastPingMs,
+    toolCount: status.toolCount,
+    evidence: status.evidence,
   };
 }

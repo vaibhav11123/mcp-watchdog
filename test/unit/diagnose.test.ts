@@ -95,10 +95,13 @@ describe('diagnose / auth taxonomy', () => {
     );
   });
 
-  it('C-SPAWN-CLOSED-02: bare Max retries exceeded → spawn.closed (not generic)', () => {
+  it('C-ABSTAIN-01: bare Max retries exceeded → generic + abstained (not spawn.closed)', () => {
     const d = diagnose({ serverName: 'echo', lastError: 'Max retries exceeded' });
-    expect(d.causeId).toBe('spawn.closed');
+    expect(d.causeId).toBe('generic');
     expect(d.retryExhausted).toBe(true);
+    expect(d.abstained).toBe(true);
+    expect(d.symptom).toBe('retry_exhausted');
+    expect(d.missingEvidence?.length).toBeGreaterThan(0);
   });
 
   it('C-TRANSPORT-TIMEOUT-01: -32001 Request timed out beats retryExhausted → spawn.closed', () => {
@@ -151,7 +154,7 @@ describe('diagnose / auth taxonomy', () => {
 });
 
 describe('verifyRecovery', () => {
-  it('marks resolved when after discovery succeeds', () => {
+  it('marks resolved when after meets inferred postconditions', () => {
     const before = emptyObservation({ discovery: 'failed', auth: 'missing' });
     const after = emptyObservation({
       discovery: 'success',
@@ -160,6 +163,35 @@ describe('verifyRecovery', () => {
       execution: 'successful',
     });
     expect(verifyRecovery({ before, after })).toBe('resolved');
+  });
+
+  it('does not resolve when before was not bad (no invent resolved)', () => {
+    const before = emptyObservation({
+      discovery: 'success',
+      transport: 'connected',
+      auth: 'ok',
+    });
+    const after = emptyObservation({
+      discovery: 'success',
+      transport: 'connected',
+      auth: 'ok',
+      execution: 'successful',
+    });
+    expect(verifyRecovery({ before, after })).toBe('unresolved');
+  });
+
+  it('execution recovery requires execution successful — not_tested insufficient', () => {
+    const before = emptyObservation({
+      discovery: 'success',
+      transport: 'connected',
+      execution: 'failed',
+    });
+    const after = emptyObservation({
+      discovery: 'success',
+      transport: 'connected',
+      execution: 'not_tested',
+    });
+    expect(verifyRecovery({ before, after, require: ['execution'] })).toBe('unresolved');
   });
 
   it('never resolves when after is degraded (execution failed)', () => {

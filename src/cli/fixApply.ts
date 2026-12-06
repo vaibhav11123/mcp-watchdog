@@ -87,6 +87,9 @@ export async function applyFixPlan(args: {
       state: beforeReport?.state ?? 'failed',
       retryCount: 0,
       lastError: beforeReport?.lastError,
+      lastPingMs: beforeReport?.lastPingMs,
+      toolCount: beforeReport?.toolCount,
+      evidence: beforeReport?.evidence,
     });
     const causeId = causeFor(step);
 
@@ -254,6 +257,9 @@ export async function applyFixPlan(args: {
       state: after.state,
       retryCount: 0,
       lastError: after.lastError,
+      lastPingMs: after.lastPingMs,
+      toolCount: after.toolCount,
+      evidence: after.evidence,
     });
     const verifiedOutcome = verifyAfterFix({ before: beforeObs, after: afterObs });
     results.push({

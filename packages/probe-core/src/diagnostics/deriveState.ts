@@ -39,16 +39,15 @@ export function deriveServerState(input: DeriveStateInput): DerivedServerState {
 
   if (o.execution === 'failed') return 'degraded';
 
-  if (
-    o.transport === 'connected' ||
-    o.discovery === 'success' ||
-    o.auth === 'ok' ||
-    o.auth === 'not_required'
-  ) {
+  // Healthy requires observed transport AND discovery — never invent from a single OR dim.
+  if (o.transport === 'connected' && o.discovery === 'success') {
+    if (o.auth === 'missing' || o.auth === 'rejected' || o.auth === 'expired') {
+      return 'failed';
+    }
     return 'healthy';
   }
 
-  if (input.diagnosis && input.diagnosis.causeId !== 'generic') {
+  if (input.diagnosis && input.diagnosis.causeId !== 'generic' && !input.diagnosis.abstained) {
     return 'failed';
   }
 
