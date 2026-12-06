@@ -6,9 +6,11 @@
 
 **Progress rule:** Kept mechanisms with independent ground truth — not docs/CI counts alone. This document is the contract for later execution, not a shipped capability.
 
-**Next valuable step (when executing):** not another plan rewrite — the first reproducible failure we can fix, measure, and demonstrate (see §0 / §P0 driver).
+**Plan freeze:** further expansion of this document has diminishing returns. Remaining refinements below are **engineering rigor for implementation**, not another architecture rewrite. One new minimized repro in a major MCP client beats another ten plan revisions.
 
-**Assessment of this plan (not of the product):** architectural direction strong; real-world host-problem validation and adoption loops were the main gaps addressed below. Remaining work is depth, not more features / packages / frameworks.
+**Next valuable step (when executing):** reproduce #43642’s hardest race (notify during in-flight discovery) with barriers → measure detection **and** mitigation → publish evidence.
+
+**Differentiation target (not five products):** (1) cross-layer consistency verification, (2) automated failure discovery + minimize, (3) contract-bounded recovery.
 
 ---
 
@@ -48,9 +50,42 @@ Even a perfectly synchronized Watchdog catalog does **not** imply Codex/Claude/I
 | Model-facing catalog updated | No | No | Where exposed |
 | Actual tool invocation | No | Yes | Potentially |
 
-**P0 implementation:** optional **stdio JSON-RPC wrapper** for one supported host that observes traffic **without changing semantics**. This is also the foundation for ambiguous-execution observation later. Default = observe; mutation recovery remains opt-in policy.
+**P0 implementation:** optional **stdio JSON-RPC wrapper** for one supported host that observes traffic **without changing semantics**. Foundation for ambiguous-execution observation later. Default = observe; mutation recovery remains opt-in policy.
 
 Dual-truth product rule unchanged: host inventory / model-facing catalog = `unknown` unless observed via instrumented transport or explicit host export. Never invent.
+
+### 0.2 Instance identity — do not compare two different servers
+
+For stdio, Watchdog’s independent probe can spawn a **separate process** from the host’s. Ten tools in Watchdog’s process vs two in Codex’s can both be correct — the “inconsistency” is introduced by monitoring itself.
+
+| Identity | Must distinguish |
+| --- | --- |
+| Configuration | Same mcp.json entry / command args |
+| Process | OS pid / spawn lineage |
+| Server instance | Logical MCP server instance |
+| Session | Protocol session / epoch |
+| Backend / dataset | Shared controlled backend state (bench) |
+| Authorization scope | Principal / cache scope |
+
+**Bench rule:** host and Watchdog probes must share the **same independently controlled backend state** (shared fixture controller), not merely the same config hash. **Product rule:** when equivalence cannot be established, report an **observed difference**, never a **verified inconsistency**.
+
+### 0.3 Stdio wrapper reliability contract
+
+The wrapper is on the live MCP path. A faulty wrapper can cause the failures we claim to solve. Observation-only mode must preserve: JSON-RPC IDs and ordering; bidirectional requests/notifications; backpressure; child termination/exit codes; stdout framing; stderr diagnostics; cancellation; credentials/env boundaries.
+
+**Required comparison:** identical scenarios with vs without wrapper — observable behavior equivalent in observe-only mode modulo measured overhead. Cover large responses, malformed messages, slow consumers, abrupt child death, Watchdog crash. **If observe-only introduces material failures, do not enable active recovery on top of it.**
+
+### 0.4 Outcomes: detection vs mitigation vs prevention
+
+Every major capability must declare which outcome it claims:
+
+| Outcome | Meaning |
+| --- | --- |
+| Detection | Establishes that a failure occurred |
+| Mitigation | Reduces impact via a supported intervention + verified postcondition |
+| Prevention | Prevents the failure inside an explicitly supported integration |
+
+Faster detection alone is insufficient if the user still cannot invoke missing tools.
 
 ---
 
@@ -80,36 +115,46 @@ Have already: name fingerprint `detectToolDrift`, `diffTools`, tip `witness.ts` 
 
 ---
 
-## P0 driver — real-world reproduction first
+## P0 driver — #43642 hardest race (not “add tools later”)
 
-**Primary seed:** [Codex #43642](https://github.com/openai/codex/issues/43642) — *Async MCP startup leaves Desktop tasks with an incomplete tool list despite `tools/list_changed`* (open as of research; also links #37417, #35583, #33266). Independent protocol check in that issue: same aggregator with a separate JSON-RPC client receives `list_changed` and a subsequent full list; Codex Desktop does not re-issue `tools/list`. Comment notes `on_tool_list_changed` logging-only no-op in bundled client.
+**Primary seed:** [Codex #43642](https://github.com/openai/codex/issues/43642) — incomplete tool list despite `tools/list_changed` (also #37417, #35583, #33266). Hardest reported shape: a backend becomes available **while the initial `tools/list` is still in flight**, yet the completed response **excludes** that backend’s tools; notification may arrive without a subsequent host re-list. Independent check in-issue: separate JSON-RPC client does re-list after notify. Comment: `on_tool_list_changed` logging-only no-op.
 
-Related leads (recheck before contributing): Codex [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), Inspector list_changed history, TS SDK lifecycle issues.
+Related leads (recheck): Codex [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), Inspector, TS SDK lifecycle.
 
-### Controlled fixture: asynchronous MCP aggregator
+### Deterministic orderings (sync barriers — no sleep races)
 
-Illustrative fixture timeline (not experimental findings):
+```mermaid
+sequenceDiagram
+  participant Client
+  participant Agg as MCP_aggregator
+  Client->>Agg: tools_list_start
+  Note over Agg: capture_catalog_A
+  Note over Agg: backend_becomes_available
+  Agg-->>Client: tools_list_changed
+  Agg-->>Client: tools_list_response_old_A
+  Note over Client: does_client_discover_again
+```
 
-| Time | Event |
+| Scenario | Notification / backend timing |
 | --- | --- |
-| T = 0s | 2 tools registered |
-| T = 2s | Client discovers 2 tools |
-| T = 5s | 8 additional tools register |
-| T = 5.1s | `tools/list_changed` sent |
-| Server inventory | 10 |
-| Hypothetical stale client | 2 |
+| A | Before initial discovery begins |
+| B | **During discovery, before response** (primary #43642 race) |
+| C | Immediately after discovery response |
+| D | During the next reconciliation |
 
-Then measure end-to-end (not an isolated algorithm bench):
+Drive timing with **explicit synchronization barriers** in the fixture controller (not fixed `sleep`). Shared backend state for host + Watchdog probes (§0.2). Path: `reproductions/tool-inventory-drift/async-aggregator-codex-43642/`.
 
-1. Did the notification reach the client?
-2. Did it request an updated inventory?
-3. Did the server return all ten tools?
-4. Did its internal catalog update?
-5. Could the agent invoke newly available tools?
-6. Could Watchdog **localize** the discrepancy (server vs host protocol vs model-facing)?
-7. Could a supported refresh/reconnect resolve it with **postcondition**?
+**E2E questions:** notify reached? re-list issued? full inventory returned? host catalog updated? new tools invocable? Watchdog localizes layer (only if identities comparable)? supported refresh/reconnect verifies postcondition?
 
-Wire this as `reproductions/tool-inventory-drift/async-aggregator-codex-43642/` with pins, fixture, traces, analysis. This drives Solution 1 + host observation matrix before generative catalog fuzz alone.
+### Mitigation candidates (compare, don’t only detect)
+
+| Solution | Tradeoff |
+| --- | --- |
+| Startup readiness barrier | Delay initial catalog publish until required backends ready (where server integration allows) |
+| Verified host refresh | Trigger supported rediscovery/reconnect; verify observable outcome |
+| Stable initial catalog | Cooperating servers publish known contracts early; report temporary unavailability honestly |
+
+Measure: startup latency, missing-tool duration, failed invocations, recovery success. Prefer **mitigation/prevention** over detection-only when a supported path exists. First meaningful upstream pack = minimized barrier-controlled Scenario B against real clients.
 
 ---
 
@@ -226,10 +271,18 @@ T_{\text{convergence}} \leq P + D + R
 \]
 
 - \(P\) = maximum fallback polling interval  
-- \(D\) = maximum scheduling delay  
-- \(R\) = bounded successful discovery time  
+- \(D\) = maximum scheduling delay (include pre-existing in-flight work wait)  
+- \(R\) = bounded successful discovery time (include retry backoff + rate-limit delays)  
 
-If the server never stabilizes, Watchdog reports **unstable catalog** — it does **not** claim eventual convergence.
+The bound is invalid unless those costs are folded into \(D\) and \(R\). If the server never stabilizes, Watchdog reports **unstable catalog** — it does **not** claim eventual convergence.
+
+**Narrow formal properties** (executable reference model first; TLA+ only if crash/concurrency histories overwhelm it — model the hard algorithms, not the whole extension):
+
+| Property | Guarantee under specified assumptions |
+| --- | --- |
+| Catalog safety | Invalidated observations cannot overwrite the current catalog |
+| Conditional convergence | Stable reachable server → reconciled observation within the defined bound |
+| Recovery safety | No permitted recovery action introduces an additional prohibited effect under the modeled contract |
 
 ### 1.3 Protocol capability adapter (no major SDK bump in same change)
 
@@ -389,6 +442,8 @@ Effect read|write|unknown; optional atomic idempotency (retention, scope); statu
 
 **Host retry vs new intentional op:** a proxy cannot reliably distinguish them without explicit identity or host contract. Identical arguments are insufficient — **abstain** from automatic deduplication when intent is ambiguous.
 
+**Cross-layer contract preservation:** provider `idempotentHint` / RecoveryContract can be lost between Agent harness → Watchdog adapter → MCP gateway → MCP server → external API. Before claiming safe retry, answer: same op identity on every retry? gateway forwards idempotency key? external API enforces atomic dedupe with effects? survives process restart? key can expire while old attempt in flight? auth can change before recovery? original result reconstructible? Add a **cross-layer contract preservation** bench — do not infer end-to-end safety from one layer’s declaration.
+
 ### 3.3 Crash-consistent write-ahead operation journal (P1, before enabling mutation recovery)
 
 Independent SQLite effect oracle ≠ Watchdog’s own durable memory across crash.
@@ -480,7 +535,11 @@ Sample counts alone are not methodology. Record for every comparative run:
 
 **Scale (proposed, not claimed results):** 1k+ catalog mutation sequences; 10k+ deterministic lifecycle schedules; 1k+ mutation histories; 3–5 pinned real clients; plus mutation tests of ownership guards. Zero observed ≠ zero possible — broader claims need explicit invariants.
 
-Reuse PR #27 scoring only where honest (`selectiveCorrect` only with expectedCauseId); replace skeleton scenarios with live D/F + #43642-class runners.
+Reuse PR #27 scoring only where honest (`selectiveCorrect` only with expectedCauseId); replace skeleton scenarios with live D/F + #43642 Scenario A–D runners.
+
+### Model-based failure discovery (inside reliability-bench)
+
+Not only hand scenarios. Define ops: `connect`, `register_tool`, `remove_tool`, `begin_discovery`, `deliver_notification`, `drop_notification`, `complete_discovery`, `timeout`, `change_credentials`, `disconnect`, `reconnect`. Generate valid sequences against the real implementation; check independent invariants; **automatically minimize** failing sequences (e.g. 187 events → 5: start discovery → disconnect → reconnect → late old discovery → stale overwrite). This is how we find previously unknown mechanisms, not only confirm #43642.
 
 ---
 
@@ -547,66 +606,32 @@ Minimal repro packs under `reproductions/<name>/`. Targets (leads — recheck): 
 
 ---
 
-## Immediate implementation order (dependency order, not phases)
+## Engineering execution checklist (Issue A — do this, stop planning)
 
-**P0**
+0. [ ] Reproduce #43642 with **notification-during-discovery** barriers (scenarios A–D); shared backend identity for probes.
+1. [ ] Establish comparable server / session / authorization identities; never claim verified inconsistency without them.
+2. [ ] Build and validate **observation-only** stdio wrapper (with-vs-without equivalence); no active recovery until it passes.
+3. [ ] Implement catalog reconciliation + test an **actual mitigation** (readiness barrier / verified host refresh / stable initial catalog); measure latency + missing-tool duration.
+4. [ ] Generate and **minimize** adversarial event sequences (model-based ops); mutation-test ownership guards.
+5. [ ] Publish genuinely new upstream evidence (minimized counterexample + RCA), not a restatement of #43642.
+6. [ ] Extend the same validated infrastructure into lifecycle storms and contract-bounded ambiguous recovery (journal + cross-layer preservation tests first).
 
-1. Pin released Watchdog + PR #27 tip (`reproductions/pins.json`).
-2. Build async-aggregator fixture (#43642-class) + independent event log.
-3. Observation capability matrix + optional stdio wrapper for one host; reproduce notify / re-list / model-facing gaps.
-4. Separate complete traversal from snapshot consistency in the observation model.
-5. Session ownership + **disposal contract** + generation fencing (`src/runtime`); mutation tests for guards.
-6. Anti-starvation reconcile (debounce, budgets, dirty flag, `unstable-catalog`) + pagination + notify/anti-entropy.
-7. Localize discrepancy in Overview/CLI when host path observed; Fix+Verify postcondition.
-
-**P1**
-
-8. Reference-oracle schema witness pipeline; Overview proven breaks only.
-9. Predeclare bench metrics / baselines / held-out; fair race vs poll-only and notify-only; keep/kill ledger.
-10. Crash-consistent operation journal + operation identity rules **before** enabling mutation recovery.
-11. Client reproductions + upstream packs where justified; hunt deeper mechanisms (§10).
-
-**P2**
-
-12. Lifecycle harness complete (Solution 2 storms).
-13. Ambiguous mutations + `chooseRecovery` (Solution 3) on journaled adapter path.
-14. Voluntary anonymized failure export / user confirmation loop.
-
-No giant architecture doc before code. After each keep: harden adversarially, then next unbroken scenario. **The next valuable artifact is the first reproducible failure we fix and measure — not plan vN+1.**
+Supporting detail (when the above needs them): multi-property observation, anti-starvation + corrected \(T_{convergence}\), reference-oracle witnesses, session disposal contracts, predeclared bench metrics, crash journal, voluntary user export (P2).
 
 ---
 
-## Priority addendum (what this revision fixed)
+## Falsification — when to abandon preferred mechanisms
 
-| Priority | Addition |
+| Hypothesis | Reject if… |
 | --- | --- |
-| P0 | Real upstream driver: Codex #43642-class async aggregator E2E |
-| P0 | Host protocol / model-facing observation matrix + stdio wrapper |
-| P0 | Complete traversal ≠ snapshot consistency; multi-property model |
-| P0 | Reconciliation anti-starvation + conditional \(T_{convergence}\) |
-| P0 | Precise session disposal semantics + mutation tests |
-| P1 | Independently validated schema witnesses (reference oracle) |
-| P1 | Predeclared bench metrics, CIs, held-out, observer overhead |
-| P1 | Crash-consistent op journal before mutation recovery |
-| P1 | Operation identity across host retries vs legitimate repeats |
-| P2 | Voluntary real-world failure reproduction from existing users |
+| Hybrid catalog reconcile is better | Basic polling matches detection latency and overhead |
+| Semantic witnesses are useful | Coverage too low to justify complexity |
+| Lifecycle tracking improves reliability | Adds diagnosis but does not reduce cleanup failures or stale updates |
+| Recovery decision engine adds value | Simple provider idempotency matches safety + completion |
+| Host instrumentation helps developers | Cannot localize real host failures without unacceptable install/perf cost |
+
+Negative findings are product outcomes. Do not keep sophisticated mechanisms because they sound impressive.
 
 ## Explicit non-goals
 
-Phases/week theater · plan-as-breakthrough · new `reliability-core` · generic workflow engine · separate MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal clone · inventing lost-response · universal exactly-once · host-cache mind-reading · major SDK migration bundled with catalog rewrite · policy solver before decision-table failure · claiming \(p=0\) from finite tests · claiming upstream bugs without independent repro · more plan cycles instead of first experiment.
-
-## Execution checklist (Issue A)
-
-- [ ] Pin baselines in `reproductions/pins.json`
-- [ ] Async-aggregator fixture (#43642-class) + independent event log
-- [ ] Host observation matrix + optional stdio wrapper; E2E questions 1–7 answered with traces
-- [ ] Multi-property catalog observation (completeness ≠ snapshot consistency)
-- [ ] `SessionScope` + disposal contract + generation fencing + mutation tests
-- [ ] Anti-starvation reconcile + pagination + notify/anti-entropy
-- [ ] Reference-oracle schema witnesses → Overview/CLI dual-truth + localization
-- [ ] Predeclared fair race vs poll-only / notify-only; keep/kill ledger
-- [ ] Crash-consistent op journal + identity rules before mutation recovery
-- [ ] Lifecycle harness + causal events; storm metrics vs 0.5.18
-- [ ] Recovery `chooseRecovery` on instrumented path; SQLite effect oracle
-- [ ] Upstream repro packs only with new independent evidence / deeper mechanisms
-- [ ] Optional voluntary anonymized incident export (P2)
+Phases/week theater · plan-as-breakthrough · further plan expansion · new `reliability-core` · generic workflow engine · separate MCP gateway product · LLM diagnose-everything · LIMBO/Cordon/Temporal clone · inventing lost-response · universal exactly-once · host-cache mind-reading · comparing unequal stdio processes as verified inconsistency · major SDK migration bundled with catalog rewrite · policy solver before decision-table failure · claiming \(p=0\) from finite tests · claiming upstream bugs without independent repro · active recovery on a wrapper that fails observe-only equivalence.
