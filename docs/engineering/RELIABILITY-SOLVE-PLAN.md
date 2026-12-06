@@ -1,16 +1,30 @@
-# Reliability solve plan — three deep capabilities
+# Reliability solve plan — flagship contribution
 
 **Status:** Spec only — execution deferred. Tracking: **[Issue A (#28)](https://github.com/vaibhav11123/mcp-watchdog/issues/28)**. Companion PR: [#29](https://github.com/vaibhav11123/mcp-watchdog/pull/29).
 
 **Baselines:** Watchdog v0.5.18 @ `6503120`; honesty tip [PR #27](https://github.com/vaibhav11123/mcp-watchdog/pull/27) (supersedes #26 evidence fixes). Race against both.
 
-**Progress rule:** Kept mechanisms with independent ground truth — not docs/CI counts alone. This document is the contract for later execution, not a shipped capability.
+## Flagship: automated cross-layer MCP failure discovery and recovery verification
 
-**Plan freeze:** further expansion of this document has diminishing returns. Remaining refinements below are **engineering rigor for implementation**, not another architecture rewrite. One new minimized repro in a major MCP client beats another ten plan revisions.
+Catalog reconciliation, session lifecycle, and contract-bounded recovery are **not three equal products**. They are mechanisms under one capability that serious MCP / agent-infra engineers would use, investigate, or build upon:
 
-**Next valuable step (when executing):** reproduce #43642’s hardest race (notify during in-flight discovery) with barriers → measure detection **and** mitigation → publish evidence.
+**Watchdog generates adversarial execution sequences, discovers reliability violations, localizes the responsible component, minimizes the failure history, and verifies supported recovery actions** — across real clients/SDKs, with independent ground truth.
 
-**Differentiation target (not five products):** (1) cross-layer consistency verification, (2) automated failure discovery + minimize, (3) contract-bounded recovery.
+| Ordinary direction | Flagship direction |
+| --- | --- |
+| Monitor known failures | Discover previously unknown failures |
+| Classify errors | Establish causal evidence (incl. counterfactual interventions) |
+| Generate diagnostic logs | Generate minimal executable reproductions |
+| Recommend fixes | Verify that fixes resolve the original failure |
+| Test our implementation | Test interoperability across real implementations |
+
+**Optimize the project for this outcome:** an issue in an important AI-infra repo where a maintainer independently runs our reproduction, understands a failure they could not explain, and uses it to fix the bug — not for an enormous Watchdog repository.
+
+**Progress / strong metrics (not vanity):** previously unknown failures discovered; upstream adoption of findings or regression tests; independently verified interop coverage; diagnostic precision / recall / abstention; safely completed ops vs baselines; developers who resolve real incidents; minutes for an independent engineer to reproduce a finding. Weak: test counts, PR counts, download counts, doc length.
+
+**Plan freeze (architecture):** no further architecture novels. This pass only reframes strategy + acceptance around the flagship. Execution > more prose.
+
+**Next valuable step:** #43642 Scenario B (notify during in-flight discovery) with barriers → differential cross-client run → mitigation race vs polling → minimized pack a maintainer can run.
 
 ---
 
@@ -91,11 +105,11 @@ Faster detection alone is insufficient if the user still cannot invoke missing t
 
 ## Decision lock
 
-- **Primary eng (when executed):** (1) host-observable async inventory failure as end-to-end driver, (2) catalog reconciliation with multi-property consistency + anti-starvation, (3) session ownership with disposal contracts, then lifecycle harness, then contract-bounded recovery with crash journal. Update private `docs/ops/STATUS.md` / `docs/ops/tasks/todo.md` at execution start. GTM announce HOLD.
-- **No new `reliability-core`.** Extend [`packages/probe-core`](../../packages/probe-core) (pure algorithms) + thin `src/runtime/` + optional `src/integration/` (stdio wrapper / execution adapter). Extension/CLI stay the UX surface.
-- Continuous OBSERVE→RACE→SHIP remains the operating cadence; each ship is a named algorithm with guarantees below.
-- Static inspection findings below are **not** yet runtime-proven bugs. Reproduce before claiming. Upstream issues are **leads** — recheck status/fixes before filing. Prefer discovering **deeper unknown mechanisms** via model-based minimize.
-- **Do not** compensate for gaps with another package, research framework, MCP gateway product, LLM-for-every-error, arbitrary benchmark N, or another plan rewrite.
+- **Primary eng (when executed):** ship the **flagship loop** (generate → execute real clients → invariant check → minimize → localize → verify mitigation → export). Mechanisms (catalog / lifecycle / recovery) land only as they serve that loop. Update private `docs/ops/STATUS.md` / `docs/ops/tasks/todo.md` at execution start. GTM announce HOLD; publish **discoveries**, not feature lists.
+- **No new `reliability-core`.** Extend [`packages/probe-core`](../../packages/probe-core) + thin `src/runtime/` + optional `src/integration/`. Extension/CLI + reproduction explorer are the UX.
+- Continuous OBSERVE→RACE→SHIP = operating cadence of the flagship; each ship needs measurable improvement vs a **simpler credible alternative** (§Compete) or falsify and drop.
+- Static inspection / upstream issues are **leads**, not discoveries. Prefer unknown mechanisms via coverage-guided generation + minimize.
+- **Do not** compensate with another package, gateway product, LLM-for-every-error, vanity N, or another plan rewrite.
 
 ## Existing weaknesses (build on these)
 
@@ -154,13 +168,27 @@ Drive timing with **explicit synchronization barriers** in the fixture controlle
 | Verified host refresh | Trigger supported rediscovery/reconnect; verify observable outcome |
 | Stable initial catalog | Cooperating servers publish known contracts early; report temporary unavailability honestly |
 
-Measure: startup latency, missing-tool duration, failed invocations, recovery success. Prefer **mitigation/prevention** over detection-only when a supported path exists. First meaningful upstream pack = minimized barrier-controlled Scenario B against real clients.
+Measure: startup latency, missing-tool duration, failed invocations, recovery success. Prefer **mitigation/prevention** over detection-only when a supported path exists. First meaningful upstream pack = minimized barrier-controlled Scenario B against real clients — **differential** across clients (§Differential).
+
+### Counterfactual localization (catalog and beyond)
+
+Temporal correlation ≠ causation. For competing explanations of “agent misses new tools,” run controlled interventions and record which restore / reintroduce the failure:
+
+| Intervention | What we learn if outcome changes |
+| --- | --- |
+| Redeliver notification | Notification handling involved |
+| Force discovery in controlled client | Whether inventory is stale |
+| Bypass gateway | Whether intermediary contributes |
+| Swap SDK / client version | Implementation-dependent |
+| Reorder events (discovery complete ↔ notify) | Race dependence |
+
+Strong report shape (illustrative, not a claimed Watchdog finding): failure disappears when discovery completion precedes notification; reappears when original ordering is restored.
 
 ---
 
-## Solution 1 — Tool-catalog reconciliation engine
+## Solution 1 — Tool-catalog reconciliation (mechanism under flagship)
 
-**Problem:** Keep an accurate view of a dynamic remote tool catalog under async notifications, misses, reconnects, pagination, and schema change — and **localize** host-side staleness when observation allows — not merely “tool count changed.”
+**Role in flagship:** produce comparable catalog observations, detect/localize drift, and **verify** mitigation postconditions — not “monitoring uptime.”
 
 ### 1.1 Multi-property observation model (probe-core `inventory/`)
 
@@ -355,7 +383,9 @@ Baselines: released Watchdog, fixed-interval poll, notify-only, hybrid (this eng
 
 ---
 
-## Solution 2 — Session-scoped request lifecycle
+## Solution 2 — Session-scoped request lifecycle (mechanism under flagship)
+
+**Role in flagship:** ownership fences + causal events so generated schedules can attribute lifecycle violations and verify cleanup; coverage-guided generation feeds this layer (§MBT).
 
 **Problem:** Async ops can outlive the monitor session (`closing` is not ownership). Split retry vs transport reconnect. Needed before hard recovery work.
 
@@ -428,7 +458,9 @@ Baselines: released Watchdog, PR #27 tip, native SDK, session-scoped cancellatio
 
 ---
 
-## Solution 3 — Safe recovery of ambiguous mutating ops
+## Solution 3 — Safe recovery of ambiguous mutating ops (mechanism under flagship)
+
+**Role in flagship:** after discovery/localization, decide and **verify** which recovery actions are safe under cross-layer contracts — vs provider-idempotency / never-retry baselines (§Compete).
 
 **Problem:** Timeout observation is compatible with {not received, pending, committed, failed}. Retries without contracts trade liveness for duplicates.
 
@@ -537,9 +569,62 @@ Sample counts alone are not methodology. Record for every comparative run:
 
 Reuse PR #27 scoring only where honest (`selectiveCorrect` only with expectedCauseId); replace skeleton scenarios with live D/F + #43642 Scenario A–D runners.
 
-### Model-based failure discovery (inside reliability-bench)
+### Model-based failure discovery (flagship core loop)
 
-Not only hand scenarios. Define ops: `connect`, `register_tool`, `remove_tool`, `begin_discovery`, `deliver_notification`, `drop_notification`, `complete_discovery`, `timeout`, `change_credentials`, `disconnect`, `reconnect`. Generate valid sequences against the real implementation; check independent invariants; **automatically minimize** failing sequences (e.g. 187 events → 5: start discovery → disconnect → reconnect → late old discovery → stale overwrite). This is how we find previously unknown mechanisms, not only confirm #43642.
+```mermaid
+flowchart TD
+  gen[generate_event_sequences] --> exec[execute_real_MCP_clients]
+  exec --> inv{invariant_violated?}
+  inv -->|no| cov[update_coverage]
+  cov --> gen
+  inv -->|yes| min[minimize_failure_history]
+  min --> loc[localize_responsible_layer]
+  loc --> mit[test_mitigation]
+  mit --> exp[export_reproducible_finding]
+  exp --> cov
+```
+
+**Ops vocabulary (extend as needed):** `connect`, `register_tool`, `remove_tool`, `begin_discovery`, `deliver_notification`, `drop_notification`, `complete_discovery`, `timeout`, `change_credentials`, `disconnect`, `reconnect`, plus cancel / late-response / recovery-dispatch where recovery path is instrumented.
+
+**Explore:** notify during incomplete discovery; reconnect during cancellation; auth change during pagination; timeout then delayed commit; idempotency keys disappearing across layers; server restart during recovery.
+
+**Guide (not pure random):** state-transition coverage; unseen event orderings; SDK/client differentials; unexplored recovery-capability combos; previously found mechanisms as seeds.
+
+**Minimize** on invariant violation (e.g. 187 → 5 events). Demo for frontier infra engineers: the harness finds failures nobody hand-authored — not “we have 10k tests.”
+
+### Differential testing across implementations
+
+Run the **same version-appropriate scenario** across real clients and classify outcomes (proposed matrix — not completed results):
+
+| Scenario | TS SDK | Py SDK | Go SDK | Codex | Claude Code |
+| --- | --- | --- | --- | --- | --- |
+| Notification during discovery | run | run | run | run | run |
+| Late response after cancellation | run | run | run | run | run |
+| Reconnection during discovery | run | run | run | run | run |
+| Authorization scope changes | run | run | run | run | run |
+| Ambiguous write outcome | run | run | run | run | run |
+
+Differences are **investigation leads**, not automatic bugs. Label each finding: protocol violation | implementation defect | permitted difference | ambiguous spec | insufficient observation. Goal: findings implementers find useful.
+
+### Compete against simpler alternatives (required for every kept mechanism)
+
+| Our mechanism | Credible alternative |
+| --- | --- |
+| Hybrid reconciliation | Fixed polling |
+| Stateful failure discovery | Handwritten integration tests / existing fault tools |
+| Counterexample generation | Ordinary schema diff |
+| Cross-layer diagnosis | Protocol traces + manual debugging |
+| Recovery engine | Provider idempotency + manual recovery config |
+| Session-scoped ownership | Existing SDK cleanup |
+
+For each: what improves, by how much, added complexity, when the simpler mechanism wins. If equivalent → **use the simpler one** (falsification table applies).
+
+### Acceptance criteria (flagship)
+
+- Newly discovered failures (not only known-issue restatements)
+- Verified improvement vs baseline on shared metrics
+- External reproducibility (minutes for an independent engineer)
+- At least some upstream validation/action as the north-star outcome (ambitious target, not a claim)
 
 ---
 
@@ -593,30 +678,40 @@ reproductions/ reports/
 | probe-core | Compare, witnesses, SM transitions, chooseRecovery, consistency property types |
 | src/runtime | Network, timers, concurrency, resource ownership, disposal contracts |
 | src/integration | Opt-in host traffic observation, journal, mutation policy |
-| reliability-bench | Faults, adapters, independent eval, predeclared metrics |
-| extension + CLI | UX, dual-truth, localization sentences |
+| reliability-bench | Flagship loop: generate/minimize, differential clients, counterfactuals, independent eval |
+| extension + CLI + explorer | UX, dual-truth, inspectable repro packs |
 
 No competing abstractions; reuse existing files over duplicates.
 
 ---
 
-## Public contributions (after new evidence only)
+## Public contributions — evidence-first reproduction explorer
 
-Minimal repro packs under `reproductions/<name>/`. Targets (leads — recheck): Codex [#43642](https://github.com/openai/codex/issues/43642) / [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), TS SDK [#2739](https://github.com/modelcontextprotocol/typescript-sdk/issues/2739)/[#2615](https://github.com/modelcontextprotocol/typescript-sdk/issues/2615), spec [#3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394), Observatory. Issues-only for Codex/Inspector; TS discuss-first. Follow maintainer AI-disclosure rules.
+Minimal packs under `reproductions/<name>/` plus an **interactive reliability reproduction explorer** (docs or product surface — not a vanity dashboard). An engineer should inspect a real history in minutes:
+
+- Scenario narrative (e.g. notify during in-flight discovery)
+- Sanitized protocol trace; client/server versions
+- Violated invariant; minimal reproduction command
+- Localized mechanism; counterfactual notes if available
+- Before/after mitigation comparison; related upstream issue
+
+**Publish discoveries, not features.** Possible report directions (titles = research intents, not completed novelty claims): *What Breaks When MCP Tool Catalogs Change Mid-Session?* · *Finding MCP Lifecycle Bugs Through Stateful Fault Injection* · *Where MCP Idempotency Guarantees Disappear* · *When Is an MCP Retry Actually Safe?* Each needs repro + source + baselines + failed approaches + limitations.
+
+Targets (leads — recheck): Codex [#43642](https://github.com/openai/codex/issues/43642) / [#33266](https://github.com/openai/codex/issues/33266), Claude [#105049](https://github.com/anthropics/claude-code/issues/105049), TS SDK [#2739](https://github.com/modelcontextprotocol/typescript-sdk/issues/2739)/[#2615](https://github.com/modelcontextprotocol/typescript-sdk/issues/2615), spec [#3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394), Observatory. Issues-only for Codex/Inspector; TS discuss-first. Follow maintainer AI-disclosure rules.
 
 ---
 
-## Engineering execution checklist (Issue A — do this, stop planning)
+## Engineering execution checklist (Issue A — flagship loop)
 
-0. [ ] Reproduce #43642 with **notification-during-discovery** barriers (scenarios A–D); shared backend identity for probes.
-1. [ ] Establish comparable server / session / authorization identities; never claim verified inconsistency without them.
-2. [ ] Build and validate **observation-only** stdio wrapper (with-vs-without equivalence); no active recovery until it passes.
-3. [ ] Implement catalog reconciliation + test an **actual mitigation** (readiness barrier / verified host refresh / stable initial catalog); measure latency + missing-tool duration.
-4. [ ] Generate and **minimize** adversarial event sequences (model-based ops); mutation-test ownership guards.
-5. [ ] Publish genuinely new upstream evidence (minimized counterexample + RCA), not a restatement of #43642.
-6. [ ] Extend the same validated infrastructure into lifecycle storms and contract-bounded ambiguous recovery (journal + cross-layer preservation tests first).
+0. [ ] Reproduce #43642 Scenario B with barriers (A–D); shared backend identity; **differential** run across ≥2 clients.
+1. [ ] Comparable identities; observe-only stdio wrapper with-vs-without equivalence (no active recovery until pass).
+2. [ ] Catalog reconcile + **measured mitigation** vs polling baseline; counterfactual interventions for localization.
+3. [ ] Coverage-guided generate + **minimize**; mutation-test ownership guards; export explorer-ready pack.
+4. [ ] Publish new upstream evidence a maintainer can run (not a restatement of #43642).
+5. [ ] Extend same loop to lifecycle + ambiguous recovery (journal + cross-layer contract tests; compete vs provider idempotency).
+6. [ ] Reproduction explorer + strong-metric reporting; voluntary user export (P2) when packs exist.
 
-Supporting detail (when the above needs them): multi-property observation, anti-starvation + corrected \(T_{convergence}\), reference-oracle witnesses, session disposal contracts, predeclared bench metrics, crash journal, voluntary user export (P2).
+Supporting detail remains in §§0–3 / experimental sections — do not re-expand this checklist into another architecture novel.
 
 ---
 
