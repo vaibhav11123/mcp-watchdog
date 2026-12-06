@@ -27,6 +27,8 @@ import {
 import { SERVER_NAME, toolNamesFromStatus, writeConfig } from './liveCodexCat02';
 
 const CONVERGENCE_DEADLINE_MS = 15_000;
+/** Keep polling after convergence so a late stale apply shows up as a regression. */
+const SETTLE_WINDOW_MS = 3_000;
 const EXPECTED_TOOLS = ['alpha', 'beta', 'delta', 'gamma'];
 
 export type CodexFlagMode = 'on' | 'off';
@@ -79,6 +81,7 @@ export interface Cat04Report {
   node_version: string;
   os: string;
   convergence_deadline_ms: number;
+  settle_window_ms: number;
   seeds: Cat04SeedResult[];
   overall_verdict: BenchVerdict;
   summary: string;
@@ -334,16 +337,18 @@ async function runSeed(args: {
       }
     }
 
-    // Detect: poll status to the convergence deadline. The interval is a rate limit.
+    // Detect: poll status to the convergence deadline, then through a settle
+    // window. The interval is a rate limit, not ordering evidence.
     const pollStart = Date.now();
-    while (Date.now() - pollStart < CONVERGENCE_DEADLINE_MS) {
+    let settleUntil = Number.POSITIVE_INFINITY;
+    while (Date.now() - pollStart < CONVERGENCE_DEADLINE_MS && Date.now() < settleUntil) {
       try {
         const st = await statusRequest(CONVERGENCE_DEADLINE_MS);
         finalStatusTools = toolNamesFromStatus(st);
         statusPolls.push({ atMs: Date.now() - seedT0, tools: finalStatusTools });
-        if (EXPECTED_TOOLS.every((t) => finalStatusTools.includes(t))) {
+        if (convergedAtMs === null && EXPECTED_TOOLS.every((t) => finalStatusTools.includes(t))) {
           convergedAtMs = Date.now() - pollStart;
-          break;
+          settleUntil = Date.now() + SETTLE_WINDOW_MS;
         }
       } catch (e) {
         statusPolls.push({
@@ -538,6 +543,7 @@ export async function runLiveCodexCat04(opts: {
     node_version: process.version,
     os: `${process.platform}/${process.arch}`,
     convergence_deadline_ms: CONVERGENCE_DEADLINE_MS,
+    settle_window_ms: SETTLE_WINDOW_MS,
     seeds: results,
     overall_verdict: overall,
     summary: `${binary.versionText} flag=${opts.flagMode}: ${counts}`,
