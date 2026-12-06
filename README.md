@@ -255,6 +255,10 @@ Settings changes apply within ~1s without reloading the window; **`mcp.json`** e
 
 See **Screenshots** above for the Marketplace / README visuals.
 
+## Reliability reproductions (engineering)
+
+Standalone packs under [`reproductions/`](./reproductions/) for barrier-controlled MCP failure races (independent ledger — not Watchdog diagnosis as ground truth). First pack: [`MCP-001`](./reproductions/MCP-001/) (Codex [#43642](https://github.com/openai/codex/issues/43642)-class Scenario B stand-in). Run: `npm run test:unit -- test/unit/reliability-bench/catalogRace.test.ts` then `npm run reliability-bench -- --host both`.
+
 ## Maintainers
 
 Build, F5, ship checklist, and private ops links: **[CONTRIBUTING.md](./CONTRIBUTING.md)**. Changelog: [CHANGELOG.md](./CHANGELOG.md). Cloud self-host: [packages/cloud/README.md](./packages/cloud/README.md).

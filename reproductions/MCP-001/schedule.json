@@ -1,0 +1,49 @@
+{
+  "seed": 92831,
+  "scenario": "catalog-race-B",
+  "client": "refreshing-host",
+  "steps": [
+    {
+      "op": "note",
+      "text": "start concurrent tools/list (held)",
+      "atMs": 3
+    },
+    {
+      "op": "wait",
+      "barrier": "list_started",
+      "atMs": 3
+    },
+    {
+      "op": "note",
+      "text": "discovery in flight — register backend",
+      "atMs": 3
+    },
+    {
+      "op": "signal",
+      "barrier": "tool_registered",
+      "atMs": 3
+    },
+    {
+      "op": "note",
+      "text": "list_changed sent",
+      "atMs": 3
+    },
+    {
+      "op": "signal",
+      "barrier": "list_hold",
+      "atMs": 3
+    },
+    {
+      "op": "note",
+      "text": "release stale discovery response (catalog A)",
+      "atMs": 3
+    },
+    {
+      "op": "note",
+      "text": "discovery returned: alpha,beta",
+      "atMs": 3
+    }
+  ],
+  "startedAt": "2026-12-06T00:44:38.844Z",
+  "finishedAt": "2026-12-06T00:44:38.899Z"
+}

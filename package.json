@@ -417,6 +417,7 @@
     "smoke": "node scripts/smoke-connect.mjs",
     "live:http-sse-timeout": "tsx scripts/live-http-sse-timeout.ts",
     "test:unit": "vitest run",
+    "reliability-bench": "tsx scripts/reliability-bench.ts",
     "test:cli-recovery": "vitest run test/unit/cli",
     "test:cli-recovery-soak": "node scripts/cli-recovery-soak.mjs",
     "cli-recovery-harness": "node scripts/cli-recovery-harness.mjs",
@@ -427,8 +428,8 @@
     "fixture-mcp": "tsx scripts/fixture-mcp-server.ts",
     "policy-demo": "tsx scripts/policy-audit-demo.ts",
     "test:host": "tsc -p tsconfig.test.json && vscode-test",
-    "lint": "eslint src test",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "lint": "eslint src test packages/reliability-bench/src scripts/reliability-bench.ts",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"packages/reliability-bench/src/**/*.ts\" \"scripts/reliability-bench.ts\"",
     "test": "npm run compile && npm run build && npm run lint && npm run format:check && npm run test:unit && npm run smoke && node scripts/test-integration.mjs",
     "ci:local": "npm run lint && npm run format:check && npm run compile && npm run test:unit && npm run build"
   },
