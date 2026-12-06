@@ -35,11 +35,11 @@ Bare `retry` / “try again” without spawn/config/auth/discover signals → **
 
 ## Schema witnesses
 
-`packages/probe-core/src/schema/witness.ts` — emit `x ∈ L(S_old) \ L(S_new)` when claiming incompatibility, validated against an independent `ajv` Draft-07/2020-12 reference oracle (`test/unit/reliability-bench/schema-witness-oracle.test.ts`). No witness ≠ proven compatible.
+`packages/probe-core/src/schema/witness.ts` — emit `x ∈ L(S_old) \ L(S_new)` when claiming incompatibility, validated against an independent `ajv` Draft-07/2020-12 reference oracle (`test/unit/schema-witness-oracle.test.ts`). No witness ≠ proven compatible.
 
 ## Catalog Guard & E2E Validation
 
-`packages/probe-core/src/guard/catalogGuard.ts` + `src/guardConfigEdit.ts` + `src/catalogGuardHost.ts` — generation-fenced opt-in proxy for `stdio` servers (`SUPPORT-MATRIX.md`). End-to-end Monitor + Guard + VSIX proofs live in [`docs/validation/E2E-JOURNEYS.md`](../validation/E2E-JOURNEYS.md).
+`packages/probe-core/src/guard/catalogGuard.ts` + `src/guardConfigEdit.ts` + `src/catalogGuardHost.ts` — generation-fenced opt-in proxy for `stdio` servers shipped in **v0.6.0** ([`SUPPORT-MATRIX.md`](./SUPPORT-MATRIX.md)). End-to-end Monitor + Guard + VSIX proofs live in [`docs/validation/E2E-JOURNEYS.md`](../validation/E2E-JOURNEYS.md). Upstream findings filed from `MCP-003` / `MCP-004`: [`anthropics/claude-code#114451`](https://github.com/anthropics/claude-code/issues/114451) and [`openai/codex#66039`](https://github.com/openai/codex/issues/66039).
 
 ## FailureBench
 
