@@ -1,21 +1,15 @@
-# Schedule Replay & Delta Minimization (`MCP-002`)
+# Schedule replay & minimization (`MCP-002`)
 
-**Status:** Verified (`replay: replayed`, `minimize: preserved`).
-
-## 1. Barrier schedule replay (`schedule.live-hist-seed1.json`)
+Each live seed records its barrier schedule:
+`reports/raw/live-codex-cat02-<version>-schedule-seed{1,2,3}.json`.
 
 ```bash
-npm run reliability-bench -- --replay reproductions/MCP-002/schedule.live-hist-seed1.json
+npm run reliability-bench -- --replay reports/raw/live-codex-cat02-0.174.0-schedule-seed1.json
 ```
 
-Output:
-- `ok: true`
-- `stepsRun: 5`, `notesSkipped: 0`
-- Minimal Reach barrier steps: `wait(list_started)` → `signal(list_started)` → `signal(register)` → `signal(registered_ack)` → `signal(list_hold_release)`.
+Reach sequence: `wait(list_started)` → `signal(register)` → `signal(registered_ack)` → `signal(list_hold_release)`.
+The fixture's `list_hold_released_ack` and `held_list_returned` acks are recorded in each seed's `serverEvents`.
 
-## 2. Automated ddmin minimization
-
-`packages/reliability-bench/src/minimizer/deltaMinimize.ts` (`ddmin`) shrinks arbitrary failing protocol sequences while asserting exact `failure_fingerprint` preservation:
-
-- Covered offline in `test/unit/reliability-bench/discoveryAndMinimizer.test.ts` (`ddmin delta minimizer`).
-- Executed across all discovered catalog-race classes in `reports/raw/equal-budget-bakeoff.json`.
+No live seed fails under the current harness, so there is no live failing schedule to minimize.
+`ddmin` (`packages/reliability-bench/src/minimizer/deltaMinimize.ts`) remains covered offline in
+`test/unit/reliability-bench/discoveryAndMinimizer.test.ts`.

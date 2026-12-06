@@ -1,12 +1,16 @@
-# Observation surface progression — live Codex (`MCP-002`)
+# Bounded result — live Codex Scenario B (`MCP-002`)
 
-**Pre-M023:** Live observe unsupported → `INCONCLUSIVE` only.  
-**M023–M025:** Status-catalog observe (`mcpServerStatus/list`) + Magma Reach landed.  
-**Issue A vertical slice (2026-12-06):** Model-facing `ToolExposureSurface=direct` (`POST /v1/responses` via `ModelCaptureServer`) landed at zero API spend (`reports/raw/live-differential-model-facing.json`).
+**Surface:** thread-scoped `mcpServerStatus/list` only. The model-facing tool list is not observed.
 
-| Claim | Status |
-| --- | --- |
-| Thread-scoped status catalog under barrier Scenario B | **Measured** — `0.153.4` FAIL / `0.174.0` DEFAULT FAIL / `0.174.0 --enable` PASS |
-| Model-facing / `ToolExposureSurface=direct` (`POST /v1/responses`) | **Measured** — `0.153.4` FAIL / `0.174.0` DEFAULT FAIL (`Guard 4-way PASS`) / `0.174.0 --enable` PASS |
+Under ack-proven Scenario B with a shared-truth oracle, neither pinned Codex version leaves the status catalog without `gamma`:
 
-Not a bounded negative: all three observation layers (`mcpServerStatus/list`, `POST /v1/responses`, wire JSON-RPC) now agree, and `MCP-003` extends direct model capture across Claude Code `2.1.139` and Gemini CLI `0.72.0`.
+| Pin                                      | Seeds   | Verdict                                                    |
+| ---------------------------------------- | ------- | ---------------------------------------------------------- |
+| `0.153.4`                                | 1, 2, 3 | PASS (status re-discovers through new server processes)    |
+| `0.174.0 --enable mcp_tool_list_changed` | 1, 2, 3 | PASS (single connection re-lists after the stale response) |
+
+Bounds of this negative:
+
+- One race shape (one registration during one held startup `tools/list`), one OS, three seeds per pin.
+- `0.174.0` default configuration (flag off) was not run under this harness revision.
+- Overlapping refreshes (a second change while a refresh is in flight) are not covered; that is EXP-CAT-03.

@@ -1,6 +1,6 @@
 # Reliability solve plan — flagship contribution
 
-**Status:** First vertical slice completed & verified (9/9 gates; zero-spend model-facing differential, auto-discovery bake-off, 4-way Watchdog Guard, `MCP-002` + `MCP-003` packs). Tracking: **[Issue A (#28)](https://github.com/vaibhav11123/mcp-watchdog/issues/28)**. Baseline PR: [#29](https://github.com/vaibhav11123/mcp-watchdog/pull/29).
+**Status:** First vertical slice 8/9 gates (historical Codex `0.153.4` reproduction not reproduced under the shared-truth fixture; zero-spend model-facing differential, auto-discovery bake-off, 4-way Watchdog Guard, `MCP-002` + `MCP-003` packs). Tracking: **[Issue A (#28)](https://github.com/vaibhav11123/mcp-watchdog/issues/28)**. Baseline PR: [#29](https://github.com/vaibhav11123/mcp-watchdog/pull/29).
 
 **Baselines:** Watchdog v0.5.18 @ `6503120`; honesty tip [PR #27](https://github.com/vaibhav11123/mcp-watchdog/pull/27) (supersedes #26 evidence fixes). Race against both.
 
@@ -136,9 +136,9 @@ No honest promise of automatic host recovery without an exposed refresh/control 
 Acceptance (verified on `MCP-002`, `MCP-003`, `reports/raw/live-differential-model-facing.json`, `reports/raw/equal-budget-bakeoff.json`, `reports/raw/four-way-mitigation.json`):
 
 - [x] Execute **two** actual MCP client implementations (verified **four** real targets: Codex `0.153.4`/`0.174.0`, Claude Code `2.1.139`, Gemini CLI `0.72.0`, `@modelcontextprotocol/sdk` `1.32.2`, plus `@modelcontextprotocol/conformance` `0.1.16`)
-- [x] Independently reproduce a historical upstream failure (Codex #43642 @ `0.153.4` verified on both status catalog and direct `POST /v1/responses` model-facing payloads)
+- [ ] Independently reproduce a historical upstream failure (Codex #43642 @ `0.153.4`: under the shared-truth fixture the thread-scoped status catalog converges 3/3, see `reproductions/MCP-002/`; not reproduced)
 - [x] Run the experiment on **current** releases (Codex `0.174.0` default vs `--enable mcp_tool_list_changed`, Claude Code `2.1.139` Scenarios B/C/`mid_tool_use`, Gemini CLI `0.72.0` B/C/D, TS SDK `1.32.2`, Conformance `0.1.16`)
-- [x] Record and replay event ordering (seed + barrier schedule: `reproductions/MCP-002/schedule.live-hist-seed1.json`, `replay_rate: 1.0`)
+- [x] Record and replay event ordering (seed + barrier schedule: `reports/raw/live-codex-cat02-<version>-schedule-seed{1,2,3}.json`, `replay_rate: 1.0`)
 - [x] Generate previously unexplored variations automatically (all four generators implemented: `random`, `state_machine`, `coverage_guided`, `differential`; `coverage_guided` and `differential` find `6/6` invariant classes)
 - [x] Minimize at least one confirmed failure (`ddmin` preserves `failureFingerprint` cleanly across all 6 classes + minimal 4-step Scenario B schedule)
 - [x] Verify a mitigation or candidate fix (4-way verified `CatalogGuardProxy`: off FAIL → Guard ON PASS → Guard removed FAIL → unrelated PASS across `Codex 0.174.0 DEFAULT`, `Claude Code 2.1.139`, and `TS SDK 1.32.2` + `0/21` invariant violations)

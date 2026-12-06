@@ -1,34 +1,27 @@
 id: EXP-CAT-02-stale-overwrite
 hypothesis: >
-  On pinned Codex, an in-flight tools/list completion stale vs notifications/tools/list_changed
-  can leave both thread-scoped status (mcpServerStatus/list) and model-facing tool exposure
-  (POST /v1/responses) missing dynamically registered tools unless mcp_tool_list_changed is enabled
-  or Watchdog's generation-fenced CatalogGuard proxy protects the startup discovery window.
+  On pinned Codex, an in-flight tools/list response that predates a
+  notifications/tools/list_changed can leave the thread-scoped status catalog
+  (mcpServerStatus/list + threadId) without a tool the server registered.
 claim_authority: implementation
 claim_ladder:
-  live_grade: model_facing_and_status_catalog
-  observe: [thread_scoped_status, openai_responses_api_direct]
-  model_facing: proven_via_local_responses_capture
-  upgrade_rule: always record exact binary pin + feature flag state
+  live_grade: thread_scoped_status_catalog
+  observe: [thread_scoped_status]
+  model_facing: not_observed
+  upgrade_rule: always record exact binary pin, app-server flags, Watchdog SHA
 pins:
-  codex_current: "0.174.0 (.tools/codex-pin; CODEX_BIN)"
-  codex_historical: "0.153.4 (.tools/codex-pin-hist)"
-  codex_historical_status: measured_M025_FAIL_status_and_model_facing
-  codex_current_default_status: measured_FAIL_model_facing_when_flag_disabled_see_MCP_003
-  codex_current_flag_enabled_status: measured_PASS_status_and_model_facing
+  codex_current: "0.174.0 (.tools/codex-pin; --enable mcp_tool_list_changed)"
+  codex_historical: "0.153.4 (.tools/codex-pin-hist; flag not supported)"
   sdk: "1.32.2"
-  claude_code: "2.1.139"
-  gemini_cli: "0.72.0"
-  mcp_conformance: "0.1.16"
-  watchdog_version: "0.5.18"
-  os: ["darwin", "linux"]
+  watchdog_sha: "4933b2aa5b242bdbd2e85a4268a0477a36ba271f"
+  os: ["darwin/arm64"]
 environment:
-  how: "documented reproduce.sh; live uses CODEX_BIN + FS barriers + local ModelCaptureServer (zero spend)"
-  network: "127.0.0.1 loopback HTTP mock + stdio MCP; no third-party production or paid API spend"
+  how: "reproduce.sh; live uses CODEX_BIN + FS barriers, isolated CODEX_HOME per seed, no model auth (zero spend)"
+  network: "stdio MCP only; no third-party production or paid API spend"
 oracle:
-  truth: [fixture_inventory, wire_log, thread_scoped_status_catalog, openai_responses_body_tools]
-  fail_rule: "status or Turn 2 POST /v1/responses lacks gamma after Reach ACKs"
-  inconclusive_rule: "missing observation OR incomplete Reach ACKs"
+  truth: [shared_fixture_catalog, server_events_jsonl, thread_scoped_status_catalog]
+  fail_rule: "all Reach ACKs (list_started, registered, list_hold_released, held_list_returned) present, oracle has gamma, status lacks gamma at the 15s convergence deadline"
+  inconclusive_rule: "any Reach ACK missing, hold released by timeout, or oracle lacks gamma"
   harness_error_rule: "barrier/IPC/oracle infrastructure failure"
 gold_controls:
   - id: broken-overwrite-host
@@ -43,26 +36,22 @@ gates_per_seed: [reach, trigger, detect, replay, minimize]
 roadblock_required: true
 grading_command_bootstrap: "npm run reliability-bench -- --host all"
 grading_command_target: "npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite"
-grading_command_live: "CODEX_BIN=.tools/codex-pin/node_modules/@openai/codex/bin/codex.js npm run reliability-bench -- --live-codex EXP-CAT-02-stale-overwrite"
-grading_command_differential: "npm run reliability-bench -- --differential"
+grading_command_live: "bash reproductions/MCP-002/reproduce.sh"
 artifact_dir: reproductions/MCP-002/
 live_evidence_2026-12-06:
-  codex_current: "0.174.0"
-  codex_historical: "0.153.4"
+  harness_sha: "4933b2aa5b242bdbd2e85a4268a0477a36ba271f"
+  seeds: [1, 2, 3]
+  codex_0_174_0_flag_enabled: PASS_3_of_3
+  codex_0_153_4: PASS_3_of_3
   reach_rate: 1.0
-  replay_rate: 1.0
-  minimize_preserved_rate: 1.0
-  overall_verdict_current_with_flag: PASS
-  overall_verdict_current_default_model_facing: FAIL
-  overall_verdict_historical: FAIL
-  discrimination: H1_supported_hist_FAIL_current_flag_PASS_default_still_FAIL
+  discrimination: no_status_catalog_difference_between_pins
+  superseded: reports/raw/superseded/2026-12-06-per-process-fixture/
   artifacts:
-    - reports/raw/live-codex-cat02-PASS.json
-    - reports/raw/live-codex-cat02-FAIL-0.153.4.json
-    - reports/raw/live-codex-cat02-pin-compare.json
-    - reports/raw/live-codex-cat02-seed-verdicts.json
-    - reports/raw/live-codex-cat02-seed-verdicts-0.153.4.json
-    - reports/raw/live-differential-model-facing.json
+    - reports/raw/live-codex-cat02-0.153.4.json
+    - reports/raw/live-codex-cat02-0.174.0.json
+    - reports/raw/live-codex-cat02-0.153.4-seed-verdicts.json
+    - reports/raw/live-codex-cat02-0.174.0-seed-verdicts.json
+    - reproductions/MCP-002/pin-compare.json
 ship:
   merge_via: PR_to_main_CI_green
   version_bump: never_by_agent

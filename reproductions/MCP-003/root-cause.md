@@ -9,7 +9,7 @@
 - **Finding (DEFAULT config):** Model-facing `POST /v1/responses` `body.tools` and `mcpServerStatus/list` stay frozen at `['alpha', 'beta']` after Scenario B `register + notifications/tools/list_changed`, with `tools/list` RPC count = `1`.
 - **Finding (`--enable mcp_tool_list_changed`):** Refreshes lazily on `mcpServerStatus/list` / `turn/start` (`RPC count = 2` on B/C, `3` on D), exposing `['alpha', 'beta', 'gamma']` in B/C and `['alpha', 'beta', 'delta', 'gamma']` in Scenario D (PASS across B, C, and D, and 0 regressions with Watchdog `Guard ON`).
 - **Live `tools/call gamma` round-trip:** Under Watchdog `Guard ON` on `codex@0.174.0 DEFAULT`, Turn 2 exposes `gamma` in `POST /v1/responses`, Codex calls `tools/call gamma` (`events.jsonl`), and Turn 3 receives `ok:gamma` (`gammaInvokedLive: true`).
-- **Historical (`0.153.4`):** Rejects `--enable mcp_tool_list_changed` on `app-server` (`Unknown feature flag`) and fails both status and model-facing Turn 2.
+- **Historical (`0.153.4`):** Rejects `--enable mcp_tool_list_changed` on `app-server` (`Unknown feature flag`). It starts new MCP server processes for `mcpServerStatus/list`; see `reproductions/MCP-002/` for its status-catalog result under the shared-truth fixture.
 - **Classification:** `product_limitation` on default config (`mcp_tool_list_changed` remains behind an experimental flag in `0.174.0`, leaving default installations vulnerable to Scenario B/C stale catalogs); `target_behaved_correctly` when flag enabled.
 
 ### B. Anthropic Claude Code `2.1.139` (`--print --input-format stream-json`)

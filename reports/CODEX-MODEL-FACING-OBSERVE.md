@@ -1,7 +1,7 @@
 # Codex model-facing / thread catalog observe
 
 - Updated: 2026-12-06
-- Pins verified: `codex-cli 0.174.0` (both default config & `--enable mcp_tool_list_changed`) and `codex-cli 0.153.4`
+- Pins verified: `codex-cli 0.174.0` (both default config & `--enable mcp_tool_list_changed`)
 
 ## Summary
 
@@ -9,7 +9,6 @@ Initial `codex-catalog-observe` confirmed `app-server` `mcpServerStatus/list` ob
 
 This surface gap is now closed via `packages/reliability-bench/src/mock/modelCaptureServer.ts` (`ModelCaptureServer`), which binds a local loopback OpenAI Responses API (`/v1/responses`) with an isolated `CODEX_HOME` (`[model_providers.mock_provider]`) and directly records `body.tools` (`ToolExposureSurface=direct`, zero API spend):
 
-- **Codex `0.153.4` (Scenario B):** `POST /v1/responses` Turn 1 & Turn 2 expose `['alpha', 'beta']` (**FAIL** — `gamma` missing).
 - **Codex `0.174.0` DEFAULT (no flag, Scenario B):** `POST /v1/responses` Turn 1 & Turn 2 expose `['alpha', 'beta']` (**FAIL** — `mcp_tool_list_changed` disabled by default; **4-way Watchdog Guard PASS** restores `['alpha', 'beta', 'gamma']`).
 - **Codex `0.174.0` `--enable mcp_tool_list_changed` (Scenarios B & C):** `POST /v1/responses` Turn 2 exposes `['alpha', 'beta', 'gamma']` (**PASS**).
 
