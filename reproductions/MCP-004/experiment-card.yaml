@@ -1,0 +1,80 @@
+id: EXP-CAT-04-overlapping-refresh
+hypothesis: >
+  On Codex 0.174.0 with mcp_tool_list_changed, a second tools/list_changed that
+  arrives while the host's catalog refresh is in flight can leave the
+  thread-scoped status catalog behind the server's catalog.
+outcome: >
+  Overlap alone does not fail (controls PASS). The status catalog stays stale
+  when the thread's startup prewarm fails its model connection while the
+  prewarm-owned tools/list is in flight: Codex abandons the request and does
+  not re-list after later list_changed notifications. Reproduced with and
+  without the second registration.
+claim_authority: implementation
+claim_ladder:
+  live_grade: thread_scoped_status_catalog
+  observe: [thread_scoped_status, direct_tool_call]
+  model_facing: not_observed
+  upgrade_rule: always record exact binary pin, app-server flags, Watchdog SHA, prewarm mode
+pins:
+  codex: '0.174.0 (.tools/codex-pin; -c analytics.enabled=false --enable mcp_tool_list_changed)'
+  sdk: '1.32.2'
+  node: 'v22.23.3'
+  watchdog_sha: 'e6387c982488cf558610b953dae2a08baa00054f'
+  os: ['darwin/arm64']
+environment:
+  how: 'reproduce.sh; FS barriers + loopback prewarm gate, isolated CODEX_HOME per seed, no model auth (zero spend)'
+  network: 'gated arms: loopback only; natural arm: unauthenticated TLS connect to api.openai.com, no request accepted'
+oracle:
+  truth:
+    [
+      shared_fixture_catalog,
+      server_events_jsonl,
+      prewarm_gate_events,
+      thread_scoped_status_catalog,
+      tools_call,
+    ]
+  fail_rule: 'all ordering acks present (incl. prewarmFailed when gated), no hold timeout, oracle has expected tools, and status lacks one at the 15s deadline, regresses, or a tool is not callable'
+  inconclusive_rule: 'any ordering ack missing, hold released by timeout, or oracle lacks expected tools'
+  harness_error_rule: 'barrier/IPC/oracle infrastructure failure'
+arms:
+  - id: fail_during_list2
+    expect: FAIL
+    observed: FAIL_5_of_5_replayed_5_of_5
+    fingerprint: 'cat04:delta+gamma:0:none'
+  - id: fail_during_list2_no_delta
+    expect: FAIL
+    observed: FAIL_5_of_5_replayed_5_of_5
+    fingerprint: 'cat04:gamma:0:none'
+  - id: hold
+    expect: PASS
+    observed: PASS_5_of_5
+  - id: fail_after_converge
+    expect: PASS
+    observed: PASS_5_of_5
+  - id: natural
+    expect: timing_dependent
+    observed: 'clean PASS_10_of_10; exploratory FAIL_7_of_41 (replays PASS)'
+gates_per_seed: [reach, trigger, detect, replay, minimize]
+gates_summary:
+  reach: 'all acks, 0 hold timeouts'
+  trigger: 'prewarm 401 strictly between fixture list#2 start and return'
+  detect: 'status [alpha,beta] vs oracle at 15s'
+  replay: '10/10 FAIL primaries replayed with identical fingerprint'
+  minimize: 'second registration removed; still FAIL'
+roadblock_required: true
+grading_command_live: 'bash reproductions/MCP-004/reproduce.sh'
+artifact_dir: reproductions/MCP-004/
+live_evidence_2026-12-06:
+  harness_sha: 'e6387c982488cf558610b953dae2a08baa00054f'
+  artifacts:
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_during_list2-2026-12-06T05-36-53-882Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_during_list2-nodelta-2026-12-06T05-41-25-105Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-hold-2026-12-06T05-45-59-158Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-fail_after_converge-2026-12-06T05-48-17-482Z.json
+    - reports/raw/live-codex-cat04/0.174.0-flag-on-2026-12-06T05-50-35-432Z.json
+    - reproductions/MCP-004/codex-debug-excerpts.txt
+  exploratory: reports/raw/live-codex-cat04/exploratory/
+ship:
+  merge_via: PR_to_main_CI_green
+  version_bump: never_by_agent
+  upstream_report: requires_explicit_approval

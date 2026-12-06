@@ -13,4 +13,4 @@ Bounds of this negative:
 
 - One race shape (one registration during one held startup `tools/list`), one OS, three seeds per pin.
 - `0.174.0` default configuration (flag off) was not run under this harness revision.
-- Overlapping refreshes (a second change while a refresh is in flight) are not covered; that is EXP-CAT-03.
+- Overlapping refreshes (a second change while a refresh is in flight) are covered by EXP-CAT-04 ([`MCP-004`](../MCP-004/README.md)).

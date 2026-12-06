@@ -1,0 +1,6 @@
+codex=@openai/codex@0.174.0
+codex_flags=-c analytics.enabled=false --enable mcp_tool_list_changed
+mcp_sdk=@modelcontextprotocol/sdk@1.32.2
+node=v22.23.3
+os=darwin/arm64
+watchdog_harness_sha=e6387c982488cf558610b953dae2a08baa00054f

@@ -1,0 +1,1253 @@
+{
+  "card_id": "EXP-CAT-04-overlapping-refresh",
+  "claim_scope": "live_codex_thread_scoped_status_catalog",
+  "model_facing": "not_observed",
+  "codex": {
+    "path": "<repo-root>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.174.0"
+  },
+  "flag_mode": "on",
+  "prewarm_mode": "natural",
+  "with_delta": true,
+  "app_server_extra_args": ["-c", "analytics.enabled=false", "--enable", "mcp_tool_list_changed"],
+  "watchdog_sha": "17359000fe3a9474dd729d982e3755f15a731760",
+  "mcp_sdk_version": "1.32.2",
+  "node_version": "v22.23.3",
+  "os": "darwin/arm64",
+  "convergence_deadline_ms": 15000,
+  "settle_window_ms": 3000,
+  "seeds": [
+    {
+      "seed": 1,
+      "attempt": "primary",
+      "threadId": "01a249c9-c30b-70a2-9035-daa236263b72",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": true,
+        "list2Released": true,
+        "list2Returned": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "delta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": true,
+      "prewarmFailedDuringList2": false,
+      "prewarmEvents": [],
+      "statusPolls": [
+        {
+          "atMs": 892,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1143,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1395,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1648,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1899,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2151,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2403,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2655,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2907,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3160,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3413,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3665,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta", "delta", "gamma"],
+      "convergedAtMs": 1,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": true,
+          "detail": "ok:delta"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 477
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 787
+        },
+        {
+          "step": "signal:register",
+          "atMs": 787
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 813
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 813
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 839
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 839
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 839
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 839
+        },
+        {
+          "step": "signal:register_delta",
+          "atMs": 839
+        },
+        {
+          "step": "ack:delta_registered_ack",
+          "atMs": 865
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 865
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 891
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 891
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 3916
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 3929
+        },
+        {
+          "step": "call:delta",
+          "atMs": 3931
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 79780,
+          "type": "process.start",
+          "seedMs": 724
+        },
+        {
+          "atMs": 53,
+          "pid": 79780,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 776
+        },
+        {
+          "atMs": 75,
+          "pid": 79780,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 798
+        },
+        {
+          "atMs": 75,
+          "pid": 79780,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 798
+        },
+        {
+          "atMs": 97,
+          "pid": 79780,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 820
+        },
+        {
+          "atMs": 97,
+          "pid": 79780,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 820
+        },
+        {
+          "atMs": 102,
+          "pid": 79780,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 825
+        },
+        {
+          "atMs": 124,
+          "pid": 79780,
+          "type": "server.register",
+          "tool": "delta",
+          "version": 2,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 847
+        },
+        {
+          "atMs": 125,
+          "pid": 79780,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 2,
+          "seedMs": 848
+        },
+        {
+          "atMs": 146,
+          "pid": 79780,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 869
+        },
+        {
+          "atMs": 146,
+          "pid": 79780,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 869
+        },
+        {
+          "atMs": 148,
+          "pid": 79780,
+          "type": "tools/list.start",
+          "seq": 3,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 871
+        },
+        {
+          "atMs": 148,
+          "pid": 79780,
+          "type": "tools/list.return",
+          "seq": 3,
+          "stale": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 871
+        },
+        {
+          "atMs": 3202,
+          "pid": 79780,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 3925
+        },
+        {
+          "atMs": 3207,
+          "pid": 79780,
+          "type": "tools/call",
+          "tool": "delta",
+          "seedMs": 3930
+        }
+      ],
+      "schedule": {
+        "seed": 1,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 477
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 787
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 787
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 787
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 813
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 813
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 813
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 838
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 839
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 839
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 839
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 839
+          },
+          {
+            "op": "signal",
+            "barrier": "register_delta",
+            "atMs": 839
+          },
+          {
+            "op": "wait",
+            "barrier": "delta_registered_ack",
+            "atMs": 839
+          },
+          {
+            "op": "signal",
+            "barrier": "delta_registered_ack",
+            "atMs": 865
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 865
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 865
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 891
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 891
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 891
+          }
+        ],
+        "startedAt": "2026-12-06T05:18:08.876Z",
+        "finishedAt": "2026-12-06T05:18:12.835Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly"
+      },
+      "verdict": "PASS",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=natural",
+        "withDelta=true",
+        "verdict=PASS: status converged to oracle; both tools callable; no regressions"
+      ],
+      "stderrTail": "2026-12-06T05:18:09.666671Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 2,
+      "attempt": "primary",
+      "threadId": "01a249c9-d1cb-7ce0-ae4f-4d75fd43f1e9",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": true,
+        "list2Released": true,
+        "list2Returned": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "delta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": true,
+      "prewarmFailedDuringList2": false,
+      "prewarmEvents": [],
+      "statusPolls": [
+        {
+          "atMs": 552,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 804,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1056,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1309,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1561,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1813,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2065,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2318,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2569,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2822,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3075,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3327,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta", "delta", "gamma"],
+      "convergedAtMs": 1,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": true,
+          "detail": "ok:delta"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 158
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 446
+        },
+        {
+          "step": "signal:register",
+          "atMs": 446
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 472
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 472
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 499
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 499
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 499
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 499
+        },
+        {
+          "step": "signal:register_delta",
+          "atMs": 499
+        },
+        {
+          "step": "ack:delta_registered_ack",
+          "atMs": 525
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 525
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 551
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 551
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 3578
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 3584
+        },
+        {
+          "step": "call:delta",
+          "atMs": 3586
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 80168,
+          "type": "process.start",
+          "seedMs": 421
+        },
+        {
+          "atMs": 16,
+          "pid": 80168,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 436
+        },
+        {
+          "atMs": 38,
+          "pid": 80168,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 458
+        },
+        {
+          "atMs": 38,
+          "pid": 80168,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 458
+        },
+        {
+          "atMs": 59,
+          "pid": 80168,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 479
+        },
+        {
+          "atMs": 59,
+          "pid": 80168,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 479
+        },
+        {
+          "atMs": 60,
+          "pid": 80168,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 480
+        },
+        {
+          "atMs": 82,
+          "pid": 80168,
+          "type": "server.register",
+          "tool": "delta",
+          "version": 2,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 502
+        },
+        {
+          "atMs": 82,
+          "pid": 80168,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 2,
+          "seedMs": 502
+        },
+        {
+          "atMs": 124,
+          "pid": 80168,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 544
+        },
+        {
+          "atMs": 124,
+          "pid": 80168,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 544
+        },
+        {
+          "atMs": 125,
+          "pid": 80168,
+          "type": "tools/list.start",
+          "seq": 3,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 545
+        },
+        {
+          "atMs": 125,
+          "pid": 80168,
+          "type": "tools/list.return",
+          "seq": 3,
+          "stale": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 545
+        },
+        {
+          "atMs": 3162,
+          "pid": 80168,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 3582
+        },
+        {
+          "atMs": 3166,
+          "pid": 80168,
+          "type": "tools/call",
+          "tool": "delta",
+          "seedMs": 3586
+        }
+      ],
+      "schedule": {
+        "seed": 2,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 158
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 446
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 446
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 446
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 472
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 472
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 472
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 499
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 499
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 499
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 499
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 499
+          },
+          {
+            "op": "signal",
+            "barrier": "register_delta",
+            "atMs": 499
+          },
+          {
+            "op": "wait",
+            "barrier": "delta_registered_ack",
+            "atMs": 499
+          },
+          {
+            "op": "signal",
+            "barrier": "delta_registered_ack",
+            "atMs": 525
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 525
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 525
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 551
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 551
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 551
+          }
+        ],
+        "startedAt": "2026-12-06T05:18:12.836Z",
+        "finishedAt": "2026-12-06T05:18:16.449Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly"
+      },
+      "verdict": "PASS",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=natural",
+        "withDelta=true",
+        "verdict=PASS: status converged to oracle; both tools callable; no regressions"
+      ],
+      "stderrTail": "2026-12-06T05:18:13.242682Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 3,
+      "attempt": "primary",
+      "threadId": "01a249c9-dfee-7c31-8b9a-e7e99f735621",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": true,
+        "list2Released": true,
+        "list2Returned": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "delta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": true,
+      "prewarmFailedDuringList2": false,
+      "prewarmEvents": [],
+      "statusPolls": [
+        {
+          "atMs": 533,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 785,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1037,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1288,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1540,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 1792,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2045,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2297,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2549,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 2802,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3054,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        },
+        {
+          "atMs": 3306,
+          "tools": ["alpha", "beta", "delta", "gamma"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta", "delta", "gamma"],
+      "convergedAtMs": 0,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": true,
+          "detail": "ok:delta"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 164
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 426
+        },
+        {
+          "step": "signal:register",
+          "atMs": 427
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 454
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 454
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 480
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 480
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 480
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 480
+        },
+        {
+          "step": "signal:register_delta",
+          "atMs": 480
+        },
+        {
+          "step": "ack:delta_registered_ack",
+          "atMs": 506
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 506
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 533
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 533
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 3557
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 3564
+        },
+        {
+          "step": "call:delta",
+          "atMs": 3566
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 80610,
+          "type": "process.start",
+          "seedMs": 408
+        },
+        {
+          "atMs": 16,
+          "pid": 80610,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 423
+        },
+        {
+          "atMs": 37,
+          "pid": 80610,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 444
+        },
+        {
+          "atMs": 38,
+          "pid": 80610,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 445
+        },
+        {
+          "atMs": 59,
+          "pid": 80610,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 466
+        },
+        {
+          "atMs": 59,
+          "pid": 80610,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 466
+        },
+        {
+          "atMs": 60,
+          "pid": 80610,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 467
+        },
+        {
+          "atMs": 82,
+          "pid": 80610,
+          "type": "server.register",
+          "tool": "delta",
+          "version": 2,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 489
+        },
+        {
+          "atMs": 82,
+          "pid": 80610,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 2,
+          "seedMs": 489
+        },
+        {
+          "atMs": 104,
+          "pid": 80610,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 511
+        },
+        {
+          "atMs": 104,
+          "pid": 80610,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 511
+        },
+        {
+          "atMs": 105,
+          "pid": 80610,
+          "type": "tools/list.start",
+          "seq": 3,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 512
+        },
+        {
+          "atMs": 105,
+          "pid": 80610,
+          "type": "tools/list.return",
+          "seq": 3,
+          "stale": false,
+          "tools": ["alpha", "beta", "gamma", "delta"],
+          "seedMs": 512
+        },
+        {
+          "atMs": 3154,
+          "pid": 80610,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 3561
+        },
+        {
+          "atMs": 3158,
+          "pid": 80610,
+          "type": "tools/call",
+          "tool": "delta",
+          "seedMs": 3565
+        }
+      ],
+      "schedule": {
+        "seed": 3,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 164
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 426
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 427
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 427
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 454
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 454
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 454
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 480
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 480
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 480
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 480
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 480
+          },
+          {
+            "op": "signal",
+            "barrier": "register_delta",
+            "atMs": 480
+          },
+          {
+            "op": "wait",
+            "barrier": "delta_registered_ack",
+            "atMs": 480
+          },
+          {
+            "op": "signal",
+            "barrier": "delta_registered_ack",
+            "atMs": 506
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 506
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 506
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 533
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 533
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 533
+          }
+        ],
+        "startedAt": "2026-12-06T05:18:16.450Z",
+        "finishedAt": "2026-12-06T05:18:20.041Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly"
+      },
+      "verdict": "PASS",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=natural",
+        "withDelta=true",
+        "verdict=PASS: status converged to oracle; both tools callable; no regressions"
+      ],
+      "stderrTail": "2026-12-06T05:18:16.887771Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    }
+  ],
+  "overall_verdict": "PASS",
+  "summary": "codex-cli 0.174.0 flag=on prewarm=natural delta=true: PASS=3 FAIL=0 INCONCLUSIVE=0 HARNESS_ERROR=0"
+}
