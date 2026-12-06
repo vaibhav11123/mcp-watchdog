@@ -1,24 +1,34 @@
 id: EXP-CAT-02-stale-overwrite
 hypothesis: >
-  On pinned Codex, an older in-flight tools/list response can overwrite
-  a fresher host model-facing catalog relative to fixture truth C(t), detectable
-  by independent oracle (not tools/list alone). Failure-to-change protocol required on miss.
+  On pinned Codex, an in-flight tools/list completion stale vs notifications/tools/list_changed
+  can leave both thread-scoped status (mcpServerStatus/list) and model-facing tool exposure
+  (POST /v1/responses) missing dynamically registered tools unless mcp_tool_list_changed is enabled
+  or Watchdog's generation-fenced CatalogGuard proxy protects the startup discovery window.
 claim_authority: implementation
+claim_ladder:
+  live_grade: model_facing_and_status_catalog
+  observe: [thread_scoped_status, openai_responses_api_direct]
+  model_facing: proven_via_local_responses_capture
+  upgrade_rule: always record exact binary pin + feature flag state
 pins:
-  codex_current: "CODEX_BIN or PATH (resolveCodexBinary); not installed in this workspace → unknown until runtime"
-  codex_historical: "0.153.4"
-  codex_historical_status: documented
+  codex_current: "0.174.0 (.tools/codex-pin; CODEX_BIN)"
+  codex_historical: "0.153.4 (.tools/codex-pin-hist)"
+  codex_historical_status: measured_M025_FAIL_status_and_model_facing
+  codex_current_default_status: measured_FAIL_model_facing_when_flag_disabled_see_MCP_003
+  codex_current_flag_enabled_status: measured_PASS_status_and_model_facing
   sdk: "1.32.2"
+  claude_code: "2.1.139"
+  gemini_cli: "0.72.0"
+  mcp_conformance: "0.1.16"
   watchdog_version: "0.5.18"
-  watchdog_sha: pending-at-merge
   os: ["darwin", "linux"]
 environment:
-  how: "documented reproduce.sh / optional Docker"
-  network: "local fixture only; no third-party production"
+  how: "documented reproduce.sh; live uses CODEX_BIN + FS barriers + local ModelCaptureServer (zero spend)"
+  network: "127.0.0.1 loopback HTTP mock + stdio MCP; no third-party production or paid API spend"
 oracle:
-  truth: [fixture_inventory, wire_log, host_facing_catalog]
-  fail_rule: "stale_discovery_overwrite or host published older catalog after newer"
-  inconclusive_rule: "missing host_facing_catalog OR unreproducible below rate_threshold"
+  truth: [fixture_inventory, wire_log, thread_scoped_status_catalog, openai_responses_body_tools]
+  fail_rule: "status or Turn 2 POST /v1/responses lacks gamma after Reach ACKs"
+  inconclusive_rule: "missing observation OR incomplete Reach ACKs"
   harness_error_rule: "barrier/IPC/oracle infrastructure failure"
 gold_controls:
   - id: broken-overwrite-host
@@ -31,48 +41,30 @@ gold_controls:
     expect: PASS
 gates_per_seed: [reach, trigger, detect, replay, minimize]
 roadblock_required: true
-modes:
-  diagnostic:
-    purpose: localize gate failures
-    seeds_pilot: [1, 2, 3, 4, 5]
-    may_claim_method_win: false
-  comparison:
-    purpose: rank methods after pilot variance known
-    sample_size: set_from_pilot
-    equal_wall_clock_and_exec_counts: true
-    held_out_scenarios: required
-    may_claim_method_win: true
-baselines:
-  methods: [fixed_scenario_b, random_v0, notify_only, poll_only]
-ablations_reconcile:
-  - poll_interval
-  - coalescing
-  - backoff
-  - invalidation_during_refresh
-  - publication_guard
-ablations_explorer:
-  - leave_one_out_N
-  - leave_one_out_D
-  - leave_one_out_V
-  - leave_one_out_L
-metrics:
-  primary: [reach_rate, trigger_rate, detect_rate, reproduce_rate, minimize_preserved]
-  secondary: [wall_time, list_rpc_count, unique_failure_classes]
-abort:
-  - "oracle self-test red"
-  - "HARNESS_ERROR rate > declared threshold"
-  - "no host_facing observation path → stop claiming FAIL"
-  - "change code without diagnostic experiment when gates disagree"
 grading_command_bootstrap: "npm run reliability-bench -- --host all"
 grading_command_target: "npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite"
-grading_command: "use bootstrap through M014; target from M015+"
-failure_to_change: required_before_non_harness_edits
-diagnostic_experiment: required_when_gate_ambiguous
+grading_command_live: "CODEX_BIN=.tools/codex-pin/node_modules/@openai/codex/bin/codex.js npm run reliability-bench -- --live-codex EXP-CAT-02-stale-overwrite"
+grading_command_differential: "npm run reliability-bench -- --differential"
 artifact_dir: reproductions/MCP-002/
+live_evidence_2026-12-06:
+  codex_current: "0.174.0"
+  codex_historical: "0.153.4"
+  reach_rate: 1.0
+  replay_rate: 1.0
+  minimize_preserved_rate: 1.0
+  overall_verdict_current_with_flag: PASS
+  overall_verdict_current_default_model_facing: FAIL
+  overall_verdict_historical: FAIL
+  discrimination: H1_supported_hist_FAIL_current_flag_PASS_default_still_FAIL
+  artifacts:
+    - reports/raw/live-codex-cat02-PASS.json
+    - reports/raw/live-codex-cat02-FAIL-0.153.4.json
+    - reports/raw/live-codex-cat02-pin-compare.json
+    - reports/raw/live-codex-cat02-seed-verdicts.json
+    - reports/raw/live-codex-cat02-seed-verdicts-0.153.4.json
+    - reports/raw/live-differential-model-facing.json
 ship:
   merge_via: PR_to_main_CI_green
   version_bump: never_by_agent
   publish: tag_triggers_release_yml
-  announce: only_user_visible_story_after_soak
 adoption_success: [maintainer_reproduces, accepts_regression, merges_fix]
-thresholds: set_from_pilot

@@ -1,0 +1,58 @@
+{
+  "atIso": "2026-12-06T03:05:51.669Z",
+  "claim_scope": "live_codex_thread_scoped_status_catalog",
+  "model_facing": "unproven",
+  "renovation": {
+    "reach": "perfect",
+    "hist_release_at_ms_p50": 11406,
+    "under_codex_tools_list_budget_30s": true
+  },
+  "pins": {
+    "current": {
+      "version": "0.174.0",
+      "overall": "PASS",
+      "reach_rate": 1,
+      "trigger_rate": 0
+    },
+    "historical": {
+      "version": "0.153.4",
+      "overall": "FAIL",
+      "reach_rate": 1,
+      "trigger_rate": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "verdict": "FAIL",
+          "releaseAtMs": 11661,
+          "toolsAfter": [
+            "alpha",
+            "beta"
+          ],
+          "gammaCallable": true
+        },
+        {
+          "seed": 2,
+          "verdict": "FAIL",
+          "releaseAtMs": 11398,
+          "toolsAfter": [
+            "alpha",
+            "beta"
+          ],
+          "gammaCallable": true
+        },
+        {
+          "seed": 3,
+          "verdict": "FAIL",
+          "releaseAtMs": 11406,
+          "toolsAfter": [
+            "alpha",
+            "beta"
+          ],
+          "gammaCallable": true
+        }
+      ]
+    }
+  },
+  "discrimination": "H1 supported: 0.153.4 status-catalog FAIL; 0.174.0 PASS. Not model-facing.",
+  "next": "Adoption packet drafted locally; no upstream/PR until asked. Or queue EXP-CAT-03."
+}

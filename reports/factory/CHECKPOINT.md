@@ -1,20 +1,32 @@
 # Factory checkpoint
 
-goal: EXP-CAT-02 stale-overwrite → pack + adoption (or bounded negative + next race)
-current_M: M021
-status: partial
+goal: Issue A first vertical slice (#28) — model-facing multi-client reproduction, auto-discovery, 4-way Watchdog Guard, equal-budget bake-off
+current_M: Issue-A-vertical-slice-9of9
+status: passed_all_gates_ready_for_PR
 done: >
-  M001–M020 complete on fixtures: card, pins, gold, hostFacing capability + INCONCLUSIVE,
-  gate types/emit, --card CLI, pilot rates, diagnostic note, publication-guard ablation (keep),
-  minimize skip documented, MCP-002 pack + bounded-negative-live-codex, MCP-003 next card queued.
+  Completed 9/9 acceptance criteria for Issue #28 vertical slice:
+  (1) Direct model-facing wire capture (ModelCaptureServer: OpenAI /v1/responses,
+      Anthropic /v1/messages, Gemini streamGenerateContent) at zero API spend;
+  (2) Historical Codex 0.153.4 FAIL + Current Codex 0.174.0 DEFAULT FAIL vs
+      --enable mcp_tool_list_changed PASS;
+  (3) Cross-client differential matrix: Claude Code 2.1.139 (FAIL B/C/mid_tool_use),
+      Gemini CLI 0.72.0 (PASS B/C/D), TS SDK 1.32.2 (naive FAIL -> Guard PASS),
+      MCP Conformance 0.1.16 (3/3 server checks PASS, 0/26 race scenarios);
+  (4) 4-way CatalogGuardProxy mitigation verified live on Codex 0.174.0 DEFAULT
+      and Claude Code 2.1.139 (Scenario B) plus 0/21 violations on TS SDK sweep;
+  (5) Equal-budget bake-off (400 execs/method): coverage_guided + differential
+      find 6/6 invariant failure classes vs conformance 0/6, handwritten 2/6,
+      random 3/6, state_machine 4/6, minimized via ddmin;
+  (6) Standalone MCP-001, MCP-002, and MCP-003 packs verified.
 evidence: >
-  reports/factory/scoreboard.json; reports/pilot/EXP-CAT-02-diagnostic.json;
-  reports/raw/gold-*.json; reports/raw/EXP-CAT-02-diagnostic.md;
-  reproductions/MCP-002/; test/unit/reliability-bench/gates.test.ts
-not_proven: live Codex Trigger/Detect; maintainer adoption A/B/C; schedule minimizer
-blocker_class: unsupported_host_signal (live); need_human (adoption)
-next_single_action: >
-  Maintainer adoption attempt with reproductions/MCP-002/reproduce.sh OR
-  resolve CODEX_BIN and implement host-facing observe; meanwhile MCP-003 card frozen at M001-ready.
-branch: factory/M001-S0-card
-ci: pending
+  reports/raw/live-differential-model-facing.json
+  reports/raw/equal-budget-bakeoff.json
+  reports/raw/four-way-mitigation.json
+  reports/raw/live-codex-cat02-pin-compare.json
+  reproductions/MCP-002/README.md
+  reproductions/MCP-003/README.md
+not_proven: post-startup idle Scenario C on passive proxy when downstream client has zero list_changed listener (honest boundary: host_ignores_post_startup_list_changed)
+blocker_class: none_for_repo_PR
+next_single_action: Open public PR -> wait for green GitHub CI -> sync Issue #28 evidence summary
+branch: reliability/issue-28-vertical-slice
+ci: local_green_awaiting_PR_CI

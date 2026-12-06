@@ -1,0 +1,512 @@
+/**
+ * Zero-spend local HTTP capture proxy for model-facing tool exposure
+ * (ToolExposureSurface=direct). Speaks OpenAI Responses, Anthropic Messages,
+ * and Google Gemini generate/streamGenerateContent SSE wire formats so real
+ * Codex / Claude Code / Gemini CLI binaries complete full multi-turn loops
+ * locally while recording the exact tool schemas sent to the model.
+ */
+
+import http from 'node:http';
+
+export type ModelWireKind = 'openai-responses' | 'anthropic-messages' | 'gemini-generate';
+
+export interface CapturedModelTurn {
+  turn: number;
+  wire: ModelWireKind;
+  path: string;
+  model: string | null;
+  toolNames: string[];
+  mcpToolNames: string[];
+  rawToolsCount: number;
+  atIso: string;
+}
+
+export interface TurnToolCallPlan {
+  /** Turn number (1-indexed) on which to return a tool call instead of text. */
+  turn: number;
+  /** Exact model tool name to invoke (or suffix match if endsWith fails). */
+  toolName: string;
+  args?: Record<string, unknown>;
+}
+
+export interface ModelCaptureOptions {
+  /** Optional planned tool call(s) to force multi-turn execution inside one run. */
+  toolCallPlans?: TurnToolCallPlan[];
+  /** Optional server-tool-prefix filter (defaults include watchdog / alpha / beta / gamma / delta). */
+  mcpMatchHints?: string[];
+  /** Optional async hook called when a specific turn request arrives (before responding). */
+  onTurnRequest?: (turn: number, reqUrl: string, body: unknown) => Promise<void> | void;
+}
+
+const DEFAULT_HINTS = ['watchdog', 'alpha', 'beta', 'gamma', 'delta'];
+
+function matchesMcpHint(name: string, hints: readonly string[]): boolean {
+  const lower = name.toLowerCase();
+  return hints.some((h) => lower.includes(h.toLowerCase()));
+}
+
+function extractOpenAiTools(
+  body: Record<string, unknown>,
+  hints: readonly string[],
+): {
+  all: string[];
+  mcp: string[];
+} {
+  const all: string[] = [];
+  const mcp: string[] = [];
+  const tools = Array.isArray(body.tools) ? body.tools : [];
+  for (const entry of tools) {
+    if (!entry || typeof entry !== 'object') continue;
+    const t = entry as {
+      type?: unknown;
+      name?: unknown;
+      tools?: Array<{ name?: unknown }>;
+    };
+    if (t.type === 'namespace' && Array.isArray(t.tools)) {
+      const ns = typeof t.name === 'string' ? t.name : '';
+      for (const inner of t.tools) {
+        if (typeof inner?.name === 'string') {
+          all.push(ns ? `${ns}::${inner.name}` : inner.name);
+          if (matchesMcpHint(ns, hints) || matchesMcpHint(inner.name, hints)) {
+            mcp.push(inner.name);
+          }
+        }
+      }
+    } else if (typeof t.name === 'string') {
+      all.push(t.name);
+      if (matchesMcpHint(t.name, hints)) {
+        mcp.push(t.name);
+      }
+    }
+  }
+  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+}
+
+function extractAnthropicTools(
+  body: Record<string, unknown>,
+  hints: readonly string[],
+): {
+  all: string[];
+  mcp: string[];
+} {
+  const all: string[] = [];
+  const mcp: string[] = [];
+  const tools = Array.isArray(body.tools) ? body.tools : [];
+  for (const entry of tools) {
+    if (!entry || typeof entry !== 'object') continue;
+    const name = (entry as { name?: unknown }).name;
+    if (typeof name === 'string') {
+      all.push(name);
+      if (matchesMcpHint(name, hints)) {
+        mcp.push(name);
+      }
+    }
+  }
+  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+}
+
+function extractGeminiTools(
+  body: Record<string, unknown>,
+  hints: readonly string[],
+): {
+  all: string[];
+  mcp: string[];
+} {
+  const all: string[] = [];
+  const mcp: string[] = [];
+  const tools = Array.isArray(body.tools) ? body.tools : [];
+  for (const entry of tools) {
+    if (!entry || typeof entry !== 'object') continue;
+    const decls = (entry as { functionDeclarations?: unknown }).functionDeclarations;
+    if (!Array.isArray(decls)) continue;
+    for (const fn of decls) {
+      if (!fn || typeof fn !== 'object') continue;
+      const name = (fn as { name?: unknown }).name;
+      if (typeof name === 'string') {
+        all.push(name);
+        if (matchesMcpHint(name, hints)) {
+          mcp.push(name);
+        }
+      }
+    }
+  }
+  return { all: [...new Set(all)].sort(), mcp: [...new Set(mcp)].sort() };
+}
+
+function resolvePlannedToolCall(
+  plan: TurnToolCallPlan | undefined,
+  availableTools: readonly string[],
+): { name: string; args: Record<string, unknown> } | null {
+  if (!plan) return null;
+  if (availableTools.includes(plan.toolName)) {
+    return { name: plan.toolName, args: plan.args ?? {} };
+  }
+  const suffix = availableTools.find((n) => n.endsWith(plan.toolName));
+  if (suffix) {
+    return { name: suffix, args: plan.args ?? {} };
+  }
+  return null;
+}
+
+export class ModelCaptureServer {
+  private readonly server: http.Server;
+  private readonly turns: CapturedModelTurn[] = [];
+  private port = 0;
+
+  constructor(private readonly opts: ModelCaptureOptions = {}) {
+    const hints = opts.mcpMatchHints ?? DEFAULT_HINTS;
+    this.server = http.createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on('data', (chunk: Buffer) => chunks.push(chunk));
+      req.on('end', () => {
+        void this.handleRequest(req, res, Buffer.concat(chunks).toString('utf8'), hints);
+      });
+    });
+  }
+
+  private async handleRequest(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    rawBody: string,
+    hints: readonly string[],
+  ): Promise<void> {
+    const urlPath = req.url ?? '/';
+    let body: Record<string, unknown> = {};
+    if (rawBody.trim()) {
+      try {
+        const parsed: unknown = JSON.parse(rawBody);
+        if (parsed && typeof parsed === 'object') body = parsed as Record<string, unknown>;
+      } catch {
+        /* ignore non-JSON body */
+      }
+    }
+
+    if (urlPath.includes('/responses')) {
+      const turn = this.turns.length + 1;
+      const extracted = extractOpenAiTools(body, hints);
+      this.turns.push({
+        turn,
+        wire: 'openai-responses',
+        path: urlPath,
+        model: typeof body.model === 'string' ? body.model : null,
+        toolNames: extracted.all,
+        mcpToolNames: extracted.mcp,
+        rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
+        atIso: new Date().toISOString(),
+      });
+      if (this.opts.onTurnRequest) {
+        await this.opts.onTurnRequest(turn, urlPath, body);
+      }
+      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
+      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      this.writeOpenAiResponsesSse(res, turn, body, call);
+      return;
+    }
+
+    if (urlPath.includes('/v1/messages')) {
+      const turn = this.turns.length + 1;
+      const extracted = extractAnthropicTools(body, hints);
+      this.turns.push({
+        turn,
+        wire: 'anthropic-messages',
+        path: urlPath,
+        model: typeof body.model === 'string' ? body.model : null,
+        toolNames: extracted.all,
+        mcpToolNames: extracted.mcp,
+        rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
+        atIso: new Date().toISOString(),
+      });
+      if (this.opts.onTurnRequest) {
+        await this.opts.onTurnRequest(turn, urlPath, body);
+      }
+      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
+      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      this.writeAnthropicMessagesResponse(res, turn, body, call);
+      return;
+    }
+
+    if (urlPath.includes('streamGenerateContent') || urlPath.includes(':generateContent')) {
+      const turn = this.turns.length + 1;
+      const extracted = extractGeminiTools(body, hints);
+      const modelMatch = /models\/([^:?/]+)/.exec(urlPath);
+      this.turns.push({
+        turn,
+        wire: 'gemini-generate',
+        path: urlPath,
+        model: modelMatch ? modelMatch[1]! : null,
+        toolNames: extracted.all,
+        mcpToolNames: extracted.mcp,
+        rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
+        atIso: new Date().toISOString(),
+      });
+      if (this.opts.onTurnRequest) {
+        await this.opts.onTurnRequest(turn, urlPath, body);
+      }
+      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
+      const call = resolvePlannedToolCall(plan, extracted.mcp);
+      this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), call);
+      return;
+    }
+
+    res.writeHead(200, { 'content-type': 'application/json', connection: 'close' });
+    if (urlPath.includes('/models')) {
+      res.end(JSON.stringify({ models: [{ name: 'models/gemini-2.5-flash' }], data: [] }));
+      return;
+    }
+    res.end('{}');
+  }
+
+  private writeOpenAiResponsesSse(
+    res: http.ServerResponse,
+    turn: number,
+    body: Record<string, unknown>,
+    call: { name: string; args: Record<string, unknown> } | null,
+  ): void {
+    const respId = `resp_${turn}`;
+    const itemId = `item_${turn}`;
+    const model = typeof body.model === 'string' ? body.model : 'gpt-5';
+    res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' });
+
+    const events: unknown[] = [
+      {
+        type: 'response.created',
+        response: { id: respId, object: 'response', status: 'in_progress', model },
+      },
+    ];
+    if (call) {
+      const fcItem = {
+        id: itemId,
+        type: 'function_call',
+        status: 'completed',
+        call_id: `call_${turn}`,
+        name: call.name,
+        arguments: JSON.stringify(call.args),
+      };
+      events.push(
+        {
+          type: 'response.output_item.added',
+          output_index: 0,
+          item: { ...fcItem, status: 'in_progress', arguments: '' },
+        },
+        {
+          type: 'response.function_call_arguments.delta',
+          item_id: itemId,
+          output_index: 0,
+          delta: JSON.stringify(call.args),
+        },
+        {
+          type: 'response.function_call_arguments.done',
+          item_id: itemId,
+          output_index: 0,
+          arguments: JSON.stringify(call.args),
+        },
+        { type: 'response.output_item.done', output_index: 0, item: fcItem },
+        {
+          type: 'response.completed',
+          response: {
+            id: respId,
+            object: 'response',
+            status: 'completed',
+            output: [fcItem],
+            usage: { input_tokens: 10, output_tokens: 4, total_tokens: 14 },
+          },
+        },
+      );
+    } else {
+      const msgItem = {
+        id: itemId,
+        type: 'message',
+        role: 'assistant',
+        status: 'completed',
+        content: [{ type: 'output_text', text: 'ok' }],
+      };
+      events.push(
+        {
+          type: 'response.output_item.added',
+          output_index: 0,
+          item: {
+            id: itemId,
+            type: 'message',
+            role: 'assistant',
+            status: 'in_progress',
+            content: [],
+          },
+        },
+        {
+          type: 'response.content_part.added',
+          item_id: itemId,
+          output_index: 0,
+          content_index: 0,
+          part: { type: 'output_text', text: '' },
+        },
+        {
+          type: 'response.output_text.delta',
+          item_id: itemId,
+          output_index: 0,
+          content_index: 0,
+          delta: 'ok',
+        },
+        {
+          type: 'response.output_text.done',
+          item_id: itemId,
+          output_index: 0,
+          content_index: 0,
+          text: 'ok',
+        },
+        { type: 'response.output_item.done', output_index: 0, item: msgItem },
+        {
+          type: 'response.completed',
+          response: {
+            id: respId,
+            object: 'response',
+            status: 'completed',
+            output: [msgItem],
+            usage: { input_tokens: 10, output_tokens: 1, total_tokens: 11 },
+          },
+        },
+      );
+    }
+    for (const ev of events) {
+      res.write(`event: ${(ev as { type: string }).type}\ndata: ${JSON.stringify(ev)}\n\n`);
+    }
+    res.end();
+  }
+
+  private writeAnthropicMessagesResponse(
+    res: http.ServerResponse,
+    turn: number,
+    body: Record<string, unknown>,
+    call: { name: string; args: Record<string, unknown> } | null,
+  ): void {
+    const model = typeof body.model === 'string' ? body.model : 'claude-sonnet-4-6';
+    const msgId = `msg_${turn}`;
+    const streaming = body.stream !== false;
+    if (!streaming) {
+      res.writeHead(200, { 'content-type': 'application/json', connection: 'close' });
+      res.end(
+        JSON.stringify({
+          id: msgId,
+          type: 'message',
+          role: 'assistant',
+          model,
+          content: call
+            ? [{ type: 'tool_use', id: `tu_${turn}`, name: call.name, input: call.args }]
+            : [{ type: 'text', text: 'ok' }],
+          stop_reason: call ? 'tool_use' : 'end_turn',
+          usage: { input_tokens: 10, output_tokens: 2 },
+        }),
+      );
+      return;
+    }
+
+    res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' });
+    const events: Array<{ type: string; [k: string]: unknown }> = [
+      {
+        type: 'message_start',
+        message: {
+          id: msgId,
+          type: 'message',
+          role: 'assistant',
+          content: [],
+          model,
+          stop_reason: null,
+          stop_sequence: null,
+          usage: { input_tokens: 10, output_tokens: 1 },
+        },
+      },
+      call
+        ? {
+            type: 'content_block_start',
+            index: 0,
+            content_block: { type: 'tool_use', id: `tu_${turn}`, name: call.name, input: {} },
+          }
+        : { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      call
+        ? {
+            type: 'content_block_delta',
+            index: 0,
+            delta: { type: 'input_json_delta', partial_json: JSON.stringify(call.args) },
+          }
+        : {
+            type: 'content_block_delta',
+            index: 0,
+            delta: { type: 'text_delta', text: 'ok' },
+          },
+      { type: 'content_block_stop', index: 0 },
+      {
+        type: 'message_delta',
+        delta: { stop_reason: call ? 'tool_use' : 'end_turn', stop_sequence: null },
+        usage: { output_tokens: 2 },
+      },
+      { type: 'message_stop' },
+    ];
+    for (const ev of events) {
+      res.write(`event: ${ev.type}\ndata: ${JSON.stringify(ev)}\n\n`);
+    }
+    res.end();
+  }
+
+  private writeGeminiResponse(
+    res: http.ServerResponse,
+    streaming: boolean,
+    call: { name: string; args: Record<string, unknown> } | null,
+  ): void {
+    const payload = {
+      candidates: [
+        {
+          content: {
+            role: 'model',
+            parts: call
+              ? [{ functionCall: { name: call.name, args: call.args } }]
+              : [{ text: 'ok' }],
+          },
+          ...(call ? {} : { finishReason: 'STOP' }),
+        },
+      ],
+      usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 2, totalTokenCount: 12 },
+    };
+    if (!streaming) {
+      res.writeHead(200, { 'content-type': 'application/json', connection: 'close' });
+      res.end(JSON.stringify(payload));
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' });
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    res.end();
+  }
+
+  async start(): Promise<{ port: number; baseUrl: string; openAiBaseUrl: string }> {
+    await new Promise<void>((resolve) => {
+      this.server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const addr = this.server.address();
+    if (!addr || typeof addr === 'string') {
+      throw new Error('ModelCaptureServer failed to bind TCP port');
+    }
+    this.port = addr.port;
+    return {
+      port: this.port,
+      baseUrl: `http://127.0.0.1:${this.port}`,
+      openAiBaseUrl: `http://127.0.0.1:${this.port}/v1`,
+    };
+  }
+
+  getTurns(): CapturedModelTurn[] {
+    return this.turns.map((t) => ({
+      ...t,
+      toolNames: [...t.toolNames],
+      mcpToolNames: [...t.mcpToolNames],
+    }));
+  }
+
+  clear(): void {
+    this.turns.length = 0;
+  }
+
+  async close(): Promise<void> {
+    this.server.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      this.server.close(() => resolve());
+    });
+  }
+}

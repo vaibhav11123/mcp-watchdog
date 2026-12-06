@@ -1,27 +1,26 @@
-# EXP-CAT-02 diagnostic (M017)
+# EXP-CAT-02 diagnostic (updated — model-facing & 4-way verified)
 
-**Mode:** diagnostic (no method-win claim)  
-**Fixture evidence:** experimental-control hosts via `npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite`
+**Claim scope:** **Both** thread-scoped `mcpServerStatus/list` **and** zero-spend model-facing `POST /v1/responses` (`ToolExposureSurface=direct` via `ModelCaptureServer`).  
+**Companion cross-client report:** [`reproductions/MCP-003/README.md`](../../reproductions/MCP-003/README.md).
 
 ## Observed
 
-- `broken-overwrite-host`: reach=reached, trigger=triggered, detect=detected, verdict=FAIL
-- `refreshing-host`: trigger=not_triggered (correct refresh), detect=missed/not applicable for FAIL expect
-- Live Codex: `hostFacingCatalog=unsupported` when resolved without observe path → would be INCONCLUSIVE
+### Fixture controls (`--host all`)
 
-## Two hypotheses (for live Codex / CAT-02)
+- `broken-overwrite-host`: `reach=reached`, `trigger=triggered`, `detect=detected`, verdict=`FAIL`
+- `refreshing-host` / `stale-host` / `healthy-no-race`: `PASS` as expected
 
-1. **H1 — Target fixed:** current Codex no longer publishes stale-after-fresh under Scenario B.
-2. **H2 — Adapter blind:** we cannot observe the model-facing catalog, so Trigger/Detect cannot be scored on live hosts.
+### Live Codex (FS-barrier Scenario B)
 
-## Discriminating measurement
+| Pin / Mode | Reach | Status Catalog (`mcpServerStatus/list`) | Model-Facing (`POST /v1/responses` Turn 2) | Verdict |
+| --- | --- | --- | --- | --- |
+| **Codex 0.153.4** | 3/3 ACK | `['alpha', 'beta']` (**FAIL**) | `['alpha', 'beta']` (**FAIL**) | **FAIL** (`product_limitation`) |
+| **Codex 0.174.0 DEFAULT** (no `--enable`) | 3/3 ACK | `['alpha', 'beta']` (**FAIL**) | `['alpha', 'beta']` (**FAIL**) | **FAIL** (`product_limitation`; `CatalogGuardProxy` 4-way PASS) |
+| **Codex 0.174.0 `--enable mcp_tool_list_changed`** | 3/3 ACK | `['alpha', 'beta', 'gamma']` (**PASS**) | `['alpha', 'beta', 'gamma']` (**PASS**) | **PASS** (`target_behaved_correctly`) |
 
-Run pinned hist `0.153.4` vs current with the same saved schedule **once** `hostFacingCatalog` is not `unsupported`. If hist triggers and current does not → bounded negative on current. If both cannot be observed → roadblock `unsupported_host_signal`, fix adapter (Reach/observe) before claiming FAIL/PASS.
+Artifacts: `live-codex-cat02-PASS.json`, `live-codex-cat02-FAIL-0.153.4.json`, `live-codex-cat02-pin-compare.json`, `live-differential-model-facing.json`.
 
-## Failing gate on live path today
+## Hypotheses — discrimination
 
-**Reach/observe:** `unsupported_host_signal` until Codex host-facing observe lands.
-
-## Nominated lever (M018)
-
-Fixture path already Trigger+Detect on `broken-overwrite-host`. Implement Watchdog-side **publication guard** ablation (`applyCatalogPublication` with `epoch_plus_generation`) and unit-prove it rejects stale generations — hold schedule fixed; do not tune thresholds.
+1. **H1 — Experimental flag resolves on 0.174.0, default still vulnerable:** **CONFIRMED** across both `mcpServerStatus/list` and direct `POST /v1/responses`.
+2. **H2 — Adapter blind:** **REJECTED.** Local `ModelCaptureServer` captures true outgoing `POST /v1/responses` payloads directly on loopback HTTP with zero paid API usage.

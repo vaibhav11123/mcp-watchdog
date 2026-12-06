@@ -1,0 +1,279 @@
+{
+  "experiment": "codex-catalog-observe-v1",
+  "codex": {
+    "path": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.174.0"
+  },
+  "threadId": "01a24929-156b-7e53-9918-b82a01ca45ea",
+  "serverName": "watchdog_obs",
+  "snapshots": [
+    {
+      "label": "before_mutate",
+      "atIso": "2026-12-06T02:22:39.462Z",
+      "toolNames": [
+        "alpha",
+        "bench_register_gamma",
+        "beta"
+      ],
+      "raw": {
+        "data": [
+          {
+            "name": "watchdog_obs",
+            "environmentId": null,
+            "runtimeStatus": "connected",
+            "pluginId": null,
+            "httpOrigin": null,
+            "serverInfo": {
+              "name": "reliability-bench-controllable-agg",
+              "title": null,
+              "version": "0.1.0",
+              "description": null,
+              "icons": null,
+              "websiteUrl": null
+            },
+            "serverCapabilities": {
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "toolListMeta": null,
+            "tools": {
+              "beta": {
+                "name": "beta",
+                "description": "tool B",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "alpha": {
+                "name": "alpha",
+                "description": "tool A",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "bench_register_gamma": {
+                "name": "bench_register_gamma",
+                "description": "Register gamma and emit tools/list_changed",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "toolsError": null,
+            "resources": [],
+            "resourceTemplates": [],
+            "authStatus": "unsupported"
+          }
+        ],
+        "nextCursor": null
+      },
+      "error": null
+    },
+    {
+      "label": "after_mutate",
+      "atIso": "2026-12-06T02:22:39.973Z",
+      "toolNames": [
+        "alpha",
+        "bench_register_gamma",
+        "beta",
+        "gamma"
+      ],
+      "raw": {
+        "data": [
+          {
+            "name": "watchdog_obs",
+            "environmentId": null,
+            "runtimeStatus": "connected",
+            "pluginId": null,
+            "httpOrigin": null,
+            "serverInfo": {
+              "name": "reliability-bench-controllable-agg",
+              "title": null,
+              "version": "0.1.0",
+              "description": null,
+              "icons": null,
+              "websiteUrl": null
+            },
+            "serverCapabilities": {
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "toolListMeta": null,
+            "tools": {
+              "beta": {
+                "name": "beta",
+                "description": "tool B",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "alpha": {
+                "name": "alpha",
+                "description": "tool A",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "gamma": {
+                "name": "gamma",
+                "description": "tool gamma (registered at runtime)",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "bench_register_gamma": {
+                "name": "bench_register_gamma",
+                "description": "Register gamma and emit tools/list_changed",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "toolsError": null,
+            "resources": [],
+            "resourceTemplates": [],
+            "authStatus": "unsupported"
+          }
+        ],
+        "nextCursor": null
+      },
+      "error": null
+    },
+    {
+      "label": "after_reload",
+      "atIso": "2026-12-06T02:22:40.481Z",
+      "toolNames": [
+        "alpha",
+        "bench_register_gamma",
+        "beta",
+        "gamma"
+      ],
+      "raw": {
+        "data": [
+          {
+            "name": "watchdog_obs",
+            "environmentId": null,
+            "runtimeStatus": "connected",
+            "pluginId": null,
+            "httpOrigin": null,
+            "serverInfo": {
+              "name": "reliability-bench-controllable-agg",
+              "title": null,
+              "version": "0.1.0",
+              "description": null,
+              "icons": null,
+              "websiteUrl": null
+            },
+            "serverCapabilities": {
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "toolListMeta": null,
+            "tools": {
+              "beta": {
+                "name": "beta",
+                "description": "tool B",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "bench_register_gamma": {
+                "name": "bench_register_gamma",
+                "description": "Register gamma and emit tools/list_changed",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "gamma": {
+                "name": "gamma",
+                "description": "tool gamma (registered at runtime)",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              "alpha": {
+                "name": "alpha",
+                "description": "tool A",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "toolsError": null,
+            "resources": [],
+            "resourceTemplates": [],
+            "authStatus": "unsupported"
+          }
+        ],
+        "nextCursor": null
+      },
+      "error": null
+    }
+  ],
+  "mutateResult": "registered:gamma;list_changed:sent",
+  "reloadAttempt": {
+    "ok": true,
+    "error": null
+  },
+  "gammaCallableAfter": true,
+  "notificationsSeen": [
+    "remoteControl/status/changed",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated"
+  ],
+  "apiInventory": [
+    {
+      "method": "mcpServerStatus/list (+threadId)",
+      "role": "Thread-scoped MCP inventory / status catalog",
+      "modelFacingProof": "proxy",
+      "notes": "Schema: with threadId, reuse that thread MCP connection. Not proven identical to the model initial tool list (ToolExposureSurface=direct)."
+    },
+    {
+      "method": "mcpServer/tool/call",
+      "role": "Invoke tool on thread-bound MCP connection",
+      "modelFacingProof": "partial",
+      "notes": "Proves server-side tool presence/callability for that thread; does not dump the model prompt tool array."
+    },
+    {
+      "method": "config/mcpServer/reload",
+      "role": "Reload MCP server config",
+      "modelFacingProof": "none",
+      "notes": "May refresh connections; not a model-tool dump."
+    },
+    {
+      "method": "turn/start + rawResponseItem/completed",
+      "role": "Turn execution; ResponseItem.additional_tools may appear mid-turn",
+      "modelFacingProof": "partial",
+      "notes": "App-server schema has additional_tools ResponseItem but no ClientRequest to list the initial model tool set for a turn without starting inference."
+    },
+    {
+      "method": "(absent) thread/*/tools or turn/*/tools",
+      "role": "Hypothetical direct model-facing catalog dump",
+      "modelFacingProof": "none",
+      "notes": "Not present in codex 0.174.0 app-server ClientRequest surface (generated schema + binary method list)."
+    }
+  ],
+  "conclusion": {
+    "canObserveThreadScopedStatusCatalog": true,
+    "statusRefreshedAfterListChanged": true,
+    "canDumpModelInitialToolList": false,
+    "limitation": "Codex app-server 0.174.0 exposes thread-scoped mcpServerStatus/list (proxy for host/status inventory) and mcpServer/tool/call, but no ClientRequest that returns the model's initial tool list (ToolExposureSurface=direct) for a thread/turn. Model-facing proof requires turn inference capture (additional_tools / provider request) or a source-build adapter.",
+    "nextStep": "Status refresh works — proceed to barrier-synchronized Scenario B against status catalog, still labeling model-facing as unproven."
+  },
+  "stderrTail": "2026-12-06T02:22:39.483939Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+}

@@ -1,0 +1,33 @@
+{
+  "atIso": "2026-12-06T02:17:20.496Z",
+  "watchdogShaHint": null,
+  "binary": {
+    "path": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.174.0",
+    "hostFacingCatalog": "unsupported"
+  },
+  "searched": [
+    "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "codex"
+  ],
+  "canObserveModelFacingCatalog": false,
+  "hostFacingCatalog": "unsupported",
+  "blockers": [
+    "host_facing_observe_unimplemented",
+    "status_api_not_thread_bound",
+    "scenario_drive_unimplemented"
+  ],
+  "liveCat02Verdict": "INCONCLUSIVE",
+  "prerequisiteCommands": [
+    "npm install --prefix .tools/codex-pin @openai/codex@0.174.0",
+    "export CODEX_BIN=\"$PWD/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js\"",
+    "npm run reliability-bench -- --probe-codex",
+    "# After thread-bound host-facing observe + Scenario B drive land:",
+    "npm run reliability-bench -- --live-codex EXP-CAT-02-stale-overwrite"
+  ],
+  "notes": [
+    "Fixture-host FAIL/PASS is not a Codex finding.",
+    "mcpServerStatus/list on a fresh connection is not evidence of the active thread model-facing catalog (codex#37417).",
+    "Need app-server observe bound to the same MCP connection/thread as the race before Trigger/Detect can be scored on live Codex."
+  ]
+}

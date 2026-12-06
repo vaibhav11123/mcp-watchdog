@@ -1,0 +1,969 @@
+{
+  "generatedAtIso": "2026-12-06T03:33:53.030Z",
+  "budgetExecsPerMethod": 400,
+  "beatSimpleBaselines": true,
+  "interpretation": "At equal budget (400 execs), guided/differential discovery found 6 unique failure classes (vs handwritten=2, random=3, conformance_async_race_coverage=0).",
+  "methods": [
+    {
+      "method": "mcp-conformance@0.1.16",
+      "uniqueClassCount": 0,
+      "uniqueClassesFound": [],
+      "execsToFirstDiscovery": null,
+      "failuresPer1kExecs": 0,
+      "avgReductionRatio": 0,
+      "coverageTuplesVisited": 3,
+      "wallTimeMs": 0
+    },
+    {
+      "method": "handwritten",
+      "uniqueClassCount": 2,
+      "uniqueClassesFound": [
+        "host_discovery_invalidation",
+        "stale_discovery_overwrite"
+      ],
+      "execsToFirstDiscovery": 1,
+      "failuresPer1kExecs": 600,
+      "avgReductionRatio": 0.0833,
+      "coverageTuplesVisited": 0,
+      "wallTimeMs": 3
+    },
+    {
+      "method": "random",
+      "uniqueClassCount": 3,
+      "uniqueClassesFound": [
+        "false_removal_partial_discovery",
+        "host_discovery_invalidation",
+        "zombie_response_after_reconnect"
+      ],
+      "execsToFirstDiscovery": 19,
+      "failuresPer1kExecs": 20,
+      "avgReductionRatio": 0.6895,
+      "coverageTuplesVisited": 144,
+      "wallTimeMs": 5
+    },
+    {
+      "method": "state_machine",
+      "uniqueClassCount": 4,
+      "uniqueClassesFound": [
+        "false_removal_partial_discovery",
+        "host_discovery_invalidation",
+        "removed_tool_resurrection",
+        "zombie_response_after_reconnect"
+      ],
+      "execsToFirstDiscovery": 5,
+      "failuresPer1kExecs": 65,
+      "avgReductionRatio": 0.6129,
+      "coverageTuplesVisited": 71,
+      "wallTimeMs": 5
+    },
+    {
+      "method": "coverage_guided",
+      "uniqueClassCount": 6,
+      "uniqueClassesFound": [
+        "false_removal_partial_discovery",
+        "host_discovery_invalidation",
+        "removed_tool_resurrection",
+        "stale_discovery_overwrite",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "execsToFirstDiscovery": 1,
+      "failuresPer1kExecs": 137.5,
+      "avgReductionRatio": 0.3342,
+      "coverageTuplesVisited": 115,
+      "wallTimeMs": 5
+    },
+    {
+      "method": "differential",
+      "uniqueClassCount": 6,
+      "uniqueClassesFound": [
+        "false_removal_partial_discovery",
+        "host_discovery_invalidation",
+        "removed_tool_resurrection",
+        "stale_discovery_overwrite",
+        "stale_refresh_ooo",
+        "zombie_response_after_reconnect"
+      ],
+      "execsToFirstDiscovery": 1,
+      "failuresPer1kExecs": 145,
+      "avgReductionRatio": 0.3341,
+      "coverageTuplesVisited": 69,
+      "wallTimeMs": 3
+    }
+  ],
+  "coverageGuidedFindings": [
+    {
+      "failureClass": "host_discovery_invalidation",
+      "clientModel": "stale-no-refresh",
+      "discoveredAtExec": 1,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.1667,
+      "replayPreserved": true,
+      "diagnostic": "notify delivered but client never refreshed (alpha,beta vs server alpha,beta,gamma)"
+    },
+    {
+      "failureClass": "stale_refresh_ooo",
+      "clientModel": "broken-overwrite",
+      "discoveredAtExec": 2,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0,
+      "replayPreserved": true,
+      "diagnostic": "refresh #1 (gen=0) completed after gen=1, clobbering newer refresh"
+    },
+    {
+      "failureClass": "stale_discovery_overwrite",
+      "clientModel": "broken-overwrite",
+      "discoveredAtExec": 7,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0,
+      "replayPreserved": true,
+      "diagnostic": "in-flight list #1 (gen=0) overwrote newer catalog (gen=1)"
+    },
+    {
+      "failureClass": "zombie_response_after_reconnect",
+      "clientModel": "zombie-reconnect-naive",
+      "discoveredAtExec": 19,
+      "discoveredAtMs": 1,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "oldest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.6667,
+      "replayPreserved": true,
+      "diagnostic": "epoch 1 completion [alpha,beta,delta] overwrote active epoch 2"
+    },
+    {
+      "failureClass": "false_removal_partial_discovery",
+      "clientModel": "partial-cancel-naive",
+      "discoveredAtExec": 25,
+      "discoveredAtMs": 1,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "oldest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.5833,
+      "replayPreserved": true,
+      "diagnostic": "cancelled partial traversal falsely removed [delta]"
+    },
+    {
+      "failureClass": "removed_tool_resurrection",
+      "clientModel": "naive-dual-refresh-ooo",
+      "discoveredAtExec": 73,
+      "discoveredAtMs": 2,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "epsilon",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        }
+      ],
+      "reductionRatio": 0.5882,
+      "replayPreserved": true,
+      "diagnostic": "stale snapshot resurrected deleted tool(s) [beta]"
+    }
+  ],
+  "differentialFindings": [
+    {
+      "failureClass": "host_discovery_invalidation",
+      "clientModel": "stale-no-refresh",
+      "discoveredAtExec": 1,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.1667,
+      "replayPreserved": true,
+      "diagnostic": "notify delivered but client never refreshed (alpha,beta vs server alpha,beta,gamma)"
+    },
+    {
+      "failureClass": "stale_discovery_overwrite",
+      "clientModel": "broken-overwrite",
+      "discoveredAtExec": 2,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0,
+      "replayPreserved": true,
+      "diagnostic": "in-flight list #1 (gen=0) overwrote newer catalog (gen=1)"
+    },
+    {
+      "failureClass": "stale_refresh_ooo",
+      "clientModel": "broken-overwrite",
+      "discoveredAtExec": 8,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma"
+        },
+        {
+          "op": "begin_discovery"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0,
+      "replayPreserved": true,
+      "diagnostic": "refresh #1 (gen=0) completed after gen=1, clobbering newer refresh"
+    },
+    {
+      "failureClass": "zombie_response_after_reconnect",
+      "clientModel": "zombie-reconnect-naive",
+      "discoveredAtExec": 46,
+      "discoveredAtMs": 0,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "epsilon",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.6667,
+      "replayPreserved": true,
+      "diagnostic": "epoch 1 completion [alpha] overwrote active epoch 2"
+    },
+    {
+      "failureClass": "removed_tool_resurrection",
+      "clientModel": "broken-overwrite",
+      "discoveredAtExec": 62,
+      "discoveredAtMs": 1,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "epsilon",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "gamma",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        }
+      ],
+      "reductionRatio": 0.5882,
+      "replayPreserved": true,
+      "diagnostic": "stale snapshot resurrected deleted tool(s) [beta]"
+    },
+    {
+      "failureClass": "false_removal_partial_discovery",
+      "clientModel": "partial-cancel-naive",
+      "discoveredAtExec": 113,
+      "discoveredAtMs": 1,
+      "trace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "register_tool",
+          "toolName": "delta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "reconnect",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "remove_tool",
+          "toolName": "beta",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "disconnect",
+          "targetRequestIndex": "oldest"
+        }
+      ],
+      "minimizedTrace": [
+        {
+          "op": "connect"
+        },
+        {
+          "op": "deliver_notify",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "begin_discovery",
+          "targetRequestIndex": "newest"
+        },
+        {
+          "op": "complete_discovery",
+          "targetRequestIndex": "oldest"
+        },
+        {
+          "op": "cancel_discovery",
+          "targetRequestIndex": "newest"
+        }
+      ],
+      "reductionRatio": 0.5833,
+      "replayPreserved": true,
+      "diagnostic": "cancelled partial traversal falsely removed [delta]"
+    }
+  ]
+}

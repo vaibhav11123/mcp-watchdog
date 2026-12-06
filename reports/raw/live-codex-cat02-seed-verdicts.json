@@ -1,0 +1,241 @@
+{
+  "card_id": "EXP-CAT-02-stale-overwrite",
+  "claim_scope": "live_codex_thread_scoped_status_catalog",
+  "codex": {
+    "path": "<repo>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.174.0"
+  },
+  "overall_verdict": "PASS",
+  "claim": "Codex status-catalog PASS under barrier Scenario B (status showed gamma). Model-facing still unproven.",
+  "reproduction_rate": 0,
+  "seeds": [
+    {
+      "seed": 1,
+      "threadId": "01a2494e-1c00-77f2-a4d1-f2c959730bd0",
+      "toolsBefore": [],
+      "toolsAfter": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "gammaCallable": true,
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true
+      },
+      "observedHostFacing": true,
+      "verdict": "PASS",
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      },
+      "schedule": {
+        "seed": 1,
+        "scenario": "CAT-02-B-barrier",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 8358
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 8359
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 8359
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 8389
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 11593
+          }
+        ],
+        "startedAt": "2026-12-06T03:03:05.337Z",
+        "finishedAt": "2026-12-06T03:03:17.435Z"
+      },
+      "notes": [
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "threadId=01a2494e-1c00-77f2-a4d1-f2c959730bd0",
+        "barrierDir=$TMPDIR/wd-barrier-1-dUvPOm",
+        "no ready notification in 8s; kicking discovery",
+        "ACK list_started",
+        "ACK registered_ack (gamma + list_changed)",
+        "status mid-hold: timeout waiting for mcpServerStatus/list",
+        "signaled list_hold_release",
+        "agg_debug:\n2026-12-06T03:03:05.902Z aggregator start pid=81691 dir=$TMPDIR/wd-barrier-1-dUvPOm\n2026-12-06T03:03:05.926Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:05.926Z hold begin\n2026-12-06T03:03:13.716Z registered gamma",
+        "alpha call settled",
+        "status post-release tools=alpha,beta,gamma",
+        "gamma callable=true",
+        "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+      ]
+    },
+    {
+      "seed": 2,
+      "threadId": "01a2494e-4d9e-7fb0-a40a-274100dca2b1",
+      "toolsBefore": [],
+      "toolsAfter": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "gammaCallable": true,
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true
+      },
+      "observedHostFacing": true,
+      "verdict": "PASS",
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      },
+      "schedule": {
+        "seed": 2,
+        "scenario": "CAT-02-B-barrier",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 8185
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 8185
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 8185
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 8213
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 11415
+          }
+        ],
+        "startedAt": "2026-12-06T03:03:18.074Z",
+        "finishedAt": "2026-12-06T03:03:29.993Z"
+      },
+      "notes": [
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "threadId=01a2494e-4d9e-7fb0-a40a-274100dca2b1",
+        "barrierDir=$TMPDIR/wd-barrier-2-UIg4uU",
+        "no ready notification in 8s; kicking discovery",
+        "ACK list_started",
+        "ACK registered_ack (gamma + list_changed)",
+        "status mid-hold: timeout waiting for mcpServerStatus/list",
+        "signaled list_hold_release",
+        "agg_debug:\n2026-12-06T03:03:18.548Z aggregator start pid=82208 dir=$TMPDIR/wd-barrier-2-UIg4uU\n2026-12-06T03:03:18.565Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:18.565Z hold begin\n2026-12-06T03:03:26.270Z registered gamma",
+        "alpha call settled",
+        "status post-release tools=alpha,beta,gamma",
+        "gamma callable=true",
+        "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+      ]
+    },
+    {
+      "seed": 3,
+      "threadId": "01a2494e-7ece-7a10-8817-fec8986c9d71",
+      "toolsBefore": [],
+      "toolsAfter": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "gammaCallable": true,
+      "reachAck": {
+        "listStarted": true,
+        "registered": true,
+        "released": true
+      },
+      "observedHostFacing": true,
+      "verdict": "PASS",
+      "gates": {
+        "reach": "reached",
+        "trigger": "not_triggered",
+        "detect": "missed",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "target_behaved_correctly",
+        "diagnostic_evidence": "toolsMid=(none); toolsAfter=alpha,beta,gamma; gammaCallable=true"
+      },
+      "schedule": {
+        "seed": 3,
+        "scenario": "CAT-02-B-barrier",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 8240
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 8240
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 8240
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 8267
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 11471
+          }
+        ],
+        "startedAt": "2026-12-06T03:03:30.630Z",
+        "finishedAt": "2026-12-06T03:03:42.604Z"
+      },
+      "notes": [
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "threadId=01a2494e-7ece-7a10-8817-fec8986c9d71",
+        "barrierDir=$TMPDIR/wd-barrier-3-r4wEfK",
+        "no ready notification in 8s; kicking discovery",
+        "ACK list_started",
+        "ACK registered_ack (gamma + list_changed)",
+        "status mid-hold: timeout waiting for mcpServerStatus/list",
+        "signaled list_hold_release",
+        "agg_debug:\n2026-12-06T03:03:31.142Z aggregator start pid=82783 dir=$TMPDIR/wd-barrier-3-r4wEfK\n2026-12-06T03:03:31.161Z tools/list holdNext=true tools=alpha,beta\n2026-12-06T03:03:31.161Z hold begin\n2026-12-06T03:03:38.883Z registered gamma",
+        "alpha call settled",
+        "status post-release tools=alpha,beta,gamma",
+        "gamma callable=true",
+        "status catalog contains gamma after barrier race — PASS for status-catalog claim"
+      ]
+    }
+  ]
+}
