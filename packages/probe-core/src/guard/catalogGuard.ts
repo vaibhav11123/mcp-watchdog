@@ -242,7 +242,7 @@ export async function createCatalogGuardBridge(args: {
   let downstreamServerRef: Server | null = null;
 
   const upstreamClient = new Client(
-    { name: 'mcp-watchdog-guard-upstream', version: '0.6.0' },
+    { name: 'mcp-watchdog-guard-upstream', version: '0.6.1' },
     {
       capabilities: {},
       listChanged: {
@@ -311,7 +311,7 @@ export async function createCatalogGuardBridge(args: {
   }
 
   const downstreamServer = new Server(
-    args.serverInfo ?? { name: 'mcp-watchdog-catalog-guard', version: '0.6.0' },
+    args.serverInfo ?? { name: 'mcp-watchdog-catalog-guard', version: '0.6.1' },
     { capabilities: downstreamCaps },
   );
   downstreamServerRef = downstreamServer;

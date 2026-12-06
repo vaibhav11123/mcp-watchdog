@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
+### Fixed
+
+- Corrected the schema-witness oracle test path in the `[0.6.0]` entry below and in `WALKTHROUGH.md` (now `test/unit/schema-witness-oracle.test.ts`). Documentation only; no runtime behavior change.
+
 ## [0.6.0] - 2026-12-06
 
 ### Added
