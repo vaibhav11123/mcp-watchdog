@@ -1,0 +1,7340 @@
+{
+  "card_id": "EXP-CAT-04-overlapping-refresh",
+  "claim_scope": "live_codex_thread_scoped_status_catalog",
+  "model_facing": "observed_one_turn",
+  "codex": {
+    "path": "<repo-root>/.tools/codex-pin/node_modules/@openai/codex/bin/codex.js",
+    "versionText": "codex-cli 0.174.0"
+  },
+  "flag_mode": "on",
+  "prewarm_mode": "fail_during_list2",
+  "with_delta": false,
+  "model_turn": true,
+  "app_server_extra_args": ["-c", "analytics.enabled=false", "--enable", "mcp_tool_list_changed"],
+  "watchdog_sha": "ce60632a1ed7784b9cce843c7f9fdbd51f7121de",
+  "watchdog_dirty": false,
+  "mcp_sdk_version": "1.32.2",
+  "node_version": "v22.23.3",
+  "os": "darwin/arm64",
+  "convergence_deadline_ms": 15000,
+  "settle_window_ms": 3000,
+  "seeds": [
+    {
+      "seed": 1,
+      "attempt": "primary",
+      "threadId": "01a24bcf-704b-7640-b785-965dfbbea602",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 762
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 762
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 983
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 984
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16406
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16406
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16406
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16406
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16747
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16747
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16747
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16747
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 17270
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 17270
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 17270
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 17270
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 18216
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 18216
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 18216
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 18217
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19978
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19978
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19978
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19978
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 23086
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 23086
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 23086
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 23086
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 1011,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1262,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1514,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1767,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2019,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2272,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2524,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2777,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3028,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3282,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3532,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3784,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4036,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4289,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4541,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4794,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5045,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5296,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5549,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5801,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6055,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6307,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6560,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6813,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7065,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7318,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7571,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7824,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8077,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8329,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8582,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8835,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9086,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9337,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9590,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9842,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10093,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10346,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10598,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10851,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11104,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11359,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11611,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11864,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12117,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12369,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12621,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12873,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13126,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13379,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13632,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13883,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14136,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14387,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14642,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14895,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15148,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15401,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15654,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15908,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 526
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 903
+        },
+        {
+          "step": "signal:register",
+          "atMs": 903
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 930
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 930
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 956
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 956
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 956
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 983
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 983
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 983
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 984
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 984
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 1010
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 1010
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 16161
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 16161
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 23142
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 23149
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 15376,
+          "type": "process.start",
+          "seedMs": 849
+        },
+        {
+          "atMs": 33,
+          "pid": 15376,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 881
+        },
+        {
+          "atMs": 78,
+          "pid": 15376,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 926
+        },
+        {
+          "atMs": 79,
+          "pid": 15376,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 927
+        },
+        {
+          "atMs": 102,
+          "pid": 15376,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 950
+        },
+        {
+          "atMs": 102,
+          "pid": 15376,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 950
+        },
+        {
+          "atMs": 110,
+          "pid": 15376,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 958
+        },
+        {
+          "atMs": 155,
+          "pid": 15376,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 1003
+        },
+        {
+          "atMs": 156,
+          "pid": 15376,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 1004
+        },
+        {
+          "atMs": 22298,
+          "pid": 15376,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 23146
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 23102,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 1,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 519
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 895
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 895
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 895
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 922
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 922
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 923
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 948
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 948
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 948
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 948
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 975
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 976
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 976
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 1002
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 1002
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 1002
+          }
+        ],
+        "startedAt": "2026-12-06T14:43:35.314Z",
+        "finishedAt": "2026-12-06T14:43:59.127Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "replayed",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma",
+        "replay: FAIL (cat04:gamma:0:none)"
+      ],
+      "stderrTail": "2026-12-06T14:43:36.290663Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:51.712461Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:52.053496Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:52.576628Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:53.523048Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:55.284590Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:43:58.392493Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 1,
+      "attempt": "replay",
+      "threadId": "01a24bcf-cc8b-7050-b225-ef55a9409d0a",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 403
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 403
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 663
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 663
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16103
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16103
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16103
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16104
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16473
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16473
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16473
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16473
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 17022
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 17022
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 17022
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 17022
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 17925
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 17925
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 17925
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 17925
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19708
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19708
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19708
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19708
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 22814
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 22814
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 22814
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 22815
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 691,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 944,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1196,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1446,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1698,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1953,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2205,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2459,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2712,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2963,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3215,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3469,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3720,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3977,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4229,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4482,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4735,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4988,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5241,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5494,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5745,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5998,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6251,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6503,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6756,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7008,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7259,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7512,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7765,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8018,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8273,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8526,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8777,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9029,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9281,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9532,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9785,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10038,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10291,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10544,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10796,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11048,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11302,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11555,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11808,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12060,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12313,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12564,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12818,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13071,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13324,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13577,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13829,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14082,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14338,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14591,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14843,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15096,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15349,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15602,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 183
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 608
+        },
+        {
+          "step": "signal:register",
+          "atMs": 608
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 634
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 634
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 663
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 663
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 663
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 663
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 663
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 663
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 663
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 663
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 691
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 691
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15855
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15855
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 22848
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 22853
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 16131,
+          "type": "process.start",
+          "seedMs": 572
+        },
+        {
+          "atMs": 22,
+          "pid": 16131,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 593
+        },
+        {
+          "atMs": 44,
+          "pid": 16131,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 615
+        },
+        {
+          "atMs": 45,
+          "pid": 16131,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 616
+        },
+        {
+          "atMs": 66,
+          "pid": 16131,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 637
+        },
+        {
+          "atMs": 66,
+          "pid": 16131,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 637
+        },
+        {
+          "atMs": 67,
+          "pid": 16131,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 638
+        },
+        {
+          "atMs": 111,
+          "pid": 16131,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 682
+        },
+        {
+          "atMs": 112,
+          "pid": 16131,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 683
+        },
+        {
+          "atMs": 22279,
+          "pid": 16131,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 22850
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 22829,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 1,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 181
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 606
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 606
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 606
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 632
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 632
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 633
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 661
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 661
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 661
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 661
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 661
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 661
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 661
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 689
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 689
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 689
+          }
+        ],
+        "startedAt": "2026-12-06T14:43:59.131Z",
+        "finishedAt": "2026-12-06T14:44:22.642Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=replay",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma"
+      ],
+      "stderrTail": "2026-12-06T14:43:59.792514Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:15.232791Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:15.602791Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:16.151495Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:17.054622Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:18.837447Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:21.943988Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 2,
+      "attempt": "primary",
+      "threadId": "01a24bd0-2866-79e0-bd4c-c00038c9f9dd",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 392
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 392
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 637
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 637
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16033
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16033
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16033
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16033
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16402
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16402
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16402
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16402
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 16923
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 16923
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 16923
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 16923
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 17884
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 17884
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 17884
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 17884
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19588
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19588
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19588
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19588
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 22714
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 22714
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 22714
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 22714
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 666,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 916,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1169,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1423,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1675,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1928,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2180,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2432,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2684,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2938,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3191,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3444,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3696,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3948,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4199,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4453,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4705,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4958,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5211,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5464,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5718,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5969,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6224,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6475,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6745,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6997,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7249,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7503,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7756,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8009,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8262,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8515,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8765,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9018,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9271,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9524,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9777,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10030,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10283,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10536,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10791,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11044,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11297,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11548,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11800,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12057,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12310,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12562,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12813,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13067,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13319,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13571,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13825,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14077,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14330,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14583,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14836,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15089,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15342,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15595,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 183
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 584
+        },
+        {
+          "step": "signal:register",
+          "atMs": 584
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 609
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 609
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 637
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 637
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 637
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 637
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 637
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 637
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 637
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 637
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 665
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 665
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15847
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15847
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 22735
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 22742
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 16920,
+          "type": "process.start",
+          "seedMs": 559
+        },
+        {
+          "atMs": 21,
+          "pid": 16920,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 579
+        },
+        {
+          "atMs": 45,
+          "pid": 16920,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 603
+        },
+        {
+          "atMs": 45,
+          "pid": 16920,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 603
+        },
+        {
+          "atMs": 68,
+          "pid": 16920,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 626
+        },
+        {
+          "atMs": 68,
+          "pid": 16920,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 626
+        },
+        {
+          "atMs": 69,
+          "pid": 16920,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 627
+        },
+        {
+          "atMs": 91,
+          "pid": 16920,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 649
+        },
+        {
+          "atMs": 92,
+          "pid": 16920,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 650
+        },
+        {
+          "atMs": 22182,
+          "pid": 16920,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 22740
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 22718,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 2,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 182
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 583
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 583
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 583
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 608
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 608
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 609
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 636
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 636
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 636
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 664
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 664
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 664
+          }
+        ],
+        "startedAt": "2026-12-06T14:44:22.644Z",
+        "finishedAt": "2026-12-06T14:44:46.045Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "replayed",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma",
+        "replay: FAIL (cat04:gamma:0:none)"
+      ],
+      "stderrTail": "2026-12-06T14:44:23.280584Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:38.676414Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:39.045586Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:39.566652Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:40.527428Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:42.231286Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:44:45.357264Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 2,
+      "attempt": "replay",
+      "threadId": "01a24bd0-83ce-7cc3-864e-32b70b9d43b0",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 397
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 397
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 638
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 638
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16080
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16080
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16080
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16080
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16422
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16422
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16422
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16422
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 16977
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 16977
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 16977
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 16977
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 18040
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 18040
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 18040
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 18040
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19955
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19955
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19955
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19955
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 23348
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 23348
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 23348
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 23349
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 664,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 916,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1169,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1421,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1674,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1926,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2178,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2431,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2684,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2934,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3187,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3440,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3693,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3945,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4197,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4450,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4777,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5029,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5282,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5534,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5785,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6038,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6289,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6543,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6795,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7048,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7301,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7554,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7806,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8059,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8312,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8565,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8818,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9071,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9323,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9577,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9828,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10081,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10334,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10586,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10838,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11091,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11345,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11599,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11851,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12104,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12357,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12610,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12862,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13117,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13370,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13622,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13875,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14127,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14380,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14633,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14886,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15138,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15391,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15642,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 182
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 582
+        },
+        {
+          "step": "signal:register",
+          "atMs": 582
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 610
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 610
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 638
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 638
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 638
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 638
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 638
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 638
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 638
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 638
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 663
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 663
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15894
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15894
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 23402
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 23407
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 17705,
+          "type": "process.start",
+          "seedMs": 556
+        },
+        {
+          "atMs": 22,
+          "pid": 17705,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 577
+        },
+        {
+          "atMs": 45,
+          "pid": 17705,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 600
+        },
+        {
+          "atMs": 45,
+          "pid": 17705,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 600
+        },
+        {
+          "atMs": 68,
+          "pid": 17705,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 623
+        },
+        {
+          "atMs": 68,
+          "pid": 17705,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 623
+        },
+        {
+          "atMs": 69,
+          "pid": 17705,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 624
+        },
+        {
+          "atMs": 93,
+          "pid": 17705,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 648
+        },
+        {
+          "atMs": 93,
+          "pid": 17705,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 648
+        },
+        {
+          "atMs": 22850,
+          "pid": 17705,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 23405
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 23352,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 2,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 182
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 582
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 582
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 582
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 610
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 610
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 610
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 638
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 638
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 638
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 638
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 638
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 638
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 639
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 663
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 663
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 663
+          }
+        ],
+        "startedAt": "2026-12-06T14:44:46.047Z",
+        "finishedAt": "2026-12-06T14:45:10.117Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=replay",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma"
+      ],
+      "stderrTail": "2026-12-06T14:44:46.685736Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:02.127279Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:02.469678Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:03.024630Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:04.087285Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:06.002245Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:09.396084Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 3,
+      "attempt": "primary",
+      "threadId": "01a24bd0-e1d7-7031-85c1-12204ddc0a2a",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 395
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 395
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 663
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 663
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16034
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16034
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16034
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16034
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16398
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16398
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16398
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16398
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 16929
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 16929
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 16929
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 16930
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 17929
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 17929
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 17929
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 17929
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19787
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19787
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19787
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19787
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 22915
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 22915
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 22915
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 22915
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 690,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 942,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1195,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1448,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1700,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1953,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2207,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2459,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2711,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2964,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3217,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3470,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3724,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3977,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4230,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4483,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4734,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4985,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5237,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5489,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5743,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5996,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6249,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6502,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6754,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7006,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7260,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7512,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7765,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8018,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8271,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8525,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8778,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9031,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9282,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9534,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9787,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10040,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10295,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10547,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10799,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11052,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11305,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11556,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11810,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12061,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12314,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12566,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12818,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13071,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13326,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13579,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13832,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14083,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14335,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14587,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14839,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15093,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15346,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15599,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 181
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 608
+        },
+        {
+          "step": "signal:register",
+          "atMs": 608
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 636
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 636
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 663
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 663
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 663
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 663
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 663
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 663
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 663
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 663
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 689
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 689
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15851
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15851
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 22948
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 22952
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 18515,
+          "type": "process.start",
+          "seedMs": 565
+        },
+        {
+          "atMs": 21,
+          "pid": 18515,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 585
+        },
+        {
+          "atMs": 64,
+          "pid": 18515,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 628
+        },
+        {
+          "atMs": 65,
+          "pid": 18515,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 629
+        },
+        {
+          "atMs": 85,
+          "pid": 18515,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 649
+        },
+        {
+          "atMs": 85,
+          "pid": 18515,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 649
+        },
+        {
+          "atMs": 86,
+          "pid": 18515,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 650
+        },
+        {
+          "atMs": 108,
+          "pid": 18515,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 672
+        },
+        {
+          "atMs": 109,
+          "pid": 18515,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 673
+        },
+        {
+          "atMs": 22386,
+          "pid": 18515,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 22950
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 22918,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 3,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 181
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 608
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 608
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 608
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 636
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 636
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 663
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 663
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 663
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 663
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 663
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 663
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 664
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 689
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 689
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 689
+          }
+        ],
+        "startedAt": "2026-12-06T14:45:10.119Z",
+        "finishedAt": "2026-12-06T14:45:33.729Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "replayed",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma",
+        "replay: FAIL (cat04:gamma:0:none)"
+      ],
+      "stderrTail": "2026-12-06T14:45:10.782745Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:26.153705Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:26.517689Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:27.049039Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:28.048267Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:29.906294Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:33.034149Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 3,
+      "attempt": "replay",
+      "threadId": "01a24bd1-3e0f-7aa3-98b6-2b0f415327db",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 386
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 386
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 658
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 658
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16022
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16022
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16022
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16022
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16369
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16369
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16369
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16369
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 16931
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 16931
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 16931
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 16931
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 17898
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 17898
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 17898
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 17898
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19502
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19502
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19502
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19502
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 22756
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 22756
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 22756
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 22756
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 687,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 939,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1191,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1444,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1697,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1950,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2203,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2454,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2706,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2956,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3208,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3461,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3713,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3966,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4218,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4468,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4720,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4972,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5222,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5474,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5724,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5977,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6230,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6482,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6733,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6986,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7239,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7491,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7744,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7999,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8252,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8504,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8757,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9010,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9261,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9516,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9769,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10022,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10275,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10530,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10783,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11036,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11289,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11540,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11791,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12043,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12299,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12551,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12802,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13054,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13306,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13558,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13810,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14063,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14315,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14567,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14819,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15071,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15323,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15574,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 175
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 604
+        },
+        {
+          "step": "signal:register",
+          "atMs": 604
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 631
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 631
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 658
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 658
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 658
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 658
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 658
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 658
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 658
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 658
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 686
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 686
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15825
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15825
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 22776
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 22782
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 19298,
+          "type": "process.start",
+          "seedMs": 561
+        },
+        {
+          "atMs": 24,
+          "pid": 19298,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 584
+        },
+        {
+          "atMs": 47,
+          "pid": 19298,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 607
+        },
+        {
+          "atMs": 48,
+          "pid": 19298,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 608
+        },
+        {
+          "atMs": 89,
+          "pid": 19298,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 649
+        },
+        {
+          "atMs": 89,
+          "pid": 19298,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 649
+        },
+        {
+          "atMs": 91,
+          "pid": 19298,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 651
+        },
+        {
+          "atMs": 114,
+          "pid": 19298,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 674
+        },
+        {
+          "atMs": 114,
+          "pid": 19298,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 674
+        },
+        {
+          "atMs": 22220,
+          "pid": 19298,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 22780
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 22761,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 3,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 174
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 603
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 603
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 603
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 630
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 630
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 630
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 657
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 657
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 657
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 657
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 657
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 657
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 658
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 685
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 685
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 685
+          }
+        ],
+        "startedAt": "2026-12-06T14:45:33.731Z",
+        "finishedAt": "2026-12-06T14:45:57.171Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=replay",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma"
+      ],
+      "stderrTail": "2026-12-06T14:45:34.388390Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:49.752218Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:50.099628Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:50.661672Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:51.628721Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:53.232385Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:45:56.486238Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 4,
+      "attempt": "primary",
+      "threadId": "01a24bd1-99a5-7c03-bc66-6b36a00752ea",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 398
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 398
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 651
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 652
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 15977
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 15977
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 15977
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 15978
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16328
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16328
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16328
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16329
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 16874
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 16874
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 16874
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 16874
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 17841
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 17841
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 17841
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 17842
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19527
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19527
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19527
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19528
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 23064
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 23064
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 23064
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 23064
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 678,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 930,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1182,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1434,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1689,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1941,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2193,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2445,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2697,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2948,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3198,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3450,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3702,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3956,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4207,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4459,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4711,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4962,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5214,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5466,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5717,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5969,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6221,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6473,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6724,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6976,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7227,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7479,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7731,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7984,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8236,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8490,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8741,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8993,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9244,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9495,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9747,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9999,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10251,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10504,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10756,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11008,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11260,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11512,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11764,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12016,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12268,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12523,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12776,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13027,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13279,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13531,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13783,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14037,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14289,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14542,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14793,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15044,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15296,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15547,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 181
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 598
+        },
+        {
+          "step": "signal:register",
+          "atMs": 598
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 624
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 624
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 651
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 651
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 651
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 651
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 651
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 651
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 652
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 652
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 678
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 678
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15797
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15797
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 23110
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 23115
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 20099,
+          "type": "process.start",
+          "seedMs": 564
+        },
+        {
+          "atMs": 21,
+          "pid": 20099,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 585
+        },
+        {
+          "atMs": 45,
+          "pid": 20099,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 608
+        },
+        {
+          "atMs": 45,
+          "pid": 20099,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 608
+        },
+        {
+          "atMs": 67,
+          "pid": 20099,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 630
+        },
+        {
+          "atMs": 68,
+          "pid": 20099,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 631
+        },
+        {
+          "atMs": 69,
+          "pid": 20099,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 632
+        },
+        {
+          "atMs": 92,
+          "pid": 20099,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 655
+        },
+        {
+          "atMs": 92,
+          "pid": 20099,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 655
+        },
+        {
+          "atMs": 22550,
+          "pid": 20099,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 23113
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 23072,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 4,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 180
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 597
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 597
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 597
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 623
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 623
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 624
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 650
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 650
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 650
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 650
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 650
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 651
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 651
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 677
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 677
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 677
+          }
+        ],
+        "startedAt": "2026-12-06T14:45:57.173Z",
+        "finishedAt": "2026-12-06T14:46:20.939Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "replayed",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma",
+        "replay: FAIL (cat04:gamma:0:none)"
+      ],
+      "stderrTail": "2026-12-06T14:45:57.823956Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:13.149871Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:13.501029Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:14.046500Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:15.014084Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:16.699941Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:20.236787Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 4,
+      "attempt": "replay",
+      "threadId": "01a24bd1-f67e-79a0-b080-1d3917162831",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 406
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 406
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 650
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 651
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16242
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16242
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16242
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16243
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16601
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16601
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16601
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16601
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 17207
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 17207
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 17207
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 17207
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 18211
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 18211
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 18211
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 18212
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19815
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19815
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19815
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19816
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 23362
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 23362
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 23362
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 23362
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 679,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 931,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1183,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1436,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1687,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1938,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2190,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2442,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2693,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2944,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3196,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3448,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3701,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3953,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4204,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4457,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4709,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4961,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5212,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5462,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5715,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5969,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6221,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6472,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6724,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6976,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7228,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7479,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7732,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7985,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8237,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8487,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8739,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8991,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9243,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9495,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9745,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9998,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10250,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10502,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10753,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11004,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11263,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11515,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11769,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12022,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12273,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12525,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12777,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13028,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13279,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13532,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13782,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14035,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14285,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14538,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14788,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15040,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15292,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15544,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 181
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 598
+        },
+        {
+          "step": "signal:register",
+          "atMs": 598
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 624
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 624
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 650
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 650
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 650
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 650
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 650
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 650
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 651
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 651
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 678
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 678
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15795
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15795
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 23423
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 23461
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 20900,
+          "type": "process.start",
+          "seedMs": 562
+        },
+        {
+          "atMs": 23,
+          "pid": 20900,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 584
+        },
+        {
+          "atMs": 46,
+          "pid": 20900,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 607
+        },
+        {
+          "atMs": 46,
+          "pid": 20900,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 607
+        },
+        {
+          "atMs": 68,
+          "pid": 20900,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 629
+        },
+        {
+          "atMs": 68,
+          "pid": 20900,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 629
+        },
+        {
+          "atMs": 70,
+          "pid": 20900,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 631
+        },
+        {
+          "atMs": 92,
+          "pid": 20900,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 653
+        },
+        {
+          "atMs": 92,
+          "pid": 20900,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 653
+        },
+        {
+          "atMs": 22893,
+          "pid": 20900,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 23454
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 23381,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 4,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 180
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 597
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 597
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 597
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 623
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 623
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 624
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 649
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 649
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 649
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 649
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 649
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 650
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 651
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 677
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 677
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 677
+          }
+        ],
+        "startedAt": "2026-12-06T14:46:20.942Z",
+        "finishedAt": "2026-12-06T14:46:45.316Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=replay",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma"
+      ],
+      "stderrTail": "2026-12-06T14:46:21.592477Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:37.184507Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:37.542770Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:38.148480Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:39.153108Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:40.756554Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:46:44.303417Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 5,
+      "attempt": "primary",
+      "threadId": "01a24bd2-56a1-7703-b74c-c94ed46059aa",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 720
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 720
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 1027
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 1027
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16382
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16382
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16382
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16382
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 16749
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 16749
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 16749
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 16749
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 17280
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 17280
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 17280
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 17280
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 18228
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 18228
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 18228
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 18228
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 19933
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 19933
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 19933
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 19933
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 23030
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 23030
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 23030
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 23030
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 1054,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1306,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1557,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1809,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2060,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2312,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2563,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2815,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3066,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3318,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3571,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3824,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4076,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4328,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4579,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4831,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5082,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5335,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5589,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5841,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6093,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6344,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6596,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6848,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7098,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7350,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7602,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7854,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8108,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8359,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8611,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8863,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9115,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9366,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9619,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9870,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10124,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10376,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10628,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10880,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11132,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11383,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11635,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11887,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12139,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12391,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12643,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12895,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13147,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13399,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13649,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13900,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14153,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14404,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14657,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14909,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15161,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15412,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15663,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15914,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 481
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 974
+        },
+        {
+          "step": "signal:register",
+          "atMs": 974
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 1000
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 1000
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 1027
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 1027
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 1027
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 1027
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 1027
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 1027
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 1027
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 1027
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 1053
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 1053
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 16165
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 16165
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 23059
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 23062
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 5,
+          "pid": 21783,
+          "type": "process.start",
+          "seedMs": 941
+        },
+        {
+          "atMs": 29,
+          "pid": 21783,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 965
+        },
+        {
+          "atMs": 51,
+          "pid": 21783,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 987
+        },
+        {
+          "atMs": 52,
+          "pid": 21783,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 988
+        },
+        {
+          "atMs": 73,
+          "pid": 21783,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 1009
+        },
+        {
+          "atMs": 73,
+          "pid": 21783,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 1009
+        },
+        {
+          "atMs": 76,
+          "pid": 21783,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 1012
+        },
+        {
+          "atMs": 98,
+          "pid": 21783,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 1034
+        },
+        {
+          "atMs": 98,
+          "pid": 21783,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 1034
+        },
+        {
+          "atMs": 22125,
+          "pid": 21783,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 23061
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 23042,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 5,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 480
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 973
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 973
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 973
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 999
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 999
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 1000
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 1026
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 1026
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 1026
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 1026
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 1026
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 1026
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 1026
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 1052
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 1052
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 1052
+          }
+        ],
+        "startedAt": "2026-12-06T14:46:45.319Z",
+        "finishedAt": "2026-12-06T14:47:09.041Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "replayed",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=primary",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma",
+        "replay: FAIL (cat04:gamma:0:none)"
+      ],
+      "stderrTail": "2026-12-06T14:46:46.345390Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:01.700830Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:02.067427Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:02.598804Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:03.546691Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:05.251598Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:08.348669Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    },
+    {
+      "seed": 5,
+      "attempt": "replay",
+      "threadId": "01a24bd2-b266-7f92-87cb-62bf69c3c22f",
+      "acks": {
+        "list1Started": true,
+        "gammaRegistered": true,
+        "list1Released": true,
+        "list1Returned": true,
+        "list2Started": true,
+        "deltaRegistered": false,
+        "list2Released": true,
+        "list2Returned": true,
+        "prewarmFailed": true
+      },
+      "holdTimedOut": false,
+      "oracleTools": ["alpha", "beta", "gamma"],
+      "list2ReturnedTools": ["alpha", "beta", "gamma"],
+      "olderCatalogReleased": false,
+      "prewarmFailedDuringList2": true,
+      "prewarmEvents": [
+        {
+          "type": "connect",
+          "conn": 1,
+          "atMs": 392
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 1,
+          "atMs": 392
+        },
+        {
+          "type": "fail",
+          "conn": 1,
+          "atMs": 655
+        },
+        {
+          "type": "closed",
+          "conn": 1,
+          "atMs": 655
+        },
+        {
+          "type": "connect",
+          "conn": 2,
+          "atMs": 16438
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 2,
+          "atMs": 16438
+        },
+        {
+          "type": "rejected",
+          "conn": 2,
+          "atMs": 16438
+        },
+        {
+          "type": "closed",
+          "conn": 2,
+          "atMs": 16439
+        },
+        {
+          "type": "connect",
+          "conn": 3,
+          "atMs": 17262
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 3,
+          "atMs": 17262
+        },
+        {
+          "type": "rejected",
+          "conn": 3,
+          "atMs": 17262
+        },
+        {
+          "type": "closed",
+          "conn": 3,
+          "atMs": 17263
+        },
+        {
+          "type": "connect",
+          "conn": 4,
+          "atMs": 17902
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 4,
+          "atMs": 17902
+        },
+        {
+          "type": "rejected",
+          "conn": 4,
+          "atMs": 17902
+        },
+        {
+          "type": "closed",
+          "conn": 4,
+          "atMs": 17903
+        },
+        {
+          "type": "connect",
+          "conn": 5,
+          "atMs": 18997
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 5,
+          "atMs": 18997
+        },
+        {
+          "type": "rejected",
+          "conn": 5,
+          "atMs": 18997
+        },
+        {
+          "type": "closed",
+          "conn": 5,
+          "atMs": 19000
+        },
+        {
+          "type": "connect",
+          "conn": 6,
+          "atMs": 20721
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 6,
+          "atMs": 20721
+        },
+        {
+          "type": "rejected",
+          "conn": 6,
+          "atMs": 20721
+        },
+        {
+          "type": "closed",
+          "conn": 6,
+          "atMs": 20722
+        },
+        {
+          "type": "connect",
+          "conn": 7,
+          "atMs": 24352
+        },
+        {
+          "type": "upgrade_request",
+          "conn": 7,
+          "atMs": 24352
+        },
+        {
+          "type": "rejected",
+          "conn": 7,
+          "atMs": 24352
+        },
+        {
+          "type": "closed",
+          "conn": 7,
+          "atMs": 24353
+        }
+      ],
+      "statusPolls": [
+        {
+          "atMs": 682,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 933,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1184,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1437,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1689,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 1941,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2193,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2445,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2697,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 2950,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3202,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3454,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3705,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 3957,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4209,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4462,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4714,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 4967,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5220,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5472,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5724,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 5976,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6228,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6479,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6731,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 6983,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7234,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7486,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7738,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 7990,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8242,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8493,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8746,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 8999,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9251,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9503,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 9757,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10009,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10262,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10516,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 10767,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11020,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11271,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11524,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 11776,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12028,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12285,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12538,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 12791,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13044,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13296,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13550,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 13802,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14054,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14306,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14557,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 14811,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15063,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15314,
+          "tools": ["alpha", "beta"]
+        },
+        {
+          "atMs": 15566,
+          "tools": ["alpha", "beta"]
+        }
+      ],
+      "finalStatusTools": ["alpha", "beta"],
+      "convergedAtMs": null,
+      "staleOverwriteCount": 0,
+      "unexpectedRemovals": [],
+      "callable": {
+        "gamma": {
+          "ok": true,
+          "detail": "ok:gamma"
+        },
+        "delta": {
+          "ok": false,
+          "detail": "not attempted"
+        }
+      },
+      "serverProcessCount": 1,
+      "harnessTimeline": [
+        {
+          "step": "thread_started",
+          "atMs": 185
+        },
+        {
+          "step": "ack:list_started",
+          "atMs": 603
+        },
+        {
+          "step": "signal:register",
+          "atMs": 603
+        },
+        {
+          "step": "ack:registered_ack",
+          "atMs": 629
+        },
+        {
+          "step": "signal:list_hold_release",
+          "atMs": 629
+        },
+        {
+          "step": "ack:list_hold_released_ack",
+          "atMs": 654
+        },
+        {
+          "step": "ack:held_list_returned",
+          "atMs": 654
+        },
+        {
+          "step": "refresh_kick",
+          "atMs": 654
+        },
+        {
+          "step": "ack:list2_started",
+          "atMs": 655
+        },
+        {
+          "step": "ack:prewarm_upgrade_held",
+          "atMs": 655
+        },
+        {
+          "step": "signal:prewarm_fail",
+          "atMs": 655
+        },
+        {
+          "step": "ack:prewarm_closed",
+          "atMs": 655
+        },
+        {
+          "step": "signal:list2_hold_release",
+          "atMs": 655
+        },
+        {
+          "step": "ack:list2_hold_released_ack",
+          "atMs": 681
+        },
+        {
+          "step": "ack:held_list2_returned",
+          "atMs": 681
+        },
+        {
+          "step": "status_poll_done",
+          "atMs": 15817
+        },
+        {
+          "step": "signal:turn_start",
+          "atMs": 15817
+        },
+        {
+          "step": "ack:turn_completed",
+          "atMs": 24505
+        },
+        {
+          "step": "call:gamma",
+          "atMs": 24607
+        }
+      ],
+      "serverEvents": [
+        {
+          "atMs": 1,
+          "pid": 22562,
+          "type": "process.start",
+          "seedMs": 558
+        },
+        {
+          "atMs": 20,
+          "pid": 22562,
+          "type": "tools/list.start",
+          "seq": 1,
+          "held": true,
+          "tools": ["alpha", "beta"],
+          "seedMs": 577
+        },
+        {
+          "atMs": 63,
+          "pid": 22562,
+          "type": "server.register",
+          "tool": "gamma",
+          "version": 1,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 620
+        },
+        {
+          "atMs": 63,
+          "pid": 22562,
+          "type": "server.notify",
+          "reason": "local_mutation",
+          "version": 1,
+          "seedMs": 620
+        },
+        {
+          "atMs": 85,
+          "pid": 22562,
+          "type": "tools/list.release",
+          "seq": 1,
+          "reason": "barrier",
+          "seedMs": 642
+        },
+        {
+          "atMs": 85,
+          "pid": 22562,
+          "type": "tools/list.return",
+          "seq": 1,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta"],
+          "seedMs": 642
+        },
+        {
+          "atMs": 86,
+          "pid": 22562,
+          "type": "tools/list.start",
+          "seq": 2,
+          "held": false,
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 643
+        },
+        {
+          "atMs": 108,
+          "pid": 22562,
+          "type": "tools/list.release",
+          "seq": 2,
+          "reason": "barrier",
+          "seedMs": 665
+        },
+        {
+          "atMs": 109,
+          "pid": 22562,
+          "type": "tools/list.return",
+          "seq": 2,
+          "stale": true,
+          "releasedBy": "released",
+          "tools": ["alpha", "beta", "gamma"],
+          "seedMs": 666
+        },
+        {
+          "atMs": 24041,
+          "pid": 22562,
+          "type": "tools/call",
+          "tool": "gamma",
+          "seedMs": 24598
+        }
+      ],
+      "modelTurn": {
+        "turnCompleted": true,
+        "requests": [
+          {
+            "atMs": 24401,
+            "tools": ["alpha", "beta"],
+            "rawWireNames": ["mcp__watchdog_agg__alpha", "mcp__watchdog_agg__beta"],
+            "allToolNames": [
+              "create_goal",
+              "exec_command",
+              "get_goal",
+              "list_mcp_resource_templates",
+              "list_mcp_resources",
+              "mcp__watchdog_agg::alpha",
+              "mcp__watchdog_agg::beta",
+              "multi_agent_v1::close_agent",
+              "multi_agent_v1::resume_agent",
+              "multi_agent_v1::send_input",
+              "multi_agent_v1::spawn_agent",
+              "multi_agent_v1::wait_agent",
+              "read_mcp_resource",
+              "request_user_input",
+              "update_goal",
+              "view_image",
+              "write_stdin"
+            ]
+          }
+        ],
+        "statusAfterTurn": ["alpha", "beta"],
+        "modelFacingTools": ["alpha", "beta"],
+        "missingFromModel": ["gamma"],
+        "verdict": "FAIL",
+        "reason": "model request lacks gamma"
+      },
+      "schedule": {
+        "seed": 5,
+        "scenario": "CAT-04-overlapping-refresh",
+        "client": "codex-app-server",
+        "steps": [
+          {
+            "op": "wait",
+            "barrier": "list_started",
+            "atMs": 184
+          },
+          {
+            "op": "signal",
+            "barrier": "list_started",
+            "atMs": 602
+          },
+          {
+            "op": "signal",
+            "barrier": "register",
+            "atMs": 602
+          },
+          {
+            "op": "wait",
+            "barrier": "registered_ack",
+            "atMs": 602
+          },
+          {
+            "op": "signal",
+            "barrier": "registered_ack",
+            "atMs": 628
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_release",
+            "atMs": 628
+          },
+          {
+            "op": "wait",
+            "barrier": "list_hold_released_ack",
+            "atMs": 628
+          },
+          {
+            "op": "signal",
+            "barrier": "list_hold_released_ack",
+            "atMs": 653
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list_returned",
+            "atMs": 653
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list_returned",
+            "atMs": 653
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_started",
+            "atMs": 654
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_started",
+            "atMs": 654
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_release",
+            "atMs": 654
+          },
+          {
+            "op": "wait",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 654
+          },
+          {
+            "op": "signal",
+            "barrier": "list2_hold_released_ack",
+            "atMs": 680
+          },
+          {
+            "op": "wait",
+            "barrier": "held_list2_returned",
+            "atMs": 680
+          },
+          {
+            "op": "signal",
+            "barrier": "held_list2_returned",
+            "atMs": 680
+          }
+        ],
+        "startedAt": "2026-12-06T14:47:09.043Z",
+        "finishedAt": "2026-12-06T14:47:34.447Z"
+      },
+      "gates": {
+        "reach": "reached",
+        "trigger": "triggered",
+        "detect": "detected",
+        "replay": "not_attempted",
+        "minimize": "not_attempted",
+        "roadblock": "unknown",
+        "failure_fingerprint": "cat04:gamma:0:none"
+      },
+      "verdict": "FAIL",
+      "notes": [
+        "attempt=replay",
+        "appServerExtraArgs=[\"-c\",\"analytics.enabled=false\",\"--enable\",\"mcp_tool_list_changed\"]",
+        "prewarmMode=fail_during_list2",
+        "withDelta=false",
+        "verdict=FAIL: status missing gamma at deadline",
+        "modelTurn=FAIL: model request lacks gamma"
+      ],
+      "stderrTail": "2026-12-06T14:47:09.697324Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:25.482114Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:26.304950Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:26.945002Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:28.041749Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:29.763939Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-06T14:47:33.395827Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n"
+    }
+  ],
+  "overall_verdict": "FAIL",
+  "summary": "codex-cli 0.174.0 flag=on prewarm=fail_during_list2 delta=false model_turn: PASS=0 FAIL=5 INCONCLUSIVE=0 HARNESS_ERROR=0 | model-facing PASS=0 FAIL=5 INCONCLUSIVE=0"
+}

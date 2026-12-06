@@ -26,6 +26,7 @@ import {
 } from '../stdio/fsBarrier';
 import { SERVER_NAME, toolNamesFromStatus, writeConfig } from './liveCodexCat02';
 import { PrewarmGate, type PrewarmEvent, type PrewarmMode } from './prewarmGate';
+import { ModelCaptureServer } from '../mock/modelCaptureServer';
 
 const CONVERGENCE_DEADLINE_MS = 15_000;
 /** Keep polling after convergence so a late stale apply shows up as a regression. */
@@ -70,6 +71,8 @@ export interface Cat04SeedResult {
   serverProcessCount: number;
   harnessTimeline: Array<{ step: string; atMs: number }>;
   serverEvents: Array<Record<string, unknown>>;
+  /** Present when the run takes one model turn after the status window. */
+  modelTurn: Cat04ModelTurn | null;
   schedule: RecordedSchedule | null;
   gates: SeedGates;
   verdict: BenchVerdict;
@@ -77,14 +80,32 @@ export interface Cat04SeedResult {
   stderrTail: string;
 }
 
+export interface Cat04ModelTurn {
+  turnCompleted: boolean;
+  /** MCP tool names (fixture names) in each captured /v1/responses request body. */
+  requests: Array<{
+    atMs: number;
+    tools: string[];
+    rawWireNames: string[];
+    allToolNames: string[];
+  }>;
+  /** Tools in the first captured request of the turn. */
+  modelFacingTools: string[];
+  missingFromModel: string[];
+  statusAfterTurn: string[] | null;
+  verdict: BenchVerdict;
+  reason: string;
+}
+
 export interface Cat04Report {
   card_id: 'EXP-CAT-04-overlapping-refresh';
   claim_scope: 'live_codex_thread_scoped_status_catalog';
-  model_facing: 'not_observed';
+  model_facing: 'not_observed' | 'observed_one_turn';
   codex: { path: string; versionText: string };
   flag_mode: CodexFlagMode;
   prewarm_mode: PrewarmMode;
   with_delta: boolean;
+  model_turn: boolean;
   app_server_extra_args: string[];
   watchdog_sha: string | null;
   /** Uncommitted changes under packages/ or scripts/ when the run started. */
@@ -223,6 +244,60 @@ export function gradeCat04Seed(r: {
   };
 }
 
+/** Map wire names like `mcp__watchdog_agg__gamma` back to fixture tool names. */
+export function fixtureToolNames(rawWireNames: string[], known: string[]): string[] {
+  const out = new Set<string>();
+  for (const raw of rawWireNames) {
+    const base = raw.split(/__|::|\./).pop() ?? raw;
+    if (known.includes(base)) out.add(base);
+  }
+  return [...out].sort();
+}
+
+export function gradeModelTurn(r: {
+  captured: Array<{ atMs: number; rawWireNames: string[]; allToolNames: string[] }>;
+  oracleTools: string[];
+  expected: string[];
+  turnCompleted: boolean;
+  statusAfterTurn: string[] | null;
+}): Cat04ModelTurn {
+  const known = ['alpha', 'beta', 'gamma', 'delta'];
+  const requests = r.captured.map((c) => ({
+    atMs: c.atMs,
+    tools: fixtureToolNames(c.rawWireNames, known),
+    rawWireNames: c.rawWireNames,
+    allToolNames: c.allToolNames,
+  }));
+  const base = {
+    turnCompleted: r.turnCompleted,
+    requests,
+    statusAfterTurn: r.statusAfterTurn,
+  };
+  if (requests.length === 0) {
+    return {
+      ...base,
+      modelFacingTools: [],
+      missingFromModel: [],
+      verdict: 'INCONCLUSIVE',
+      reason: 'no model request captured',
+    };
+  }
+  const modelFacingTools = requests[0]!.tools;
+  const missingFromModel = r.oracleTools.filter(
+    (t) => r.expected.includes(t) && !modelFacingTools.includes(t),
+  );
+  return {
+    ...base,
+    modelFacingTools,
+    missingFromModel,
+    verdict: missingFromModel.length > 0 ? 'FAIL' : 'PASS',
+    reason:
+      missingFromModel.length > 0
+        ? `model request lacks ${missingFromModel.join(',')}`
+        : 'model request has every oracle tool',
+  };
+}
+
 /** True when the gate failed the prewarm strictly between the fixture's list#2 start and return. */
 export function prewarmFailInsideList2(
   prewarmEvents: Array<{ type: string; atMs: number }>,
@@ -257,6 +332,7 @@ async function runSeed(args: {
   aggregatorEntry: string;
   prewarmMode: PrewarmMode;
   withDelta: boolean;
+  modelTurn: boolean;
 }): Promise<Cat04SeedResult> {
   const { seed, attempt, repoRoot, prewarmMode, withDelta } = args;
   const EXPECTED_TOOLS = expectedTools(withDelta);
@@ -275,11 +351,26 @@ async function runSeed(args: {
   touchBarrier(barrierDir, FS_BARRIER.holdList2);
   const seedT0 = Date.now();
   let gate: PrewarmGate | null = null;
+  let capture: ModelCaptureServer | null = null;
   if (prewarmMode !== 'natural') {
     gate = new PrewarmGate(seedT0);
-    const toml = PrewarmGate.providerToml(await gate.listen());
+    let port: number;
+    if (args.modelTurn) {
+      // One port: WebSocket upgrades go to the gate, HTTP turns to the capture server.
+      const g = gate;
+      capture = new ModelCaptureServer({ onUpgrade: (socket) => g.adopt(socket) });
+      port = (await capture.start()).port;
+    } else {
+      port = await gate.listen();
+    }
+    const toml = PrewarmGate.providerToml(port);
     const cfgPath = path.join(codexHome, 'config.toml');
-    fs.writeFileSync(cfgPath, toml.topLevel + fs.readFileSync(cfgPath, 'utf8') + toml.table);
+    // Same model as MCP-003: MCP tools go in the request instead of behind tool search.
+    const modelLine = args.modelTurn ? 'model = "gpt-5"\n' : '';
+    fs.writeFileSync(
+      cfgPath,
+      modelLine + toml.topLevel + fs.readFileSync(cfgPath, 'utf8') + toml.table,
+    );
   }
 
   const recorder = new ScheduleRecorder(seed, 'CAT-04-overlapping-refresh', 'codex-app-server');
@@ -329,6 +420,8 @@ async function runSeed(args: {
   let convergedAtMs: number | null = null;
   let finalStatusTools: string[] = [];
   let client: CodexAppServerClient | null = null;
+  let turnCompleted = false;
+  let statusAfterTurn: string[] | null = null;
 
   const ack = async (name: string, key: keyof Cat04Acks, timeoutMs: number): Promise<boolean> => {
     recorder.wait(name);
@@ -436,6 +529,26 @@ async function runSeed(args: {
     }
     mark('status_poll_done');
 
+    if (capture && gate) {
+      // A turn must not wait on a held prewarm socket; both turn arms have failed it by now.
+      if (!gate.events.some((e) => e.type === 'fail')) gate.fail();
+      mark('signal:turn_start');
+      await client.request('turn/start', {
+        threadId,
+        input: [{ type: 'text', text: 'list tools' }],
+      });
+      turnCompleted = await client
+        .waitForNotification((n) => n.method === 'turn/completed', 30_000)
+        .then(() => true)
+        .catch(() => false);
+      mark(turnCompleted ? 'ack:turn_completed' : 'turn_completed_timeout');
+      try {
+        statusAfterTurn = toolNamesFromStatus(await statusRequest(10_000));
+      } catch {
+        statusAfterTurn = null;
+      }
+    }
+
     for (const tool of withDelta ? (['gamma', 'delta'] as const) : (['gamma'] as const)) {
       try {
         const res = await client.request(
@@ -509,7 +622,23 @@ async function runSeed(args: {
       stderrAll,
     );
   }
+  const modelTurn = capture
+    ? gradeModelTurn({
+        captured: capture.getTurns().map((t) => ({
+          atMs: Date.parse(t.atIso) - seedT0,
+          rawWireNames: t.rawWireMcpToolNames,
+          allToolNames: t.toolNames,
+        })),
+        oracleTools,
+        expected: EXPECTED_TOOLS,
+        turnCompleted,
+        statusAfterTurn,
+      })
+    : null;
+  if (modelTurn) notes.push(`modelTurn=${modelTurn.verdict}: ${modelTurn.reason}`);
+
   await client?.close();
+  await capture?.close();
   await gate?.close();
   for (const d of [codexHome, barrierDir]) {
     try {
@@ -539,12 +668,20 @@ async function runSeed(args: {
     serverProcessCount,
     harnessTimeline: timeline,
     serverEvents,
+    modelTurn,
     schedule: recorder.finish(),
     gates: graded.gates,
     verdict: graded.verdict,
     notes,
     stderrTail,
   };
+}
+
+function modelCounts(results: Cat04SeedResult[]): string {
+  const p = results.filter((r) => r.attempt === 'primary' && r.modelTurn);
+  return (['PASS', 'FAIL', 'INCONCLUSIVE'] as const)
+    .map((v) => `${v}=${p.filter((r) => r.modelTurn!.verdict === v).length}`)
+    .join(' ');
 }
 
 export async function runLiveCodexCat04(opts: {
@@ -554,9 +691,14 @@ export async function runLiveCodexCat04(opts: {
   repoRoot?: string;
   prewarmMode?: PrewarmMode;
   withDelta?: boolean;
+  modelTurn?: boolean;
 }): Promise<Cat04Report> {
   const prewarmMode = opts.prewarmMode ?? 'natural';
   const withDelta = opts.withDelta ?? true;
+  const modelTurn = opts.modelTurn ?? false;
+  if (modelTurn && !['fail_during_list2', 'fail_after_converge'].includes(prewarmMode)) {
+    throw new Error('--model-turn needs --prewarm fail_during_list2 or fail_after_converge');
+  }
   const repoRoot = opts.repoRoot ?? process.cwd();
   const seeds = opts.seeds ?? [1, 2, 3];
   const binary = await resolveCodexBinary(opts.codexBin);
@@ -576,6 +718,7 @@ export async function runLiveCodexCat04(opts: {
     aggregatorEntry,
     prewarmMode,
     withDelta,
+    modelTurn,
   };
 
   const results: Cat04SeedResult[] = [];
@@ -637,11 +780,12 @@ export async function runLiveCodexCat04(opts: {
   return {
     card_id: 'EXP-CAT-04-overlapping-refresh',
     claim_scope: 'live_codex_thread_scoped_status_catalog',
-    model_facing: 'not_observed',
+    model_facing: modelTurn ? 'observed_one_turn' : 'not_observed',
     codex: { path: binary.path, versionText: binary.versionText },
     flag_mode: opts.flagMode,
     prewarm_mode: prewarmMode,
     with_delta: withDelta,
+    model_turn: modelTurn,
     app_server_extra_args: extraArgs,
     watchdog_sha: watchdogSha,
     watchdog_dirty: watchdogDirty,
@@ -652,6 +796,6 @@ export async function runLiveCodexCat04(opts: {
     settle_window_ms: SETTLE_WINDOW_MS,
     seeds: results,
     overall_verdict: overall,
-    summary: `${binary.versionText} flag=${opts.flagMode} prewarm=${prewarmMode} delta=${withDelta}: ${counts}`,
+    summary: `${binary.versionText} flag=${opts.flagMode} prewarm=${prewarmMode} delta=${withDelta}${modelTurn ? ' model_turn' : ''}: ${counts}${modelTurn ? ` | model-facing ${modelCounts(results)}` : ''}`,
   };
 }

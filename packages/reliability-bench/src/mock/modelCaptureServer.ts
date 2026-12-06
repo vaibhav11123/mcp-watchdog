@@ -8,6 +8,7 @@
  */
 
 import http from 'node:http';
+import type { Duplex } from 'node:stream';
 
 export type ModelWireKind = 'openai-responses' | 'anthropic-messages' | 'gemini-generate';
 
@@ -49,6 +50,8 @@ export interface ModelCaptureOptions {
   mcpMatchHints?: string[];
   /** Optional async hook called when a specific turn request arrives (before responding). */
   onTurnRequest?: (turn: number, reqUrl: string, body: unknown) => Promise<void> | void;
+  /** Optional handler for HTTP Upgrade requests (e.g. a Responses WebSocket). Default: socket destroyed. */
+  onUpgrade?: (socket: Duplex) => void;
 }
 
 const DEFAULT_HINTS = ['watchdog', 'alpha', 'beta', 'gamma', 'delta'];
@@ -217,6 +220,10 @@ export class ModelCaptureServer {
         void this.handleRequest(req, res, Buffer.concat(chunks).toString('utf8'), hints);
       });
     });
+    if (opts.onUpgrade) {
+      const onUpgrade = opts.onUpgrade;
+      this.server.on('upgrade', (_req, socket: Duplex) => onUpgrade(socket));
+    }
   }
 
   private async handleRequest(

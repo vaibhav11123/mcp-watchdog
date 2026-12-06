@@ -206,6 +206,7 @@ async function runLiveCodexCat04Cli(
   seeds: number[],
   prewarmMode: PrewarmMode,
   withDelta: boolean,
+  modelTurn: boolean,
 ): Promise<void> {
   const startedAt = new Date().toISOString().replace(/[:.]/g, '-');
   const report = await runLiveCodexCat04({
@@ -214,6 +215,7 @@ async function runLiveCodexCat04Cli(
     seeds,
     prewarmMode,
     withDelta,
+    modelTurn,
   });
   const version = /(\d+\.\d+\.\d+)/.exec(report.codex.versionText)?.[1] ?? 'unknown';
   const outDir = path.join(process.cwd(), 'reports', 'raw');
@@ -223,7 +225,7 @@ async function runLiveCodexCat04Cli(
     'live-codex-cat04',
     prewarmMode === 'natural' && withDelta
       ? `${version}-flag-${mode}-${startedAt}.json`
-      : `${version}-flag-${mode}-prewarm-${prewarmMode}${withDelta ? '' : '-nodelta'}-${startedAt}.json`,
+      : `${version}-flag-${mode}-prewarm-${prewarmMode}${withDelta ? '' : '-nodelta'}${modelTurn ? '-modelturn' : ''}-${startedAt}.json`,
   );
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(scrubLocalPaths(report), null, 2)}\n`);
@@ -596,6 +598,7 @@ async function main(): Promise<void> {
       Array.from({ length: n }, (_, i) => i + 1),
       prewarm as PrewarmMode,
       !process.argv.includes('--no-delta'),
+      process.argv.includes('--model-turn'),
     );
     return;
   }

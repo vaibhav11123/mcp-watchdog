@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command reproduction for MCP-004 (thread-scoped status catalog only).
+# One-command reproduction for MCP-004 (status catalog and next model turn).
 # Zero spend: isolated CODEX_HOME per seed, no model auth. The gated arms point
 # Codex's model provider at a loopback socket, so they make no outbound calls.
 set -euo pipefail
@@ -24,6 +24,9 @@ run --prewarm fail_during_list2 --no-delta --seeds "${SEEDS:-5}"
 # Controls: prewarm never fails / fails only after status converged.
 run --prewarm hold --seeds "${SEEDS:-5}"
 run --prewarm fail_after_converge --seeds "${SEEDS:-5}"
+# Next model turn (loopback capture): trigger vs control.
+run --prewarm fail_during_list2 --model-turn --seeds "${SEEDS:-5}"
+run --prewarm fail_after_converge --model-turn --seeds "${SEEDS:-5}"
 
 echo "Per-seed traces: reports/raw/live-codex-cat04/0.174.0-flag-on-prewarm-*.json"
 echo "Optional: RUST_LOG=debug RELIABILITY_BENCH_STDERR_DIR=/tmp/cat04 to keep full Codex stderr per seed"

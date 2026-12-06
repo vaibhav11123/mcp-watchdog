@@ -32,6 +32,6 @@ reproductions/MCP-003/README.md
 reproductions/MCP-004/README.md
 not_proven: post-startup idle Scenario C on passive proxy when downstream client has zero list_changed listener (honest boundary: host_ignores_post_startup_list_changed)
 blocker_class: none_for_repo_PR
-next_single_action: Merge MCP-004 PR after green CI -> observe the MCP-004 shape model-facing (prewarm gate + ModelCaptureServer next turn)
-branch: feat/exp-cat-04-overlapping-refresh
+next_single_action: Merge MCP-004 model-turn PR after green CI -> Vaibhav decides on the openai/codex report (draft in reproductions/MCP-004/UPSTREAM-ISSUE.local.md)
+branch: feat/mcp-004-model-facing
 ci: local_green_awaiting_PR_CI
