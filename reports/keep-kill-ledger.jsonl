@@ -1,5 +1,5 @@
-{"id":"A1-notify-only","scenario":"MCP-001-B","client":"stale-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":1,"decision":"narrow"}
-{"id":"A2-poll-only","scenario":"MCP-001-B","client":"stale-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":0,"decision":"narrow"}
+{"id":"A1-notify-only","scenario":"MCP-001-B","client":"stale-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":0,"decision":"narrow"}
+{"id":"A2-poll-only","scenario":"MCP-001-B","client":"stale-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":1,"decision":"narrow"}
 {"id":"A3-hybrid","scenario":"MCP-001-B","client":"stale-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":0,"decision":"measure","note":"measure only — do not crown until fault-injection comparison completes"}
 {"id":"A1-notify-only","scenario":"MCP-001-B","client":"refreshing-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":0,"decision":"narrow"}
 {"id":"A2-poll-only","scenario":"MCP-001-B","client":"refreshing-host","hostRole":"experimental-control","vs":"mcp_probe","missedNewTool":false,"protocolRequests":1,"discoveryLatencyMs":0,"decision":"narrow"}

@@ -49,8 +49,8 @@
         "atMs": 2
       }
     ],
-    "startedAt": "2026-12-06T01:07:48.149Z",
-    "finishedAt": "2026-12-06T01:07:48.152Z"
+    "startedAt": "2026-12-06T02:09:03.394Z",
+    "finishedAt": "2026-12-06T02:09:03.397Z"
   },
   "observation": {
     "serverRegisteredNewTool": true,
@@ -362,5 +362,16 @@
     "listChangedDelivered": 1,
     "clientListRequests": 2,
     "clientListInitiatedAfterNotify": 1
-  }
+  },
+  "gates": {
+    "reach": "reached",
+    "trigger": "triggered",
+    "detect": "detected",
+    "replay": "not_attempted",
+    "minimize": "not_attempted",
+    "roadblock": "unknown",
+    "failure_fingerprint": "stale_discovery_overwrite"
+  },
+  "verdict": "FAIL",
+  "hostFacingCatalog": "experimental_control"
 }

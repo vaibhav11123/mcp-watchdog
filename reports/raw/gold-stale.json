@@ -1,0 +1,320 @@
+{
+  "scenario": "B",
+  "host": "stale-host",
+  "hostRole": "experimental-control",
+  "seed": 92831,
+  "schedule": {
+    "seed": 92831,
+    "scenario": "catalog-race-B",
+    "client": "stale-host",
+    "steps": [
+      {
+        "op": "note",
+        "text": "start concurrent tools/list (held)",
+        "atMs": 13
+      },
+      {
+        "op": "wait",
+        "barrier": "list_started",
+        "atMs": 14
+      },
+      {
+        "op": "note",
+        "text": "discovery in flight — register backend",
+        "atMs": 14
+      },
+      {
+        "op": "signal",
+        "barrier": "tool_registered",
+        "atMs": 14
+      },
+      {
+        "op": "note",
+        "text": "list_changed sent",
+        "atMs": 14
+      },
+      {
+        "op": "signal",
+        "barrier": "list_hold",
+        "atMs": 14
+      },
+      {
+        "op": "note",
+        "text": "release stale discovery response (catalog A)",
+        "atMs": 14
+      },
+      {
+        "op": "note",
+        "text": "discovery returned: alpha,beta",
+        "atMs": 15
+      }
+    ],
+    "startedAt": "2026-12-06T02:09:03.371Z",
+    "finishedAt": "2026-12-06T02:09:03.389Z"
+  },
+  "observation": {
+    "serverRegisteredNewTool": true,
+    "notificationReachedClient": true,
+    "hostRequestedUpdatedCatalog": false,
+    "independentCatalogHasNewTool": true,
+    "clientFacingCatalogRefreshed": false,
+    "staleOverwriteDetected": false,
+    "expectedHasNewTool": false,
+    "observedHasNewTool": false,
+    "suspectedFailure": "host_discovery_invalidation",
+    "classification": "implementation_defect"
+  },
+  "hostFinalTools": [
+    "alpha",
+    "beta"
+  ],
+  "serverTools": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "barrierOutcomes": {
+    "notify_received": "signaled",
+    "refresh_initiated": "skipped",
+    "refresh_completed": "skipped",
+    "catalog_committed": "signaled"
+  },
+  "policies": {
+    "notifyOnly": {
+      "id": "A1-notify-only",
+      "decision": "narrow",
+      "metrics": {
+        "protocolRequests": 1,
+        "discoveryLatencyMs": 0,
+        "staleCatalogDurationMs": null,
+        "falseRemovals": 0,
+        "tools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "missedNewTool": false
+      }
+    },
+    "pollOnly": {
+      "id": "A2-poll-only",
+      "decision": "narrow",
+      "metrics": {
+        "protocolRequests": 1,
+        "discoveryLatencyMs": 1,
+        "staleCatalogDurationMs": null,
+        "falseRemovals": 0,
+        "tools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "missedNewTool": false
+      }
+    },
+    "hybrid": {
+      "id": "A3-hybrid",
+      "decision": "measure",
+      "metrics": {
+        "protocolRequests": 1,
+        "discoveryLatencyMs": 0,
+        "staleCatalogDurationMs": null,
+        "falseRemovals": 0,
+        "tools": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "missedNewTool": false
+      }
+    }
+  },
+  "ledger": {
+    "events": [
+      {
+        "atMs": 1,
+        "layer": "execution",
+        "type": "server.catalog",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "protocol",
+        "type": "server.tools_list.begin",
+        "detail": {
+          "count": 2,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "execution",
+        "type": "server.tool_registered",
+        "detail": {
+          "name": "gamma",
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "protocol",
+        "type": "notification.tools_list_changed",
+        "detail": {
+          "count": 1
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "protocol",
+        "type": "host.list_changed_ignored",
+        "detail": {
+          "host": "stale-host"
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "protocol",
+        "type": "server.tools_list_changed.sent",
+        "detail": {
+          "name": "gamma"
+        }
+      },
+      {
+        "atMs": 14,
+        "layer": "protocol",
+        "type": "server.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta"
+          ],
+          "held": true
+        }
+      },
+      {
+        "atMs": 15,
+        "layer": "protocol",
+        "type": "client.tools_list.response",
+        "detail": {
+          "requestN": 1,
+          "initiatedAfterNotify": false,
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 15,
+        "layer": "host",
+        "type": "host.catalog.commit",
+        "detail": {
+          "generation": 1,
+          "reason": "list_in_flight",
+          "tools": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      {
+        "atMs": 16,
+        "layer": "protocol",
+        "type": "probe.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 17,
+        "layer": "protocol",
+        "type": "probe.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 17,
+        "layer": "protocol",
+        "type": "probe.tools_list.respond",
+        "detail": {
+          "tools": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      },
+      {
+        "atMs": 17,
+        "layer": "protocol",
+        "type": "policy.fault.drop_notify",
+        "detail": {
+          "missedNewTool": true
+        }
+      },
+      {
+        "atMs": 17,
+        "layer": "protocol",
+        "type": "policy.fault.fail_poll",
+        "detail": {
+          "missedNewTool": true,
+          "fault": "injected poll failure"
+        }
+      }
+    ],
+    "hostCatalogCommits": [
+      {
+        "atMs": 15,
+        "tools": [
+          "alpha",
+          "beta"
+        ],
+        "reason": "list_in_flight",
+        "generation": 1
+      }
+    ],
+    "serverTools": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "observedHostTools": [
+      "alpha",
+      "beta"
+    ],
+    "listChangedDelivered": 1,
+    "clientListRequests": 1,
+    "clientListInitiatedAfterNotify": 0
+  },
+  "gates": {
+    "reach": "reached",
+    "trigger": "not_triggered",
+    "detect": "missed",
+    "replay": "not_attempted",
+    "minimize": "not_attempted",
+    "roadblock": "target_behaved_correctly"
+  },
+  "verdict": "PASS",
+  "hostFacingCatalog": "experimental_control"
+}

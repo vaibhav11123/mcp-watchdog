@@ -1,24 +1,29 @@
-# MCP-002 — Real-client Scenario B (Codex)
+# MCP-002 — EXP-CAT-02 stale overwrite (Codex / fixtures)
 
-**Status:** Scaffold started — stdio aggregator + CallTool path + Codex binary resolver.  
-**Depends on:** MCP-001 methodology hardening (observe-only oracle, fair MCP policies, schedule replay).
+**Card:** [`experiment-card.yaml`](./experiment-card.yaml)  
+**Status:** Fixture gold + gates + pack ready. Live Codex observe still `unsupported` in this workspace (see `bounded-negative-live-codex.md`).
 
-## Goal
+## Reproduce
 
-Run the identical Scenario B against released Codex (`0.153.4` historical + current), capture JSON-RPC, and verify `gamma` is **callable** — not only listed.
+```bash
+bash reproductions/MCP-002/reproduce.sh
+# or:
+npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite
+npm run reliability-bench -- --host all
+```
 
-## In tree now
+## What the pack proves (fixtures)
 
-- In-memory fixture implements `tools/call` (`ok:<name>`).
-- Stdio aggregator entry: `packages/reliability-bench/src/stdio/aggregatorStdioMain.ts` (env-timed hold/register bootstrap; barrier IPC next).
-- `resolveCodexBinary()` in `packages/reliability-bench/src/adapters/codex.ts` (`CODEX_BIN` or `PATH`).
+| Host | Expect | Gates |
+| --- | --- | --- |
+| `broken-overwrite-host` | FAIL | reach + trigger + detect |
+| `refreshing-host` | no stale overwrite | trigger not_triggered |
+| `stale-host` | miss via no refresh | invalidation path |
 
-## Next implementation steps
+## Live Codex
 
-1. Install pinned Codex releases; record versions in `versions.lock`.
-2. Drive Scenario B over stdio with process adapter (not env sleeps for order).
-3. Capture wire log; assert `tools/call` on `gamma` succeeds after refresh path.
-4. Repeat on one independent non-Codex client.
-5. Export pack artifacts here.
+`resolveCodexBinary()` + `hostFacingCatalog: unsupported` until a model-facing observe path lands. Missing observe ⇒ **INCONCLUSIVE**, never a free FAIL.
 
-Pins: [`../pins.json`](../pins.json).
+## Adoption
+
+Maintainer path: run `reproduce.sh`, accept regression or fix. Outreach alone ≠ adoption.

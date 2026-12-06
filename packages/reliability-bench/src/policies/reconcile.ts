@@ -81,6 +81,34 @@ export function hybridReconcile(args: {
   return [...args.previous].sort();
 }
 
+/**
+ * Publication guard ablation (M018): reject applying an older generation over a newer one.
+ * `none` — accept any completion (defect-prone).
+ * `epoch_plus_generation` — keep current if incoming generation is stale.
+ */
+export type PublicationGuard = 'none' | 'connection_epoch' | 'epoch_plus_generation';
+
+export function applyCatalogPublication(args: {
+  current: string[];
+  currentGeneration: number;
+  incoming: string[];
+  incomingGeneration: number;
+  guard: PublicationGuard;
+}): { tools: string[]; generation: number; rejectedStale: boolean } {
+  const incoming = [...args.incoming].sort();
+  if (args.guard === 'none') {
+    return { tools: incoming, generation: args.incomingGeneration, rejectedStale: false };
+  }
+  if (args.incomingGeneration < args.currentGeneration) {
+    return {
+      tools: [...args.current].sort(),
+      generation: args.currentGeneration,
+      rejectedStale: true,
+    };
+  }
+  return { tools: incoming, generation: args.incomingGeneration, rejectedStale: false };
+}
+
 export async function runNotifyOnlyViaMcp(args: {
   probe: PolicyProbe;
   lastList: string[];

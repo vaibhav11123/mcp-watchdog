@@ -1,0 +1,13 @@
+{
+  "id": "MCP-002",
+  "card_id": "EXP-CAT-02-stale-overwrite",
+  "scenario": "B",
+  "name": "stale overwrite — older tools/list vs fresher catalog",
+  "upstream": "https://github.com/openai/codex/issues/43642",
+  "related": ["https://github.com/openai/codex/issues/37417"],
+  "seed": 92831,
+  "newTool": "gamma",
+  "initialTools": ["alpha", "beta"],
+  "grading_bootstrap": "npm run reliability-bench -- --host all",
+  "grading_card": "npm run reliability-bench -- --card EXP-CAT-02-stale-overwrite"
+}

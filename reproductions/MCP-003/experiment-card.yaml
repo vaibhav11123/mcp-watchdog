@@ -1,0 +1,14 @@
+id: EXP-CAT-03-placeholder-next-race
+hypothesis: >
+  Next independently sourced catalog race after EXP-CAT-02 exit
+  (bounded negative or pack). Freeze before coding — restart micro-queue at M001 for this card.
+claim_authority: implementation
+status: queued_after_CAT02
+pins:
+  sdk: "1.32.2"
+  os: ["darwin", "linux"]
+  codex_current: pending
+parent_card: EXP-CAT-02-stale-overwrite
+grading_command_bootstrap: "npm run reliability-bench -- --host all"
+artifact_dir: reproductions/MCP-003/
+thresholds: set_from_pilot

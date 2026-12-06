@@ -5,10 +5,12 @@ hypothesis: >
   by independent oracle (not tools/list alone). Failure-to-change protocol required on miss.
 claim_authority: implementation
 pins:
-  codex_current: pending-M006
+  codex_current: "CODEX_BIN or PATH (resolveCodexBinary); not installed in this workspace → unknown until runtime"
   codex_historical: "0.153.4"
+  codex_historical_status: documented
   sdk: "1.32.2"
-  watchdog_sha: pending
+  watchdog_version: "0.5.18"
+  watchdog_sha: pending-at-merge
   os: ["darwin", "linux"]
 environment:
   how: "documented reproduce.sh / optional Docker"

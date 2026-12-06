@@ -13,6 +13,13 @@ import {
   runPollOnlyViaMcp,
   type PolicyRunResult,
 } from '../policies/reconcile';
+import {
+  catalogRaceVerdict,
+  scoreCatalogRaceGates,
+  type BenchVerdict,
+  type SeedGates,
+} from '../gates';
+import { codexHostFacingCapability } from '../adapters/codex';
 
 export interface CatalogRaceResult {
   scenario: 'B';
@@ -30,6 +37,9 @@ export interface CatalogRaceResult {
     hybrid: PolicyRunResult;
   };
   ledger: unknown;
+  gates: SeedGates;
+  verdict: BenchVerdict;
+  hostFacingCatalog: ReturnType<typeof codexHostFacingCapability>;
 }
 
 const SETTLE_TIMEOUT_MS = 2_000;
@@ -158,6 +168,23 @@ export async function runCatalogRaceB(opts: {
         fault: pollFail.metrics.fault,
       });
 
+      const barrierTimeout = Object.values(barrierOutcomes).some((o) => o === 'timeout');
+      const hostFacingCatalog = codexHostFacingCapability('experimental-control');
+      const hostFacingAvailable = hostFacingCatalog === 'experimental_control';
+      const gates = scoreCatalogRaceGates({
+        staleOverwriteDetected: observation.staleOverwriteDetected,
+        notificationReachedClient: observation.notificationReachedClient,
+        hostRequestedUpdatedCatalog: observation.hostRequestedUpdatedCatalog,
+        barrierTimeout,
+        hostFacingAvailable,
+      });
+      const expectFail = opts.host === 'broken-overwrite-host';
+      const verdict = catalogRaceVerdict({
+        hostFacingAvailable,
+        staleOverwriteDetected: observation.staleOverwriteDetected,
+        expectFail,
+      });
+
       return {
         scenario: 'B',
         host: opts.host,
@@ -170,6 +197,9 @@ export async function runCatalogRaceB(opts: {
         barrierOutcomes,
         policies: { notifyOnly, pollOnly, hybrid },
         ledger: ledger.toJSON(),
+        gates,
+        verdict,
+        hostFacingCatalog,
       };
     } finally {
       await probe.close();

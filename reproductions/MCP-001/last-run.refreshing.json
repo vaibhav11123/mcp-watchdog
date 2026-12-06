@@ -46,11 +46,11 @@
       {
         "op": "note",
         "text": "discovery returned: alpha,beta",
-        "atMs": 2
+        "atMs": 1
       }
     ],
-    "startedAt": "2026-12-06T01:07:48.145Z",
-    "finishedAt": "2026-12-06T01:07:48.147Z"
+    "startedAt": "2026-12-06T02:09:03.391Z",
+    "finishedAt": "2026-12-06T02:09:03.393Z"
   },
   "observation": {
     "serverRegisteredNewTool": true,
@@ -209,7 +209,7 @@
         }
       },
       {
-        "atMs": 2,
+        "atMs": 1,
         "layer": "protocol",
         "type": "client.tools_list.response",
         "detail": {
@@ -223,7 +223,7 @@
         }
       },
       {
-        "atMs": 2,
+        "atMs": 1,
         "layer": "host",
         "type": "host.catalog.commit",
         "detail": {
@@ -237,7 +237,7 @@
         }
       },
       {
-        "atMs": 2,
+        "atMs": 1,
         "layer": "protocol",
         "type": "server.tools_list.respond",
         "detail": {
@@ -249,7 +249,7 @@
         }
       },
       {
-        "atMs": 2,
+        "atMs": 1,
         "layer": "protocol",
         "type": "client.tools_list.response",
         "detail": {
@@ -262,7 +262,7 @@
         }
       },
       {
-        "atMs": 2,
+        "atMs": 1,
         "layer": "protocol",
         "type": "host.stale_list_discarded",
         "detail": {
@@ -330,7 +330,7 @@
     ],
     "hostCatalogCommits": [
       {
-        "atMs": 2,
+        "atMs": 1,
         "tools": [
           "alpha",
           "beta",
@@ -353,5 +353,15 @@
     "listChangedDelivered": 1,
     "clientListRequests": 2,
     "clientListInitiatedAfterNotify": 1
-  }
+  },
+  "gates": {
+    "reach": "reached",
+    "trigger": "not_triggered",
+    "detect": "missed",
+    "replay": "not_attempted",
+    "minimize": "not_attempted",
+    "roadblock": "target_behaved_correctly"
+  },
+  "verdict": "PASS",
+  "hostFacingCatalog": "experimental_control"
 }
