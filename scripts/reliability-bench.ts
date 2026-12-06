@@ -197,15 +197,22 @@ async function runProbeCodex(): Promise<void> {
   }
 }
 
-async function runLiveCodexCat04Cli(mode: CodexFlagMode): Promise<void> {
+async function runLiveCodexCat04Cli(mode: CodexFlagMode, seeds: number[]): Promise<void> {
+  const startedAt = new Date().toISOString().replace(/[:.]/g, '-');
   const report = await runLiveCodexCat04({
     codexBin: process.env.CODEX_BIN || defaultCodexPinPath(),
     flagMode: mode,
+    seeds,
   });
   const version = /(\d+\.\d+\.\d+)/.exec(report.codex.versionText)?.[1] ?? 'unknown';
   const outDir = path.join(process.cwd(), 'reports', 'raw');
   fs.mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, `live-codex-cat04-${version}-flag-${mode}.json`);
+  const outPath = path.join(
+    outDir,
+    'live-codex-cat04',
+    `${version}-flag-${mode}-${startedAt}.json`,
+  );
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(scrubLocalPaths(report), null, 2)}\n`);
   process.stdout.write(
     `${JSON.stringify(
@@ -563,7 +570,13 @@ async function main(): Promise<void> {
     const flagIdx = process.argv.indexOf('--codex-flag');
     const mode = flagIdx >= 0 ? process.argv[flagIdx + 1] : 'on';
     if (mode !== 'on' && mode !== 'off') throw new Error('--codex-flag must be on|off');
-    await runLiveCodexCat04Cli(mode);
+    const seedsIdx = process.argv.indexOf('--seeds');
+    const n = seedsIdx >= 0 ? Number(process.argv[seedsIdx + 1]) : 3;
+    if (!Number.isInteger(n) || n < 1) throw new Error('--seeds must be a positive integer');
+    await runLiveCodexCat04Cli(
+      mode,
+      Array.from({ length: n }, (_, i) => i + 1),
+    );
     return;
   }
   if (process.argv.includes('--live-codex-pin-compare')) {
