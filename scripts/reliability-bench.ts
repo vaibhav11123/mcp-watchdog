@@ -25,6 +25,10 @@ import {
   runLiveCodexCat02,
   type LiveCodexCat02Report,
 } from '../packages/reliability-bench/src/scenarios/liveCodexCat02';
+import {
+  runLiveCodexCat04,
+  type CodexFlagMode,
+} from '../packages/reliability-bench/src/scenarios/liveCodexCat04';
 import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
 import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
 import { runFourWayMitigationCheck } from '../packages/reliability-bench/src/scenarios/fourWayMitigation';
@@ -191,6 +195,41 @@ async function runProbeCodex(): Promise<void> {
       `live CAT-02 blocked: ${probe.blockers.join(', ')} (verdict=${probe.liveCat02Verdict})\n`,
     );
   }
+}
+
+async function runLiveCodexCat04Cli(mode: CodexFlagMode): Promise<void> {
+  const report = await runLiveCodexCat04({
+    codexBin: process.env.CODEX_BIN || defaultCodexPinPath(),
+    flagMode: mode,
+  });
+  const version = /(\d+\.\d+\.\d+)/.exec(report.codex.versionText)?.[1] ?? 'unknown';
+  const outDir = path.join(process.cwd(), 'reports', 'raw');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, `live-codex-cat04-${version}-flag-${mode}.json`);
+  fs.writeFileSync(outPath, `${JSON.stringify(scrubLocalPaths(report), null, 2)}\n`);
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        wrote: path.relative(process.cwd(), outPath),
+        summary: report.summary,
+        overall_verdict: report.overall_verdict,
+        seeds: report.seeds.map((s) => ({
+          seed: s.seed,
+          attempt: s.attempt,
+          verdict: s.verdict,
+          acks: Object.values(s.acks).filter(Boolean).length,
+          olderCatalogReleased: s.olderCatalogReleased,
+          finalStatusTools: s.finalStatusTools,
+          convergedAtMs: s.convergedAtMs,
+          staleOverwriteCount: s.staleOverwriteCount,
+          callable: { gamma: s.callable.gamma.ok, delta: s.callable.delta.ok },
+          serverProcessCount: s.serverProcessCount,
+        })),
+      },
+      null,
+      2,
+    )}\n`,
+  );
 }
 
 /** Summarize every live-codex-cat02-<version>.json into reproductions/MCP-002/pin-compare.json. */
@@ -518,6 +557,13 @@ async function main(): Promise<void> {
     const file = process.argv[replayIdx + 1];
     if (!file) throw new Error('--replay requires a schedule file path');
     await runReplay(file);
+    return;
+  }
+  if (process.argv.includes('--live-codex-cat04')) {
+    const flagIdx = process.argv.indexOf('--codex-flag');
+    const mode = flagIdx >= 0 ? process.argv[flagIdx + 1] : 'on';
+    if (mode !== 'on' && mode !== 'off') throw new Error('--codex-flag must be on|off');
+    await runLiveCodexCat04Cli(mode);
     return;
   }
   if (process.argv.includes('--live-codex-pin-compare')) {

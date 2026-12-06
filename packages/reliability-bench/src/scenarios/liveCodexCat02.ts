@@ -25,7 +25,7 @@ import {
   waitForBarrier,
 } from '../stdio/fsBarrier';
 
-const SERVER_NAME = 'watchdog_agg';
+export const SERVER_NAME = 'watchdog_agg';
 const CONVERGENCE_DEADLINE_MS = 15_000;
 
 interface ReachAck {
@@ -83,7 +83,7 @@ export interface LiveCodexCat02Report {
   artifact_caveat: string;
 }
 
-function toolNamesFromStatus(data: unknown): string[] {
+export function toolNamesFromStatus(data: unknown): string[] {
   if (!data || typeof data !== 'object') return [];
   const rows = (data as { data?: unknown }).data;
   if (!Array.isArray(rows)) return [];
@@ -98,7 +98,7 @@ function toolNamesFromStatus(data: unknown): string[] {
   return [...names].sort();
 }
 
-function writeConfig(args: {
+export function writeConfig(args: {
   codexHome: string;
   nodeBin: string;
   tsxCli: string;
