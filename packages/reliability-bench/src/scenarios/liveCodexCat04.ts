@@ -25,11 +25,15 @@ import {
   waitForBarrier,
 } from '../stdio/fsBarrier';
 import { SERVER_NAME, toolNamesFromStatus, writeConfig } from './liveCodexCat02';
+import { PrewarmGate, type PrewarmEvent, type PrewarmMode } from './prewarmGate';
 
 const CONVERGENCE_DEADLINE_MS = 15_000;
 /** Keep polling after convergence so a late stale apply shows up as a regression. */
 const SETTLE_WINDOW_MS = 3_000;
-const EXPECTED_TOOLS = ['alpha', 'beta', 'delta', 'gamma'];
+
+function expectedTools(withDelta: boolean): string[] {
+  return withDelta ? ['alpha', 'beta', 'delta', 'gamma'] : ['alpha', 'beta', 'gamma'];
+}
 
 export type CodexFlagMode = 'on' | 'off';
 
@@ -42,6 +46,8 @@ export interface Cat04Acks {
   deltaRegistered: boolean;
   list2Released: boolean;
   list2Returned: boolean;
+  /** Only required when the prewarm gate fails the connect during list#2. */
+  prewarmFailed?: boolean;
 }
 
 export interface Cat04SeedResult {
@@ -53,6 +59,8 @@ export interface Cat04SeedResult {
   oracleTools: string[];
   list2ReturnedTools: string[] | null;
   olderCatalogReleased: boolean;
+  prewarmFailedDuringList2: boolean;
+  prewarmEvents: PrewarmEvent[];
   statusPolls: Array<{ atMs: number; tools: string[] | null; error?: string }>;
   finalStatusTools: string[];
   convergedAtMs: number | null;
@@ -75,8 +83,12 @@ export interface Cat04Report {
   model_facing: 'not_observed';
   codex: { path: string; versionText: string };
   flag_mode: CodexFlagMode;
+  prewarm_mode: PrewarmMode;
+  with_delta: boolean;
   app_server_extra_args: string[];
   watchdog_sha: string | null;
+  /** Uncommitted changes under packages/ or scripts/ when the run started. */
+  watchdog_dirty: boolean | null;
   mcp_sdk_version: string | null;
   node_version: string;
   os: string;
@@ -126,15 +138,17 @@ export function gradeCat04Seed(r: {
   holdTimedOut: boolean;
   oracleTools: string[];
   olderCatalogReleased: boolean;
+  prewarmFailedDuringList2?: boolean;
+  withDelta?: boolean;
   finalStatusTools: string[];
   staleOverwriteCount: number;
   callable: Record<'gamma' | 'delta', { ok: boolean }>;
 }): { gates: SeedGates; verdict: BenchVerdict; reason: string } {
-  const reachOk = Object.values(r.acks).every(Boolean) && !r.holdTimedOut;
+  const withDelta = r.withDelta ?? true;
+  const required = Object.entries(r.acks).filter(([k]) => withDelta || k !== 'deltaRegistered');
+  const reachOk = required.every(([, v]) => Boolean(v)) && !r.holdTimedOut;
   if (!reachOk) {
-    const missing = Object.entries(r.acks)
-      .filter(([, v]) => !v)
-      .map(([k]) => k);
+    const missing = required.filter(([, v]) => !v).map(([k]) => k);
     return {
       gates: {
         reach: 'not_reached',
@@ -153,7 +167,7 @@ export function gradeCat04Seed(r: {
         : `ordering not proven; missing ${missing.join(', ')}`,
     };
   }
-  if (!EXPECTED_TOOLS.every((t) => r.oracleTools.includes(t))) {
+  if (!expectedTools(withDelta).every((t) => r.oracleTools.includes(t))) {
     return {
       gates: {
         reach: 'reached',
@@ -168,10 +182,13 @@ export function gradeCat04Seed(r: {
     };
   }
   const missingAtDeadline = r.oracleTools.filter((t) => !r.finalStatusTools.includes(t));
-  const notCallable = (['gamma', 'delta'] as const).filter((t) => !r.callable[t].ok);
+  const notCallable = (withDelta ? (['gamma', 'delta'] as const) : (['gamma'] as const)).filter(
+    (t) => !r.callable[t].ok,
+  );
   const violated =
     missingAtDeadline.length > 0 || r.staleOverwriteCount > 0 || notCallable.length > 0;
-  const trigger = r.olderCatalogReleased ? 'triggered' : 'not_triggered';
+  const trigger =
+    r.olderCatalogReleased || r.prewarmFailedDuringList2 ? 'triggered' : 'not_triggered';
   if (violated) {
     const parts = [
       missingAtDeadline.length ? `status missing ${missingAtDeadline.join(',')} at deadline` : '',
@@ -206,6 +223,29 @@ export function gradeCat04Seed(r: {
   };
 }
 
+/** True when the gate failed the prewarm strictly between the fixture's list#2 start and return. */
+export function prewarmFailInsideList2(
+  prewarmEvents: Array<{ type: string; atMs: number }>,
+  serverEvents: Array<Record<string, unknown>>,
+): boolean {
+  const failAt = prewarmEvents.find((e) => e.type === 'fail')?.atMs;
+  const at = (type: string): number | undefined => {
+    const e = serverEvents.find((x) => x.type === type && x.seq === 2) as
+      | { seedMs?: unknown }
+      | undefined;
+    return typeof e?.seedMs === 'number' ? e.seedMs : undefined;
+  };
+  const start = at('tools/list.start');
+  const ret = at('tools/list.return');
+  return (
+    typeof failAt === 'number' &&
+    typeof start === 'number' &&
+    typeof ret === 'number' &&
+    failAt >= start &&
+    failAt < ret
+  );
+}
+
 async function runSeed(args: {
   seed: number;
   attempt: 'primary' | 'replay';
@@ -215,8 +255,11 @@ async function runSeed(args: {
   nodeBin: string;
   tsxCli: string;
   aggregatorEntry: string;
+  prewarmMode: PrewarmMode;
+  withDelta: boolean;
 }): Promise<Cat04SeedResult> {
-  const { seed, attempt, repoRoot } = args;
+  const { seed, attempt, repoRoot, prewarmMode, withDelta } = args;
+  const EXPECTED_TOOLS = expectedTools(withDelta);
   const barrierDir = fs.mkdtempSync(path.join(os.tmpdir(), `wd-cat04-barrier-${seed}-`));
   const codexHome = fs.mkdtempSync(path.join(os.tmpdir(), `wd-cat04-codex-${seed}-`));
   resetBarrierDir(barrierDir);
@@ -230,11 +273,21 @@ async function runSeed(args: {
   });
   // Arm the second hold before the host starts, so its first refresh is held.
   touchBarrier(barrierDir, FS_BARRIER.holdList2);
+  const seedT0 = Date.now();
+  let gate: PrewarmGate | null = null;
+  if (prewarmMode !== 'natural') {
+    gate = new PrewarmGate(seedT0);
+    const toml = PrewarmGate.providerToml(await gate.listen());
+    const cfgPath = path.join(codexHome, 'config.toml');
+    fs.writeFileSync(cfgPath, toml.topLevel + fs.readFileSync(cfgPath, 'utf8') + toml.table);
+  }
 
   const recorder = new ScheduleRecorder(seed, 'CAT-04-overlapping-refresh', 'codex-app-server');
   const notes: string[] = [
     `attempt=${attempt}`,
     `appServerExtraArgs=${JSON.stringify(args.extraArgs)}`,
+    `prewarmMode=${prewarmMode}`,
+    `withDelta=${withDelta}`,
   ];
   const acks: Cat04Acks = {
     list1Started: false,
@@ -245,11 +298,27 @@ async function runSeed(args: {
     deltaRegistered: false,
     list2Released: false,
     list2Returned: false,
+    ...(prewarmMode === 'fail_during_list2' ? { prewarmFailed: false } : {}),
   };
-  const seedT0 = Date.now();
   const timeline: Array<{ step: string; atMs: number }> = [];
   const mark = (step: string): void => {
     timeline.push({ step, atMs: Date.now() - seedT0 });
+  };
+  const failPrewarm = async (): Promise<boolean> => {
+    if (!gate) return false;
+    if (!(await gate.waitForUpgrade(5_000))) {
+      notes.push('TIMEOUT waiting for prewarm upgrade request (5000ms)');
+      return false;
+    }
+    mark('ack:prewarm_upgrade_held');
+    mark('signal:prewarm_fail');
+    gate.fail();
+    if (!(await gate.waitForFailClosed(5_000))) {
+      notes.push('TIMEOUT waiting for prewarm connection close (5000ms)');
+      return false;
+    }
+    mark('ack:prewarm_closed');
+    return true;
   };
   const statusPolls: Cat04SeedResult['statusPolls'] = [];
   const callable: Cat04SeedResult['callable'] = {
@@ -323,8 +392,13 @@ async function runSeed(args: {
           mark('refresh_kick');
           void statusRequest(60_000).catch(() => undefined);
           if (await ack(FS_BARRIER.list2Started, 'list2Started', 10_000)) {
-            signal(FS_BARRIER.registerDelta);
-            if (await ack(FS_BARRIER.deltaRegisteredAck, 'deltaRegistered', 5_000)) {
+            const prewarmOk =
+              prewarmMode !== 'fail_during_list2' || (acks.prewarmFailed = await failPrewarm());
+            if (withDelta && prewarmOk) signal(FS_BARRIER.registerDelta);
+            if (
+              prewarmOk &&
+              (!withDelta || (await ack(FS_BARRIER.deltaRegisteredAck, 'deltaRegistered', 5_000)))
+            ) {
               signal(FS_BARRIER.releaseHold2);
               if (await ack(FS_BARRIER.released2Ack, 'list2Released', 5_000)) {
                 await ack(FS_BARRIER.heldList2Returned, 'list2Returned', 5_000);
@@ -349,6 +423,7 @@ async function runSeed(args: {
         if (convergedAtMs === null && EXPECTED_TOOLS.every((t) => finalStatusTools.includes(t))) {
           convergedAtMs = Date.now() - pollStart;
           settleUntil = Date.now() + SETTLE_WINDOW_MS;
+          if (prewarmMode === 'fail_after_converge') await failPrewarm();
         }
       } catch (e) {
         statusPolls.push({
@@ -361,7 +436,7 @@ async function runSeed(args: {
     }
     mark('status_poll_done');
 
-    for (const tool of ['gamma', 'delta'] as const) {
+    for (const tool of withDelta ? (['gamma', 'delta'] as const) : (['gamma'] as const)) {
       try {
         const res = await client.request(
           'mcpServer/tool/call',
@@ -409,19 +484,33 @@ async function runSeed(args: {
     statusPolls,
     oracleTools,
   );
+  const prewarmEvents = gate ? [...gate.events] : [];
+  const prewarmFailedDuringList2 = prewarmFailInsideList2(prewarmEvents, serverEvents);
   const graded = gradeCat04Seed({
     acks,
     holdTimedOut,
     oracleTools,
     olderCatalogReleased,
+    prewarmFailedDuringList2,
+    withDelta,
     finalStatusTools,
     staleOverwriteCount,
     callable,
   });
   notes.push(`verdict=${graded.verdict}: ${graded.reason}`);
 
-  const stderrTail = client?.stderrChunks.join('').slice(-3000) ?? '';
+  const stderrAll = client?.stderrChunks.join('') ?? '';
+  const stderrTail = stderrAll.slice(-3000);
+  const stderrDir = process.env.RELIABILITY_BENCH_STDERR_DIR;
+  if (stderrDir) {
+    fs.mkdirSync(stderrDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(stderrDir, `cat04-seed${seed}-${attempt}-${seedT0}.stderr.log`),
+      stderrAll,
+    );
+  }
   await client?.close();
+  await gate?.close();
   for (const d of [codexHome, barrierDir]) {
     try {
       fs.rmSync(d, { recursive: true, force: true });
@@ -439,6 +528,8 @@ async function runSeed(args: {
     oracleTools,
     list2ReturnedTools,
     olderCatalogReleased,
+    prewarmFailedDuringList2,
+    prewarmEvents,
     statusPolls,
     finalStatusTools,
     convergedAtMs,
@@ -461,7 +552,11 @@ export async function runLiveCodexCat04(opts: {
   flagMode: CodexFlagMode;
   seeds?: number[];
   repoRoot?: string;
+  prewarmMode?: PrewarmMode;
+  withDelta?: boolean;
 }): Promise<Cat04Report> {
+  const prewarmMode = opts.prewarmMode ?? 'natural';
+  const withDelta = opts.withDelta ?? true;
   const repoRoot = opts.repoRoot ?? process.cwd();
   const seeds = opts.seeds ?? [1, 2, 3];
   const binary = await resolveCodexBinary(opts.codexBin);
@@ -479,6 +574,8 @@ export async function runLiveCodexCat04(opts: {
     nodeBin: process.execPath,
     tsxCli,
     aggregatorEntry,
+    prewarmMode,
+    withDelta,
   };
 
   const results: Cat04SeedResult[] = [];
@@ -508,11 +605,17 @@ export async function runLiveCodexCat04(opts: {
     .join(' ');
 
   let watchdogSha: string | null = null;
+  let watchdogDirty: boolean | null = null;
   try {
     watchdogSha = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: repoRoot,
       encoding: 'utf8',
     }).trim();
+    watchdogDirty =
+      execFileSync('git', ['status', '--porcelain', '--', 'packages', 'scripts'], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+      }).trim().length > 0;
   } catch {
     /* not a git checkout */
   }
@@ -537,8 +640,11 @@ export async function runLiveCodexCat04(opts: {
     model_facing: 'not_observed',
     codex: { path: binary.path, versionText: binary.versionText },
     flag_mode: opts.flagMode,
+    prewarm_mode: prewarmMode,
+    with_delta: withDelta,
     app_server_extra_args: extraArgs,
     watchdog_sha: watchdogSha,
+    watchdog_dirty: watchdogDirty,
     mcp_sdk_version: sdkVersion,
     node_version: process.version,
     os: `${process.platform}/${process.arch}`,
@@ -546,6 +652,6 @@ export async function runLiveCodexCat04(opts: {
     settle_window_ms: SETTLE_WINDOW_MS,
     seeds: results,
     overall_verdict: overall,
-    summary: `${binary.versionText} flag=${opts.flagMode}: ${counts}`,
+    summary: `${binary.versionText} flag=${opts.flagMode} prewarm=${prewarmMode} delta=${withDelta}: ${counts}`,
   };
 }

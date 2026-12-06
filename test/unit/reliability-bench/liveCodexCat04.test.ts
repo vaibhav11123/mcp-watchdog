@@ -6,6 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import {
   gradeCat04Seed,
+  prewarmFailInsideList2,
   scoreStatusMonotonicity,
   type Cat04Acks,
 } from '../../../packages/reliability-bench/src/scenarios/liveCodexCat04';
@@ -82,6 +83,49 @@ describe('EXP-CAT-04 grading', () => {
       callable: OK,
     });
     expect(timedOut.verdict).toBe('INCONCLUSIVE');
+  });
+
+  it('grades the no-delta minimization without requiring the delta ack', () => {
+    const g = gradeCat04Seed({
+      acks: { ...ALL_ACKS, deltaRegistered: false, prewarmFailed: true },
+      holdTimedOut: false,
+      oracleTools: ['alpha', 'beta', 'gamma'],
+      olderCatalogReleased: false,
+      prewarmFailedDuringList2: true,
+      withDelta: false,
+      finalStatusTools: ['alpha', 'beta'],
+      staleOverwriteCount: 0,
+      callable: { gamma: { ok: true }, delta: { ok: false } },
+    });
+    expect(g.verdict).toBe('FAIL');
+    expect(g.gates.trigger).toBe('triggered');
+    expect(g.gates.failure_fingerprint).toBe('cat04:gamma:0:none');
+  });
+
+  it('is inconclusive when the prewarm gate never proved its failure', () => {
+    const g = gradeCat04Seed({
+      acks: { ...ALL_ACKS, prewarmFailed: false },
+      holdTimedOut: false,
+      oracleTools: ORACLE,
+      olderCatalogReleased: true,
+      finalStatusTools: ['alpha', 'beta'],
+      staleOverwriteCount: 0,
+      callable: OK,
+    });
+    expect(g.verdict).toBe('INCONCLUSIVE');
+    expect(g.gates.blocking_precondition).toBe('missing_acks:prewarmFailed');
+  });
+
+  it('places the prewarm failure inside list#2 only before the fixture return', () => {
+    const server = [
+      { type: 'tools/list.start', seq: 2, seedMs: 487 },
+      { type: 'tools/list.return', seq: 2, seedMs: 551 },
+    ];
+    const fail = (atMs: number) => [{ type: 'fail', atMs }];
+    expect(prewarmFailInsideList2(fail(500), server)).toBe(true);
+    expect(prewarmFailInsideList2(fail(551), server)).toBe(false);
+    expect(prewarmFailInsideList2(fail(557), server)).toBe(false);
+    expect(prewarmFailInsideList2([], server)).toBe(false);
   });
 
   it('counts status regressions of tools the oracle still has', () => {

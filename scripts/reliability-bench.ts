@@ -29,6 +29,10 @@ import {
   runLiveCodexCat04,
   type CodexFlagMode,
 } from '../packages/reliability-bench/src/scenarios/liveCodexCat04';
+import {
+  PREWARM_MODES,
+  type PrewarmMode,
+} from '../packages/reliability-bench/src/scenarios/prewarmGate';
 import { runCodexCatalogObserve } from '../packages/reliability-bench/src/scenarios/codexCatalogObserve';
 import { runEqualBudgetBakeoff } from '../packages/reliability-bench/src/scenarios/bakeoff';
 import { runFourWayMitigationCheck } from '../packages/reliability-bench/src/scenarios/fourWayMitigation';
@@ -197,12 +201,19 @@ async function runProbeCodex(): Promise<void> {
   }
 }
 
-async function runLiveCodexCat04Cli(mode: CodexFlagMode, seeds: number[]): Promise<void> {
+async function runLiveCodexCat04Cli(
+  mode: CodexFlagMode,
+  seeds: number[],
+  prewarmMode: PrewarmMode,
+  withDelta: boolean,
+): Promise<void> {
   const startedAt = new Date().toISOString().replace(/[:.]/g, '-');
   const report = await runLiveCodexCat04({
     codexBin: process.env.CODEX_BIN || defaultCodexPinPath(),
     flagMode: mode,
     seeds,
+    prewarmMode,
+    withDelta,
   });
   const version = /(\d+\.\d+\.\d+)/.exec(report.codex.versionText)?.[1] ?? 'unknown';
   const outDir = path.join(process.cwd(), 'reports', 'raw');
@@ -210,7 +221,9 @@ async function runLiveCodexCat04Cli(mode: CodexFlagMode, seeds: number[]): Promi
   const outPath = path.join(
     outDir,
     'live-codex-cat04',
-    `${version}-flag-${mode}-${startedAt}.json`,
+    prewarmMode === 'natural' && withDelta
+      ? `${version}-flag-${mode}-${startedAt}.json`
+      : `${version}-flag-${mode}-prewarm-${prewarmMode}${withDelta ? '' : '-nodelta'}-${startedAt}.json`,
   );
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(scrubLocalPaths(report), null, 2)}\n`);
@@ -573,9 +586,16 @@ async function main(): Promise<void> {
     const seedsIdx = process.argv.indexOf('--seeds');
     const n = seedsIdx >= 0 ? Number(process.argv[seedsIdx + 1]) : 3;
     if (!Number.isInteger(n) || n < 1) throw new Error('--seeds must be a positive integer');
+    const prewarmIdx = process.argv.indexOf('--prewarm');
+    const prewarm = prewarmIdx >= 0 ? process.argv[prewarmIdx + 1] : 'natural';
+    if (!(PREWARM_MODES as readonly string[]).includes(prewarm)) {
+      throw new Error(`--prewarm must be one of ${PREWARM_MODES.join('|')}`);
+    }
     await runLiveCodexCat04Cli(
       mode,
       Array.from({ length: n }, (_, i) => i + 1),
+      prewarm as PrewarmMode,
+      !process.argv.includes('--no-delta'),
     );
     return;
   }
