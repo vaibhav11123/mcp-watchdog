@@ -1,0 +1,33 @@
+{
+  "scenario": "auth-failure",
+  "kind": "illustrative",
+  "source_revision": "3e6c564fbd4cac3eb4c0b852bb0cd2106f836343",
+  "generation": 1,
+  "initialization": "success",
+  "ping": "success",
+  "discovery": "not_tested",
+  "execution": "not_tested",
+  "hostConnection": "unknown",
+  "events": [
+    {
+      "component": "monitor",
+      "event": "connect_ok",
+      "timestamp_ms": 0
+    },
+    {
+      "component": "monitor",
+      "event": "ping_ok",
+      "timestamp_ms": 4
+    },
+    {
+      "component": "monitor",
+      "event": "auth_rejected",
+      "timestamp_ms": 10
+    },
+    {
+      "component": "diagnose",
+      "event": "auth.rejected",
+      "timestamp_ms": 11
+    }
+  ]
+}

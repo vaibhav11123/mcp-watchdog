@@ -20,14 +20,15 @@ describe('Phase 4 golden fixtures (cross-host causeId)', () => {
   );
 
   it.each(['echo', 'filesystem', 'memory'])(
-    '%s + bare Max retries exceeded → spawn.closed',
+    '%s + bare Max retries exceeded → abstained generic (not spawn.closed)',
     (serverName) => {
       const d = diagnose({
         serverName,
         lastError: 'Max retries exceeded',
       });
-      expect(d.causeId).toBe('spawn.closed');
-      expect(causeSentence(d.causeId)).toMatch(/Process closed|connection/i);
+      expect(d.causeId).toBe('generic');
+      expect(d.abstained).toBe(true);
+      expect(d.symptom).toBe('retry_exhausted');
     },
   );
 

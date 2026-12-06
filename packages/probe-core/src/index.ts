@@ -6,6 +6,13 @@ export {
   type ChangeSeverity,
 } from './schema/diffTools';
 export {
+  findBackwardCompatWitness,
+  validateFragment,
+  type SchemaWitness,
+  type WitnessReport,
+  type WitnessVerdict,
+} from './schema/witness';
+export {
   normalizeTools,
   toolsSnapshotHash,
   type ToolDefinition,
@@ -47,4 +54,17 @@ export {
   softStopFromToolDrift,
   type ContractStatus,
   type SoftStopSignal,
+  EVIDENCE_INVARIANTS,
+  evidenceFailure,
+  evidenceNotTested,
+  evidenceSuccess,
+  inferRecoveryRequirements,
+  isObservedSuccess,
+  isStale,
+  type Evidence,
+  type EvidenceInvariantId,
+  type EvidenceSource,
+  type EvidenceState,
+  type ProbeEvidenceBundle,
+  type RecoveryRequirement,
 } from './diagnostics/index';

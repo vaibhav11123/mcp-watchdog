@@ -1,11 +1,12 @@
 # MCP Watchdog — Technical Design Document
 
 > **Demoted as primary SoT (2026-11-07).**  
-> - **Shipped behaviour / current version:** [CHANGELOG.md](../CHANGELOG.md), [README.md](../README.md), `package.json` (**0.5.6** at demotion), and code under `src/` / `packages/`.  
+> - **Current engineering SoT:** [WALKTHROUGH.md](../WALKTHROUGH.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [engineering/EVIDENCE.md](./engineering/EVIDENCE.md).  
+> - **Shipped behaviour / current version:** [CHANGELOG.md](../CHANGELOG.md), [README.md](../README.md), `package.json`, and code under `src/` / `packages/`.  
 > - **Product identity:** [STRATEGY-THESIS.md](./STRATEGY-THESIS.md).  
 > - **Target architecture Phases 1–3:** [TECHNICAL-ARCHITECTURE.md](./TECHNICAL-ARCHITECTURE.md).  
 > - **Code debt map:** [architecture/SCAN-2026-11-07.md](./architecture/SCAN-2026-11-07.md).  
-> This file remains a **dense historical design dump** (originally written for **0.2.1**). Sections that say cloud is “not fed,” telemetry is fully deferred, or version 0.2.1 are **stale** — do not implement from them without checking code. Prefer ARCH for Doctor / RuntimeObservation / auth taxonomy.
+> This file remains a **dense historical design dump** (originally written for **0.2.1**). Sections that say cloud is “not fed,” telemetry is fully deferred, or version 0.2.1 are **stale** — do not implement from them without checking code. Prefer WALKTHROUGH / EVIDENCE for Doctor / RuntimeObservation / auth taxonomy.
 
 **Do not implement from (stale claims in the body below):**
 

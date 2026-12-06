@@ -86,14 +86,15 @@ describe('ServerMonitor', () => {
     vi.useRealTimers();
   });
 
-  it('connects successfully → healthy, schedules ping', async () => {
+  it('connects successfully → connecting until ping evidence, schedules ping', async () => {
     const onStatus = vi.fn();
     const clock = makeFakeClock();
     const monitor = makeMonitor(makeFactory(makeMockClient({})), clock, onStatus);
 
     await monitor.start();
 
-    expect(onStatus.mock.calls.at(-1)?.[0].state).toBe('healthy');
+    expect(onStatus.mock.calls.at(-1)?.[0].state).toBe('connecting');
+    expect(onStatus.mock.calls.at(-1)?.[0].evidence?.connect?.state).toBe('observed_success');
     expect(clock.handlers.some((h) => h.ms === 30_000)).toBe(true);
   });
 
@@ -145,7 +146,8 @@ describe('ServerMonitor', () => {
     const b = monitor.getStatus();
     expect(a).toEqual(b);
     expect(a).not.toBe(b);
-    expect(a.state).toBe('healthy');
+    // Connect alone stays connecting until ping evidence.
+    expect(a.state).toBe('connecting');
   });
 
   it('connect failure backoff uses 1000, 1500, 2250 ms delays', async () => {
@@ -191,13 +193,20 @@ describe('ServerMonitor', () => {
     ).toBe(true);
   });
 
-  it('forceReconnect resets and reaches healthy again', async () => {
+  it('forceReconnect resets and reaches healthy after ping evidence', async () => {
     const onStatus = vi.fn();
     const clock = makeFakeClock();
-    const monitor = makeMonitor(makeFactory(makeMockClient({})), clock, onStatus);
+    const monitor = makeMonitor(
+      makeFactory(makeMockClient({ ping: async () => {} })),
+      clock,
+      onStatus,
+    );
 
     await monitor.start();
     await monitor.forceReconnect();
+    const pingHandler = clock.handlers.find((h) => h.ms === 30_000);
+    expect(pingHandler).toBeDefined();
+    await runHandler(pingHandler!);
     expect(onStatus.mock.calls.some((c) => c[0].state === 'healthy')).toBe(true);
   });
 

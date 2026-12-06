@@ -6,7 +6,11 @@ import {
   computeToolsFingerprint,
   diffTools,
   toolsSnapshotHash,
+  type ProbeEvidenceBundle,
   type ToolDefinition,
+  evidenceFailure,
+  evidenceNotTested,
+  evidenceSuccess,
 } from '../packages/probe-core/src/index';
 import { classifyProbeError } from './authError';
 import type { McpServerConfig } from './config-core';
@@ -50,6 +54,10 @@ export interface ServerStatus {
   /** Last Fix verifyRecovery outcome (Phase 3); presentation only. */
   verifiedOutcome?: 'resolved' | 'unresolved' | 'unknown' | 'worsened';
   flapping?: boolean;
+  /** Probe generation — stale completions must not overwrite newer state. */
+  probeGeneration?: number;
+  /** Typed evidence for observationFromStatus (never invent success without these). */
+  evidence?: ProbeEvidenceBundle;
 }
 
 export interface MonitorClock {
@@ -179,6 +187,8 @@ export class ServerMonitor {
   private status: ServerStatus;
   private retryCount = 0;
   private closing = false;
+  /** Bumps on stop / new cycle — stale async completions must ignore lower gens. */
+  private probeGeneration = 0;
   private readonly recentLog: string[] = [];
   private lastToolFingerprint: string | undefined;
   private lastToolCount: number | undefined;
@@ -213,10 +223,14 @@ export class ServerMonitor {
 
   async stop(): Promise<void> {
     this.closing = true;
+    this.probeGeneration += 1;
     this.clearPingTimer();
     await this.client?.close().catch(() => {});
     this.client = null;
-    this.setStatus('disconnected');
+    this.setStatus('disconnected', {
+      probeGeneration: this.probeGeneration,
+      evidence: { generation: this.probeGeneration },
+    });
   }
 
   async forceReconnect(): Promise<void> {
@@ -302,8 +316,13 @@ export class ServerMonitor {
     driftNote?: string;
     schemaDrift?: boolean;
     schemaDriftSeverity?: 'breaking' | 'info' | 'patch';
+    listToolsFailed?: boolean;
+    listToolsError?: string;
+    listToolsSkipped?: boolean;
   }> {
-    if (!this.wantsListTools() || !client.listTools) return {};
+    if (!this.wantsListTools() || !client.listTools) {
+      return { listToolsSkipped: true };
+    }
     try {
       const result = await client.listTools();
       const tools = Array.isArray(result.tools) ? result.tools : [];
@@ -340,7 +359,7 @@ export class ServerMonitor {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.recordLog(`[${this.name}] tools/list failed: ${msg}`);
-      return {};
+      return { listToolsFailed: true, listToolsError: msg };
     }
   }
 
@@ -365,8 +384,9 @@ export class ServerMonitor {
 
   private async runProbeCycle(): Promise<void> {
     if (this.closing) return;
+    const generation = ++this.probeGeneration;
     this.recordLog(`[${this.name}] Probing (interval)...`);
-    this.setStatus('connecting');
+    this.setStatus('connecting', { probeGeneration: generation, evidence: { generation } });
 
     const endpointReachable = await this.runPassiveHttpProbe();
 
@@ -378,9 +398,17 @@ export class ServerMonitor {
       // so Windows cmd missing-binary lines are not lost to the Connection closed race.
       attachStderrCapture(transport, (line) => this.recordLog(`[${this.name}] stderr: ${line}`));
       await client.connect(transport);
+      if (this.closing || generation !== this.probeGeneration) {
+        await client.close().catch(() => {});
+        return;
+      }
       const start = this.clock.now();
       await client.ping({ timeout: this.options.pingTimeoutMs });
       const elapsed = this.clock.now() - start;
+      if (this.closing || generation !== this.probeGeneration) {
+        await client.close().catch(() => {});
+        return;
+      }
       const listed = await this.maybeListTools(client);
       this.retryCount = 0;
       this.recordLog(`[${this.name}] Probe OK (${elapsed}ms)`);
@@ -388,15 +416,41 @@ export class ServerMonitor {
       await client.close().catch(() => {});
       probeClient = null;
       this.client = null;
-      if (authFail) {
+      if (this.closing || generation !== this.probeGeneration) return;
+
+      const evidence: ProbeEvidenceBundle = {
+        generation,
+        connect: evidenceSuccess('connect', generation, 'ok', this.clock.now()),
+        ping: evidenceSuccess('ping', generation, 'ok', this.clock.now()),
+        listTools: listed.listToolsSkipped
+          ? evidenceNotTested('listTools', generation, this.clock.now())
+          : listed.listToolsFailed
+            ? evidenceFailure('listTools', generation, listed.listToolsError, this.clock.now())
+            : evidenceSuccess(
+                'listTools',
+                generation,
+                { toolCount: listed.toolCount ?? 0 },
+                this.clock.now(),
+              ),
+        authProbe: authFail
+          ? evidenceFailure('authProbe', generation, authFail, this.clock.now())
+          : this.options.authProbe?.tool
+            ? evidenceSuccess('authProbe', generation, 'ok', this.clock.now())
+            : evidenceNotTested('authProbe', generation, this.clock.now()),
+      };
+
+      if (authFail || listed.listToolsFailed) {
+        const lastError = authFail ?? listed.listToolsError ?? 'tools/list failed';
         this.setStatus('degraded', {
           lastPingMs: elapsed,
-          lastError: authFail,
-          lastProbeError: authFail,
+          lastError,
+          lastProbeError: lastError,
           lastFailedAt: new Date(this.clock.now()),
           failureContext: this.failureContextFromLog(),
           toolCount: listed.toolCount,
           toolDrift: false,
+          probeGeneration: generation,
+          evidence,
         });
         this.scheduleRetry();
         return;
@@ -413,6 +467,8 @@ export class ServerMonitor {
         toolDriftNote: listed.driftNote,
         schemaDrift: listed.schemaDrift === true,
         schemaDriftSeverity: listed.schemaDriftSeverity,
+        probeGeneration: generation,
+        evidence,
       });
       this.scheduleIntervalProbe();
     } catch (err) {
@@ -420,6 +476,7 @@ export class ServerMonitor {
         await probeClient.close().catch(() => {});
       }
       this.client = null;
+      if (this.closing || generation !== this.probeGeneration) return;
       const msg = err instanceof Error ? err.message : String(err);
       const enriched = enrichSpawnProbeError(msg, err, this.recentLog);
       const classified = classifyProbeError(enriched);
@@ -433,6 +490,11 @@ export class ServerMonitor {
         lastFailedAt: new Date(this.clock.now()),
         failureContext: this.failureContextFromLog(),
         toolDrift: false,
+        probeGeneration: generation,
+        evidence: {
+          generation,
+          ping: evidenceFailure('ping', generation, classified, this.clock.now()),
+        },
       });
       this.scheduleRetry();
     }
@@ -447,25 +509,38 @@ export class ServerMonitor {
   }
 
   private async connect(): Promise<void> {
+    const generation = ++this.probeGeneration;
     this.recordLog(`[${this.name}] Connecting...`);
-    this.setStatus('connecting');
+    this.setStatus('connecting', { probeGeneration: generation, evidence: { generation } });
 
     try {
       const { client, transport } = this.clientFactory(this.config, this.options);
       attachStderrCapture(transport, (line) => this.recordLog(`[${this.name}] stderr: ${line}`));
       await client.connect(transport);
+      if (this.closing || generation !== this.probeGeneration) {
+        await client.close().catch(() => {});
+        return;
+      }
 
       this.client = client;
       this.retryCount = 0;
-      this.recordLog(`[${this.name}] Connected`);
-      this.setStatus('healthy', {
+      this.recordLog(`[${this.name}] Connected — awaiting ping evidence before healthy`);
+      // Connect alone is not healthy (Evidence invariant). Stay connecting until ping succeeds.
+      this.setStatus('connecting', {
         lastConnectedAt: new Date(this.clock.now()),
         lastError: undefined,
         lastProbeError: undefined,
         toolDrift: false,
+        probeGeneration: generation,
+        evidence: {
+          generation,
+          connect: evidenceSuccess('connect', generation, 'ok', this.clock.now()),
+          ping: evidenceNotTested('ping', generation, this.clock.now()),
+        },
       });
       this.schedulePing();
     } catch (err) {
+      if (this.closing || generation !== this.probeGeneration) return;
       const msg = err instanceof Error ? err.message : String(err);
       const enriched = enrichSpawnProbeError(msg, err, this.recentLog);
       const lastError = classifyProbeError(enriched);
@@ -476,6 +551,11 @@ export class ServerMonitor {
         lastFailedAt: new Date(this.clock.now()),
         failureContext: this.failureContextFromLog(),
         toolDrift: false,
+        probeGeneration: generation,
+        evidence: {
+          generation,
+          connect: evidenceFailure('connect', generation, lastError, this.clock.now()),
+        },
       });
       this.scheduleRetry();
     }
@@ -493,22 +573,50 @@ export class ServerMonitor {
   private async doPing(): Promise<void> {
     const client = this.client;
     if (!client || this.closing) return;
+    const generation = this.probeGeneration;
 
     const start = this.clock.now();
     try {
       await client.ping({ timeout: this.options.pingTimeoutMs });
       const elapsed = this.clock.now() - start;
+      if (this.closing || generation !== this.probeGeneration) return;
       const listed = await this.maybeListTools(client);
       this.recordLog(`[${this.name}] Ping OK (${elapsed}ms)`);
       const authFail = await this.maybeAuthProbe(client);
-      if (authFail) {
+      if (this.closing || generation !== this.probeGeneration) return;
+
+      const evidence: ProbeEvidenceBundle = {
+        generation,
+        connect: evidenceSuccess('connect', generation, 'ok', this.clock.now()),
+        ping: evidenceSuccess('ping', generation, 'ok', this.clock.now()),
+        listTools: listed.listToolsSkipped
+          ? evidenceNotTested('listTools', generation, this.clock.now())
+          : listed.listToolsFailed
+            ? evidenceFailure('listTools', generation, listed.listToolsError, this.clock.now())
+            : evidenceSuccess(
+                'listTools',
+                generation,
+                { toolCount: listed.toolCount ?? 0 },
+                this.clock.now(),
+              ),
+        authProbe: authFail
+          ? evidenceFailure('authProbe', generation, authFail, this.clock.now())
+          : this.options.authProbe?.tool
+            ? evidenceSuccess('authProbe', generation, 'ok', this.clock.now())
+            : evidenceNotTested('authProbe', generation, this.clock.now()),
+      };
+
+      if (authFail || listed.listToolsFailed) {
+        const lastError = authFail ?? listed.listToolsError ?? 'tools/list failed';
         this.setStatus('degraded', {
           lastPingMs: elapsed,
-          lastError: authFail,
-          lastProbeError: authFail,
+          lastError,
+          lastProbeError: lastError,
           failureContext: this.failureContextFromLog(),
           toolCount: listed.toolCount,
           toolDrift: false,
+          probeGeneration: generation,
+          evidence,
         });
         await client.close().catch(() => {});
         this.client = null;
@@ -525,9 +633,12 @@ export class ServerMonitor {
         toolDriftNote: listed.driftNote,
         schemaDrift: listed.schemaDrift === true,
         schemaDriftSeverity: listed.schemaDriftSeverity,
+        probeGeneration: generation,
+        evidence,
       });
       this.schedulePing();
     } catch (err) {
+      if (this.closing || generation !== this.probeGeneration) return;
       const msg = err instanceof Error ? err.message : String(err);
       const lastError = classifyProbeError(msg);
       this.recordLog(`[${this.name}] Ping failed: ${msg}`);
@@ -536,6 +647,11 @@ export class ServerMonitor {
         lastProbeError: lastError,
         failureContext: this.failureContextFromLog(),
         toolDrift: false,
+        probeGeneration: generation,
+        evidence: {
+          generation,
+          ping: evidenceFailure('ping', generation, lastError, this.clock.now()),
+        },
       });
 
       await client.close().catch(() => {});
