@@ -7,6 +7,7 @@
  * prewarm connect fails. Request bodies and headers are never recorded.
  */
 import net from 'node:net';
+import type { Duplex } from 'node:stream';
 
 export type PrewarmMode = 'natural' | 'hold' | 'fail_during_list2' | 'fail_after_converge';
 
@@ -28,7 +29,7 @@ const REJECT = 'HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: cl
 export class PrewarmGate {
   readonly events: PrewarmEvent[] = [];
   private readonly server: net.Server;
-  private readonly held = new Map<number, net.Socket>();
+  private readonly held = new Map<number, Duplex>();
   private failed = false;
   private nextConn = 1;
   private upgradeWaiters: Array<() => void> = [];
@@ -96,7 +97,21 @@ supports_websockets = true
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
   }
 
+  /**
+   * Take an upgrade request that another HTTP server already parsed (for
+   * example ModelCaptureServer, which serves the HTTP turns on the same port).
+   */
+  adopt(socket: Duplex): void {
+    const conn = this.track(socket);
+    this.onUpgrade(conn, socket);
+  }
+
   private accept(socket: net.Socket): void {
+    const conn = this.track(socket);
+    socket.once('data', () => this.onUpgrade(conn, socket));
+  }
+
+  private track(socket: Duplex): number {
     const conn = this.nextConn++;
     this.record('connect', conn);
     socket.on('error', () => undefined);
@@ -105,16 +120,18 @@ supports_websockets = true
       this.record('closed', conn);
       this.flush(this.closeWaiters);
     });
-    socket.once('data', () => {
-      this.record('upgrade_request', conn);
-      if (this.failed) {
-        this.record('rejected', conn);
-        socket.end(REJECT);
-        return;
-      }
-      this.held.set(conn, socket);
-      this.flush(this.upgradeWaiters);
-    });
+    return conn;
+  }
+
+  private onUpgrade(conn: number, socket: Duplex): void {
+    this.record('upgrade_request', conn);
+    if (this.failed) {
+      this.record('rejected', conn);
+      socket.end(REJECT);
+      return;
+    }
+    this.held.set(conn, socket);
+    this.flush(this.upgradeWaiters);
   }
 
   private record(type: PrewarmEvent['type'], conn: number): void {

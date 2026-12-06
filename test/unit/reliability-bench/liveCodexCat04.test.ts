@@ -5,7 +5,9 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import {
+  fixtureToolNames,
   gradeCat04Seed,
+  gradeModelTurn,
   prewarmFailInsideList2,
   scoreStatusMonotonicity,
   type Cat04Acks,
@@ -126,6 +128,29 @@ describe('EXP-CAT-04 grading', () => {
     expect(prewarmFailInsideList2(fail(551), server)).toBe(false);
     expect(prewarmFailInsideList2(fail(557), server)).toBe(false);
     expect(prewarmFailInsideList2([], server)).toBe(false);
+  });
+
+  it('grades the model-facing turn from the first captured request', () => {
+    expect(
+      fixtureToolNames(['mcp__watchdog_agg__gamma', 'mcp__watchdog_agg__alpha', 'other'], ORACLE),
+    ).toEqual(['alpha', 'gamma']);
+    const stale = gradeModelTurn({
+      captured: [{ atMs: 1, rawWireNames: ['mcp__a__alpha', 'mcp__a__beta'], allToolNames: [] }],
+      oracleTools: ORACLE,
+      expected: ORACLE,
+      turnCompleted: true,
+      statusAfterTurn: ['alpha', 'beta'],
+    });
+    expect(stale.verdict).toBe('FAIL');
+    expect(stale.missingFromModel).toEqual(['delta', 'gamma']);
+    const none = gradeModelTurn({
+      captured: [],
+      oracleTools: ORACLE,
+      expected: ORACLE,
+      turnCompleted: false,
+      statusAfterTurn: null,
+    });
+    expect(none.verdict).toBe('INCONCLUSIVE');
   });
 
   it('counts status regressions of tools the oracle still has', () => {
