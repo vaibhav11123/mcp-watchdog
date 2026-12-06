@@ -43,7 +43,11 @@ not_proven: >
   (a) Historical Codex 0.153.4 model-facing catalog without shared-status re-probe;
   (b) post-startup idle Scenario C/E on hosts that ignore notifications or retain removed tools;
   (c) live interactive Cursor chat GUI turn and moderated C1-C3 human pilot sessions (awaiting_human_sessions).
+upstream_issues: >
+  anthropics/claude-code#114451 (2.1.337 Scenarios B & E)
+  openai/codex#66039 (0.174.0 --enable mcp_tool_list_changed MCP-004 startup_prewarm abort)
+release: v0.6.0 published (GitHub Releases, VS Marketplace, Open VSX)
 blocker_class: none_for_repo_PR
-next_single_action: Run final local/CI validation gate; submit external upstream issues or publish store release ONLY after explicit Vaibhav approval
+next_single_action: Run C1-C3 human pilot sessions and manual Cursor GUI check; monitor upstream responses on #114451 and #66039
 branch: main
-ci: pending_push_to_main
+ci: green_main_74b4fba_v0.6.0_released

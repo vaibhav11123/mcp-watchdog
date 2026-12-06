@@ -48,6 +48,10 @@ The turn does not trigger a re-list: status after the turn is still `[alpha, bet
 
 Without the gate, the isolated `CODEX_HOME` has no model auth, so the prewarm's Responses WebSocket connect to `api.openai.com` fails at a network-dependent moment (no request is authenticated; zero spend). Across the exploratory natural-mode runs ([`exploratory/`](../../reports/raw/live-codex-cat04/exploratory/README.md)) 7 of 41 primary seeds failed with the same fingerprint; with the clean harness 0 of 10 did. Every natural FAIL replay passed, as expected for a timing-dependent trigger. In the 10 debug-logged natural seeds, the two FAILs are exactly the two where the connect failure landed inside the prewarm-owned list#2; in the eight PASS seeds it landed before list#2 or after list#3.
 
+## Upstream issue filed
+
+- **Codex CLI `0.174.0 --enable mcp_tool_list_changed` (`startup_prewarm` abort):** [`openai/codex#66039`](https://github.com/openai/codex/issues/66039)
+
 ## Frozen environment
 
 | Item                   | Value                                                                                                                                                                    |

@@ -67,6 +67,10 @@ Within the deterministic harness over frozen corpora (`known` = 2 classes, `held
 
 **Complementary Spec Check (`complementarySpecCheck`, not ranked against race generators):** `@modelcontextprotocol/conformance@0.1.16` passed `3/3` server baseline scenarios (`server-initialize`, `tools-list`, `tools-call-simple-text`) and lists `0/26` client scenarios exercising async `list_changed` races.
 
+## Upstream issue filed
+
+- **Claude Code `2.1.337` (Scenarios B & E):** [`anthropics/claude-code#114451`](https://github.com/anthropics/claude-code/issues/114451)
+
 ## Reproduce
 
 ```bash
