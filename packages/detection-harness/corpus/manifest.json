@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "healthy-echo",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-echo.js"]
+      },
+      "note": "Baseline server: initializes, answers ping, lists two tools."
+    },
+    {
+      "id": "healthy-slow",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-slow.js"]
+      },
+      "note": "Answers 700 ms late, inside the probe timeout. Latency is not a fault."
+    },
+    {
+      "id": "healthy-empty-tools",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-empty-tools.js"]
+      },
+      "note": "Zero tools is advisory in Watchdog, never a failure."
+    },
+    {
+      "id": "healthy-large-catalog",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-large-catalog.js"]
+      },
+      "note": "120 tools: large, not broken."
+    },
+    {
+      "id": "healthy-reorder",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-reorder.js"]
+      },
+      "note": "Same tool set in a different order each call: must not read as drift."
+    },
+    {
+      "id": "healthy-noisy-stderr",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-noisy-stderr.js"]
+      },
+      "note": "Writes to stderr while serving normally. Log noise is not a fault."
+    },
+    {
+      "id": "healthy-stable-catalog",
+      "label": "healthy",
+      "probe": "catalog",
+      "catalog": "stable",
+      "note": "Negative control for the catalog probe: the catalog does not move, so nothing may be flagged."
+    },
+    {
+      "id": "healthy-very-slow",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-very-slow.js"]
+      },
+      "note": "Answers after 2.4 s, inside the probe timeout."
+    },
+    {
+      "id": "healthy-unicode",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-unicode.js"]
+      },
+      "note": "Non-ASCII descriptions. Encoding is not a fault."
+    },
+    {
+      "id": "healthy-paginated",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-paginated.js"]
+      },
+      "note": "Paginates its catalog with nextCursor; one page is not a failure."
+    },
+    {
+      "id": "healthy-big-schemas",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-big-schemas.js"]
+      },
+      "note": "Thirty tools with wide schemas. Size is not a fault."
+    },
+    {
+      "id": "healthy-minimal",
+      "label": "healthy",
+      "probe": "availability",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/healthy-minimal.js"]
+      },
+      "note": "One tool, no description, empty schema. Sparse is not broken."
+    },
+    {
+      "id": "faulty-spawn-enoent",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "spawn.enoent",
+      "server": {
+        "type": "stdio",
+        "command": "mcp-watchdog-corpus-missing-binary",
+        "args": []
+      },
+      "note": "Configured command does not exist."
+    },
+    {
+      "id": "faulty-spawn-exit",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "spawn.closed",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-exit-immediately.js"]
+      },
+      "note": "Process starts and exits 1 before serving."
+    },
+    {
+      "id": "faulty-transport-hang",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "transport.timeout",
+      "timeoutMs": 4000,
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-hang.js"]
+      },
+      "note": "Pipe stays open, no JSON-RPC answer ever arrives."
+    },
+    {
+      "id": "faulty-auth-missing",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "auth.missing",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-auth-missing.js"]
+      },
+      "note": "Server refuses to start without a token."
+    },
+    {
+      "id": "faulty-discovery-error",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "discovery.failed",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-discovery-error.js"]
+      },
+      "note": "Initializes and pings, but tools/list returns an error."
+    },
+    {
+      "id": "faulty-protocol-incompatible",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "protocol.incompatible",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-protocol-incompatible.js"]
+      },
+      "note": "Answers initialize with an unsupported protocol revision."
+    },
+    {
+      "id": "seed-mcp-002-stale-overwrite",
+      "label": "faulty",
+      "probe": "catalog",
+      "class": "catalog.stale_overwrite",
+      "catalog": "stale_overwrite",
+      "note": "Seeded from reproductions/MCP-002: an in-flight tools/list returns the pre-change catalog after a list_changed."
+    },
+    {
+      "id": "seed-mcp-004-aborted-refresh",
+      "label": "faulty",
+      "probe": "catalog",
+      "class": "catalog.aborted_refresh",
+      "catalog": "aborted_refresh",
+      "note": "Seeded from reproductions/MCP-004: an in-flight refresh is abandoned, so the served catalog stays at the startup snapshot."
+    },
+    {
+      "id": "faulty-auth-expired",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "auth.expired",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-auth-expired.js"]
+      },
+      "note": "Server reports an expired session and exits."
+    },
+    {
+      "id": "faulty-slow-beyond-timeout",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "transport.timeout",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-slow-beyond-timeout.js"]
+      },
+      "timeoutMs": 4000,
+      "note": "Answers only after 8 s, past any sane probe timeout."
+    },
+    {
+      "id": "faulty-garbage-stdout",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "protocol.incompatible",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-garbage-stdout.js"]
+      },
+      "note": "Prints human text on stdout instead of JSON-RPC: it does not speak the protocol."
+    },
+    {
+      "id": "faulty-initialize-error",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "protocol.incompatible",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-initialize-error.js"]
+      },
+      "note": "Refuses initialize with a JSON-RPC error."
+    },
+    {
+      "id": "faulty-exit-after-initialize",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "spawn.closed",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-exit-after-initialize.js"]
+      },
+      "note": "Completes the handshake, then exits before answering anything else."
+    },
+    {
+      "id": "faulty-auth-rejected",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "auth.rejected",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-auth-rejected-stdio.js"]
+      },
+      "note": "Server answers 401 and exits."
+    },
+    {
+      "id": "faulty-oauth-needed",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "auth.oauth_needed",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-oauth-needed-stdio.js"]
+      },
+      "note": "Server points at OAuth protected-resource metadata before serving."
+    },
+    {
+      "id": "faulty-hang-after-initialize",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "transport.timeout",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-hang-after-initialize.js"]
+      },
+      "timeoutMs": 4000,
+      "note": "Handshake completes, ping never answered."
+    },
+    {
+      "id": "faulty-close-stdin",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "spawn.closed",
+      "server": {
+        "type": "stdio",
+        "command": "node",
+        "args": ["servers/faulty-close-stdin.js"]
+      },
+      "note": "Closes its input immediately and exits."
+    },
+    {
+      "id": "faulty-http-refused",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "transport.http",
+      "server": {
+        "type": "http",
+        "url": "http://127.0.0.1:1/mcp"
+      },
+      "note": "HTTP endpoint on a port nothing listens on."
+    },
+    {
+      "id": "faulty-sse-refused",
+      "label": "faulty",
+      "probe": "availability",
+      "class": "transport.http",
+      "server": {
+        "type": "sse",
+        "url": "http://127.0.0.1:1/sse"
+      },
+      "note": "Legacy SSE endpoint on a port nothing listens on."
+    }
+  ]
+}
