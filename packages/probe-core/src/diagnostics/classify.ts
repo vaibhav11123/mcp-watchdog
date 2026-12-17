@@ -75,6 +75,25 @@ export function classifyCause(input: ClassifyCauseInput): ClassifyCauseResult {
     return { causeId: 'spawn.closed', confidence: 'medium', evidence, retryExhausted };
   }
 
+  // The server answers, but not as MCP: a refused initialize, a JSON parse error
+  // on the wire, or a protocol revision nobody supports.
+  if (
+    /unsupported protocol version|protocol version .*not supported|server'?s protocol version|unexpected token|not valid json|is not valid json|json-?rpc parse|parse error|initialize refused|invalid request.*initialize/i.test(
+      err,
+    )
+  ) {
+    return { causeId: 'protocol.incompatible', confidence: 'high', evidence, retryExhausted };
+  }
+
+  // The connection and the handshake work; tool discovery is what fails.
+  if (
+    /tool discovery failed|tools\/list failed|failed to list tools|catalog index unavailable|list tools .*error/i.test(
+      err,
+    )
+  ) {
+    return { causeId: 'discovery.failed', confidence: 'high', evidence, retryExhausted };
+  }
+
   // MCP JSON-RPC request timeout — before retryExhausted → spawn.closed.
   // Require the "Request timed out" phrase (not bare -32001 Session not found).
   // ETIMEDOUT stays on transport.http below.
@@ -111,6 +130,8 @@ export function causeIdToLegacyFailureClass(causeId: CauseId): LegacyFailureClas
       return 'spawn';
     case 'transport.http':
     case 'transport.timeout':
+    case 'discovery.failed':
+    case 'protocol.incompatible':
     case 'generic':
       return 'generic';
     default:
