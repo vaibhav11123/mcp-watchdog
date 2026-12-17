@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Detection harness (`packages/detection-harness`, `npm run harness`): probes a labelled corpus of 31 MCP servers (12 healthy controls, 19 faulty) with the extension's own probes and prints a detection rate, a false-positive rate and a class-accuracy rate with the counts behind them. The `MCP-002` and `MCP-004` catalog reproductions are seed entries. Measured 19/19 detected, 0/12 false positives, 18/19 named causes. Exits non-zero on a false positive or under `--min-detection`. Demo: [`harness-demo.mp4`](./harness-demo.mp4).
+- Doctor: two new causes, `discovery.failed` and `protocol.incompatible`, and evidence precedence that prefers a specific stderr line over a bare `Connection closed`. This changes user-visible diagnosis for those cases; no state semantics change.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
