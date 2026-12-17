@@ -34,7 +34,7 @@ false-positive rate  0/12  0.0%     (flagged healthy / healthy)
 class accuracy       18/19  94.7%    (the named cause matched the labelled class)
 ```
 
-31 labelled MCP servers, 12 healthy controls and 19 faulty, run through the extension's own probes. No credentials, no network, no other client installed, about 45 seconds. The full per-entry output is under [Detection harness: full output](#detection-harness-full-output) below, and [harness-demo.mp4](./harness-demo.mp4) is a recording of the run.
+31 labelled MCP servers, 12 healthy controls and 19 faulty, run through the extension's own probes. No credentials, no network, no other client installed, about 45 seconds. The full per-entry output is under [Detection harness: full output](#detection-harness-full-output) below, and [harness-demo.mp4](./docs/media/harness-demo.mp4) is a recording of the run.
 
 **If you run it, open an issue with the number you got** ([new issue](https://github.com/vaibhav11123/mcp-watchdog/issues/new)). A number from someone else's machine is worth more than any claim in this file: it says whether the same 31 servers still produce the same 19/19 on your Node, your OS and your CPU. Include the three rates, your OS and `node -v`.
 
@@ -298,7 +298,7 @@ npm install
 npm run harness
 ```
 
-Measured on Ubuntu 24.04 / Node 22.24.0 with the shipped corpus (the recording is [harness-demo.mp4](./harness-demo.mp4), 56 s):
+Measured on Ubuntu 24.04 / Node 22.24.0 with the shipped corpus (the recording is [harness-demo.mp4](./docs/media/harness-demo.mp4), 56 s):
 
 ```text
 MCP Watchdog detection harness
