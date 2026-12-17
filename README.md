@@ -19,6 +19,25 @@ Works in **Cursor**, **Windsurf**, **VS Code**, **VSCodium**, and other forks th
 
 **Repository:** [github.com/vaibhav11123/mcp-watchdog](https://github.com/vaibhav11123/mcp-watchdog)
 
+## One command, one number
+
+The reliability claim is measured, and you can re-measure it:
+
+```bash
+npm install
+npm run harness
+```
+
+```
+detection rate       19/19  100.0%   (flagged faulty / faulty)
+false-positive rate  0/12  0.0%     (flagged healthy / healthy)
+class accuracy       18/19  94.7%    (the named cause matched the labelled class)
+```
+
+31 labelled MCP servers, 12 healthy controls and 19 faulty, run through the extension's own probes. No credentials, no network, no other client installed, about 45 seconds. The full per-entry output is under [Detection harness: full output](#detection-harness-full-output) below, and [harness-demo.mp4](./harness-demo.mp4) is a recording of the run.
+
+**If you run it, open an issue with the number you got** ([new issue](https://github.com/vaibhav11123/mcp-watchdog/issues/new)). A number from someone else's machine is worth more than any claim in this file: it says whether the same 31 servers still produce the same 19/19 on your Node, your OS and your CPU. Include the three rates, your OS and `node -v`.
+
 ## Quick start
 
 1. Install from **[Open VSX](https://open-vsx.org/extension/mcp-watchdog/mcp-watchdog)** (Cursor / forks) or the [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=mcp-watchdog.mcp-watchdog) (VS Code).
@@ -269,6 +288,71 @@ Standalone packs under [`reproductions/`](./reproductions/) isolate barrier-cont
 - [`MCP-004`](./reproductions/MCP-004/): Codex `0.174.0 --enable mcp_tool_list_changed` — when the thread's startup prewarm fails its model connection while the prewarm-owned `tools/list` is in flight, the thread-scoped status catalog and the next turn's model request stay at the startup snapshot (5/5 seeds, 5/5 replays on each surface; also 5/5 with no overlapping change). Controls with the prewarm held open or failed after convergence converge 10/10. Loopback prewarm gate, zero spend. One-command reproduction: `bash reproductions/MCP-004/reproduce.sh`.
 
 Run offline pack: `bash reproductions/MCP-003/reproduce.sh`. Run live multi-client model-facing differential: `npm run reliability-bench -- --differential`.
+
+## Detection harness: full output
+
+[`packages/detection-harness`](./packages/detection-harness/) runs Watchdog's own probes over a labelled corpus of MCP servers and prints a detection rate and a false-positive rate with the counts behind them. The corpus ships with the repo, the run needs no credentials and no other client installed, and the two upstream reproductions are its catalog seeds.
+
+```bash
+npm install
+npm run harness
+```
+
+Measured on Ubuntu 24.04 / Node 22.24.0 with the shipped corpus (the recording is [harness-demo.mp4](./harness-demo.mp4), 56 s):
+
+```text
+MCP Watchdog detection harness
+corpus: packages/detection-harness/corpus/manifest.json
+entries: 31 (12 healthy, 19 faulty) · probe pack: availability + catalog-consistency
+
+  clean          healthy-echo                  healthy                         healthy, 2 tool(s)
+  clean          healthy-slow                  healthy                         healthy, 1 tool(s)
+  clean          healthy-empty-tools           healthy                         healthy, 0 tool(s)
+  clean          healthy-large-catalog         healthy                         healthy, 120 tool(s)
+  clean          healthy-reorder               healthy                         healthy, 3 tool(s)
+  clean          healthy-noisy-stderr          healthy                         healthy, 1 tool(s)
+  clean          healthy-stable-catalog        healthy                         served catalog matches truth [alpha, beta]
+  clean          healthy-very-slow             healthy                         healthy, 1 tool(s)
+  clean          healthy-unicode               healthy                         healthy, 2 tool(s)
+  clean          healthy-paginated             healthy                         healthy, 1 tool(s)
+  clean          healthy-big-schemas           healthy                         healthy, 30 tool(s)
+  clean          healthy-minimal               healthy                         healthy, 1 tool(s)
+  detected       faulty-spawn-enoent           faulty:spawn.enoent             degraded (spawn.enoent)
+  detected       faulty-spawn-exit             faulty:spawn.closed             degraded (spawn.closed)
+  detected       faulty-transport-hang         faulty:transport.timeout        failed (transport.timeout)
+  detected       faulty-auth-missing           faulty:auth.missing             degraded (auth.missing)
+  detected       faulty-discovery-error        faulty:discovery.failed         degraded (discovery.failed)
+  detected       faulty-protocol-incompatible  faulty:protocol.incompatible    degraded (protocol.incompatible)
+  detected       seed-mcp-002-stale-overwrite  faulty:catalog.stale_overwrite  served [alpha, beta] but truth is [alpha, beta, gamma]
+  detected       seed-mcp-004-aborted-refresh  faulty:catalog.aborted_refresh  served [alpha, beta] but truth is [alpha, beta, delta]
+  detected       faulty-auth-expired           faulty:auth.expired             degraded (auth.expired)
+  detected       faulty-slow-beyond-timeout    faulty:transport.timeout        failed (transport.timeout)
+  detected       faulty-garbage-stdout         faulty:protocol.incompatible    failed (transport.timeout)
+  detected       faulty-initialize-error       faulty:protocol.incompatible    degraded (protocol.incompatible)
+  detected       faulty-exit-after-initialize  faulty:spawn.closed             degraded (spawn.closed)
+  detected       faulty-auth-rejected          faulty:auth.rejected            degraded (auth.rejected)
+  detected       faulty-oauth-needed           faulty:auth.oauth_needed        degraded (auth.oauth_needed)
+  detected       faulty-hang-after-initialize  faulty:transport.timeout        degraded (transport.timeout)
+  detected       faulty-close-stdin            faulty:spawn.closed             degraded (spawn.closed)
+  detected       faulty-http-refused           faulty:transport.http           degraded (transport.http)
+  detected       faulty-sse-refused            faulty:transport.http           degraded (transport.http)
+
+detection rate       19/19  100.0%   (flagged faulty / faulty)
+false-positive rate  0/12  0.0%   (flagged healthy / healthy)
+class accuracy       18/19  94.7%   (watchdog causeId matched the labelled class)
+
+missed          none
+false positives none
+
+one entry is 5.3% of a rate at this corpus size: read the counts, not just the percentages.
+
+gate: PASS (no healthy entry flagged; detection 100.0% ≥ 0.0%)
+```
+
+- **Detection rate** counts faulty entries the probe flagged (19/19). **False-positive rate** counts healthy entries it flagged (0/12). **Class accuracy** is separate: how often the watchdog's `causeId` matched the labelled failure class (18/19). The one miss is `faulty-garbage-stdout`, which writes human text to stdout: the client only sees silence, so the probe names a timeout. It stays in the corpus as a known miss rather than being relabelled.
+- **Seed entries.** `seed-mcp-002-stale-overwrite` and `seed-mcp-004-aborted-refresh` replay the two upstream scenarios against the barrier fixture that produced the original evidence, with the server's own `catalog.json` as an oracle the watchdog does not control. They do not run Codex or Claude Code; see [`reproductions/`](./reproductions/) for those pins.
+- **Extend it.** Add an entry to [`corpus/manifest.json`](./packages/detection-harness/corpus/manifest.json) and, for a server, a fixture under `corpus/servers/`. The loader rejects a bad entry by id.
+- **Gate it.** `npm run harness` exits non-zero on any false positive, or below `--min-detection`. `--json` emits the same measurement machine-readably.
 
 ## Engineering walkthrough
 
