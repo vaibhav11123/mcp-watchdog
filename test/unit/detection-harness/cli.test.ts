@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluateGate, parseArgs, UsageError } from '../../../packages/detection-harness/src/cli';
 import { scoreEntry, summarize } from '../../../packages/detection-harness/src/score';
@@ -20,7 +21,9 @@ const healthy: CorpusEntry = {
 describe('detection harness CLI arguments', () => {
   it('defaults to the shipped corpus, text output, and a zero-tolerance gate', () => {
     const opts = parseArgs([]);
-    expect(opts.manifestPath.endsWith('corpus/manifest.json')).toBe(true);
+    // Windows uses backslashes: compare path segments, not a POSIX suffix.
+    expect(path.basename(opts.manifestPath)).toBe('manifest.json');
+    expect(path.basename(path.dirname(opts.manifestPath))).toBe('corpus');
     expect(opts.json).toBe(false);
     expect(opts.maxFpRate).toBe(0);
     expect(opts.minDetection).toBe(0);
