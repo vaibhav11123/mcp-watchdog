@@ -19,6 +19,8 @@ export type CauseId =
   | 'auth.oauth_needed'
   | 'transport.http'
   | 'transport.timeout'
+  | 'discovery.failed'
+  | 'protocol.incompatible'
   | 'spawn.enoent'
   | 'spawn.closed'
   | 'generic';

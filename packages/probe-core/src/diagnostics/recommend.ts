@@ -72,6 +72,19 @@ export function recommendActions(input: RecommendInput): DoctorAction[] {
       steps.push({ id: 'retry.probe', label: 'Retry probe' });
       return steps;
     }
+    case 'discovery.failed':
+      return [
+        { id: 'show.log', label: 'Show Log (the discovery error is in there)' },
+        { id: 'open.config', label: 'Open MCP Config' },
+        { id: 'retry.probe', label: 'Retry probe' },
+        { id: 'restart.editorMcp', label: 'Restart editor MCP (if available)' },
+      ];
+    case 'protocol.incompatible':
+      return [
+        { id: 'show.log', label: 'Show Log (look for a parse or protocol error)' },
+        { id: 'open.config', label: 'Open MCP Config (check the command is a stdio MCP server)' },
+        { id: 'retry.probe', label: 'Retry probe' },
+      ];
     case 'transport.http':
       return [
         { id: 'show.log', label: 'Show Log' },
