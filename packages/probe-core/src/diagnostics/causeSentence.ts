@@ -19,6 +19,10 @@ export function causeSentence(causeId: CauseId): string {
       return 'Command not found — fix the stdio command path or install the binary.';
     case 'spawn.closed':
       return 'Process closed the connection — check stderr and command/cwd.';
+    case 'discovery.failed':
+      return 'Connected, but the server would not list its tools — check its log for a discovery error.';
+    case 'protocol.incompatible':
+      return 'Server is not speaking a compatible MCP protocol — check its version and that it writes JSON-RPC to stdout.';
     case 'generic':
       return 'Could not classify the failure — open the log, then MCP config.';
   }
