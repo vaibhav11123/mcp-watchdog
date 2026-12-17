@@ -8,7 +8,12 @@ export default tseslint.config(
     ignores: ['dist/**', 'out-test/**', 'coverage/**', 'mcp-watchdog-test/**'],
   },
   {
-    files: ['src/**/*.ts', 'packages/reliability-bench/src/**/*.ts', 'scripts/reliability-bench.ts'],
+    files: [
+      'src/**/*.ts',
+      'packages/reliability-bench/src/**/*.ts',
+      'packages/detection-harness/src/**/*.ts',
+      'scripts/reliability-bench.ts',
+    ],
     languageOptions: {
       parserOptions: {
         projectService: true,
