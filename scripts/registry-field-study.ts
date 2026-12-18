@@ -60,7 +60,11 @@ function arg(name: string, fallback?: string): string {
   throw new Error(`missing --${name}`);
 }
 
-function run(cmd: string, args: string[], timeoutMs: number): Promise<{ ok: boolean; ms: number; error?: string }> {
+function run(
+  cmd: string,
+  args: string[],
+  timeoutMs: number,
+): Promise<{ ok: boolean; ms: number; error?: string }> {
   return new Promise((resolve) => {
     const started = Date.now();
     const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
@@ -92,10 +96,22 @@ function installCommand(entry: ManifestEntry, scratch: string): { cmd: string; a
     fs.mkdirSync(prefix, { recursive: true });
     return {
       cmd: 'npm',
-      args: ['install', '--prefix', prefix, '--no-audit', '--no-fund', '--loglevel', 'error', `${entry.identifier}@${entry.version}`],
+      args: [
+        'install',
+        '--prefix',
+        prefix,
+        '--no-audit',
+        '--no-fund',
+        '--loglevel',
+        'error',
+        `${entry.identifier}@${entry.version}`,
+      ],
     };
   }
-  return { cmd: 'uv', args: ['tool', 'install', '--force', `${entry.identifier}==${entry.version}`] };
+  return {
+    cmd: 'uv',
+    args: ['tool', 'install', '--force', `${entry.identifier}==${entry.version}`],
+  };
 }
 
 function probeCommand(entry: ManifestEntry): { cmd: string; args: string[] } {
@@ -162,7 +178,9 @@ async function main() {
   const queue = manifest.filter((m) => !done.has(m.id));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const out = fs.createWriteStream(outPath, { flags: 'a' });
-  console.log(`manifest ${manifest.length}, done ${done.size}, todo ${queue.length}, concurrency ${concurrency}`);
+  console.log(
+    `manifest ${manifest.length}, done ${done.size}, todo ${queue.length}, concurrency ${concurrency}`,
+  );
 
   let index = 0;
   let finished = 0;
@@ -172,7 +190,9 @@ async function main() {
       const row = await studyEntry(entry, scratch);
       out.write(`${JSON.stringify(row)}\n`);
       finished += 1;
-      const verdict = row.fetch.ok ? `${row.probe.state ?? '?'}${row.probe.causeId ? `/${row.probe.causeId}` : ''}` : 'fetch-failed';
+      const verdict = row.fetch.ok
+        ? `${row.probe.state ?? '?'}${row.probe.causeId ? `/${row.probe.causeId}` : ''}`
+        : 'fetch-failed';
       console.log(`[${finished}/${queue.length}] ${entry.id} ${entry.identifier} ${verdict}`);
     }
   }
