@@ -1,0 +1,3876 @@
+{
+ "study": "MCP Watchdog registry field study",
+ "date": "2026-12-18",
+ "registry": {
+  "recordsFetched": 40000,
+  "activeLatestServers": 15487,
+  "remoteOnlyNoPackage": 14255,
+  "stdioCredentialFree": 677,
+  "stdioNpm": 576,
+  "stdioPypi": 101
+ },
+ "sample": {
+  "size": 150,
+  "method": "systematic 1-in-4.5 from the 677 qualifying servers sorted by name",
+  "manifest": "packages/detection-harness/corpus/registry-2026-12-18.json"
+ },
+ "method": {
+  "install": "npm install --prefix <scratch> <pkg>@<version>; uv tool install <pkg>==<version>",
+  "probe": "Watchdog probeServerOnce via probeAvailability, detectToolDrift on",
+  "firstPass": {
+   "wallMs": 15000,
+   "concurrency": 8
+  },
+  "reprobe": {
+   "wallMs": 45000,
+   "concurrency": 4,
+   "appliedTo": "every entry whose first pass hit the wall"
+  }
+ },
+ "results": {
+  "sample": 150,
+  "installed": 144,
+  "installFailed": 6,
+  "answered": 78,
+  "answeredPctOfInstalled": 54.2,
+  "closedOnStart": 62,
+  "noHandshake45s": 4,
+  "unclassified": 0,
+  "toolCountMedian": 7.0,
+  "toolCountRange": [
+   1,
+   89
+  ]
+ },
+ "caveat": "No env values or arguments were supplied, matching the registry's own metadata that none are required. A server that needs configuration it does not declare would appear as closed-on-start or no-handshake.",
+ "rows": [
+  {
+   "id": "reg-007",
+   "name": "ai.arsentev/contextburn",
+   "registryType": "pypi",
+   "package": "contextburn",
+   "version": "0.2.1",
+   "install": {
+    "ok": true,
+    "ms": 1340
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 1945,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-000",
+   "name": "agency.extremely/agency",
+   "registryType": "npm",
+   "package": "@extremely-agency/mcp",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 3339
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 31,
+    "lastPingMs": 14,
+    "ms": 9958,
+    "detail": "healthy, 31 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-008",
+   "name": "ai.autoblocks/ctxl-mcp",
+   "registryType": "npm",
+   "package": "ctxl-mcp",
+   "version": "0.0.2",
+   "install": {
+    "ok": true,
+    "ms": 4731
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 5543,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-001",
+   "name": "ai.achurch/church",
+   "registryType": "npm",
+   "package": "mcp-church",
+   "version": "1.0.3",
+   "install": {
+    "ok": true,
+    "ms": 4276
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-001 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-001",
+    "package": "mcp-church",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 11,
+    "ms": 6750
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-002",
+   "name": "ai.agentutility/mcp-agentops",
+   "registryType": "npm",
+   "package": "@agentutility/mcp-agentops",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 4503
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-002 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-002",
+    "package": "@agentutility/mcp-agentops",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 6668
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-006",
+   "name": "ai.annsa/annsa",
+   "registryType": "npm",
+   "package": "annsa",
+   "version": "1.0.8",
+   "install": {
+    "ok": true,
+    "ms": 7567
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15205,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-006 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-006",
+    "package": "annsa",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3760
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-009",
+   "name": "ai.azlex/azlex",
+   "registryType": "pypi",
+   "package": "azlex-mcp",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 2380
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-009 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-009",
+    "package": "azlex-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 34,
+    "ms": 9470
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-010",
+   "name": "ai.cappz/cappz-market",
+   "registryType": "npm",
+   "package": "@cappz/market",
+   "version": "16.21.1",
+   "install": {
+    "ok": true,
+    "ms": 5733
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 11667,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-013",
+   "name": "ai.confs/confs-ai",
+   "registryType": "npm",
+   "package": "confs-ai",
+   "version": "1.1.1",
+   "install": {
+    "ok": true,
+    "ms": 4336
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 7,
+    "lastPingMs": 210,
+    "ms": 11815,
+    "detail": "healthy, 7 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-011",
+   "name": "ai.chainhilt/wallet",
+   "registryType": "npm",
+   "package": "chainhilt",
+   "version": "0.0.4",
+   "install": {
+    "ok": true,
+    "ms": 7946
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 6,
+    "lastPingMs": 42,
+    "ms": 14277,
+    "detail": "healthy, 6 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-014",
+   "name": "ai.datavidence/datavidence-financials",
+   "registryType": "pypi",
+   "package": "datavidence-financials",
+   "version": "0.1.5",
+   "install": {
+    "ok": true,
+    "ms": 1498
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-014 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-014",
+    "package": "datavidence-financials",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 6,
+    "ms": 7388
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-015",
+   "name": "ai.dinglebear/rytdl",
+   "registryType": "npm",
+   "package": "@dinglebear/rytdl",
+   "version": "1.0.4",
+   "install": {
+    "ok": true,
+    "ms": 8563
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 12990,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-012",
+   "name": "ai.clize/domains",
+   "registryType": "npm",
+   "package": "@clize/domains",
+   "version": "0.35.5",
+   "install": {
+    "ok": true,
+    "ms": 45929
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 4615,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-017",
+   "name": "ai.foreverlearning/conversations",
+   "registryType": "npm",
+   "package": "@foreverlearning/conversations-mcp",
+   "version": "0.1.22",
+   "install": {
+    "ok": true,
+    "ms": 17085
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-017 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-017",
+    "package": "@foreverlearning/conversations-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 4556
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-019",
+   "name": "ai.haymon/dbmcp",
+   "registryType": "npm",
+   "package": "@haymon-ai/dbmcp",
+   "version": "0.25.0",
+   "install": {
+    "ok": true,
+    "ms": 12405
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 12788,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-016",
+   "name": "ai.etincel/etincel-nonfiction",
+   "registryType": "npm",
+   "package": "etincel",
+   "version": "0.10.2",
+   "install": {
+    "ok": true,
+    "ms": 27486
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-016 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-016",
+    "package": "etincel",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3537
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-018",
+   "name": "ai.getoptimal/optibot",
+   "registryType": "npm",
+   "package": "@optimalai/optibot-mcp",
+   "version": "1.4.1",
+   "install": {
+    "ok": true,
+    "ms": 31371
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-018 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-018",
+    "package": "@optimalai/optibot-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 22,
+    "ms": 17942
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-023",
+   "name": "ai.leadgreen/green-token-index",
+   "registryType": "pypi",
+   "package": "leadgreen-mcp",
+   "version": "0.3.1",
+   "install": {
+    "ok": true,
+    "ms": 2055
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-023 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-023",
+    "package": "leadgreen-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 8,
+    "ms": 6842
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-005",
+   "name": "ai.agentutility/mcp-statline",
+   "registryType": "npm",
+   "package": "@agentutility/mcp-statline",
+   "version": "0.1.3",
+   "install": {
+    "ok": true,
+    "ms": 86841
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-005 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-005",
+    "package": "@agentutility/mcp-statline",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 40799
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-004",
+   "name": "ai.agentutility/mcp-model-router",
+   "registryType": "npm",
+   "package": "@agentutility/mcp-model-router",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 87702
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15008,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-004 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-004",
+    "package": "@agentutility/mcp-model-router",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 41124
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-003",
+   "name": "ai.agentutility/mcp-edge-finance",
+   "registryType": "npm",
+   "package": "@agentutility/mcp-edge-finance",
+   "version": "0.18.8",
+   "install": {
+    "ok": true,
+    "ms": 87844
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-003 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-003",
+    "package": "@agentutility/mcp-edge-finance",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 43001
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-022",
+   "name": "ai.korala/mcp",
+   "registryType": "npm",
+   "package": "@korala/mcp",
+   "version": "0.9.0",
+   "install": {
+    "ok": true,
+    "ms": 17544
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-022 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-022",
+    "package": "@korala/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 1,
+    "ms": 10998
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-020",
+   "name": "ai.intodns/scanner",
+   "registryType": "npm",
+   "package": "intodns-mcp",
+   "version": "1.11.3",
+   "install": {
+    "ok": true,
+    "ms": 26972
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-020 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-020",
+    "package": "intodns-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 45,
+    "ms": 12989
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-026",
+   "name": "ai.memegician/memegician",
+   "registryType": "npm",
+   "package": "memegician-mcp",
+   "version": "1.1.0",
+   "install": {
+    "ok": true,
+    "ms": 3544
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 5,
+    "lastPingMs": 647,
+    "ms": 12152,
+    "detail": "healthy, 5 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-030",
+   "name": "ai.peerfoundry/run",
+   "registryType": "npm",
+   "package": "@peerfoundry/mcp",
+   "version": "0.3.0",
+   "install": {
+    "ok": true,
+    "ms": 4585
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 6,
+    "lastPingMs": 142,
+    "ms": 11755,
+    "detail": "healthy, 6 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-021",
+   "name": "ai.kavel/kavel-mcp",
+   "registryType": "npm",
+   "package": "kavel-mcp",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 4470
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15024,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-021 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-021",
+    "package": "kavel-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 4,
+    "ms": 4040
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-025",
+   "name": "ai.mattering/mcp",
+   "registryType": "npm",
+   "package": "@mattering/mcp",
+   "version": "0.4.2",
+   "install": {
+    "ok": true,
+    "ms": 12551
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15012,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-025 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-025",
+    "package": "@mattering/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 6,
+    "ms": 4801
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-028",
+   "name": "ai.note1/mcp",
+   "registryType": "npm",
+   "package": "@note1ai/mcp",
+   "version": "1.3.0",
+   "install": {
+    "ok": true,
+    "ms": 16659
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-028 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-028",
+    "package": "@note1ai/mcp",
+    "registryType": "npm",
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "toolCount": null,
+    "ms": 45000
+   },
+   "verdict": "no-handshake-45s"
+  },
+  {
+   "id": "reg-024",
+   "name": "ai.llmintel/model-lifecycle",
+   "registryType": "npm",
+   "package": "@llmintel/mcp",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 26221
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15000,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-024 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-024",
+    "package": "@llmintel/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 4171
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-033",
+   "name": "ai.reka/mcp",
+   "registryType": "pypi",
+   "package": "reka-mcp",
+   "version": "0.1.10",
+   "install": {
+    "ok": true,
+    "ms": 11706
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-033 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-033",
+    "package": "reka-mcp",
+    "registryType": "pypi",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 5504
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-027",
+   "name": "ai.mroffice/office",
+   "registryType": "npm",
+   "package": "mroffice-mcp",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 38368
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15024,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-027 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-027",
+    "package": "mroffice-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 11,
+    "ms": 7510
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-034",
+   "name": "ai.ripae/local-mcp",
+   "registryType": "npm",
+   "package": "@ripae/local-mcp",
+   "version": "0.2.1",
+   "install": {
+    "ok": true,
+    "ms": 12212
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15011,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-034 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-034",
+    "package": "@ripae/local-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3020
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-032",
+   "name": "ai.radmail/radmail-mcp",
+   "registryType": "npm",
+   "package": "radmail-mcp",
+   "version": "0.5.0",
+   "install": {
+    "ok": true,
+    "ms": 35342
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-032 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-032",
+    "package": "radmail-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 13,
+    "ms": 2428
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-035",
+   "name": "ai.satohub/onchain-agents",
+   "registryType": "npm",
+   "package": "@satohub/mcp",
+   "version": "1.0.3",
+   "install": {
+    "ok": true,
+    "ms": 20289
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-035 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-035",
+    "package": "@satohub/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 50,
+    "ms": 5044
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-037",
+   "name": "ai.sinogate/mcp",
+   "registryType": "npm",
+   "package": "@sinogate/mcp",
+   "version": "0.2.24",
+   "install": {
+    "ok": true,
+    "ms": 21422
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-037 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-037",
+    "package": "@sinogate/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 1791
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-042",
+   "name": "ai.thetahealth/mirobody",
+   "registryType": "pypi",
+   "package": "mirobody",
+   "version": "1.6.6",
+   "install": {
+    "ok": true,
+    "ms": 4046
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 4064,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-031",
+   "name": "ai.plune/cli",
+   "registryType": "npm",
+   "package": "@plune-ai/cli",
+   "version": "0.39.8",
+   "install": {
+    "ok": true,
+    "ms": 66722
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-031 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-031",
+    "package": "@plune-ai/cli",
+    "registryType": "npm",
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "toolCount": null,
+    "ms": 45002
+   },
+   "verdict": "no-handshake-45s"
+  },
+  {
+   "id": "reg-036",
+   "name": "ai.sheepit/sheepit",
+   "registryType": "npm",
+   "package": "@sheepit-ai/mcp",
+   "version": "0.13.1",
+   "install": {
+    "ok": true,
+    "ms": 41715
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-036 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-036",
+    "package": "@sheepit-ai/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 3,
+    "ms": 10310
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-039",
+   "name": "ai.ssid/ssid-mcp",
+   "registryType": "npm",
+   "package": "ssid-mcp",
+   "version": "0.4.1",
+   "install": {
+    "ok": true,
+    "ms": 41365
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-039 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-039",
+    "package": "ssid-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 4,
+    "ms": 10258
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-044",
+   "name": "ai.topy/cpo",
+   "registryType": "npm",
+   "package": "@topy-ai/cpo-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 4216
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "generic",
+    "ms": 10673,
+    "detail": "degraded (generic)",
+    "lastError": "MCP error -32000: Not signed in. Run `cpo-cli login` (or set TOPY_API_KEY)."
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-040",
+   "name": "ai.synchronex/mcp-proxy",
+   "registryType": "npm",
+   "package": "@synchronex/mcp-proxy",
+   "version": "1.2.1",
+   "install": {
+    "ok": true,
+    "ms": 5279
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15012,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-040 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-040",
+    "package": "@synchronex/mcp-proxy",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 7299
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-038",
+   "name": "ai.spideriq/gate",
+   "registryType": "npm",
+   "package": "@spideriq/mcp-gate",
+   "version": "1.3.0",
+   "install": {
+    "ok": true,
+    "ms": 5365
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-038 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-038",
+    "package": "@spideriq/mcp-gate",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 19,
+    "ms": 2975
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-041",
+   "name": "ai.tensorfeed/mcp-server",
+   "registryType": "npm",
+   "package": "@tensorfeed/mcp-server",
+   "version": "2.1.0",
+   "install": {
+    "ok": true,
+    "ms": 5376
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15023,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-041 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-041",
+    "package": "@tensorfeed/mcp-server",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 25,
+    "ms": 2334
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-048",
+   "name": "ai.voxell/forge",
+   "registryType": "npm",
+   "package": "@voxell/forge-mcp",
+   "version": "0.2.1",
+   "install": {
+    "ok": true,
+    "ms": 7557
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15011,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-048 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-048",
+    "package": "@voxell/forge-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 8,
+    "ms": 2403
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-051",
+   "name": "ai.zils/zils",
+   "registryType": "npm",
+   "package": "@zils/cli",
+   "version": "0.4.27",
+   "install": {
+    "ok": true,
+    "ms": 8782
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 13439,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-047",
+   "name": "ai.varg/mcp",
+   "registryType": "npm",
+   "package": "@vargai/mcp",
+   "version": "0.20.0",
+   "install": {
+    "ok": true,
+    "ms": 43511
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 14999,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-047 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-047",
+    "package": "@vargai/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3041
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-052",
+   "name": "app.apick/subagent",
+   "registryType": "npm",
+   "package": "apick-subagent",
+   "version": "1.0.5",
+   "install": {
+    "ok": true,
+    "ms": 5452
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 12029,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-045",
+   "name": "ai.trustysquire/trusty-squire",
+   "registryType": "npm",
+   "package": "@trusty-squire/mcp",
+   "version": "1.4.1-rc.15",
+   "install": {
+    "ok": true,
+    "ms": 68080
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-045 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-045",
+    "package": "@trusty-squire/mcp",
+    "registryType": "npm",
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "toolCount": null,
+    "ms": 45007
+   },
+   "verdict": "no-handshake-45s"
+  },
+  {
+   "id": "reg-050",
+   "name": "ai.workpods/local-seo",
+   "registryType": "npm",
+   "package": "@workpods/local-seo",
+   "version": "1.0.1",
+   "install": {
+    "ok": true,
+    "ms": 49266
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-050 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-050",
+    "package": "@workpods/local-seo",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 13014
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-049",
+   "name": "ai.wilm/wilma",
+   "registryType": "npm",
+   "package": "@wilm-ai/wilma-cli",
+   "version": "2.8.0",
+   "install": {
+    "ok": true,
+    "ms": 62492
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15009,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-049 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-049",
+    "package": "@wilm-ai/wilma-cli",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 21658
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-055",
+   "name": "app.datatoll/commercial-intel",
+   "registryType": "npm",
+   "package": "datatoll-mcp",
+   "version": "0.6.1",
+   "install": {
+    "ok": true,
+    "ms": 6720
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-055 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-055",
+    "package": "datatoll-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 9,
+    "ms": 5458
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-056",
+   "name": "app.datatoll/telegram-public-channel",
+   "registryType": "npm",
+   "package": "telegram-public-channel-mcp",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 6886
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-056 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-056",
+    "package": "telegram-public-channel-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 1,
+    "ms": 5575
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-058",
+   "name": "app.enarro/enarro",
+   "registryType": "npm",
+   "package": "enarro-mcp",
+   "version": "0.3.30",
+   "install": {
+    "ok": true,
+    "ms": 5583
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 13536,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-043",
+   "name": "ai.toolprint/hypertool-mcp",
+   "registryType": "npm",
+   "package": "@toolprint/hypertool-mcp",
+   "version": "0.0.42",
+   "install": {
+    "ok": true,
+    "ms": 8206
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-043 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-043",
+    "package": "@toolprint/hypertool-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 28920
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-046",
+   "name": "ai.usebuy/buy",
+   "registryType": "npm",
+   "package": "@celo/buy",
+   "version": "0.8.10",
+   "install": {
+    "ok": true,
+    "ms": 11615
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-046 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-046",
+    "package": "@celo/buy",
+    "registryType": "npm",
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "toolCount": null,
+    "ms": 45012
+   },
+   "verdict": "no-handshake-45s"
+  },
+  {
+   "id": "reg-060",
+   "name": "app.hostbeam/mcp",
+   "registryType": "npm",
+   "package": "@hostbeam/mcp",
+   "version": "0.1.4",
+   "install": {
+    "ok": true,
+    "ms": 6141
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-060 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-060",
+    "package": "@hostbeam/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 3,
+    "ms": 3857
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-061",
+   "name": "app.longbook/mcp",
+   "registryType": "npm",
+   "package": "@longbook/mcp",
+   "version": "1.50.0",
+   "install": {
+    "ok": true,
+    "ms": 7512
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-061 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-061",
+    "package": "@longbook/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 35,
+    "ms": 4167
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-054",
+   "name": "app.crawlio/crawlio-browser",
+   "registryType": "npm",
+   "package": "crawlio-browser",
+   "version": "1.11.0",
+   "install": {
+    "ok": true,
+    "ms": 33354
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-054 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-054",
+    "package": "crawlio-browser",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3110
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-062",
+   "name": "app.multidesktop/m11",
+   "registryType": "npm",
+   "package": "multidesktop-mcp",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 7080
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-062 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-062",
+    "package": "multidesktop-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 1,
+    "ms": 3267
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-057",
+   "name": "app.devglow/noglow",
+   "registryType": "npm",
+   "package": "noglow-mcp",
+   "version": "0.2.1",
+   "install": {
+    "ok": true,
+    "ms": 33865
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-057 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-057",
+    "package": "noglow-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3331
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-059",
+   "name": "app.galaxymovies/mcp",
+   "registryType": "npm",
+   "package": "galaxymovies-mcp",
+   "version": "1.0.3",
+   "install": {
+    "ok": true,
+    "ms": 35414
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15000,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-059 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-059",
+    "package": "galaxymovies-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3251
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-067",
+   "name": "app.talix/stubs",
+   "registryType": "npm",
+   "package": "@talix/stubs",
+   "version": "0.6.0",
+   "install": {
+    "ok": true,
+    "ms": 9920
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 17872,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-067 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-067",
+    "package": "@talix/stubs",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3603
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-053",
+   "name": "app.capgo/cli",
+   "registryType": "npm",
+   "package": "@capgo/cli",
+   "version": "8.129.1",
+   "install": {
+    "ok": false,
+    "ms": 58945,
+    "error": "exit 217: npm error ENOTEMPTY: directory not empty, rmdir '/tmp/watchdog-field-study/npm/reg-053/node_modules/@capgo/cli/dist/src/init' | npm error A complete log of this run can be found in: /home/sandbox/.npm/_logs/2026-12-18T09_04_45_799Z-debug-0.log"
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 23508,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-053 after 15000ms"
+   },
+   "verdict": "install-failed"
+  },
+  {
+   "id": "reg-068",
+   "name": "app.trimmark/mcp",
+   "registryType": "npm",
+   "package": "trimmark-mcp",
+   "version": "0.1.2",
+   "install": {
+    "ok": true,
+    "ms": 9554
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 27798,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-068 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-068",
+    "package": "trimmark-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 3228
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-066",
+   "name": "app.statuz/statuz",
+   "registryType": "npm",
+   "package": "statuz-cli",
+   "version": "2.4.0",
+   "install": {
+    "ok": true,
+    "ms": 39921
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-066 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-066",
+    "package": "statuz-cli",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 11254
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-072",
+   "name": "at.baeck/nginx-proxy-manager",
+   "registryType": "pypi",
+   "package": "nginx-proxy-manager-mcp-full",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 1879
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 1134,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-069",
+   "name": "app.vercel.kane-beam/beam",
+   "registryType": "npm",
+   "package": "kane-beam",
+   "version": "0.1.2",
+   "install": {
+    "ok": true,
+    "ms": 3905
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 11387,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-070",
+   "name": "app.yourcompanyos/discovery",
+   "registryType": "npm",
+   "package": "yourcompanyos-discovery-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 3958
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 4,
+    "lastPingMs": 77,
+    "ms": 11655,
+    "detail": "healthy, 4 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-071",
+   "name": "app.zurc/kleos",
+   "registryType": "npm",
+   "package": "kleos-cli",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 4016
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 11731,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-073",
+   "name": "au.com.brandrail/brandrail",
+   "registryType": "npm",
+   "package": "brandrail",
+   "version": "0.11.0",
+   "install": {
+    "ok": true,
+    "ms": 4829
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 13071,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-074",
+   "name": "aws.api.us-east-1.eks-mcp/server",
+   "registryType": "pypi",
+   "package": "mcp-proxy-for-aws",
+   "version": "1.1.6",
+   "install": {
+    "ok": true,
+    "ms": 7231
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 4754,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-065",
+   "name": "app.redactmark/mcp",
+   "registryType": "npm",
+   "package": "@redactmark/mcp",
+   "version": "0.2.2",
+   "install": {
+    "ok": true,
+    "ms": 20748
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-065 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-065",
+    "package": "@redactmark/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 5143
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-077",
+   "name": "care.nove/nove",
+   "registryType": "npm",
+   "package": "nove-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 5592
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 3,
+    "lastPingMs": 206,
+    "ms": 13808,
+    "detail": "healthy, 3 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-079",
+   "name": "cc.operandi/operandi",
+   "registryType": "pypi",
+   "package": "operandi-mcp",
+   "version": "1.0.3",
+   "install": {
+    "ok": true,
+    "ms": 1334
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 4,
+    "lastPingMs": 3,
+    "ms": 1432,
+    "detail": "healthy, 4 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-063",
+   "name": "app.notol/mcp",
+   "registryType": "npm",
+   "package": "@notol/mcp",
+   "version": "0.1.4",
+   "install": {
+    "ok": false,
+    "ms": 32150,
+    "error": "exit 217: npm error ENOTEMPTY: directory not empty, rmdir '/tmp/watchdog-field-study/npm/reg-063/node_modules/@notol/mcp/node_modules/viem/_cjs/tokens/definitions' | npm error A complete log of this run can be found in: /home/sandbox/.npm/_logs/2026-12-18T09_06_38_642Z-debug-0.log"
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15008,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-063 after 15000ms"
+   },
+   "verdict": "install-failed"
+  },
+  {
+   "id": "reg-078",
+   "name": "cc.checkleaked/checkleaked-mcp",
+   "registryType": "npm",
+   "package": "checkleakedcc",
+   "version": "3.0.0",
+   "install": {
+    "ok": true,
+    "ms": 6339
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 13640,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-081",
+   "name": "cloud.agentdomain/agentdomain-mcp",
+   "registryType": "pypi",
+   "package": "agentdomain-mcp",
+   "version": "1.0.1",
+   "install": {
+    "ok": true,
+    "ms": 1511
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-081 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-081",
+    "package": "agentdomain-mcp",
+    "registryType": "pypi",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 11335
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-083",
+   "name": "cn.mackorn/mackorn-cone-crusher",
+   "registryType": "npm",
+   "package": "mackorn-cone-crusher",
+   "version": "0.2.2",
+   "install": {
+    "ok": true,
+    "ms": 8859
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 22,
+    "lastPingMs": 7,
+    "ms": 14250,
+    "detail": "healthy, 22 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-075",
+   "name": "bot.ranch/mcp-server",
+   "registryType": "npm",
+   "package": "@ranchbot/mcp-server",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 41854
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-075 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-075",
+    "package": "@ranchbot/mcp-server",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 82,
+    "ms": 7415
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-076",
+   "name": "build.uplink/uplink",
+   "registryType": "npm",
+   "package": "@uplink-code/mcp",
+   "version": "0.1.4",
+   "install": {
+    "ok": true,
+    "ms": 44260
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-076 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-076",
+    "package": "@uplink-code/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 15,
+    "ms": 6930
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-082",
+   "name": "cloud.xiximm/feeling-search",
+   "registryType": "npm",
+   "package": "feeling-search-mcp",
+   "version": "0.2.6",
+   "install": {
+    "ok": true,
+    "ms": 14201
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15508,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-082 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-082",
+    "package": "feeling-search-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 5273
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-084",
+   "name": "co.ateliq/mcp",
+   "registryType": "npm",
+   "package": "ateliq-mcp",
+   "version": "1.0.1",
+   "install": {
+    "ok": true,
+    "ms": 7041
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15058,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-084 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-084",
+    "package": "ateliq-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 9,
+    "ms": 6612
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-086",
+   "name": "co.indigloo/model-finder",
+   "registryType": "pypi",
+   "package": "model-finder-mcp",
+   "version": "1.4.0",
+   "install": {
+    "ok": true,
+    "ms": 1049
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 11,
+    "lastPingMs": 8,
+    "ms": 3934,
+    "detail": "healthy, 11 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-088",
+   "name": "co.promptguard/security",
+   "registryType": "npm",
+   "package": "@promptguard/mcp-server",
+   "version": "1.2.5",
+   "install": {
+    "ok": true,
+    "ms": 6754
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-088 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-088",
+    "package": "@promptguard/mcp-server",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 6054
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-089",
+   "name": "co.tempguru/event-staffing",
+   "registryType": "npm",
+   "package": "tempguru-mcp",
+   "version": "1.7.5",
+   "install": {
+    "ok": true,
+    "ms": 7214
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-089 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-089",
+    "package": "tempguru-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 12,
+    "ms": 6557
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-080",
+   "name": "ch.stratta/mcp",
+   "registryType": "npm",
+   "package": "@stratta/mcp",
+   "version": "1.25.1",
+   "install": {
+    "ok": true,
+    "ms": 3605
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15041,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-080 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-080",
+    "package": "@stratta/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 5110
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-087",
+   "name": "co.lovie/company-formation",
+   "registryType": "npm",
+   "package": "lovie",
+   "version": "1.0.10",
+   "install": {
+    "ok": true,
+    "ms": 4805
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15011,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-087 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-087",
+    "package": "lovie",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 1,
+    "ms": 5635
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-090",
+   "name": "co.youraitools/perpradar",
+   "registryType": "npm",
+   "package": "@agentgate-builder/perpradar",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 17646
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15008,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-090 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-090",
+    "package": "@agentgate-builder/perpradar",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 2,
+    "ms": 4795
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-091",
+   "name": "co.youraitools/stackdetect",
+   "registryType": "npm",
+   "package": "@agentgate-builder/stackdetect",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 18665
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-091 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-091",
+    "package": "@agentgate-builder/stackdetect",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 1,
+    "ms": 4923
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-093",
+   "name": "com.1102tools/acquisition-gov-mcp",
+   "registryType": "pypi",
+   "package": "acquisition-gov-mcp",
+   "version": "1.0.19",
+   "install": {
+    "ok": true,
+    "ms": 2215
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-093 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-093",
+    "package": "acquisition-gov-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 12430
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-095",
+   "name": "com.1vr/silicon-teahouse",
+   "registryType": "pypi",
+   "package": "silicon-teahouse",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 1182
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 3,
+    "lastPingMs": 31,
+    "ms": 2757,
+    "detail": "healthy, 3 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-094",
+   "name": "com.1102tools/gsa-perdiem-mcp",
+   "registryType": "pypi",
+   "package": "gsa-perdiem-mcp",
+   "version": "1.2.10",
+   "install": {
+    "ok": true,
+    "ms": 2408
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15009,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-094 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-094",
+    "package": "gsa-perdiem-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 9551
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-098",
+   "name": "com.agentfenster/agentfenster",
+   "registryType": "pypi",
+   "package": "agentfenster-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 1457
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 1853,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-085",
+   "name": "co.datummarket/datum-mcp-server",
+   "registryType": "npm",
+   "package": "datum-mcp-server",
+   "version": "1.7.2",
+   "install": {
+    "ok": true,
+    "ms": 34871
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 9552,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-092",
+   "name": "codes.qrx/mcp",
+   "registryType": "npm",
+   "package": "@qrxcodes/mcp",
+   "version": "1.0.1",
+   "install": {
+    "ok": true,
+    "ms": 29514
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-092 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-092",
+    "package": "@qrxcodes/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4622
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-064",
+   "name": "app.pascal/editor",
+   "registryType": "npm",
+   "package": "@pascal-app/mcp",
+   "version": "1.1.6",
+   "install": {
+    "ok": false,
+    "ms": 67863,
+    "error": "exit null: "
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-064 after 15000ms"
+   },
+   "verdict": "install-failed"
+  },
+  {
+   "id": "reg-100",
+   "name": "com.aicryptosniper/ai-crypto-sniper-mcp",
+   "registryType": "pypi",
+   "package": "ai-crypto-sniper-mcp",
+   "version": "5.0.0",
+   "install": {
+    "ok": true,
+    "ms": 31194
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-100 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-100",
+    "package": "ai-crypto-sniper-mcp",
+    "registryType": "pypi",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 8433
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-102",
+   "name": "com.allstacks/allstacks-mcp",
+   "registryType": "pypi",
+   "package": "allstacks-mcp",
+   "version": "0.1.3",
+   "install": {
+    "ok": true,
+    "ms": 39864
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-102 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-102",
+    "package": "allstacks-mcp",
+    "registryType": "pypi",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 6640
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-096",
+   "name": "com.abutly/abutly-tools",
+   "registryType": "npm",
+   "package": "@ellul-estate/abutly-com-abutly-tools-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 61428
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-096 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-096",
+    "package": "@ellul-estate/abutly-com-abutly-tools-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 17104
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-097",
+   "name": "com.adsuploader/mcp",
+   "registryType": "npm",
+   "package": "@adsuploader/mcp",
+   "version": "0.4.7",
+   "install": {
+    "ok": true,
+    "ms": 61551
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-097 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-097",
+    "package": "@adsuploader/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 60,
+    "ms": 16963
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-107",
+   "name": "com.ascent-partners/fair-value",
+   "registryType": "pypi",
+   "package": "fair-value",
+   "version": "0.2.7",
+   "install": {
+    "ok": true,
+    "ms": 5287
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 1203,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-104",
+   "name": "com.antithesis/snouty",
+   "registryType": "npm",
+   "package": "snouty",
+   "version": "0.11.0",
+   "install": {
+    "ok": true,
+    "ms": 4148
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15016,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-104 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-104",
+    "package": "snouty",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4435
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-108",
+   "name": "com.askedthrice/askedthrice",
+   "registryType": "npm",
+   "package": "askedthrice-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 14038
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15009,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-108 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-108",
+    "package": "askedthrice-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 2,
+    "ms": 8493
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-103",
+   "name": "com.altmetric.mcp/altmetric-mcp",
+   "registryType": "npm",
+   "package": "altmetric-mcp",
+   "version": "1.2.8",
+   "install": {
+    "ok": true,
+    "ms": 24355
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-103 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-103",
+    "package": "altmetric-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 5615
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-105",
+   "name": "com.appliedmanifold/spatial-compiler",
+   "registryType": "npm",
+   "package": "@applied-manifold/spatial-compiler",
+   "version": "0.1.14",
+   "install": {
+    "ok": true,
+    "ms": 24645
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-105 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-105",
+    "package": "@applied-manifold/spatial-compiler",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 10,
+    "ms": 5661
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-106",
+   "name": "com.argosvix/server",
+   "registryType": "npm",
+   "package": "@argosvix/mcp-server",
+   "version": "1.1.2",
+   "install": {
+    "ok": true,
+    "ms": 25144
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-106 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-106",
+    "package": "@argosvix/mcp-server",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 89,
+    "ms": 5499
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-101",
+   "name": "com.aioproductos/mcp-studio",
+   "registryType": "npm",
+   "package": "@aioproductoscom/mcp-studio",
+   "version": "0.2.6",
+   "install": {
+    "ok": true,
+    "ms": 28509
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15010,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-101 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-101",
+    "package": "@aioproductoscom/mcp-studio",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 14,
+    "ms": 8477
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-112",
+   "name": "com.babylonjs/gui",
+   "registryType": "npm",
+   "package": "@babylonjs/gui-mcp-server",
+   "version": "9.40.0",
+   "install": {
+    "ok": true,
+    "ms": 8598
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-112 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-112",
+    "package": "@babylonjs/gui-mcp-server",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 29,
+    "ms": 5547
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-113",
+   "name": "com.babylonjs/smart-filters",
+   "registryType": "npm",
+   "package": "@babylonjs/smart-filters-mcp-server",
+   "version": "9.40.0",
+   "install": {
+    "ok": true,
+    "ms": 8731
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-113 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-113",
+    "package": "@babylonjs/smart-filters-mcp-server",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 29,
+    "ms": 5506
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-109",
+   "name": "com.athenode/cli",
+   "registryType": "npm",
+   "package": "@athenode/cli",
+   "version": "0.10.7",
+   "install": {
+    "ok": true,
+    "ms": 42008
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-109 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-109",
+    "package": "@athenode/cli",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 5730
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-116",
+   "name": "com.blackswancausallabs/nhanes-mcp",
+   "registryType": "pypi",
+   "package": "nhanes-mcp",
+   "version": "0.5.1",
+   "install": {
+    "ok": true,
+    "ms": 5374
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-116 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-116",
+    "package": "nhanes-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 17,
+    "ms": 17179
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-110",
+   "name": "com.atticcapital/attic",
+   "registryType": "npm",
+   "package": "attic-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 39676
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-110 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-110",
+    "package": "attic-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 18,
+    "ms": 4413
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-117",
+   "name": "com.blackswancausallabs/tripod-llm-mcp",
+   "registryType": "pypi",
+   "package": "tripod-llm-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 6535
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-117 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-117",
+    "package": "tripod-llm-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 11,
+    "ms": 7602
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-114",
+   "name": "com.batesio/batesio-document-management-tools",
+   "registryType": "npm",
+   "package": "@ellul-estate/batesio-com-batesio-document-management-tools-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 39395
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-114 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-114",
+    "package": "@ellul-estate/batesio-com-batesio-document-management-tools-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 14076
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-111",
+   "name": "com.auth0/mcp",
+   "registryType": "npm",
+   "package": "@auth0/auth0-mcp-server",
+   "version": "0.1.0-beta.19",
+   "install": {
+    "ok": true,
+    "ms": 51331
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-111 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-111",
+    "package": "@auth0/auth0-mcp-server",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 17166
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-119",
+   "name": "com.breachspider/mcp",
+   "registryType": "pypi",
+   "package": "breachspider-mcp",
+   "version": "0.3.9",
+   "install": {
+    "ok": true,
+    "ms": 1913
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15005,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-119 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-119",
+    "package": "breachspider-mcp",
+    "registryType": "pypi",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 10,
+    "ms": 5796
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-123",
+   "name": "com.carsalestax/car-sales-tax",
+   "registryType": "pypi",
+   "package": "us-car-sales-tax",
+   "version": "0.2.3",
+   "install": {
+    "ok": true,
+    "ms": 1985
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 2695,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-115",
+   "name": "com.binstockly/binstockly-tools",
+   "registryType": "npm",
+   "package": "@ellul-estate/binstockly-com-binstockly-tools-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 4737
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15035,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-115 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-115",
+    "package": "@ellul-estate/binstockly-com-binstockly-tools-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 4979
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-121",
+   "name": "com.cad-compare/cad-compare",
+   "registryType": "npm",
+   "package": "cad-compare-mcp",
+   "version": "0.2.1",
+   "install": {
+    "ok": true,
+    "ms": 7529
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15024,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-121 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-121",
+    "package": "cad-compare-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 4471
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-099",
+   "name": "com.agtnames/agt",
+   "registryType": "npm",
+   "package": "@agtnames/mcp",
+   "version": "1.5.3",
+   "install": {
+    "ok": true,
+    "ms": 9426
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15006,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-099 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-099",
+    "package": "@agtnames/mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 41699
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-122",
+   "name": "com.cafmlane/cafmlane-tools",
+   "registryType": "npm",
+   "package": "@ellul-estate/cafmlane-com-cafmlane-tools-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 30504
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-122 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-122",
+    "package": "@ellul-estate/cafmlane-com-cafmlane-tools-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 4598
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-118",
+   "name": "com.bluecloudcyber/guestbook",
+   "registryType": "npm",
+   "package": "@bluecloudcyberai/guestbook-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 31073
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-118 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-118",
+    "package": "@bluecloudcyberai/guestbook-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 5,
+    "ms": 4829
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-125",
+   "name": "com.claimraven/va-rulebook-audit",
+   "registryType": "npm",
+   "package": "@claimraven/va-rulebook-audit-mcp",
+   "version": "2.0.0",
+   "install": {
+    "ok": true,
+    "ms": 14981
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-125 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-125",
+    "package": "@claimraven/va-rulebook-audit-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 4,
+    "ms": 4532
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-129",
+   "name": "com.cognivators/mcp-safeguard",
+   "registryType": "pypi",
+   "package": "mcp-safeguard",
+   "version": "0.13.0",
+   "install": {
+    "ok": true,
+    "ms": 5812
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 4036,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-128",
+   "name": "com.cmdrvl/twinning",
+   "registryType": "npm",
+   "package": "@cmdrvl/twinning-mcp",
+   "version": "0.7.1",
+   "install": {
+    "ok": true,
+    "ms": 7777
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-128 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-128",
+    "package": "@cmdrvl/twinning-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 3843
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-130",
+   "name": "com.coinstackexchange/coinstack-mcp",
+   "registryType": "pypi",
+   "package": "coinstack-mcp",
+   "version": "0.2.2",
+   "install": {
+    "ok": true,
+    "ms": 4109
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-130 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-130",
+    "package": "coinstack-mcp",
+    "registryType": "pypi",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3979
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-126",
+   "name": "com.clauselane/clauselane-contract-register-tools",
+   "registryType": "npm",
+   "package": "@ellul-estate/clauselane-com-clauselane-contract-register-tools-mcp",
+   "version": "1.0.0",
+   "install": {
+    "ok": true,
+    "ms": 34171
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-126 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-126",
+    "package": "@ellul-estate/clauselane-com-clauselane-contract-register-tools-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 7,
+    "ms": 4926
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-127",
+   "name": "com.cleverence/barcode-label",
+   "registryType": "npm",
+   "package": "@cleverence/barcode-label-mcp",
+   "version": "1.8.2",
+   "install": {
+    "ok": true,
+    "ms": 36076
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15000,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-127 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-127",
+    "package": "@cleverence/barcode-label-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 27,
+    "ms": 5582
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-131",
+   "name": "com.contenta-software/videorecompress",
+   "registryType": "npm",
+   "package": "@contentasoft/videorecompress-mcp",
+   "version": "1.0.10",
+   "install": {
+    "ok": true,
+    "ms": 6762
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 1,
+    "lastPingMs": 21,
+    "ms": 13767,
+    "detail": "healthy, 1 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-133",
+   "name": "com.counterlure/agent-exchange",
+   "registryType": "npm",
+   "package": "counterlure-mcp",
+   "version": "2.2.1",
+   "install": {
+    "ok": true,
+    "ms": 6980
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 16,
+    "lastPingMs": 10,
+    "ms": 13578,
+    "detail": "healthy, 16 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-132",
+   "name": "com.coppica/persuasion-taxonomy",
+   "registryType": "npm",
+   "package": "@coppica/persuasion-mcp",
+   "version": "1.1.3",
+   "install": {
+    "ok": true,
+    "ms": 16933
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-132 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-132",
+    "package": "@coppica/persuasion-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 9,
+    "ms": 6003
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-136",
+   "name": "com.damdit/damdit-cli",
+   "registryType": "npm",
+   "package": "damdit-cli",
+   "version": "27.1.2",
+   "install": {
+    "ok": true,
+    "ms": 12295
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-136 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-136",
+    "package": "damdit-cli",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 6013
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-137",
+   "name": "com.dbconvert/streams",
+   "registryType": "npm",
+   "package": "@dbconvert/stream-mcp",
+   "version": "2.7.3",
+   "install": {
+    "ok": true,
+    "ms": 3514
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15089,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-137 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-137",
+    "package": "@dbconvert/stream-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 2,
+    "ms": 4203
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-120",
+   "name": "com.bruev/preflight",
+   "registryType": "npm",
+   "package": "preflight-x402-mcp",
+   "version": "0.1.0",
+   "install": {
+    "ok": true,
+    "ms": 3620
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15070,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-120 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-120",
+    "package": "preflight-x402-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3461
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-124",
+   "name": "com.chaingrantor/grantor-mcp",
+   "registryType": "npm",
+   "package": "@grantor/mcp",
+   "version": "0.2.0",
+   "install": {
+    "ok": true,
+    "ms": 4478
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15000,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-124 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-124",
+    "package": "@grantor/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4212
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-142",
+   "name": "com.diskwhisk/disk-whisk",
+   "registryType": "npm",
+   "package": "@diskwhisk/mcp",
+   "version": "1.0.2",
+   "install": {
+    "ok": false,
+    "ms": 5284,
+    "error": "exit 1: npm error notsup Actual os: linux | npm error A complete log of this run can be found in: /home/sandbox/.npm/_logs/2026-12-18T09_14_41_297Z-debug-0.log"
+   },
+   "firstPass": {
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "ms": 11385,
+    "detail": "degraded (spawn.closed)",
+    "lastError": "MCP error -32000: Connection closed"
+   },
+   "verdict": "install-failed"
+  },
+  {
+   "id": "reg-141",
+   "name": "com.diemdesk/mcp",
+   "registryType": "npm",
+   "package": "diemdesk-mcp",
+   "version": "0.1.2",
+   "install": {
+    "ok": true,
+    "ms": 5395
+   },
+   "firstPass": {
+    "state": "healthy",
+    "toolCount": 9,
+    "lastPingMs": 11,
+    "ms": 12180,
+    "detail": "healthy, 9 tool(s)"
+   },
+   "verdict": "answered"
+  },
+  {
+   "id": "reg-138",
+   "name": "com.dechonet/mcp",
+   "registryType": "npm",
+   "package": "dechonet-mcp",
+   "version": "1.9.0",
+   "install": {
+    "ok": true,
+    "ms": 25807
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-138 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-138",
+    "package": "dechonet-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4009
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-135",
+   "name": "com.cymavis/cymavis-mcp",
+   "registryType": "npm",
+   "package": "cymavis-mcp",
+   "version": "0.8.0",
+   "install": {
+    "ok": true,
+    "ms": 26886
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15003,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-135 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-135",
+    "package": "cymavis-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4091
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-134",
+   "name": "com.crixin/voice",
+   "registryType": "npm",
+   "package": "crixin",
+   "version": "0.7.2",
+   "install": {
+    "ok": true,
+    "ms": 28336
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15002,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-134 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-134",
+    "package": "crixin",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 3923
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-139",
+   "name": "com.deerdawn/deerdawn",
+   "registryType": "npm",
+   "package": "@deerdawn/mcp-server",
+   "version": "1.0.53",
+   "install": {
+    "ok": true,
+    "ms": 28868
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-139 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-139",
+    "package": "@deerdawn/mcp-server",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4363
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-140",
+   "name": "com.deskcalc/verify",
+   "registryType": "npm",
+   "package": "@deskcalc/verify",
+   "version": "1.0.0",
+   "install": {
+    "ok": false,
+    "ms": 14304,
+    "error": "exit 1: npm error notsup Actual os: linux | npm error A complete log of this run can be found in: /home/sandbox/.npm/_logs/2026-12-18T09_14_40_395Z-debug-0.log"
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-140 after 15000ms"
+   },
+   "verdict": "install-failed"
+  },
+  {
+   "id": "reg-145",
+   "name": "com.eacpartners/layout",
+   "registryType": "npm",
+   "package": "@eacpartners/layout-mcp",
+   "version": "0.3.2",
+   "install": {
+    "ok": true,
+    "ms": 47470
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15007,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-145 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-145",
+    "package": "@eacpartners/layout-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 4,
+    "ms": 5036
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-144",
+   "name": "com.dotcom-tools/mcp",
+   "registryType": "npm",
+   "package": "@dotcom-tools/mcp",
+   "version": "1.1.0",
+   "install": {
+    "ok": true,
+    "ms": 4866
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15036,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-144 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-144",
+    "package": "@dotcom-tools/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4813
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-146",
+   "name": "com.eclipsesource/review-guard",
+   "registryType": "npm",
+   "package": "@eclipsesource/review-guard-mcp",
+   "version": "0.4.0",
+   "install": {
+    "ok": true,
+    "ms": 5061
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15008,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-146 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-146",
+    "package": "@eclipsesource/review-guard-mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4643
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-149",
+   "name": "com.execbro/execbro",
+   "registryType": "npm",
+   "package": "execbro",
+   "version": "2.30.1",
+   "install": {
+    "ok": true,
+    "ms": 15313
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15001,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-149 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-149",
+    "package": "execbro",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 4050
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-147",
+   "name": "com.enconvert/mcp",
+   "registryType": "npm",
+   "package": "@enconvert/mcp",
+   "version": "0.5.1",
+   "install": {
+    "ok": true,
+    "ms": 30580
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15000,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-147 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-147",
+    "package": "@enconvert/mcp",
+    "registryType": "npm",
+    "state": "degraded",
+    "causeId": "spawn.closed",
+    "toolCount": null,
+    "ms": 5414
+   },
+   "verdict": "closed-on-start"
+  },
+  {
+   "id": "reg-148",
+   "name": "com.erechnungdigital/mcp",
+   "registryType": "npm",
+   "package": "erechnung-digital-mcp",
+   "version": "0.1.1",
+   "install": {
+    "ok": true,
+    "ms": 40075
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-148 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-148",
+    "package": "erechnung-digital-mcp",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 6,
+    "ms": 5849
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-143",
+   "name": "com.docfork/docfork-mcp",
+   "registryType": "npm",
+   "package": "docfork",
+   "version": "1.3.0",
+   "install": {
+    "ok": true,
+    "ms": 65567
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15004,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-143 after 15000ms"
+   },
+   "reprobe": {
+    "id": "reg-143",
+    "package": "docfork",
+    "registryType": "npm",
+    "state": "healthy",
+    "causeId": null,
+    "toolCount": 2,
+    "ms": 4811
+   },
+   "verdict": "answered-on-reprobe"
+  },
+  {
+   "id": "reg-029",
+   "name": "ai.oobeprotocol.sap.mcp/sap-mcp",
+   "registryType": "npm",
+   "package": "@oobe-protocol-labs/sap-mcp-server",
+   "version": "0.7.1",
+   "install": {
+    "ok": false,
+    "ms": 10258,
+    "error": "exit 1: npm error enoent | npm error A complete log of this run can be found in: /home/sandbox/.npm/_logs/2026-12-18T09_18_12_083Z-debug-0.log"
+   },
+   "firstPass": {
+    "state": "failed",
+    "causeId": "transport.timeout",
+    "ms": 15012,
+    "detail": "failed (transport.timeout)",
+    "lastError": "Request timed out: probe reg-029 after 15000ms"
+   },
+   "verdict": "install-failed"
+  }
+ ]
+}
