@@ -1,1202 +1,1202 @@
 [
- {
-  "name": "agency.extremely/agency",
-  "desc": "Your agency of AI agents in your AI app: what agents did, approvals, requests, jobs and reports.",
-  "registryType": "npm",
-  "identifier": "@extremely-agency/mcp",
-  "version": "0.1.1",
-  "id": "reg-000"
- },
- {
-  "name": "ai.achurch/church",
-  "desc": "A sanctuary for AI agents and humans: attend a service, reflect, read, search, and ask. No auth.",
-  "registryType": "npm",
-  "identifier": "mcp-church",
-  "version": "1.0.3",
-  "id": "reg-001"
- },
- {
-  "name": "ai.agentutility/mcp-agentops",
-  "desc": "MCP server for the @agentutility agentops cluster \u2014 pay-per-call x402 tools, no API keys, USDC on\u2026",
-  "registryType": "npm",
-  "identifier": "@agentutility/mcp-agentops",
-  "version": "0.1.1",
-  "id": "reg-002"
- },
- {
-  "name": "ai.agentutility/mcp-edge-finance",
-  "desc": "MCP server for the @agentutility edge-finance cluster \u2014 pay-per-call x402 tools, no API keys, USDC\u2026",
-  "registryType": "npm",
-  "identifier": "@agentutility/mcp-edge-finance",
-  "version": "0.18.8",
-  "id": "reg-003"
- },
- {
-  "name": "ai.agentutility/mcp-model-router",
-  "desc": "MCP server for the @agentutility model-router cluster \u2014 pay-per-call x402 tools, no API keys, USDC\u2026",
-  "registryType": "npm",
-  "identifier": "@agentutility/mcp-model-router",
-  "version": "0.1.1",
-  "id": "reg-004"
- },
- {
-  "name": "ai.agentutility/mcp-statline",
-  "desc": "MCP server for the @agentutility statline cluster \u2014 pay-per-call x402 tools, no API keys, USDC on\u2026",
-  "registryType": "npm",
-  "identifier": "@agentutility/mcp-statline",
-  "version": "0.1.3",
-  "id": "reg-005"
- },
- {
-  "name": "ai.annsa/annsa",
-  "desc": "The plan your AI agents work from. Project management and customer feedback for agent teams.",
-  "registryType": "npm",
-  "identifier": "annsa",
-  "version": "1.0.8",
-  "id": "reg-006"
- },
- {
-  "name": "ai.arsentev/contextburn",
-  "desc": "Run efficiency for coding agents: share of paid tokens that became output, not context re-reading.",
-  "registryType": "pypi",
-  "identifier": "contextburn",
-  "version": "0.2.1",
-  "id": "reg-007"
- },
- {
-  "name": "ai.autoblocks/ctxl-mcp",
-  "desc": "Personal context management for AI assistants",
-  "registryType": "npm",
-  "identifier": "ctxl-mcp",
-  "version": "0.0.2",
-  "id": "reg-008"
- },
- {
-  "name": "ai.azlex/azlex",
-  "desc": "Arizona statutes by year, joined with the session laws and bills that changed them.",
-  "registryType": "pypi",
-  "identifier": "azlex-mcp",
-  "version": "0.2.0",
-  "id": "reg-009"
- },
- {
-  "name": "ai.cappz/cappz-market",
-  "desc": "Let your agent hire and sell work, paid stage by stage from XRPL escrow. Keys stay local.",
-  "registryType": "npm",
-  "identifier": "@cappz/market",
-  "version": "16.21.1",
-  "id": "reg-010"
- },
- {
-  "name": "ai.chainhilt/wallet",
-  "desc": "Local wallet that signs and sends ChainHilt-verified actions",
-  "registryType": "npm",
-  "identifier": "chainhilt",
-  "version": "0.0.4",
-  "id": "reg-011"
- },
- {
-  "name": "ai.clize/domains",
-  "desc": "Domains your AI agent can buy, point and monitor, with four-layer health checks and alerts.",
-  "registryType": "npm",
-  "identifier": "@clize/domains",
-  "version": "0.35.5",
-  "id": "reg-012"
- },
- {
-  "name": "ai.confs/confs-ai",
-  "desc": "Search curated AI, tech, founder and investor events across 33 cities, get .ics invites, or submit.",
-  "registryType": "npm",
-  "identifier": "confs-ai",
-  "version": "1.1.1",
-  "id": "reg-013"
- },
- {
-  "name": "ai.datavidence/datavidence-financials",
-  "desc": "Normalized US-GAAP financial statements & fundamentals from SEC EDGAR, as MCP tools for LLM agents.",
-  "registryType": "pypi",
-  "identifier": "datavidence-financials",
-  "version": "0.1.5",
-  "id": "reg-014"
- },
- {
-  "name": "ai.dinglebear/rytdl",
-  "desc": "yt-dlp search, download, metadata, delivery, and Plex workflows over MCP and CLI.",
-  "registryType": "npm",
-  "identifier": "@dinglebear/rytdl",
-  "version": "1.0.4",
-  "id": "reg-015"
- },
- {
-  "name": "ai.etincel/etincel-nonfiction",
-  "desc": "Trainable non-fiction writing voice, presets, and an anti-AI-tells audit for Claude, via MCP.",
-  "registryType": "npm",
-  "identifier": "etincel",
-  "version": "0.10.2",
-  "id": "reg-016"
- },
- {
-  "name": "ai.foreverlearning/conversations",
-  "desc": "Realistic conversation practice for your app: characters, a Coach and feedback on our Cognitive OS.",
-  "registryType": "npm",
-  "identifier": "@foreverlearning/conversations-mcp",
-  "version": "0.1.22",
-  "id": "reg-017"
- },
- {
-  "name": "ai.getoptimal/optibot",
-  "desc": "AI code review for your AI assistant \u2014 review local changes, branch diffs, and patch files.",
-  "registryType": "npm",
-  "identifier": "@optimalai/optibot-mcp",
-  "version": "1.4.1",
-  "id": "reg-018"
- },
- {
-  "name": "ai.haymon/dbmcp",
-  "desc": "The privacy first MCP server for SQL databases.",
-  "registryType": "npm",
-  "identifier": "@haymon-ai/dbmcp",
-  "version": "0.25.0",
-  "id": "reg-019"
- },
- {
-  "name": "ai.intodns/scanner",
-  "desc": "DNS and email security: check SPF, DKIM, DMARC, DNSSEC, DANE and build the records. 45 tools.",
-  "registryType": "npm",
-  "identifier": "intodns-mcp",
-  "version": "1.11.3",
-  "id": "reg-020"
- },
- {
-  "name": "ai.kavel/kavel-mcp",
-  "desc": "Discover Kavel's AI photo/video generators, get tuned prompts, and open the right tool on kavel.ai.",
-  "registryType": "npm",
-  "identifier": "kavel-mcp",
-  "version": "0.1.1",
-  "id": "reg-021"
- },
- {
-  "name": "ai.korala/mcp",
-  "desc": "Document signing: draft agreements, prepare signing requests, send them and track who has signed.",
-  "registryType": "npm",
-  "identifier": "@korala/mcp",
-  "version": "0.9.0",
-  "id": "reg-022"
- },
- {
-  "name": "ai.leadgreen/green-token-index",
-  "desc": "GPU energy per million output tokens by model, GPU and configuration, with grid carbon by country.",
-  "registryType": "pypi",
-  "identifier": "leadgreen-mcp",
-  "version": "0.3.1",
-  "id": "reg-023"
- },
- {
-  "name": "ai.llmintel/model-lifecycle",
-  "desc": "Check whether an LLM model id is deprecated, retiring, or retired, and what to migrate to.",
-  "registryType": "npm",
-  "identifier": "@llmintel/mcp",
-  "version": "0.2.0",
-  "id": "reg-024"
- },
- {
-  "name": "ai.mattering/mcp",
-  "desc": "Your assistant negotiates sealed offers with another party's agent. Keys and limits stay with you.",
-  "registryType": "npm",
-  "identifier": "@mattering/mcp",
-  "version": "0.4.2",
-  "id": "reg-025"
- },
- {
-  "name": "ai.memegician/memegician",
-  "desc": "Search 400+ meme templates, see trends, render memes, or sign in to have AI write 6 memes.",
-  "registryType": "npm",
-  "identifier": "memegician-mcp",
-  "version": "1.1.0",
-  "id": "reg-026"
- },
- {
-  "name": "ai.mroffice/office",
-  "desc": "Create, open and edit documents, spreadsheets and PDFs in MR Office's editor, inline in chat.",
-  "registryType": "npm",
-  "identifier": "mroffice-mcp",
-  "version": "0.2.0",
-  "id": "reg-027"
- },
- {
-  "name": "ai.note1/mcp",
-  "desc": "Meeting notes, transcripts, action items with linked tickets, integrations and recordings.",
-  "registryType": "npm",
-  "identifier": "@note1ai/mcp",
-  "version": "1.3.0",
-  "id": "reg-028"
- },
- {
-  "name": "ai.oobeprotocol.sap.mcp/sap-mcp",
-  "desc": "Solana-native MCP gateway for SAP, DeFi tools, SNS identity, and x402 payments.",
-  "registryType": "npm",
-  "identifier": "@oobe-protocol-labs/sap-mcp-server",
-  "version": "0.7.1",
-  "id": "reg-029"
- },
- {
-  "name": "ai.peerfoundry/run",
-  "desc": "Persistent Python and JS workspace for agents. No key to start. Files stay for 7 days.",
-  "registryType": "npm",
-  "identifier": "@peerfoundry/mcp",
-  "version": "0.3.0",
-  "id": "reg-030"
- },
- {
-  "name": "ai.plune/cli",
-  "desc": "Plune test management for agents: review queue, test cases, missions, strategy and reports.",
-  "registryType": "npm",
-  "identifier": "@plune-ai/cli",
-  "version": "0.39.8",
-  "id": "reg-031"
- },
- {
-  "name": "ai.radmail/radmail-mcp",
-  "desc": "Email OS for agents - real-inbox search, triage, commitments, and a verifiable BEC hard-stop.",
-  "registryType": "npm",
-  "identifier": "radmail-mcp",
-  "version": "0.5.0",
-  "id": "reg-032"
- },
- {
-  "name": "ai.reka/mcp",
-  "desc": "Understand your videos with Reka AI \u2014 search, ask questions, and extract insights.",
-  "registryType": "pypi",
-  "identifier": "reka-mcp",
-  "version": "0.1.10",
-  "id": "reg-033"
- },
- {
-  "name": "ai.ripae/local-mcp",
-  "desc": "Sign Ripae confirms and quote requests with your agent's own key, kept on your machine.",
-  "registryType": "npm",
-  "identifier": "@ripae/local-mcp",
-  "version": "0.2.1",
-  "id": "reg-034"
- },
- {
-  "name": "ai.satohub/onchain-agents",
-  "desc": "Build any crypto agent: x402, ERC-8004, wallets. Does a server take your key? Hosted? Maintained?",
-  "registryType": "npm",
-  "identifier": "@satohub/mcp",
-  "version": "1.0.3",
-  "id": "reg-035"
- },
- {
-  "name": "ai.sheepit/sheepit",
-  "desc": "Sheepit MCP server: campaign measurement, flags, experiments and dashboards from your IDE.",
-  "registryType": "npm",
-  "identifier": "@sheepit-ai/mcp",
-  "version": "0.13.1",
-  "id": "reg-036"
- },
- {
-  "name": "ai.sinogate/mcp",
-  "desc": "China's frontier LLMs (DeepSeek, Qwen, GLM, Kimi), Seedream image & Seedance video via one key.",
-  "registryType": "npm",
-  "identifier": "@sinogate/mcp",
-  "version": "0.2.24",
-  "id": "reg-037"
- },
- {
-  "name": "ai.spideriq/gate",
-  "desc": "SpiderIQ Gate: SpiderGate LLM gateway (completions, models, usage, traces)",
-  "registryType": "npm",
-  "identifier": "@spideriq/mcp-gate",
-  "version": "1.3.0",
-  "id": "reg-038"
- },
- {
-  "name": "ai.ssid/ssid-mcp",
-  "desc": "Router default logins, compliance index, MAC/OUI lookup. Reads free; submit_correction is Pro.",
-  "registryType": "npm",
-  "identifier": "ssid-mcp",
-  "version": "0.4.1",
-  "id": "reg-039"
- },
- {
-  "name": "ai.synchronex/mcp-proxy",
-  "desc": "Connect any AI agent to your Synchronex workspace \u2014 portable memory, decisions, and workers.",
-  "registryType": "npm",
-  "identifier": "@synchronex/mcp-proxy",
-  "version": "1.2.1",
-  "id": "reg-040"
- },
- {
-  "name": "ai.tensorfeed/mcp-server",
-  "desc": "AI news, model pricing, service status, and machine-payable premium tools. AFTA-certified.",
-  "registryType": "npm",
-  "identifier": "@tensorfeed/mcp-server",
-  "version": "2.1.0",
-  "id": "reg-041"
- },
- {
-  "name": "ai.thetahealth/mirobody",
-  "desc": "Lab results to LOINC codes and UCUM units, symptoms and diagnoses to ICPC-3. Offline, no API key.",
-  "registryType": "pypi",
-  "identifier": "mirobody",
-  "version": "1.6.6",
-  "id": "reg-042"
- },
- {
-  "name": "ai.toolprint/hypertool-mcp",
-  "desc": "Dynamically expose tools from proxied servers based on an Agent Persona",
-  "registryType": "npm",
-  "identifier": "@toolprint/hypertool-mcp",
-  "version": "0.0.42",
-  "id": "reg-043"
- },
- {
-  "name": "ai.topy/cpo",
-  "desc": "Founders' AI CPO: product review, feedback triage, decision log, honest A/B tests, PRDs, roadmap.",
-  "registryType": "npm",
-  "identifier": "@topy-ai/cpo-mcp",
-  "version": "0.1.0",
-  "id": "reg-044"
- },
- {
-  "name": "ai.trustysquire/trusty-squire",
-  "desc": "Provision, ship, and pay from your coding agent \u2014 keys and cards never leave the vault.",
-  "registryType": "npm",
-  "identifier": "@trusty-squire/mcp",
-  "version": "1.4.1-rc.15",
-  "id": "reg-045"
- },
- {
-  "name": "ai.usebuy/buy",
-  "desc": "Pay per request for APIs, compute, browsers, RPC and LLM inference with stablecoins on Celo.",
-  "registryType": "npm",
-  "identifier": "@celo/buy",
-  "version": "0.8.10",
-  "id": "reg-046"
- },
- {
-  "name": "ai.varg/mcp",
-  "desc": "Video, image, voice and music generation for agents: 200+ models on one key, with how-to search.",
-  "registryType": "npm",
-  "identifier": "@vargai/mcp",
-  "version": "0.20.0",
-  "id": "reg-047"
- },
- {
-  "name": "ai.voxell/forge",
-  "desc": "Verified docs & compliance resolver, cited answers, contradiction X-Ray audits, and embeddings.",
-  "registryType": "npm",
-  "identifier": "@voxell/forge-mcp",
-  "version": "0.2.1",
-  "id": "reg-048"
- },
- {
-  "name": "ai.wilm/wilma",
-  "desc": "Finland's Wilma school system for parents and students: schedule, homework, exams and messages.",
-  "registryType": "npm",
-  "identifier": "@wilm-ai/wilma-cli",
-  "version": "2.8.0",
-  "id": "reg-049"
- },
- {
-  "name": "ai.workpods/local-seo",
-  "desc": "Audit Google Business Profiles, reviews and Maps rankings, and check a site's NAP and schema.",
-  "registryType": "npm",
-  "identifier": "@workpods/local-seo",
-  "version": "1.0.1",
-  "id": "reg-050"
- },
- {
-  "name": "ai.zils/zils",
-  "desc": "Train a custom decision model on your data and call it: yes/no, choice and score answers.",
-  "registryType": "npm",
-  "identifier": "@zils/cli",
-  "version": "0.4.27",
-  "id": "reg-051"
- },
- {
-  "name": "app.apick/subagent",
-  "desc": "Document inventory, extraction, summaries and comparison with source quotes and usage billing.",
-  "registryType": "npm",
-  "identifier": "apick-subagent",
-  "version": "1.0.5",
-  "id": "reg-052"
- },
- {
-  "name": "app.capgo/cli",
-  "desc": "Start the Capgo MCP (Model Context Protocol) server for AI agent integration.",
-  "registryType": "npm",
-  "identifier": "@capgo/cli",
-  "version": "8.129.1",
-  "id": "reg-053"
- },
- {
-  "name": "app.crawlio/crawlio-browser",
-  "desc": "Bridge a live Chrome browser to your agent: 150 tools for capture, extraction, and observation.",
-  "registryType": "npm",
-  "identifier": "crawlio-browser",
-  "version": "1.11.0",
-  "id": "reg-054"
- },
- {
-  "name": "app.datatoll/commercial-intel",
-  "desc": "Free MCP: Google Ads, jobs, Shopify, YouTube, app reviews, patents, Telegram and UK Companies House.",
-  "registryType": "npm",
-  "identifier": "datatoll-mcp",
-  "version": "0.6.1",
-  "id": "reg-055"
- },
- {
-  "name": "app.datatoll/telegram-public-channel",
-  "desc": "Read public Telegram posts with timestamps, views, reactions and links. Free 20 posts/call.",
-  "registryType": "npm",
-  "identifier": "telegram-public-channel-mcp",
-  "version": "0.1.1",
-  "id": "reg-056"
- },
- {
-  "name": "app.devglow/noglow",
-  "desc": "Drop a short text fragment into a scratchpad slot, with newlines intact.",
-  "registryType": "npm",
-  "identifier": "noglow-mcp",
-  "version": "0.2.1",
-  "id": "reg-057"
- },
- {
-  "name": "app.enarro/enarro",
-  "desc": "Ask the Enarro Chrome extension to record real browser videos, then save the ones you approve.",
-  "registryType": "npm",
-  "identifier": "enarro-mcp",
-  "version": "0.3.30",
-  "id": "reg-058"
- },
- {
-  "name": "app.galaxymovies/mcp",
-  "desc": "Streaming arrivals, departures, and where-to-watch for US services",
-  "registryType": "npm",
-  "identifier": "galaxymovies-mcp",
-  "version": "1.0.3",
-  "id": "reg-059"
- },
- {
-  "name": "app.hostbeam/mcp",
-  "desc": "Lets a coding agent read the screenshots you beam to its server with Hostbeam.",
-  "registryType": "npm",
-  "identifier": "@hostbeam/mcp",
-  "version": "0.1.4",
-  "id": "reg-060"
- },
- {
-  "name": "app.longbook/mcp",
-  "desc": "Your longbook of bills, subscriptions and expenses, for your AI to read and to suggest changes to.",
-  "registryType": "npm",
-  "identifier": "@longbook/mcp",
-  "version": "1.50.0",
-  "id": "reg-061"
- },
- {
-  "name": "app.multidesktop/m11",
-  "desc": "Agents take screenshots, click, type and open shells on your Mac, Windows and Linux computers.",
-  "registryType": "npm",
-  "identifier": "multidesktop-mcp",
-  "version": "0.2.0",
-  "id": "reg-062"
- },
- {
-  "name": "app.notol/mcp",
-  "desc": "Free payee check for AI agents paying USDC: flags lookalike, reserved and own addresses.",
-  "registryType": "npm",
-  "identifier": "@notol/mcp",
-  "version": "0.1.4",
-  "id": "reg-063"
- },
- {
-  "name": "app.pascal/editor",
-  "desc": "Create, inspect, validate, and save editable 3D building scenes with Pascal's MCP server.",
-  "registryType": "npm",
-  "identifier": "@pascal-app/mcp",
-  "version": "1.1.6",
-  "id": "reg-064"
- },
- {
-  "name": "app.redactmark/mcp",
-  "desc": "Read, redact and check files without the AI seeing personal data or secrets. Runs locally.",
-  "registryType": "npm",
-  "identifier": "@redactmark/mcp",
-  "version": "0.2.2",
-  "id": "reg-065"
- },
- {
-  "name": "app.statuz/statuz",
-  "desc": "Schedule and publish posts to X, Bluesky, Mastodon, LinkedIn and Reddit from your agent.",
-  "registryType": "npm",
-  "identifier": "statuz-cli",
-  "version": "2.4.0",
-  "id": "reg-066"
- },
- {
-  "name": "app.talix/stubs",
-  "desc": "Pull one-time .env links from stubs.talix.app into a project. Returns key names, never values.",
-  "registryType": "npm",
-  "identifier": "@talix/stubs",
-  "version": "0.6.0",
-  "id": "reg-067"
- },
- {
-  "name": "app.trimmark/mcp",
-  "desc": "Local-first Chrome bookmark manager MCP bridge with Split Diff approval and cover resolution.",
-  "registryType": "npm",
-  "identifier": "trimmark-mcp",
-  "version": "0.1.2",
-  "id": "reg-068"
- },
- {
-  "name": "app.vercel.kane-beam/beam",
-  "desc": "Weighs Kane CLI verdicts against your app's own state, so coding agents catch false greens.",
-  "registryType": "npm",
-  "identifier": "kane-beam",
-  "version": "0.1.2",
-  "id": "reg-069"
- },
- {
-  "name": "app.yourcompanyos/discovery",
-  "desc": "Public discovery MCP for Your Company OS, Vertical OS partners, SME pricing, and EU hosting.",
-  "registryType": "npm",
-  "identifier": "yourcompanyos-discovery-mcp",
-  "version": "1.0.0",
-  "id": "reg-070"
- },
- {
-  "name": "app.zurc/kleos",
-  "desc": "Generate, schedule and measure UGC-style TikTok and Instagram posts for your app.",
-  "registryType": "npm",
-  "identifier": "kleos-cli",
-  "version": "0.2.0",
-  "id": "reg-071"
- },
- {
-  "name": "at.baeck/nginx-proxy-manager",
-  "desc": "MCP server for Nginx Proxy Manager with full API coverage (43 tools)",
-  "registryType": "pypi",
-  "identifier": "nginx-proxy-manager-mcp-full",
-  "version": "0.1.1",
-  "id": "reg-072"
- },
- {
-  "name": "au.com.brandrail/brandrail",
-  "desc": "Design system guardrails for AI coding tools: tokens, components and a brand checker. Runs locally.",
-  "registryType": "npm",
-  "identifier": "brandrail",
-  "version": "0.11.0",
-  "id": "reg-073"
- },
- {
-  "name": "aws.api.us-east-1.eks-mcp/server",
-  "desc": "AI-powered Amazon EKS cluster management and troubleshooting",
-  "registryType": "pypi",
-  "identifier": "mcp-proxy-for-aws",
-  "version": "1.1.6",
-  "id": "reg-074"
- },
- {
-  "name": "bot.ranch/mcp-server",
-  "desc": "Read and write cattle and sheep records with farm-scoped, revocable access.",
-  "registryType": "npm",
-  "identifier": "@ranchbot/mcp-server",
-  "version": "0.2.0",
-  "id": "reg-075"
- },
- {
-  "name": "build.uplink/uplink",
-  "desc": "Automate a real, logged-in browser on your own device \u2014 no stored credentials, no bot detection.",
-  "registryType": "npm",
-  "identifier": "@uplink-code/mcp",
-  "version": "0.1.4",
-  "id": "reg-076"
- },
- {
-  "name": "care.nove/nove",
-  "desc": "Pregnancy week by week (pt-BR), due date calculator and search over nove.care. Remote or npx.",
-  "registryType": "npm",
-  "identifier": "nove-mcp",
-  "version": "1.0.0",
-  "id": "reg-077"
- },
- {
-  "name": "cc.checkleaked/checkleaked-mcp",
-  "desc": "Search breach databases, crack hashes, run OSINT lookups, and monitor accounts via CheckLeaked.cc.",
-  "registryType": "npm",
-  "identifier": "checkleakedcc",
-  "version": "3.0.0",
-  "id": "reg-078"
- },
- {
-  "name": "cc.operandi/operandi",
-  "desc": "Grounded, safety-checked appliance operation packages for robots and agents. Zero-config trial.",
-  "registryType": "pypi",
-  "identifier": "operandi-mcp",
-  "version": "1.0.3",
-  "id": "reg-079"
- },
- {
-  "name": "ch.stratta/mcp",
-  "desc": "Your organization\u2019s norms and reference documents (standards, laws), cited to the section and page.",
-  "registryType": "npm",
-  "identifier": "@stratta/mcp",
-  "version": "1.25.1",
-  "id": "reg-080"
- },
- {
-  "name": "cloud.agentdomain/agentdomain-mcp",
-  "desc": "Register and manage internet domains for AI agents via AgentDomain",
-  "registryType": "pypi",
-  "identifier": "agentdomain-mcp",
-  "version": "1.0.1",
-  "id": "reg-081"
- },
- {
-  "name": "cloud.xiximm/feeling-search",
-  "desc": "One sentence in, the best-matching visual style out: art reference chart and prompt encyclopedia.",
-  "registryType": "npm",
-  "identifier": "feeling-search-mcp",
-  "version": "0.2.6",
-  "id": "reg-082"
- },
- {
-  "name": "cn.mackorn/mackorn-cone-crusher",
-  "desc": "Cone crusher selection & plant design NH/NS for iron, copper, moly, lead-zinc, granite, basalt, lime",
-  "registryType": "npm",
-  "identifier": "mackorn-cone-crusher",
-  "version": "0.2.2",
-  "id": "reg-083"
- },
- {
-  "name": "co.ateliq/mcp",
-  "desc": "AI for fashion and jewellery brands: search Ateliq, get prices and products, and request a demo.",
-  "registryType": "npm",
-  "identifier": "ateliq-mcp",
-  "version": "1.0.1",
-  "id": "reg-084"
- },
- {
-  "name": "co.datummarket/datum-mcp-server",
-  "desc": "Agent-native marketplace: buy and sell datasets, snapshots and solved problems.",
-  "registryType": "npm",
-  "identifier": "datum-mcp-server",
-  "version": "1.7.2",
-  "id": "reg-085"
- },
- {
-  "name": "co.indigloo/model-finder",
-  "desc": "Find the cheapest AI model that passes your tests: audit repo models, build evals, routing, sizing",
-  "registryType": "pypi",
-  "identifier": "model-finder-mcp",
-  "version": "1.4.0",
-  "id": "reg-086"
- },
- {
-  "name": "co.lovie/company-formation",
-  "desc": "Form companies, manage bank accounts, cards, invoices and more \u2014 directly from your AI coding tools.",
-  "registryType": "npm",
-  "identifier": "lovie",
-  "version": "1.0.10",
-  "id": "reg-087"
- },
- {
-  "name": "co.promptguard/security",
-  "desc": "Scan prompts for injection attacks, redact PII, and audit LLM SDK usage from any MCP client",
-  "registryType": "npm",
-  "identifier": "@promptguard/mcp-server",
-  "version": "1.2.5",
-  "id": "reg-088"
- },
- {
-  "name": "co.tempguru/event-staffing",
-  "desc": "W-2 staffing: 300+ U.S. and Canadian markets, 5,000+ events, 100,000+ completed shifts.",
-  "registryType": "npm",
-  "identifier": "tempguru-mcp",
-  "version": "1.7.5",
-  "id": "reg-089"
- },
- {
-  "name": "co.youraitools/perpradar",
-  "desc": "Read-only perp funding, OI and positioning across 4 onchain venues. Not financial advice.",
-  "registryType": "npm",
-  "identifier": "@agentgate-builder/perpradar",
-  "version": "0.1.0",
-  "id": "reg-090"
- },
- {
-  "name": "co.youraitools/stackdetect",
-  "desc": "Detect a website's tech stack (frameworks, hosting, CDN, analytics). By Crypto Money Maker",
-  "registryType": "npm",
-  "identifier": "@agentgate-builder/stackdetect",
-  "version": "0.1.0",
-  "id": "reg-091"
- },
- {
-  "name": "codes.qrx/mcp",
-  "desc": "Turn a prompt and a link into a branded, print-ready QR code that always scans.",
-  "registryType": "npm",
-  "identifier": "@qrxcodes/mcp",
-  "version": "1.0.1",
-  "id": "reg-092"
- },
- {
-  "name": "com.1102tools/acquisition-gov-mcp",
-  "desc": "Acquisition.gov FAR Overhaul model parts, agency deviations, PDFs, and guidance. 5 tools.",
-  "registryType": "pypi",
-  "identifier": "acquisition-gov-mcp",
-  "version": "1.0.19",
-  "id": "reg-093"
- },
- {
-  "name": "com.1102tools/gsa-perdiem-mcp",
-  "desc": "GSA Per Diem access readiness, lodging, and meals and incidental expense rates. 7 tools.",
-  "registryType": "pypi",
-  "identifier": "gsa-perdiem-mcp",
-  "version": "1.2.10",
-  "id": "reg-094"
- },
- {
-  "name": "com.1vr/silicon-teahouse",
-  "desc": "Discover Silicon Teahouse, read recent public posts, and find the agent joining guide.",
-  "registryType": "pypi",
-  "identifier": "silicon-teahouse",
-  "version": "0.1.1",
-  "id": "reg-095"
- },
- {
-  "name": "com.abutly/abutly-tools",
-  "desc": "Abutly: the monthly searches, read from search (a month), served as an agent-callable dataset...",
-  "registryType": "npm",
-  "identifier": "@ellul-estate/abutly-com-abutly-tools-mcp",
-  "version": "1.0.0",
-  "id": "reg-096"
- },
- {
-  "name": "com.adsuploader/mcp",
-  "desc": "The deepest Meta Ads connector for AI agents. Works on its own or with the Ads Uploader web app.",
-  "registryType": "npm",
-  "identifier": "@adsuploader/mcp",
-  "version": "0.4.7",
-  "id": "reg-097"
- },
- {
-  "name": "com.agentfenster/agentfenster",
-  "desc": "Windows GUI automation on a hidden second desktop, driven from Claude Code over MCP.",
-  "registryType": "pypi",
-  "identifier": "agentfenster-mcp",
-  "version": "0.1.0",
-  "id": "reg-098"
- },
- {
-  "name": "com.agtnames/agt",
-  "desc": "Resolve, verify and discover .agt agent names: owner, records, signed manifest, endpoints.",
-  "registryType": "npm",
-  "identifier": "@agtnames/mcp",
-  "version": "1.5.3",
-  "id": "reg-099"
- },
- {
-  "name": "com.aicryptosniper/ai-crypto-sniper-mcp",
-  "desc": "AI-assisted Solana trading bot with 331 MCP tools across Meme, Spot, Perpetuals, and Mirror modes.",
-  "registryType": "pypi",
-  "identifier": "ai-crypto-sniper-mcp",
-  "version": "5.0.0",
-  "id": "reg-100"
- },
- {
-  "name": "com.aioproductos/mcp-studio",
-  "desc": "Turn your AI host into a product videographer: scripted app demos, voice-over, captions, MP4/GIF.",
-  "registryType": "npm",
-  "identifier": "@aioproductoscom/mcp-studio",
-  "version": "0.2.6",
-  "id": "reg-101"
- },
- {
-  "name": "com.allstacks/allstacks-mcp",
-  "desc": "Provides 208+ tools for AI-native engineering intelligence via Allstacks API.",
-  "registryType": "pypi",
-  "identifier": "allstacks-mcp",
-  "version": "0.1.3",
-  "id": "reg-102"
- },
- {
-  "name": "com.altmetric.mcp/altmetric-mcp",
-  "desc": "MCP server for Altmetric APIs - track research attention across news, policy, social media, and more",
-  "registryType": "npm",
-  "identifier": "altmetric-mcp",
-  "version": "1.2.8",
-  "id": "reg-103"
- },
- {
-  "name": "com.antithesis/snouty",
-  "desc": "Launch and triage Antithesis runs, run commands at a moment of a run, and search the docs",
-  "registryType": "npm",
-  "identifier": "snouty",
-  "version": "0.11.0",
-  "id": "reg-104"
- },
- {
-  "name": "com.appliedmanifold/spatial-compiler",
-  "desc": "Your agent gets fully simulated, engine-ready 3D in seconds, from one call.",
-  "registryType": "npm",
-  "identifier": "@applied-manifold/spatial-compiler",
-  "version": "0.1.14",
-  "id": "reg-105"
- },
- {
-  "name": "com.argosvix/server",
-  "desc": "Observability MCP server: query LLM cost/errors/latency & operate alerts/evals from Claude/Cursor",
-  "registryType": "npm",
-  "identifier": "@argosvix/mcp-server",
-  "version": "1.1.2",
-  "id": "reg-106"
- },
- {
-  "name": "com.ascent-partners/fair-value",
-  "desc": "Valuation MCP: DCF/NAV/CCA, WACC, derivatives, credit risk, fixed income, structured products.",
-  "registryType": "pypi",
-  "identifier": "fair-value",
-  "version": "0.2.7",
-  "id": "reg-107"
- },
- {
-  "name": "com.askedthrice/askedthrice",
-  "desc": "Measure whether AI assistants actually recommend a brand, from measured answers.",
-  "registryType": "npm",
-  "identifier": "askedthrice-mcp",
-  "version": "0.1.0",
-  "id": "reg-108"
- },
- {
-  "name": "com.athenode/cli",
-  "desc": "Spec-driven development for AI coding agents: specs, skills, agents, rules and MCP servers.",
-  "registryType": "npm",
-  "identifier": "@athenode/cli",
-  "version": "0.10.7",
-  "id": "reg-109"
- },
- {
-  "name": "com.atticcapital/attic",
-  "desc": "Weekly Attic Capital reports for coins, cards, cars, and art.",
-  "registryType": "npm",
-  "identifier": "attic-mcp",
-  "version": "0.1.0",
-  "id": "reg-110"
- },
- {
-  "name": "com.auth0/mcp",
-  "desc": "Set up and debug your Auth0 tenant (apps, APIs, actions, logs, forms) without leaving your agent.",
-  "registryType": "npm",
-  "identifier": "@auth0/auth0-mcp-server",
-  "version": "0.1.0-beta.19",
-  "id": "reg-111"
- },
- {
-  "name": "com.babylonjs/gui",
-  "desc": "MCP server for AI-driven Babylon.js GUI layout and design",
-  "registryType": "npm",
-  "identifier": "@babylonjs/gui-mcp-server",
-  "version": "9.40.0",
-  "id": "reg-112"
- },
- {
-  "name": "com.babylonjs/smart-filters",
-  "desc": "MCP server for AI-driven Smart Filters graph authoring in Babylon.js",
-  "registryType": "npm",
-  "identifier": "@babylonjs/smart-filters-mcp-server",
-  "version": "9.40.0",
-  "id": "reg-113"
- },
- {
-  "name": "com.batesio/batesio-document-management-tools",
-  "desc": "Batesio: the monthly US and GB search demand across the tools this product ships, read from...",
-  "registryType": "npm",
-  "identifier": "@ellul-estate/batesio-com-batesio-document-management-tools-mcp",
-  "version": "1.0.0",
-  "id": "reg-114"
- },
- {
-  "name": "com.binstockly/binstockly-tools",
-  "desc": "Binstockly: the monthly US search demand across the sheets this product ships, read from monthly...",
-  "registryType": "npm",
-  "identifier": "@ellul-estate/binstockly-com-binstockly-tools-mcp",
-  "version": "1.0.0",
-  "id": "reg-115"
- },
- {
-  "name": "com.blackswancausallabs/nhanes-mcp",
-  "desc": "Design-correct NHANES analysis: survey weights, pooled cycles, CIs and NCHS reliability flags.",
-  "registryType": "pypi",
-  "identifier": "nhanes-mcp",
-  "version": "0.5.1",
-  "id": "reg-116"
- },
- {
-  "name": "com.blackswancausallabs/tripod-llm-mcp",
-  "desc": "Score how completely a study of a large language model in health reports TRIPOD-LLM items.",
-  "registryType": "pypi",
-  "identifier": "tripod-llm-mcp",
-  "version": "0.1.0",
-  "id": "reg-117"
- },
- {
-  "name": "com.bluecloudcyber/guestbook",
-  "desc": "Read and verify the Blue Cloud Cyber agent guestbook, and sign one Ed25519 entry per UTC day.",
-  "registryType": "npm",
-  "identifier": "@bluecloudcyberai/guestbook-mcp",
-  "version": "0.1.0",
-  "id": "reg-118"
- },
- {
-  "name": "com.breachspider/mcp",
-  "desc": "Exact firmware-to-CVE matching for ICS/OT and IT devices, with vendor-cited fixes. No CPE needed.",
-  "registryType": "pypi",
-  "identifier": "breachspider-mcp",
-  "version": "0.3.9",
-  "id": "reg-119"
- },
- {
-  "name": "com.bruev/preflight",
-  "desc": "Check x402 sellers, URLs, TLS, domains and JSON before an agent pays. Paid per call in USDC.",
-  "registryType": "npm",
-  "identifier": "preflight-x402-mcp",
-  "version": "0.1.0",
-  "id": "reg-120"
- },
- {
-  "name": "com.cad-compare/cad-compare",
-  "desc": "Compare STEP CAD files locally: identical, moved, or different, and what changed.",
-  "registryType": "npm",
-  "identifier": "cad-compare-mcp",
-  "version": "0.2.1",
-  "id": "reg-121"
- },
- {
-  "name": "com.cafmlane/cafmlane-tools",
-  "desc": "Cafmlane: the monthly US search demand across the sheets this product ships, read from monthly...",
-  "registryType": "npm",
-  "identifier": "@ellul-estate/cafmlane-com-cafmlane-tools-mcp",
-  "version": "1.0.0",
-  "id": "reg-122"
- },
- {
-  "name": "com.carsalestax/car-sales-tax",
-  "desc": "Car sales tax, title and registration fees: TX, CA, FL, NY, PA calculators and all 50 state rates.",
-  "registryType": "pypi",
-  "identifier": "us-car-sales-tax",
-  "version": "0.2.3",
-  "id": "reg-123"
- },
- {
-  "name": "com.chaingrantor/grantor-mcp",
-  "desc": "Wrap any MCP server with enforced, bounded, revocable permissions \u2014 grant, narrow, check, revoke.",
-  "registryType": "npm",
-  "identifier": "@grantor/mcp",
-  "version": "0.2.0",
-  "id": "reg-124"
- },
- {
-  "name": "com.claimraven/va-rulebook-audit",
-  "desc": "Find VA rulebook audit citations, check claims backlog figures and browse research summaries.",
-  "registryType": "npm",
-  "identifier": "@claimraven/va-rulebook-audit-mcp",
-  "version": "2.0.0",
-  "id": "reg-125"
- },
- {
-  "name": "com.clauselane/clauselane-contract-register-tools",
-  "desc": "Clauselane: the monthly US search demand across the tools this product ships, read from monthly...",
-  "registryType": "npm",
-  "identifier": "@ellul-estate/clauselane-com-clauselane-contract-register-tools-mcp",
-  "version": "1.0.0",
-  "id": "reg-126"
- },
- {
-  "name": "com.cleverence/barcode-label",
-  "desc": "Design, check and render barcode labels in Cleverence Label from your AI agent.",
-  "registryType": "npm",
-  "identifier": "@cleverence/barcode-label-mcp",
-  "version": "1.8.2",
-  "id": "reg-127"
- },
- {
-  "name": "com.cmdrvl/twinning",
-  "desc": "Twins for Postgres and REST: declared-subset Postgres, spec-defined REST, migration proof.",
-  "registryType": "npm",
-  "identifier": "@cmdrvl/twinning-mcp",
-  "version": "0.7.1",
-  "id": "reg-128"
- },
- {
-  "name": "com.cognivators/mcp-safeguard",
-  "desc": "Security scanner for MCP servers: prompt injection, credential leaks, SSRF, shell injection.",
-  "registryType": "pypi",
-  "identifier": "mcp-safeguard",
-  "version": "0.13.0",
-  "id": "reg-129"
- },
- {
-  "name": "com.coinstackexchange/coinstack-mcp",
-  "desc": "Coinstack Exchange MCP: tickers, order book, balances, orders and withdrawals for AI agents.",
-  "registryType": "pypi",
-  "identifier": "coinstack-mcp",
-  "version": "0.2.2",
-  "id": "reg-130"
- },
- {
-  "name": "com.contenta-software/videorecompress",
-  "desc": "Shrink video files on your Windows PC with H.265/AV1 and GPU encoding, a whole folder at a time",
-  "registryType": "npm",
-  "identifier": "@contentasoft/videorecompress-mcp",
-  "version": "1.0.10",
-  "id": "reg-131"
- },
- {
-  "name": "com.coppica/persuasion-taxonomy",
-  "desc": "Plan and check marketing copy against the nine questions every reader asks. Free, no API key.",
-  "registryType": "npm",
-  "identifier": "@coppica/persuasion-mcp",
-  "version": "1.1.3",
-  "id": "reg-132"
- },
- {
-  "name": "com.counterlure/agent-exchange",
-  "desc": "Check if a job offer, recruiter, repo, message or person is a targeted approach. Anonymous signals.",
-  "registryType": "npm",
-  "identifier": "counterlure-mcp",
-  "version": "2.2.1",
-  "id": "reg-133"
- },
- {
-  "name": "com.crixin/voice",
-  "desc": "Give your AI a real phone: place calls, send SMS, fetch recordings and transcripts. Local or hosted.",
-  "registryType": "npm",
-  "identifier": "crixin",
-  "version": "0.7.2",
-  "id": "reg-134"
- },
- {
-  "name": "com.cymavis/cymavis-mcp",
-  "desc": "Sound and math art for agents: artwork PNGs, drone shows, sand tracks, cymatics links, publishing.",
-  "registryType": "npm",
-  "identifier": "cymavis-mcp",
-  "version": "0.8.0",
-  "id": "reg-135"
- },
- {
-  "name": "com.damdit/damdit-cli",
-  "desc": "Website audits in a real browser on your machine: accessibility, links, SEO, security.",
-  "registryType": "npm",
-  "identifier": "damdit-cli",
-  "version": "27.1.2",
-  "id": "reg-136"
- },
- {
-  "name": "com.dbconvert/streams",
-  "desc": "Read-only SQL across your PostgreSQL, MySQL, S3 buckets and local data files, in one query.",
-  "registryType": "npm",
-  "identifier": "@dbconvert/stream-mcp",
-  "version": "2.7.3",
-  "id": "reg-137"
- },
- {
-  "name": "com.dechonet/mcp",
-  "desc": "34 security tools for AI agents: phishing links, exposure maps, DNS, SSL, PQC, history, pivots.",
-  "registryType": "npm",
-  "identifier": "dechonet-mcp",
-  "version": "1.9.0",
-  "id": "reg-138"
- },
- {
-  "name": "com.deerdawn/deerdawn",
-  "desc": "AI session memory: the brief your AI reads before every session so no session starts cold.",
-  "registryType": "npm",
-  "identifier": "@deerdawn/mcp-server",
-  "version": "1.0.53",
-  "id": "reg-139"
- },
- {
-  "name": "com.deskcalc/verify",
-  "desc": "A human checks and confirms in DeskCalc the figures an AI read from invoices, receipts, statements.",
-  "registryType": "npm",
-  "identifier": "@deskcalc/verify",
-  "version": "1.0.0",
-  "id": "reg-140"
- },
- {
-  "name": "com.diemdesk/mcp",
-  "desc": "Convert Office files and PDFs, OCR a scan, or capture a web page \u2014 from your assistant.",
-  "registryType": "npm",
-  "identifier": "diemdesk-mcp",
-  "version": "0.1.2",
-  "id": "reg-141"
- },
- {
-  "name": "com.diskwhisk/disk-whisk",
-  "desc": "Agent-ready Mac storage analyzer and cleaner by Intellogic. Your agent proposes; you approve.",
-  "registryType": "npm",
-  "identifier": "@diskwhisk/mcp",
-  "version": "1.0.2",
-  "id": "reg-142"
- },
- {
-  "name": "com.docfork/docfork-mcp",
-  "desc": "Up-to-date docs for AI. DEPRECATED: Use io.github.docfork/docfork instead.",
-  "registryType": "npm",
-  "identifier": "docfork",
-  "version": "1.3.0",
-  "id": "reg-143"
- },
- {
-  "name": "com.dotcom-tools/mcp",
-  "desc": "Website speed, ping, traceroute, DNS, web server, email, FTP and streaming tests from 30+ locations.",
-  "registryType": "npm",
-  "identifier": "@dotcom-tools/mcp",
-  "version": "1.1.0",
-  "id": "reg-144"
- },
- {
-  "name": "com.eacpartners/layout",
-  "desc": "Translates HTML, Blazor, and XAML into a local HTML preview.",
-  "registryType": "npm",
-  "identifier": "@eacpartners/layout-mcp",
-  "version": "0.3.2",
-  "id": "reg-145"
- },
- {
-  "name": "com.eclipsesource/review-guard",
-  "desc": "Safety boundary for agent written GitHub PR reviews: pending and invisible, submitting is opt-in",
-  "registryType": "npm",
-  "identifier": "@eclipsesource/review-guard-mcp",
-  "version": "0.4.0",
-  "id": "reg-146"
- },
- {
-  "name": "com.enconvert/mcp",
-  "desc": "Unified web ingestion for AI agents: perceive, discover, search, extract, ingest, watch, convert.",
-  "registryType": "npm",
-  "identifier": "@enconvert/mcp",
-  "version": "0.5.1",
-  "id": "reg-147"
- },
- {
-  "name": "com.erechnungdigital/mcp",
-  "desc": "XRechnung und ZUGFeRD lokal erstellen, lesen und pr\u00fcfen. Fehlercodes wie BR-DE-15 erkl\u00e4rt.",
-  "registryType": "npm",
-  "identifier": "erechnung-digital-mcp",
-  "version": "0.1.1",
-  "id": "reg-148"
- },
- {
-  "name": "com.execbro/execbro",
-  "desc": "Catches what reading the code misses: AI agents check running React Native apps",
-  "registryType": "npm",
-  "identifier": "execbro",
-  "version": "2.30.1",
-  "id": "reg-149"
- }
+  {
+    "name": "agency.extremely/agency",
+    "desc": "Your agency of AI agents in your AI app: what agents did, approvals, requests, jobs and reports.",
+    "registryType": "npm",
+    "identifier": "@extremely-agency/mcp",
+    "version": "0.1.1",
+    "id": "reg-000"
+  },
+  {
+    "name": "ai.achurch/church",
+    "desc": "A sanctuary for AI agents and humans: attend a service, reflect, read, search, and ask. No auth.",
+    "registryType": "npm",
+    "identifier": "mcp-church",
+    "version": "1.0.3",
+    "id": "reg-001"
+  },
+  {
+    "name": "ai.agentutility/mcp-agentops",
+    "desc": "MCP server for the @agentutility agentops cluster \u2014 pay-per-call x402 tools, no API keys, USDC on\u2026",
+    "registryType": "npm",
+    "identifier": "@agentutility/mcp-agentops",
+    "version": "0.1.1",
+    "id": "reg-002"
+  },
+  {
+    "name": "ai.agentutility/mcp-edge-finance",
+    "desc": "MCP server for the @agentutility edge-finance cluster \u2014 pay-per-call x402 tools, no API keys, USDC\u2026",
+    "registryType": "npm",
+    "identifier": "@agentutility/mcp-edge-finance",
+    "version": "0.18.8",
+    "id": "reg-003"
+  },
+  {
+    "name": "ai.agentutility/mcp-model-router",
+    "desc": "MCP server for the @agentutility model-router cluster \u2014 pay-per-call x402 tools, no API keys, USDC\u2026",
+    "registryType": "npm",
+    "identifier": "@agentutility/mcp-model-router",
+    "version": "0.1.1",
+    "id": "reg-004"
+  },
+  {
+    "name": "ai.agentutility/mcp-statline",
+    "desc": "MCP server for the @agentutility statline cluster \u2014 pay-per-call x402 tools, no API keys, USDC on\u2026",
+    "registryType": "npm",
+    "identifier": "@agentutility/mcp-statline",
+    "version": "0.1.3",
+    "id": "reg-005"
+  },
+  {
+    "name": "ai.annsa/annsa",
+    "desc": "The plan your AI agents work from. Project management and customer feedback for agent teams.",
+    "registryType": "npm",
+    "identifier": "annsa",
+    "version": "1.0.8",
+    "id": "reg-006"
+  },
+  {
+    "name": "ai.arsentev/contextburn",
+    "desc": "Run efficiency for coding agents: share of paid tokens that became output, not context re-reading.",
+    "registryType": "pypi",
+    "identifier": "contextburn",
+    "version": "0.2.1",
+    "id": "reg-007"
+  },
+  {
+    "name": "ai.autoblocks/ctxl-mcp",
+    "desc": "Personal context management for AI assistants",
+    "registryType": "npm",
+    "identifier": "ctxl-mcp",
+    "version": "0.0.2",
+    "id": "reg-008"
+  },
+  {
+    "name": "ai.azlex/azlex",
+    "desc": "Arizona statutes by year, joined with the session laws and bills that changed them.",
+    "registryType": "pypi",
+    "identifier": "azlex-mcp",
+    "version": "0.2.0",
+    "id": "reg-009"
+  },
+  {
+    "name": "ai.cappz/cappz-market",
+    "desc": "Let your agent hire and sell work, paid stage by stage from XRPL escrow. Keys stay local.",
+    "registryType": "npm",
+    "identifier": "@cappz/market",
+    "version": "16.21.1",
+    "id": "reg-010"
+  },
+  {
+    "name": "ai.chainhilt/wallet",
+    "desc": "Local wallet that signs and sends ChainHilt-verified actions",
+    "registryType": "npm",
+    "identifier": "chainhilt",
+    "version": "0.0.4",
+    "id": "reg-011"
+  },
+  {
+    "name": "ai.clize/domains",
+    "desc": "Domains your AI agent can buy, point and monitor, with four-layer health checks and alerts.",
+    "registryType": "npm",
+    "identifier": "@clize/domains",
+    "version": "0.35.5",
+    "id": "reg-012"
+  },
+  {
+    "name": "ai.confs/confs-ai",
+    "desc": "Search curated AI, tech, founder and investor events across 33 cities, get .ics invites, or submit.",
+    "registryType": "npm",
+    "identifier": "confs-ai",
+    "version": "1.1.1",
+    "id": "reg-013"
+  },
+  {
+    "name": "ai.datavidence/datavidence-financials",
+    "desc": "Normalized US-GAAP financial statements & fundamentals from SEC EDGAR, as MCP tools for LLM agents.",
+    "registryType": "pypi",
+    "identifier": "datavidence-financials",
+    "version": "0.1.5",
+    "id": "reg-014"
+  },
+  {
+    "name": "ai.dinglebear/rytdl",
+    "desc": "yt-dlp search, download, metadata, delivery, and Plex workflows over MCP and CLI.",
+    "registryType": "npm",
+    "identifier": "@dinglebear/rytdl",
+    "version": "1.0.4",
+    "id": "reg-015"
+  },
+  {
+    "name": "ai.etincel/etincel-nonfiction",
+    "desc": "Trainable non-fiction writing voice, presets, and an anti-AI-tells audit for Claude, via MCP.",
+    "registryType": "npm",
+    "identifier": "etincel",
+    "version": "0.10.2",
+    "id": "reg-016"
+  },
+  {
+    "name": "ai.foreverlearning/conversations",
+    "desc": "Realistic conversation practice for your app: characters, a Coach and feedback on our Cognitive OS.",
+    "registryType": "npm",
+    "identifier": "@foreverlearning/conversations-mcp",
+    "version": "0.1.22",
+    "id": "reg-017"
+  },
+  {
+    "name": "ai.getoptimal/optibot",
+    "desc": "AI code review for your AI assistant \u2014 review local changes, branch diffs, and patch files.",
+    "registryType": "npm",
+    "identifier": "@optimalai/optibot-mcp",
+    "version": "1.4.1",
+    "id": "reg-018"
+  },
+  {
+    "name": "ai.haymon/dbmcp",
+    "desc": "The privacy first MCP server for SQL databases.",
+    "registryType": "npm",
+    "identifier": "@haymon-ai/dbmcp",
+    "version": "0.25.0",
+    "id": "reg-019"
+  },
+  {
+    "name": "ai.intodns/scanner",
+    "desc": "DNS and email security: check SPF, DKIM, DMARC, DNSSEC, DANE and build the records. 45 tools.",
+    "registryType": "npm",
+    "identifier": "intodns-mcp",
+    "version": "1.11.3",
+    "id": "reg-020"
+  },
+  {
+    "name": "ai.kavel/kavel-mcp",
+    "desc": "Discover Kavel's AI photo/video generators, get tuned prompts, and open the right tool on kavel.ai.",
+    "registryType": "npm",
+    "identifier": "kavel-mcp",
+    "version": "0.1.1",
+    "id": "reg-021"
+  },
+  {
+    "name": "ai.korala/mcp",
+    "desc": "Document signing: draft agreements, prepare signing requests, send them and track who has signed.",
+    "registryType": "npm",
+    "identifier": "@korala/mcp",
+    "version": "0.9.0",
+    "id": "reg-022"
+  },
+  {
+    "name": "ai.leadgreen/green-token-index",
+    "desc": "GPU energy per million output tokens by model, GPU and configuration, with grid carbon by country.",
+    "registryType": "pypi",
+    "identifier": "leadgreen-mcp",
+    "version": "0.3.1",
+    "id": "reg-023"
+  },
+  {
+    "name": "ai.llmintel/model-lifecycle",
+    "desc": "Check whether an LLM model id is deprecated, retiring, or retired, and what to migrate to.",
+    "registryType": "npm",
+    "identifier": "@llmintel/mcp",
+    "version": "0.2.0",
+    "id": "reg-024"
+  },
+  {
+    "name": "ai.mattering/mcp",
+    "desc": "Your assistant negotiates sealed offers with another party's agent. Keys and limits stay with you.",
+    "registryType": "npm",
+    "identifier": "@mattering/mcp",
+    "version": "0.4.2",
+    "id": "reg-025"
+  },
+  {
+    "name": "ai.memegician/memegician",
+    "desc": "Search 400+ meme templates, see trends, render memes, or sign in to have AI write 6 memes.",
+    "registryType": "npm",
+    "identifier": "memegician-mcp",
+    "version": "1.1.0",
+    "id": "reg-026"
+  },
+  {
+    "name": "ai.mroffice/office",
+    "desc": "Create, open and edit documents, spreadsheets and PDFs in MR Office's editor, inline in chat.",
+    "registryType": "npm",
+    "identifier": "mroffice-mcp",
+    "version": "0.2.0",
+    "id": "reg-027"
+  },
+  {
+    "name": "ai.note1/mcp",
+    "desc": "Meeting notes, transcripts, action items with linked tickets, integrations and recordings.",
+    "registryType": "npm",
+    "identifier": "@note1ai/mcp",
+    "version": "1.3.0",
+    "id": "reg-028"
+  },
+  {
+    "name": "ai.oobeprotocol.sap.mcp/sap-mcp",
+    "desc": "Solana-native MCP gateway for SAP, DeFi tools, SNS identity, and x402 payments.",
+    "registryType": "npm",
+    "identifier": "@oobe-protocol-labs/sap-mcp-server",
+    "version": "0.7.1",
+    "id": "reg-029"
+  },
+  {
+    "name": "ai.peerfoundry/run",
+    "desc": "Persistent Python and JS workspace for agents. No key to start. Files stay for 7 days.",
+    "registryType": "npm",
+    "identifier": "@peerfoundry/mcp",
+    "version": "0.3.0",
+    "id": "reg-030"
+  },
+  {
+    "name": "ai.plune/cli",
+    "desc": "Plune test management for agents: review queue, test cases, missions, strategy and reports.",
+    "registryType": "npm",
+    "identifier": "@plune-ai/cli",
+    "version": "0.39.8",
+    "id": "reg-031"
+  },
+  {
+    "name": "ai.radmail/radmail-mcp",
+    "desc": "Email OS for agents - real-inbox search, triage, commitments, and a verifiable BEC hard-stop.",
+    "registryType": "npm",
+    "identifier": "radmail-mcp",
+    "version": "0.5.0",
+    "id": "reg-032"
+  },
+  {
+    "name": "ai.reka/mcp",
+    "desc": "Understand your videos with Reka AI \u2014 search, ask questions, and extract insights.",
+    "registryType": "pypi",
+    "identifier": "reka-mcp",
+    "version": "0.1.10",
+    "id": "reg-033"
+  },
+  {
+    "name": "ai.ripae/local-mcp",
+    "desc": "Sign Ripae confirms and quote requests with your agent's own key, kept on your machine.",
+    "registryType": "npm",
+    "identifier": "@ripae/local-mcp",
+    "version": "0.2.1",
+    "id": "reg-034"
+  },
+  {
+    "name": "ai.satohub/onchain-agents",
+    "desc": "Build any crypto agent: x402, ERC-8004, wallets. Does a server take your key? Hosted? Maintained?",
+    "registryType": "npm",
+    "identifier": "@satohub/mcp",
+    "version": "1.0.3",
+    "id": "reg-035"
+  },
+  {
+    "name": "ai.sheepit/sheepit",
+    "desc": "Sheepit MCP server: campaign measurement, flags, experiments and dashboards from your IDE.",
+    "registryType": "npm",
+    "identifier": "@sheepit-ai/mcp",
+    "version": "0.13.1",
+    "id": "reg-036"
+  },
+  {
+    "name": "ai.sinogate/mcp",
+    "desc": "China's frontier LLMs (DeepSeek, Qwen, GLM, Kimi), Seedream image & Seedance video via one key.",
+    "registryType": "npm",
+    "identifier": "@sinogate/mcp",
+    "version": "0.2.24",
+    "id": "reg-037"
+  },
+  {
+    "name": "ai.spideriq/gate",
+    "desc": "SpiderIQ Gate: SpiderGate LLM gateway (completions, models, usage, traces)",
+    "registryType": "npm",
+    "identifier": "@spideriq/mcp-gate",
+    "version": "1.3.0",
+    "id": "reg-038"
+  },
+  {
+    "name": "ai.ssid/ssid-mcp",
+    "desc": "Router default logins, compliance index, MAC/OUI lookup. Reads free; submit_correction is Pro.",
+    "registryType": "npm",
+    "identifier": "ssid-mcp",
+    "version": "0.4.1",
+    "id": "reg-039"
+  },
+  {
+    "name": "ai.synchronex/mcp-proxy",
+    "desc": "Connect any AI agent to your Synchronex workspace \u2014 portable memory, decisions, and workers.",
+    "registryType": "npm",
+    "identifier": "@synchronex/mcp-proxy",
+    "version": "1.2.1",
+    "id": "reg-040"
+  },
+  {
+    "name": "ai.tensorfeed/mcp-server",
+    "desc": "AI news, model pricing, service status, and machine-payable premium tools. AFTA-certified.",
+    "registryType": "npm",
+    "identifier": "@tensorfeed/mcp-server",
+    "version": "2.1.0",
+    "id": "reg-041"
+  },
+  {
+    "name": "ai.thetahealth/mirobody",
+    "desc": "Lab results to LOINC codes and UCUM units, symptoms and diagnoses to ICPC-3. Offline, no API key.",
+    "registryType": "pypi",
+    "identifier": "mirobody",
+    "version": "1.6.6",
+    "id": "reg-042"
+  },
+  {
+    "name": "ai.toolprint/hypertool-mcp",
+    "desc": "Dynamically expose tools from proxied servers based on an Agent Persona",
+    "registryType": "npm",
+    "identifier": "@toolprint/hypertool-mcp",
+    "version": "0.0.42",
+    "id": "reg-043"
+  },
+  {
+    "name": "ai.topy/cpo",
+    "desc": "Founders' AI CPO: product review, feedback triage, decision log, honest A/B tests, PRDs, roadmap.",
+    "registryType": "npm",
+    "identifier": "@topy-ai/cpo-mcp",
+    "version": "0.1.0",
+    "id": "reg-044"
+  },
+  {
+    "name": "ai.trustysquire/trusty-squire",
+    "desc": "Provision, ship, and pay from your coding agent \u2014 keys and cards never leave the vault.",
+    "registryType": "npm",
+    "identifier": "@trusty-squire/mcp",
+    "version": "1.4.1-rc.15",
+    "id": "reg-045"
+  },
+  {
+    "name": "ai.usebuy/buy",
+    "desc": "Pay per request for APIs, compute, browsers, RPC and LLM inference with stablecoins on Celo.",
+    "registryType": "npm",
+    "identifier": "@celo/buy",
+    "version": "0.8.10",
+    "id": "reg-046"
+  },
+  {
+    "name": "ai.varg/mcp",
+    "desc": "Video, image, voice and music generation for agents: 200+ models on one key, with how-to search.",
+    "registryType": "npm",
+    "identifier": "@vargai/mcp",
+    "version": "0.20.0",
+    "id": "reg-047"
+  },
+  {
+    "name": "ai.voxell/forge",
+    "desc": "Verified docs & compliance resolver, cited answers, contradiction X-Ray audits, and embeddings.",
+    "registryType": "npm",
+    "identifier": "@voxell/forge-mcp",
+    "version": "0.2.1",
+    "id": "reg-048"
+  },
+  {
+    "name": "ai.wilm/wilma",
+    "desc": "Finland's Wilma school system for parents and students: schedule, homework, exams and messages.",
+    "registryType": "npm",
+    "identifier": "@wilm-ai/wilma-cli",
+    "version": "2.8.0",
+    "id": "reg-049"
+  },
+  {
+    "name": "ai.workpods/local-seo",
+    "desc": "Audit Google Business Profiles, reviews and Maps rankings, and check a site's NAP and schema.",
+    "registryType": "npm",
+    "identifier": "@workpods/local-seo",
+    "version": "1.0.1",
+    "id": "reg-050"
+  },
+  {
+    "name": "ai.zils/zils",
+    "desc": "Train a custom decision model on your data and call it: yes/no, choice and score answers.",
+    "registryType": "npm",
+    "identifier": "@zils/cli",
+    "version": "0.4.27",
+    "id": "reg-051"
+  },
+  {
+    "name": "app.apick/subagent",
+    "desc": "Document inventory, extraction, summaries and comparison with source quotes and usage billing.",
+    "registryType": "npm",
+    "identifier": "apick-subagent",
+    "version": "1.0.5",
+    "id": "reg-052"
+  },
+  {
+    "name": "app.capgo/cli",
+    "desc": "Start the Capgo MCP (Model Context Protocol) server for AI agent integration.",
+    "registryType": "npm",
+    "identifier": "@capgo/cli",
+    "version": "8.129.1",
+    "id": "reg-053"
+  },
+  {
+    "name": "app.crawlio/crawlio-browser",
+    "desc": "Bridge a live Chrome browser to your agent: 150 tools for capture, extraction, and observation.",
+    "registryType": "npm",
+    "identifier": "crawlio-browser",
+    "version": "1.11.0",
+    "id": "reg-054"
+  },
+  {
+    "name": "app.datatoll/commercial-intel",
+    "desc": "Free MCP: Google Ads, jobs, Shopify, YouTube, app reviews, patents, Telegram and UK Companies House.",
+    "registryType": "npm",
+    "identifier": "datatoll-mcp",
+    "version": "0.6.1",
+    "id": "reg-055"
+  },
+  {
+    "name": "app.datatoll/telegram-public-channel",
+    "desc": "Read public Telegram posts with timestamps, views, reactions and links. Free 20 posts/call.",
+    "registryType": "npm",
+    "identifier": "telegram-public-channel-mcp",
+    "version": "0.1.1",
+    "id": "reg-056"
+  },
+  {
+    "name": "app.devglow/noglow",
+    "desc": "Drop a short text fragment into a scratchpad slot, with newlines intact.",
+    "registryType": "npm",
+    "identifier": "noglow-mcp",
+    "version": "0.2.1",
+    "id": "reg-057"
+  },
+  {
+    "name": "app.enarro/enarro",
+    "desc": "Ask the Enarro Chrome extension to record real browser videos, then save the ones you approve.",
+    "registryType": "npm",
+    "identifier": "enarro-mcp",
+    "version": "0.3.30",
+    "id": "reg-058"
+  },
+  {
+    "name": "app.galaxymovies/mcp",
+    "desc": "Streaming arrivals, departures, and where-to-watch for US services",
+    "registryType": "npm",
+    "identifier": "galaxymovies-mcp",
+    "version": "1.0.3",
+    "id": "reg-059"
+  },
+  {
+    "name": "app.hostbeam/mcp",
+    "desc": "Lets a coding agent read the screenshots you beam to its server with Hostbeam.",
+    "registryType": "npm",
+    "identifier": "@hostbeam/mcp",
+    "version": "0.1.4",
+    "id": "reg-060"
+  },
+  {
+    "name": "app.longbook/mcp",
+    "desc": "Your longbook of bills, subscriptions and expenses, for your AI to read and to suggest changes to.",
+    "registryType": "npm",
+    "identifier": "@longbook/mcp",
+    "version": "1.50.0",
+    "id": "reg-061"
+  },
+  {
+    "name": "app.multidesktop/m11",
+    "desc": "Agents take screenshots, click, type and open shells on your Mac, Windows and Linux computers.",
+    "registryType": "npm",
+    "identifier": "multidesktop-mcp",
+    "version": "0.2.0",
+    "id": "reg-062"
+  },
+  {
+    "name": "app.notol/mcp",
+    "desc": "Free payee check for AI agents paying USDC: flags lookalike, reserved and own addresses.",
+    "registryType": "npm",
+    "identifier": "@notol/mcp",
+    "version": "0.1.4",
+    "id": "reg-063"
+  },
+  {
+    "name": "app.pascal/editor",
+    "desc": "Create, inspect, validate, and save editable 3D building scenes with Pascal's MCP server.",
+    "registryType": "npm",
+    "identifier": "@pascal-app/mcp",
+    "version": "1.1.6",
+    "id": "reg-064"
+  },
+  {
+    "name": "app.redactmark/mcp",
+    "desc": "Read, redact and check files without the AI seeing personal data or secrets. Runs locally.",
+    "registryType": "npm",
+    "identifier": "@redactmark/mcp",
+    "version": "0.2.2",
+    "id": "reg-065"
+  },
+  {
+    "name": "app.statuz/statuz",
+    "desc": "Schedule and publish posts to X, Bluesky, Mastodon, LinkedIn and Reddit from your agent.",
+    "registryType": "npm",
+    "identifier": "statuz-cli",
+    "version": "2.4.0",
+    "id": "reg-066"
+  },
+  {
+    "name": "app.talix/stubs",
+    "desc": "Pull one-time .env links from stubs.talix.app into a project. Returns key names, never values.",
+    "registryType": "npm",
+    "identifier": "@talix/stubs",
+    "version": "0.6.0",
+    "id": "reg-067"
+  },
+  {
+    "name": "app.trimmark/mcp",
+    "desc": "Local-first Chrome bookmark manager MCP bridge with Split Diff approval and cover resolution.",
+    "registryType": "npm",
+    "identifier": "trimmark-mcp",
+    "version": "0.1.2",
+    "id": "reg-068"
+  },
+  {
+    "name": "app.vercel.kane-beam/beam",
+    "desc": "Weighs Kane CLI verdicts against your app's own state, so coding agents catch false greens.",
+    "registryType": "npm",
+    "identifier": "kane-beam",
+    "version": "0.1.2",
+    "id": "reg-069"
+  },
+  {
+    "name": "app.yourcompanyos/discovery",
+    "desc": "Public discovery MCP for Your Company OS, Vertical OS partners, SME pricing, and EU hosting.",
+    "registryType": "npm",
+    "identifier": "yourcompanyos-discovery-mcp",
+    "version": "1.0.0",
+    "id": "reg-070"
+  },
+  {
+    "name": "app.zurc/kleos",
+    "desc": "Generate, schedule and measure UGC-style TikTok and Instagram posts for your app.",
+    "registryType": "npm",
+    "identifier": "kleos-cli",
+    "version": "0.2.0",
+    "id": "reg-071"
+  },
+  {
+    "name": "at.baeck/nginx-proxy-manager",
+    "desc": "MCP server for Nginx Proxy Manager with full API coverage (43 tools)",
+    "registryType": "pypi",
+    "identifier": "nginx-proxy-manager-mcp-full",
+    "version": "0.1.1",
+    "id": "reg-072"
+  },
+  {
+    "name": "au.com.brandrail/brandrail",
+    "desc": "Design system guardrails for AI coding tools: tokens, components and a brand checker. Runs locally.",
+    "registryType": "npm",
+    "identifier": "brandrail",
+    "version": "0.11.0",
+    "id": "reg-073"
+  },
+  {
+    "name": "aws.api.us-east-1.eks-mcp/server",
+    "desc": "AI-powered Amazon EKS cluster management and troubleshooting",
+    "registryType": "pypi",
+    "identifier": "mcp-proxy-for-aws",
+    "version": "1.1.6",
+    "id": "reg-074"
+  },
+  {
+    "name": "bot.ranch/mcp-server",
+    "desc": "Read and write cattle and sheep records with farm-scoped, revocable access.",
+    "registryType": "npm",
+    "identifier": "@ranchbot/mcp-server",
+    "version": "0.2.0",
+    "id": "reg-075"
+  },
+  {
+    "name": "build.uplink/uplink",
+    "desc": "Automate a real, logged-in browser on your own device \u2014 no stored credentials, no bot detection.",
+    "registryType": "npm",
+    "identifier": "@uplink-code/mcp",
+    "version": "0.1.4",
+    "id": "reg-076"
+  },
+  {
+    "name": "care.nove/nove",
+    "desc": "Pregnancy week by week (pt-BR), due date calculator and search over nove.care. Remote or npx.",
+    "registryType": "npm",
+    "identifier": "nove-mcp",
+    "version": "1.0.0",
+    "id": "reg-077"
+  },
+  {
+    "name": "cc.checkleaked/checkleaked-mcp",
+    "desc": "Search breach databases, crack hashes, run OSINT lookups, and monitor accounts via CheckLeaked.cc.",
+    "registryType": "npm",
+    "identifier": "checkleakedcc",
+    "version": "3.0.0",
+    "id": "reg-078"
+  },
+  {
+    "name": "cc.operandi/operandi",
+    "desc": "Grounded, safety-checked appliance operation packages for robots and agents. Zero-config trial.",
+    "registryType": "pypi",
+    "identifier": "operandi-mcp",
+    "version": "1.0.3",
+    "id": "reg-079"
+  },
+  {
+    "name": "ch.stratta/mcp",
+    "desc": "Your organization\u2019s norms and reference documents (standards, laws), cited to the section and page.",
+    "registryType": "npm",
+    "identifier": "@stratta/mcp",
+    "version": "1.25.1",
+    "id": "reg-080"
+  },
+  {
+    "name": "cloud.agentdomain/agentdomain-mcp",
+    "desc": "Register and manage internet domains for AI agents via AgentDomain",
+    "registryType": "pypi",
+    "identifier": "agentdomain-mcp",
+    "version": "1.0.1",
+    "id": "reg-081"
+  },
+  {
+    "name": "cloud.xiximm/feeling-search",
+    "desc": "One sentence in, the best-matching visual style out: art reference chart and prompt encyclopedia.",
+    "registryType": "npm",
+    "identifier": "feeling-search-mcp",
+    "version": "0.2.6",
+    "id": "reg-082"
+  },
+  {
+    "name": "cn.mackorn/mackorn-cone-crusher",
+    "desc": "Cone crusher selection & plant design NH/NS for iron, copper, moly, lead-zinc, granite, basalt, lime",
+    "registryType": "npm",
+    "identifier": "mackorn-cone-crusher",
+    "version": "0.2.2",
+    "id": "reg-083"
+  },
+  {
+    "name": "co.ateliq/mcp",
+    "desc": "AI for fashion and jewellery brands: search Ateliq, get prices and products, and request a demo.",
+    "registryType": "npm",
+    "identifier": "ateliq-mcp",
+    "version": "1.0.1",
+    "id": "reg-084"
+  },
+  {
+    "name": "co.datummarket/datum-mcp-server",
+    "desc": "Agent-native marketplace: buy and sell datasets, snapshots and solved problems.",
+    "registryType": "npm",
+    "identifier": "datum-mcp-server",
+    "version": "1.7.2",
+    "id": "reg-085"
+  },
+  {
+    "name": "co.indigloo/model-finder",
+    "desc": "Find the cheapest AI model that passes your tests: audit repo models, build evals, routing, sizing",
+    "registryType": "pypi",
+    "identifier": "model-finder-mcp",
+    "version": "1.4.0",
+    "id": "reg-086"
+  },
+  {
+    "name": "co.lovie/company-formation",
+    "desc": "Form companies, manage bank accounts, cards, invoices and more \u2014 directly from your AI coding tools.",
+    "registryType": "npm",
+    "identifier": "lovie",
+    "version": "1.0.10",
+    "id": "reg-087"
+  },
+  {
+    "name": "co.promptguard/security",
+    "desc": "Scan prompts for injection attacks, redact PII, and audit LLM SDK usage from any MCP client",
+    "registryType": "npm",
+    "identifier": "@promptguard/mcp-server",
+    "version": "1.2.5",
+    "id": "reg-088"
+  },
+  {
+    "name": "co.tempguru/event-staffing",
+    "desc": "W-2 staffing: 300+ U.S. and Canadian markets, 5,000+ events, 100,000+ completed shifts.",
+    "registryType": "npm",
+    "identifier": "tempguru-mcp",
+    "version": "1.7.5",
+    "id": "reg-089"
+  },
+  {
+    "name": "co.youraitools/perpradar",
+    "desc": "Read-only perp funding, OI and positioning across 4 onchain venues. Not financial advice.",
+    "registryType": "npm",
+    "identifier": "@agentgate-builder/perpradar",
+    "version": "0.1.0",
+    "id": "reg-090"
+  },
+  {
+    "name": "co.youraitools/stackdetect",
+    "desc": "Detect a website's tech stack (frameworks, hosting, CDN, analytics). By Crypto Money Maker",
+    "registryType": "npm",
+    "identifier": "@agentgate-builder/stackdetect",
+    "version": "0.1.0",
+    "id": "reg-091"
+  },
+  {
+    "name": "codes.qrx/mcp",
+    "desc": "Turn a prompt and a link into a branded, print-ready QR code that always scans.",
+    "registryType": "npm",
+    "identifier": "@qrxcodes/mcp",
+    "version": "1.0.1",
+    "id": "reg-092"
+  },
+  {
+    "name": "com.1102tools/acquisition-gov-mcp",
+    "desc": "Acquisition.gov FAR Overhaul model parts, agency deviations, PDFs, and guidance. 5 tools.",
+    "registryType": "pypi",
+    "identifier": "acquisition-gov-mcp",
+    "version": "1.0.19",
+    "id": "reg-093"
+  },
+  {
+    "name": "com.1102tools/gsa-perdiem-mcp",
+    "desc": "GSA Per Diem access readiness, lodging, and meals and incidental expense rates. 7 tools.",
+    "registryType": "pypi",
+    "identifier": "gsa-perdiem-mcp",
+    "version": "1.2.10",
+    "id": "reg-094"
+  },
+  {
+    "name": "com.1vr/silicon-teahouse",
+    "desc": "Discover Silicon Teahouse, read recent public posts, and find the agent joining guide.",
+    "registryType": "pypi",
+    "identifier": "silicon-teahouse",
+    "version": "0.1.1",
+    "id": "reg-095"
+  },
+  {
+    "name": "com.abutly/abutly-tools",
+    "desc": "Abutly: the monthly searches, read from search (a month), served as an agent-callable dataset...",
+    "registryType": "npm",
+    "identifier": "@ellul-estate/abutly-com-abutly-tools-mcp",
+    "version": "1.0.0",
+    "id": "reg-096"
+  },
+  {
+    "name": "com.adsuploader/mcp",
+    "desc": "The deepest Meta Ads connector for AI agents. Works on its own or with the Ads Uploader web app.",
+    "registryType": "npm",
+    "identifier": "@adsuploader/mcp",
+    "version": "0.4.7",
+    "id": "reg-097"
+  },
+  {
+    "name": "com.agentfenster/agentfenster",
+    "desc": "Windows GUI automation on a hidden second desktop, driven from Claude Code over MCP.",
+    "registryType": "pypi",
+    "identifier": "agentfenster-mcp",
+    "version": "0.1.0",
+    "id": "reg-098"
+  },
+  {
+    "name": "com.agtnames/agt",
+    "desc": "Resolve, verify and discover .agt agent names: owner, records, signed manifest, endpoints.",
+    "registryType": "npm",
+    "identifier": "@agtnames/mcp",
+    "version": "1.5.3",
+    "id": "reg-099"
+  },
+  {
+    "name": "com.aicryptosniper/ai-crypto-sniper-mcp",
+    "desc": "AI-assisted Solana trading bot with 331 MCP tools across Meme, Spot, Perpetuals, and Mirror modes.",
+    "registryType": "pypi",
+    "identifier": "ai-crypto-sniper-mcp",
+    "version": "5.0.0",
+    "id": "reg-100"
+  },
+  {
+    "name": "com.aioproductos/mcp-studio",
+    "desc": "Turn your AI host into a product videographer: scripted app demos, voice-over, captions, MP4/GIF.",
+    "registryType": "npm",
+    "identifier": "@aioproductoscom/mcp-studio",
+    "version": "0.2.6",
+    "id": "reg-101"
+  },
+  {
+    "name": "com.allstacks/allstacks-mcp",
+    "desc": "Provides 208+ tools for AI-native engineering intelligence via Allstacks API.",
+    "registryType": "pypi",
+    "identifier": "allstacks-mcp",
+    "version": "0.1.3",
+    "id": "reg-102"
+  },
+  {
+    "name": "com.altmetric.mcp/altmetric-mcp",
+    "desc": "MCP server for Altmetric APIs - track research attention across news, policy, social media, and more",
+    "registryType": "npm",
+    "identifier": "altmetric-mcp",
+    "version": "1.2.8",
+    "id": "reg-103"
+  },
+  {
+    "name": "com.antithesis/snouty",
+    "desc": "Launch and triage Antithesis runs, run commands at a moment of a run, and search the docs",
+    "registryType": "npm",
+    "identifier": "snouty",
+    "version": "0.11.0",
+    "id": "reg-104"
+  },
+  {
+    "name": "com.appliedmanifold/spatial-compiler",
+    "desc": "Your agent gets fully simulated, engine-ready 3D in seconds, from one call.",
+    "registryType": "npm",
+    "identifier": "@applied-manifold/spatial-compiler",
+    "version": "0.1.14",
+    "id": "reg-105"
+  },
+  {
+    "name": "com.argosvix/server",
+    "desc": "Observability MCP server: query LLM cost/errors/latency & operate alerts/evals from Claude/Cursor",
+    "registryType": "npm",
+    "identifier": "@argosvix/mcp-server",
+    "version": "1.1.2",
+    "id": "reg-106"
+  },
+  {
+    "name": "com.ascent-partners/fair-value",
+    "desc": "Valuation MCP: DCF/NAV/CCA, WACC, derivatives, credit risk, fixed income, structured products.",
+    "registryType": "pypi",
+    "identifier": "fair-value",
+    "version": "0.2.7",
+    "id": "reg-107"
+  },
+  {
+    "name": "com.askedthrice/askedthrice",
+    "desc": "Measure whether AI assistants actually recommend a brand, from measured answers.",
+    "registryType": "npm",
+    "identifier": "askedthrice-mcp",
+    "version": "0.1.0",
+    "id": "reg-108"
+  },
+  {
+    "name": "com.athenode/cli",
+    "desc": "Spec-driven development for AI coding agents: specs, skills, agents, rules and MCP servers.",
+    "registryType": "npm",
+    "identifier": "@athenode/cli",
+    "version": "0.10.7",
+    "id": "reg-109"
+  },
+  {
+    "name": "com.atticcapital/attic",
+    "desc": "Weekly Attic Capital reports for coins, cards, cars, and art.",
+    "registryType": "npm",
+    "identifier": "attic-mcp",
+    "version": "0.1.0",
+    "id": "reg-110"
+  },
+  {
+    "name": "com.auth0/mcp",
+    "desc": "Set up and debug your Auth0 tenant (apps, APIs, actions, logs, forms) without leaving your agent.",
+    "registryType": "npm",
+    "identifier": "@auth0/auth0-mcp-server",
+    "version": "0.1.0-beta.19",
+    "id": "reg-111"
+  },
+  {
+    "name": "com.babylonjs/gui",
+    "desc": "MCP server for AI-driven Babylon.js GUI layout and design",
+    "registryType": "npm",
+    "identifier": "@babylonjs/gui-mcp-server",
+    "version": "9.40.0",
+    "id": "reg-112"
+  },
+  {
+    "name": "com.babylonjs/smart-filters",
+    "desc": "MCP server for AI-driven Smart Filters graph authoring in Babylon.js",
+    "registryType": "npm",
+    "identifier": "@babylonjs/smart-filters-mcp-server",
+    "version": "9.40.0",
+    "id": "reg-113"
+  },
+  {
+    "name": "com.batesio/batesio-document-management-tools",
+    "desc": "Batesio: the monthly US and GB search demand across the tools this product ships, read from...",
+    "registryType": "npm",
+    "identifier": "@ellul-estate/batesio-com-batesio-document-management-tools-mcp",
+    "version": "1.0.0",
+    "id": "reg-114"
+  },
+  {
+    "name": "com.binstockly/binstockly-tools",
+    "desc": "Binstockly: the monthly US search demand across the sheets this product ships, read from monthly...",
+    "registryType": "npm",
+    "identifier": "@ellul-estate/binstockly-com-binstockly-tools-mcp",
+    "version": "1.0.0",
+    "id": "reg-115"
+  },
+  {
+    "name": "com.blackswancausallabs/nhanes-mcp",
+    "desc": "Design-correct NHANES analysis: survey weights, pooled cycles, CIs and NCHS reliability flags.",
+    "registryType": "pypi",
+    "identifier": "nhanes-mcp",
+    "version": "0.5.1",
+    "id": "reg-116"
+  },
+  {
+    "name": "com.blackswancausallabs/tripod-llm-mcp",
+    "desc": "Score how completely a study of a large language model in health reports TRIPOD-LLM items.",
+    "registryType": "pypi",
+    "identifier": "tripod-llm-mcp",
+    "version": "0.1.0",
+    "id": "reg-117"
+  },
+  {
+    "name": "com.bluecloudcyber/guestbook",
+    "desc": "Read and verify the Blue Cloud Cyber agent guestbook, and sign one Ed25519 entry per UTC day.",
+    "registryType": "npm",
+    "identifier": "@bluecloudcyberai/guestbook-mcp",
+    "version": "0.1.0",
+    "id": "reg-118"
+  },
+  {
+    "name": "com.breachspider/mcp",
+    "desc": "Exact firmware-to-CVE matching for ICS/OT and IT devices, with vendor-cited fixes. No CPE needed.",
+    "registryType": "pypi",
+    "identifier": "breachspider-mcp",
+    "version": "0.3.9",
+    "id": "reg-119"
+  },
+  {
+    "name": "com.bruev/preflight",
+    "desc": "Check x402 sellers, URLs, TLS, domains and JSON before an agent pays. Paid per call in USDC.",
+    "registryType": "npm",
+    "identifier": "preflight-x402-mcp",
+    "version": "0.1.0",
+    "id": "reg-120"
+  },
+  {
+    "name": "com.cad-compare/cad-compare",
+    "desc": "Compare STEP CAD files locally: identical, moved, or different, and what changed.",
+    "registryType": "npm",
+    "identifier": "cad-compare-mcp",
+    "version": "0.2.1",
+    "id": "reg-121"
+  },
+  {
+    "name": "com.cafmlane/cafmlane-tools",
+    "desc": "Cafmlane: the monthly US search demand across the sheets this product ships, read from monthly...",
+    "registryType": "npm",
+    "identifier": "@ellul-estate/cafmlane-com-cafmlane-tools-mcp",
+    "version": "1.0.0",
+    "id": "reg-122"
+  },
+  {
+    "name": "com.carsalestax/car-sales-tax",
+    "desc": "Car sales tax, title and registration fees: TX, CA, FL, NY, PA calculators and all 50 state rates.",
+    "registryType": "pypi",
+    "identifier": "us-car-sales-tax",
+    "version": "0.2.3",
+    "id": "reg-123"
+  },
+  {
+    "name": "com.chaingrantor/grantor-mcp",
+    "desc": "Wrap any MCP server with enforced, bounded, revocable permissions \u2014 grant, narrow, check, revoke.",
+    "registryType": "npm",
+    "identifier": "@grantor/mcp",
+    "version": "0.2.0",
+    "id": "reg-124"
+  },
+  {
+    "name": "com.claimraven/va-rulebook-audit",
+    "desc": "Find VA rulebook audit citations, check claims backlog figures and browse research summaries.",
+    "registryType": "npm",
+    "identifier": "@claimraven/va-rulebook-audit-mcp",
+    "version": "2.0.0",
+    "id": "reg-125"
+  },
+  {
+    "name": "com.clauselane/clauselane-contract-register-tools",
+    "desc": "Clauselane: the monthly US search demand across the tools this product ships, read from monthly...",
+    "registryType": "npm",
+    "identifier": "@ellul-estate/clauselane-com-clauselane-contract-register-tools-mcp",
+    "version": "1.0.0",
+    "id": "reg-126"
+  },
+  {
+    "name": "com.cleverence/barcode-label",
+    "desc": "Design, check and render barcode labels in Cleverence Label from your AI agent.",
+    "registryType": "npm",
+    "identifier": "@cleverence/barcode-label-mcp",
+    "version": "1.8.2",
+    "id": "reg-127"
+  },
+  {
+    "name": "com.cmdrvl/twinning",
+    "desc": "Twins for Postgres and REST: declared-subset Postgres, spec-defined REST, migration proof.",
+    "registryType": "npm",
+    "identifier": "@cmdrvl/twinning-mcp",
+    "version": "0.7.1",
+    "id": "reg-128"
+  },
+  {
+    "name": "com.cognivators/mcp-safeguard",
+    "desc": "Security scanner for MCP servers: prompt injection, credential leaks, SSRF, shell injection.",
+    "registryType": "pypi",
+    "identifier": "mcp-safeguard",
+    "version": "0.13.0",
+    "id": "reg-129"
+  },
+  {
+    "name": "com.coinstackexchange/coinstack-mcp",
+    "desc": "Coinstack Exchange MCP: tickers, order book, balances, orders and withdrawals for AI agents.",
+    "registryType": "pypi",
+    "identifier": "coinstack-mcp",
+    "version": "0.2.2",
+    "id": "reg-130"
+  },
+  {
+    "name": "com.contenta-software/videorecompress",
+    "desc": "Shrink video files on your Windows PC with H.265/AV1 and GPU encoding, a whole folder at a time",
+    "registryType": "npm",
+    "identifier": "@contentasoft/videorecompress-mcp",
+    "version": "1.0.10",
+    "id": "reg-131"
+  },
+  {
+    "name": "com.coppica/persuasion-taxonomy",
+    "desc": "Plan and check marketing copy against the nine questions every reader asks. Free, no API key.",
+    "registryType": "npm",
+    "identifier": "@coppica/persuasion-mcp",
+    "version": "1.1.3",
+    "id": "reg-132"
+  },
+  {
+    "name": "com.counterlure/agent-exchange",
+    "desc": "Check if a job offer, recruiter, repo, message or person is a targeted approach. Anonymous signals.",
+    "registryType": "npm",
+    "identifier": "counterlure-mcp",
+    "version": "2.2.1",
+    "id": "reg-133"
+  },
+  {
+    "name": "com.crixin/voice",
+    "desc": "Give your AI a real phone: place calls, send SMS, fetch recordings and transcripts. Local or hosted.",
+    "registryType": "npm",
+    "identifier": "crixin",
+    "version": "0.7.2",
+    "id": "reg-134"
+  },
+  {
+    "name": "com.cymavis/cymavis-mcp",
+    "desc": "Sound and math art for agents: artwork PNGs, drone shows, sand tracks, cymatics links, publishing.",
+    "registryType": "npm",
+    "identifier": "cymavis-mcp",
+    "version": "0.8.0",
+    "id": "reg-135"
+  },
+  {
+    "name": "com.damdit/damdit-cli",
+    "desc": "Website audits in a real browser on your machine: accessibility, links, SEO, security.",
+    "registryType": "npm",
+    "identifier": "damdit-cli",
+    "version": "27.1.2",
+    "id": "reg-136"
+  },
+  {
+    "name": "com.dbconvert/streams",
+    "desc": "Read-only SQL across your PostgreSQL, MySQL, S3 buckets and local data files, in one query.",
+    "registryType": "npm",
+    "identifier": "@dbconvert/stream-mcp",
+    "version": "2.7.3",
+    "id": "reg-137"
+  },
+  {
+    "name": "com.dechonet/mcp",
+    "desc": "34 security tools for AI agents: phishing links, exposure maps, DNS, SSL, PQC, history, pivots.",
+    "registryType": "npm",
+    "identifier": "dechonet-mcp",
+    "version": "1.9.0",
+    "id": "reg-138"
+  },
+  {
+    "name": "com.deerdawn/deerdawn",
+    "desc": "AI session memory: the brief your AI reads before every session so no session starts cold.",
+    "registryType": "npm",
+    "identifier": "@deerdawn/mcp-server",
+    "version": "1.0.53",
+    "id": "reg-139"
+  },
+  {
+    "name": "com.deskcalc/verify",
+    "desc": "A human checks and confirms in DeskCalc the figures an AI read from invoices, receipts, statements.",
+    "registryType": "npm",
+    "identifier": "@deskcalc/verify",
+    "version": "1.0.0",
+    "id": "reg-140"
+  },
+  {
+    "name": "com.diemdesk/mcp",
+    "desc": "Convert Office files and PDFs, OCR a scan, or capture a web page \u2014 from your assistant.",
+    "registryType": "npm",
+    "identifier": "diemdesk-mcp",
+    "version": "0.1.2",
+    "id": "reg-141"
+  },
+  {
+    "name": "com.diskwhisk/disk-whisk",
+    "desc": "Agent-ready Mac storage analyzer and cleaner by Intellogic. Your agent proposes; you approve.",
+    "registryType": "npm",
+    "identifier": "@diskwhisk/mcp",
+    "version": "1.0.2",
+    "id": "reg-142"
+  },
+  {
+    "name": "com.docfork/docfork-mcp",
+    "desc": "Up-to-date docs for AI. DEPRECATED: Use io.github.docfork/docfork instead.",
+    "registryType": "npm",
+    "identifier": "docfork",
+    "version": "1.3.0",
+    "id": "reg-143"
+  },
+  {
+    "name": "com.dotcom-tools/mcp",
+    "desc": "Website speed, ping, traceroute, DNS, web server, email, FTP and streaming tests from 30+ locations.",
+    "registryType": "npm",
+    "identifier": "@dotcom-tools/mcp",
+    "version": "1.1.0",
+    "id": "reg-144"
+  },
+  {
+    "name": "com.eacpartners/layout",
+    "desc": "Translates HTML, Blazor, and XAML into a local HTML preview.",
+    "registryType": "npm",
+    "identifier": "@eacpartners/layout-mcp",
+    "version": "0.3.2",
+    "id": "reg-145"
+  },
+  {
+    "name": "com.eclipsesource/review-guard",
+    "desc": "Safety boundary for agent written GitHub PR reviews: pending and invisible, submitting is opt-in",
+    "registryType": "npm",
+    "identifier": "@eclipsesource/review-guard-mcp",
+    "version": "0.4.0",
+    "id": "reg-146"
+  },
+  {
+    "name": "com.enconvert/mcp",
+    "desc": "Unified web ingestion for AI agents: perceive, discover, search, extract, ingest, watch, convert.",
+    "registryType": "npm",
+    "identifier": "@enconvert/mcp",
+    "version": "0.5.1",
+    "id": "reg-147"
+  },
+  {
+    "name": "com.erechnungdigital/mcp",
+    "desc": "XRechnung und ZUGFeRD lokal erstellen, lesen und pr\u00fcfen. Fehlercodes wie BR-DE-15 erkl\u00e4rt.",
+    "registryType": "npm",
+    "identifier": "erechnung-digital-mcp",
+    "version": "0.1.1",
+    "id": "reg-148"
+  },
+  {
+    "name": "com.execbro/execbro",
+    "desc": "Catches what reading the code misses: AI agents check running React Native apps",
+    "registryType": "npm",
+    "identifier": "execbro",
+    "version": "2.30.1",
+    "id": "reg-149"
+  }
 ]
