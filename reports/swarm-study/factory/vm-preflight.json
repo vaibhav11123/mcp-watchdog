@@ -1,0 +1,58 @@
+{
+  "workOrder": "M000",
+  "cwd": "/agent/repos/mcp-watchdog",
+  "hostname": "cursor",
+  "os": "Linux 6.12.120+",
+  "arch": "x86_64",
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Processor",
+    "count": 4
+  },
+  "memory": {
+    "bytes": 16780632064
+  },
+  "disk": {
+    "bytes": 271966244864,
+    "availableBytes": 256628346880,
+    "mount": "/"
+  },
+  "node": "v22.24.0",
+  "gitSha": "5c67f6afbf1cfa28b54c981cda63fe041cc9ffae",
+  "runtimes": {
+    "claude": true,
+    "codex": true,
+    "geminiCli": true,
+    "acyclic": true,
+    "ollama": true,
+    "ffmpeg": true,
+    "node24": true
+  },
+  "keys": {
+    "GROQ_API_KEY": false,
+    "OPENROUTER_API_KEY": false,
+    "GEMINI_API_KEY": false,
+    "GOOGLE_API_KEY": false
+  },
+  "commands": {
+    "npmCi": {
+      "command": "npm ci",
+      "exitStatus": 0,
+      "passed": true
+    },
+    "compile": {
+      "command": "npm run compile",
+      "exitStatus": 0,
+      "passed": true
+    },
+    "build": {
+      "command": "npm run build",
+      "exitStatus": 0,
+      "passed": true
+    },
+    "cloudInstall": {
+      "ran": false,
+      "reason": "npm ci, compile, and build succeeded"
+    }
+  },
+  "laptopInventoryCopied": false
+}
