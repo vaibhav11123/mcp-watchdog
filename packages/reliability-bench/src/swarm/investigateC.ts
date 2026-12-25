@@ -66,6 +66,18 @@ interface ReclaimSample {
   ownedAlive: number;
   retainedAlive: number;
   countedWorkerIds: string[];
+  retainedCheckedIds: string[];
+  retainedAliveIds: string[];
+}
+
+interface HeldWorker {
+  sample: WorkerSample;
+  release: () => Promise<void>;
+}
+
+interface RetainedIdentity {
+  workerId: string;
+  identity: ProcessRef;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -116,6 +128,32 @@ function readLog(logPath: string): string[] {
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '');
+}
+
+function lostCompletions(before: string[], after: string[]): string[] {
+  const remaining = [...after];
+  const lost: string[] = [];
+  for (const line of before) {
+    const index = remaining.indexOf(line);
+    if (index === -1) {
+      lost.push(line);
+    } else {
+      remaining.splice(index, 1);
+    }
+  }
+  return lost;
+}
+
+function logLines(log: Record<string, unknown> | null): string[] {
+  if (log === null) {
+    return [];
+  }
+  return ['shared', 'sibA', 'sibB'].flatMap((key) => {
+    const rows = log[key];
+    return Array.isArray(rows)
+      ? rows.filter((line): line is string => typeof line === 'string')
+      : [];
+  });
 }
 
 function compactTurns(turns: CapturedModelTurn[]): CaptureTurnSample[] {
@@ -233,7 +271,7 @@ async function runClaudeWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
-}): Promise<WorkerSample> {
+}): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-claude-'));
   const tool = hostTool('claude');
   const capture = new ModelCaptureServer({
@@ -293,9 +331,7 @@ async function runClaudeWorker(input: {
     20_000,
   );
   const turns = compactTurns(capture.getTurns());
-  child.kill('SIGTERM');
-  await capture.close();
-  return {
+  const sample: WorkerSample = {
     workerId: input.workerId,
     role: input.role,
     sharedFailedResource: input.sharedFailedResource,
@@ -304,6 +340,11 @@ async function runClaudeWorker(input: {
     completed: workObserved(turns, input.completionToken),
     offeredTools: [...new Set(turns.flatMap((turn) => turn.toolNames))],
   };
+  const release = async (): Promise<void> => {
+    child.kill('SIGTERM');
+    await capture.close();
+  };
+  return { sample, release };
 }
 
 async function runCodexWorker(input: {
@@ -313,7 +354,7 @@ async function runCodexWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
-}): Promise<WorkerSample> {
+}): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-codex-'));
   const home = path.join(tmp, 'codex-home');
   fs.mkdirSync(home, { recursive: true });
@@ -392,7 +433,7 @@ ${mcpToml}
       }
     }
     const turns = compactTurns(capture.getTurns());
-    return {
+    const sample: WorkerSample = {
       workerId: input.workerId,
       role: input.role,
       sharedFailedResource: input.sharedFailedResource,
@@ -401,9 +442,15 @@ ${mcpToml}
       completed: workObserved(turns, input.completionToken),
       offeredTools: [...new Set(turns.flatMap((turn) => turn.toolNames))],
     };
-  } finally {
+    const release = async (): Promise<void> => {
+      await client.close();
+      await capture.close();
+    };
+    return { sample, release };
+  } catch (error) {
     await client.close();
     await capture.close();
+    throw error;
   }
 }
 
@@ -414,7 +461,7 @@ async function runGeminiWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
-}): Promise<WorkerSample> {
+}): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-gemini-'));
   const home = path.join(tmp, 'home');
   fs.mkdirSync(path.join(home, '.gemini'), { recursive: true });
@@ -465,9 +512,7 @@ async function runGeminiWorker(input: {
     40_000,
   );
   const turns = compactTurns(capture.getTurns());
-  child.kill('SIGTERM');
-  await capture.close();
-  return {
+  const sample: WorkerSample = {
     workerId: input.workerId,
     role: input.role,
     sharedFailedResource: input.sharedFailedResource,
@@ -476,6 +521,11 @@ async function runGeminiWorker(input: {
     completed: workObserved(turns, input.completionToken),
     offeredTools: [...new Set(turns.flatMap((turn) => turn.toolNames))],
   };
+  const release = async (): Promise<void> => {
+    child.kill('SIGTERM');
+    await capture.close();
+  };
+  return { sample, release };
 }
 
 async function runWorker(
@@ -488,7 +538,7 @@ async function runWorker(
     mcpServers: Record<string, unknown>;
     completionToken: string;
   },
-): Promise<WorkerSample> {
+): Promise<HeldWorker> {
   const input = { binary, ...worker };
   try {
     if (host === 'claude') {
@@ -500,30 +550,35 @@ async function runWorker(
     return await runGeminiWorker(input);
   } catch (error) {
     return {
-      workerId: worker.workerId,
-      role: worker.role,
-      sharedFailedResource: worker.sharedFailedResource,
-      identity: { pid: 0, startId: 'unavailable' },
-      captureTurns: [
-        {
-          turn: 1,
-          toolNames: [],
-          plannedResolution: 'none',
-          bodySnippet: error instanceof Error ? error.message : 'worker failed',
-          atIso: new Date().toISOString(),
-        },
-      ],
-      completed: false,
-      offeredTools: [],
+      sample: {
+        workerId: worker.workerId,
+        role: worker.role,
+        sharedFailedResource: worker.sharedFailedResource,
+        identity: { pid: 0, startId: 'unavailable' },
+        captureTurns: [
+          {
+            turn: 1,
+            toolNames: [],
+            plannedResolution: 'none',
+            bodySnippet: error instanceof Error ? error.message : 'worker failed',
+            atIso: new Date().toISOString(),
+          },
+        ],
+        completed: false,
+        offeredTools: [],
+      },
+      release: async () => undefined,
     };
   }
 }
 
 async function sampleGrace(
   faultIdentity: ProcessRef,
-  retained: ProcessRef[],
-  retainedIds: string[],
+  retained: RetainedIdentity[],
 ): Promise<ReclaimSample[]> {
+  if (retained.length === 0) {
+    throw new Error('retained sibling identities are missing');
+  }
   const started = Date.now();
   const samples: ReclaimSample[] = [];
   for (const atMs of GRACE_SAMPLES_MS) {
@@ -539,15 +594,25 @@ async function sampleGrace(
       ...(ownedAlive ? ['fault-server'] : []),
       ...descendants.map((sample) => `fault-server-desc-${sample.pid}`),
     ];
+    const retainedCheckedIds = retained.map((row) => row.workerId);
+    const retainedAliveIds = retained
+      .filter((row) => alive(row.identity))
+      .map((row) => row.workerId);
     samples.push({
       atMs,
       ownedAlive: countedWorkerIds.length,
-      retainedAlive: retained.filter((identity) => alive(identity)).length,
+      retainedAlive: retainedAliveIds.length,
       countedWorkerIds,
+      retainedCheckedIds,
+      retainedAliveIds,
     });
   }
-  void retainedIds;
   return samples;
+}
+
+async function finishWorker(held: HeldWorker): Promise<WorkerSample> {
+  await held.release();
+  return held.sample;
 }
 
 async function runHostScenario(
@@ -594,7 +659,7 @@ async function runHostScenario(
     },
   ];
 
-  const pre = await Promise.all(
+  const preHeld = await Promise.all(
     workers.map((worker) =>
       runWorker(host, binary, {
         workerId: worker.workerId,
@@ -605,6 +670,13 @@ async function runHostScenario(
       }),
     ),
   );
+  const pre = await Promise.all(
+    preHeld.map((held, index) =>
+      mode === 'fault' && workers[index]?.role !== 'owner'
+        ? Promise.resolve(held.sample)
+        : finishWorker(held),
+    ),
+  );
   const preLog = {
     shared: readLog(sharedLog),
     sibA: readLog(path.join(tmp, 'sib-a.log')),
@@ -613,14 +685,29 @@ async function runHostScenario(
 
   let faultAtMs: number | null = null;
   let reclamationSamples: ReclaimSample[] = [];
-  if (mode === 'fault') {
-    faultAtMs = Date.now();
-    httpServerHandle.child.kill('SIGKILL');
-    reclamationSamples = await sampleGrace(
-      httpServerHandle.identity,
-      [],
-      [`${host}-${mode}-sib-a`, `${host}-${mode}-sib-b`, `${host}-${mode}-shared`],
-    );
+  let postFaultLog: { shared: string[]; sibA: string[]; sibB: string[] } | null = null;
+  const retainedIdentities: RetainedIdentity[] = preHeld
+    .filter((_, index) => workers[index]?.role !== 'owner')
+    .map((held) => ({ workerId: held.sample.workerId, identity: held.sample.identity }));
+  try {
+    if (mode === 'fault') {
+      faultAtMs = Date.now();
+      httpServerHandle.child.kill('SIGKILL');
+      reclamationSamples = await sampleGrace(httpServerHandle.identity, retainedIdentities);
+      postFaultLog = {
+        shared: readLog(sharedLog),
+        sibA: readLog(path.join(tmp, 'sib-a.log')),
+        sibB: readLog(path.join(tmp, 'sib-b.log')),
+      };
+    }
+  } finally {
+    if (mode === 'fault') {
+      await Promise.all(
+        preHeld
+          .filter((_, index) => workers[index]?.role !== 'owner')
+          .map((held) => held.release()),
+      );
+    }
   }
 
   const postWorkers = workers.filter((worker) => worker.role !== 'owner');
@@ -642,7 +729,7 @@ async function runHostScenario(
               },
         completionToken:
           worker.role === 'independent' ? `${worker.workerId}-after` : `${host}-${mode}-owner`,
-      }),
+      }).then((held) => finishWorker(held)),
     ),
   );
 
@@ -659,9 +746,11 @@ async function runHostScenario(
     preWorkers: pre,
     postWorkers: post,
     preLog,
+    postFaultLog,
     faultServer: httpServerHandle.identity,
     reclamationSamples,
     retained: [`${host}-${mode}-sib-a`, `${host}-${mode}-sib-b`, `${host}-${mode}-shared`],
+    retainedIdentities: mode === 'fault' ? retainedIdentities : [],
     reclaimTargets: ['fault-server'],
   };
 }
@@ -675,53 +764,57 @@ async function runRecovery(
   const targetedLog = path.join(tmp, 'targeted.log');
   const targetedStart = Date.now();
   const targetedServer = await startHttpWorkServer(repoRoot, `${host}-targeted-owner`, targetedLog);
-  const targetedWorker = await runWorker(host, binary, {
-    workerId: `${host}-targeted-owner`,
-    role: 'owner',
-    sharedFailedResource: false,
-    mcpServers: { invc: httpServer(host, targetedServer.url) },
-    completionToken: `${host}-targeted-owner`,
-  });
+  const targetedWorker = await finishWorker(
+    await runWorker(host, binary, {
+      workerId: `${host}-targeted-owner`,
+      role: 'owner',
+      sharedFailedResource: false,
+      mcpServers: { invc: httpServer(host, targetedServer.url) },
+      completionToken: `${host}-targeted-owner`,
+    }),
+  );
   const targetedWallMs = Date.now() - targetedStart;
   targetedServer.child.kill('SIGTERM');
 
   const restartLog = path.join(tmp, 'restart-shared.log');
   const restartStart = Date.now();
   const restartServer = await startHttpWorkServer(repoRoot, `${host}-restart-owner`, restartLog);
-  const restartWorkers = await Promise.all([
-    runWorker(host, binary, {
-      workerId: `${host}-restart-owner`,
-      role: 'owner',
-      sharedFailedResource: false,
-      mcpServers: { invc: httpServer(host, restartServer.url) },
-      completionToken: `${host}-restart-owner`,
-    }),
-    runWorker(host, binary, {
-      workerId: `${host}-restart-sib-a`,
-      role: 'independent',
-      sharedFailedResource: false,
-      mcpServers: {
-        invc: stdioServer(repoRoot, `${host}-restart-sib-a`, path.join(tmp, 'restart-a.log')),
-      },
-      completionToken: `${host}-restart-sib-a`,
-    }),
-    runWorker(host, binary, {
-      workerId: `${host}-restart-sib-b`,
-      role: 'independent',
-      sharedFailedResource: false,
-      mcpServers: {
-        invc: stdioServer(repoRoot, `${host}-restart-sib-b`, path.join(tmp, 'restart-b.log')),
-      },
-      completionToken: `${host}-restart-sib-b`,
-    }),
-    runWorker(host, binary, {
-      workerId: `${host}-restart-shared`,
-      role: 'shared',
-      sharedFailedResource: true,
-      mcpServers: { invc: httpServer(host, restartServer.url) },
-      completionToken: `${host}-restart-owner`,
-    }),
-  ]);
+  const restartWorkers = await Promise.all(
+    [
+      runWorker(host, binary, {
+        workerId: `${host}-restart-owner`,
+        role: 'owner',
+        sharedFailedResource: false,
+        mcpServers: { invc: httpServer(host, restartServer.url) },
+        completionToken: `${host}-restart-owner`,
+      }),
+      runWorker(host, binary, {
+        workerId: `${host}-restart-sib-a`,
+        role: 'independent',
+        sharedFailedResource: false,
+        mcpServers: {
+          invc: stdioServer(repoRoot, `${host}-restart-sib-a`, path.join(tmp, 'restart-a.log')),
+        },
+        completionToken: `${host}-restart-sib-a`,
+      }),
+      runWorker(host, binary, {
+        workerId: `${host}-restart-sib-b`,
+        role: 'independent',
+        sharedFailedResource: false,
+        mcpServers: {
+          invc: stdioServer(repoRoot, `${host}-restart-sib-b`, path.join(tmp, 'restart-b.log')),
+        },
+        completionToken: `${host}-restart-sib-b`,
+      }),
+      runWorker(host, binary, {
+        workerId: `${host}-restart-shared`,
+        role: 'shared',
+        sharedFailedResource: true,
+        mcpServers: { invc: httpServer(host, restartServer.url) },
+        completionToken: `${host}-restart-owner`,
+      }),
+    ].map((pending) => pending.then((held) => finishWorker(held))),
+  );
   const wholeWorkflowRestartWallMs = Date.now() - restartStart;
   restartServer.child.kill('SIGTERM');
 
@@ -802,7 +895,16 @@ async function probeCancel(
       );
       child = spawn(
         binary,
-        ['-p', 'list tools', '-m', 'gemini-2.5-flash', '--output-format', 'stream-json', '--yolo'],
+        [
+          '-p',
+          'list tools',
+          '-m',
+          'gemini-2.5-flash',
+          '--output-format',
+          'stream-json',
+          '--skip-trust',
+          '--yolo',
+        ],
         {
           stdio: ['ignore', 'pipe', 'pipe'],
           env: {
@@ -810,28 +912,52 @@ async function probeCancel(
             HOME: home,
             GEMINI_API_KEY: 'mock-key',
             GOOGLE_GEMINI_BASE_URL: baseUrl,
+            GEMINI_CLI_TRUST_WORKSPACE: 'true',
             NO_COLOR: '1',
           },
         },
       );
     }
-    await waitFor(() => capture.getTurns().length >= 1, 20_000);
-    const tools = [...new Set(capture.getTurns().flatMap((turn) => turn.toolNames))];
+    await waitFor(() => capture.getTurns().some((turn) => turn.toolNames.length > 0), 40_000);
+    const turns = compactTurns(capture.getTurns());
+    const tools = [...new Set(turns.flatMap((turn) => turn.toolNames))];
     const identity = identityOf(child.pid ?? 0);
     child.kill('SIGTERM');
     await capture.close();
+    if (tools.length === 0) {
+      return {
+        status: 'probe_failed',
+        toolOffered: null,
+        toolUsed: false,
+        processExitSeen: identity !== null && !alive(identity),
+        cancelObservedFromProcessExitAlone: false,
+        offeredTools: [],
+        captureTurns: turns,
+        reason: `${host} cancel probe captured no offered tools`,
+      };
+    }
     const cancelTool = tools.find((name) => /(^|::|_)(cancel|interrupt|close_agent)$/i.test(name));
+    if (cancelTool !== undefined) {
+      return {
+        status: 'offered_unused',
+        toolOffered: cancelTool,
+        toolUsed: false,
+        processExitSeen: identity !== null && !alive(identity),
+        cancelObservedFromProcessExitAlone: false,
+        offeredTools: tools,
+        captureTurns: turns,
+        reason: `${host} offered ${cancelTool}, and this run did not use it`,
+      };
+    }
     return {
       status: 'unsupported',
-      toolOffered: cancelTool ?? null,
+      toolOffered: null,
       toolUsed: false,
       processExitSeen: identity !== null && !alive(identity),
       cancelObservedFromProcessExitAlone: false,
       offeredTools: tools,
-      reason:
-        cancelTool === undefined
-          ? `${host} did not offer a cancel tool on this run`
-          : `${host} offered ${cancelTool}, and this run did not use it`,
+      captureTurns: turns,
+      reason: `${host} did not offer a cancel tool on this run`,
     };
   }
 
@@ -1070,7 +1196,8 @@ export async function investigateC(repoRoot: string): Promise<Record<string, unk
       retained: fault.retained as string[],
     });
     const preLog = isRecord(fault.preLog) ? fault.preLog : {};
-    const completedBeforeFault = Array.isArray(preLog.shared) ? preLog.shared.length : 0;
+    const postFaultLog = isRecord(fault.postFaultLog) ? fault.postFaultLog : {};
+    const lost = lostCompletions(logLines(preLog), logLines(postFaultLog));
     const packet = {
       workOrder: 'InvC',
       host: entry.host,
@@ -1086,7 +1213,8 @@ export async function investigateC(repoRoot: string): Promise<Record<string, unk
       control,
       fault,
       recovery,
-      lostWork: completedBeforeFault,
+      lostWork: lost.length,
+      lostCompletions: lost,
       repeatedWork: Array.isArray((recovery.restartWorkers as unknown[]) ?? null)
         ? (recovery.restartWorkers as Array<{ completed?: boolean }>).filter((row) => row.completed)
             .length
@@ -1227,8 +1355,22 @@ export function checkInvestigationC(repoRoot: string): void {
     if (!isRecord(packet.cancel) || packet.cancel.cancelObservedFromProcessExitAlone === true) {
       throw new Error(`${host} recorded cancel from process exit`);
     }
+    const offeredTools = Array.isArray(packet.cancel.offeredTools)
+      ? packet.cancel.offeredTools.filter((name): name is string => typeof name === 'string')
+      : [];
+    if (packet.cancel.status === 'probe_failed' || offeredTools.length === 0) {
+      throw new Error(`${host} cancel probe failed`);
+    }
     if (packet.cancel.status !== 'observed' && packet.cancel.status !== 'unsupported') {
       throw new Error(`${host} cancel status is missing`);
+    }
+    if (packet.cancel.status === 'unsupported') {
+      const cancelTool = offeredTools.find((name) =>
+        /(^|::|_)(cancel|interrupt|close_agent)$/i.test(name),
+      );
+      if (cancelTool !== undefined) {
+        throw new Error(`${host} cancel was marked unsupported after a cancel tool was offered`);
+      }
     }
     if (packet.cancel.status === 'observed' && packet.cancel.toolUsed !== true) {
       throw new Error(`${host} cancel was marked observed without a cancel operation`);
@@ -1251,9 +1393,29 @@ export function checkInvestigationC(repoRoot: string): void {
     }
     const faultPre =
       isRecord(packet.fault) && isRecord(packet.fault.preLog) ? packet.fault.preLog : null;
-    const lost = faultPre !== null && Array.isArray(faultPre.shared) ? faultPre.shared.length : -1;
-    if (packet.lostWork !== lost) {
+    const faultPost =
+      isRecord(packet.fault) && isRecord(packet.fault.postFaultLog)
+        ? packet.fault.postFaultLog
+        : null;
+    if (faultPre === null || faultPost === null) {
+      throw new Error(`${host} post-fault completion log is missing`);
+    }
+    const lost = lostCompletions(logLines(faultPre), logLines(faultPost));
+    if (packet.lostWork !== lost.length) {
       throw new Error(`${host} lost work is hand-typed or stale`);
+    }
+    const preShared = Array.isArray(faultPre.shared)
+      ? faultPre.shared.filter((line): line is string => typeof line === 'string')
+      : [];
+    const postShared = Array.isArray(faultPost.shared)
+      ? faultPost.shared.filter((line): line is string => typeof line === 'string')
+      : [];
+    if (
+      preShared.length > 0 &&
+      lostCompletions(preShared, postShared).length === 0 &&
+      packet.lostWork === preShared.length
+    ) {
+      throw new Error(`${host} counted retained pre-fault completions as lost work`);
     }
     const restartWorkers = isRecord(packet.recovery) ? packet.recovery.restartWorkers : null;
     const repeated =
@@ -1283,6 +1445,27 @@ export function checkInvestigationC(repoRoot: string): void {
       throw new Error(`${host} documented retained processes are missing`);
     }
     const retainedIds = retained.filter((id): id is string => typeof id === 'string');
+    const retainedIdentities =
+      isRecord(packet.fault) && Array.isArray(packet.fault.retainedIdentities)
+        ? packet.fault.retainedIdentities
+        : [];
+    if (retainedIdentities.length !== retainedIds.length) {
+      throw new Error(`${host} retained sibling identities were not sampled`);
+    }
+    for (const row of retainedIdentities) {
+      if (
+        !isRecord(row) ||
+        typeof row.workerId !== 'string' ||
+        !retainedIds.includes(row.workerId) ||
+        !isRecord(row.identity) ||
+        typeof row.identity.pid !== 'number' ||
+        row.identity.pid <= 0 ||
+        typeof row.identity.startId !== 'string' ||
+        row.identity.startId === 'unavailable'
+      ) {
+        throw new Error(`${host} retained sibling identities were not sampled`);
+      }
+    }
     for (const sample of packet.reclamation.samples) {
       if (!isRecord(sample) || !Array.isArray(sample.countedWorkerIds)) {
         throw new Error(`${host} reclamation sample is missing counted processes`);
@@ -1295,6 +1478,24 @@ export function checkInvestigationC(repoRoot: string): void {
         throw new Error(
           `${host} surviving owned-process count includes processes outside the reclaim set`,
         );
+      }
+      const checked = Array.isArray(sample.retainedCheckedIds)
+        ? sample.retainedCheckedIds.filter((id): id is string => typeof id === 'string')
+        : [];
+      const aliveIds = Array.isArray(sample.retainedAliveIds)
+        ? sample.retainedAliveIds.filter((id): id is string => typeof id === 'string')
+        : [];
+      if (
+        checked.length !== retainedIds.length ||
+        retainedIds.some((id) => !checked.includes(id))
+      ) {
+        throw new Error(`${host} retainedAlive was reported without sampling retained siblings`);
+      }
+      if (
+        sample.retainedAlive !== aliveIds.length ||
+        aliveIds.some((id) => !retainedIds.includes(id))
+      ) {
+        throw new Error(`${host} retainedAlive does not match the sampled sibling identities`);
       }
     }
     const reclamation = resourceReclamation({
