@@ -5,7 +5,7 @@
   "campaign": "fixture-calibration",
   "publicCampaign": false,
   "machineId": "cursor-cloud-agent-vm",
-  "runId": "m013-1798234987065",
+  "runId": "m013-1798235331552",
   "generator": "swarm-calibrate",
   "metricSource": "generated",
   "fixture": {
@@ -15,214 +15,214 @@
   "mcpTranscript": [
     {
       "workerId": "control-owner",
-      "pid": 97475,
-      "startId": "517953:1",
+      "pid": 108358,
+      "startId": "552402:1",
       "method": "initialize",
-      "atMs": 1798234985546
+      "atMs": 1798235330042
     },
     {
       "workerId": "control-owner",
-      "pid": 97475,
-      "startId": "517953:1",
+      "pid": 108358,
+      "startId": "552402:1",
       "method": "tools/list",
-      "atMs": 1798234985934
+      "atMs": 1798235330429
     },
     {
       "workerId": "control-owner",
-      "pid": 97475,
-      "startId": "517953:1",
+      "pid": 108358,
+      "startId": "552402:1",
       "method": "tools/call:work",
-      "atMs": 1798234986016
+      "atMs": 1798235330508
     },
     {
       "workerId": "control-sib-a",
-      "pid": 97493,
-      "startId": "517965:2",
+      "pid": 108376,
+      "startId": "552415:2",
       "method": "initialize",
-      "atMs": 1798234985670
+      "atMs": 1798235330165
     },
     {
       "workerId": "control-sib-a",
-      "pid": 97493,
-      "startId": "517965:2",
+      "pid": 108376,
+      "startId": "552415:2",
       "method": "tools/list",
-      "atMs": 1798234985955
+      "atMs": 1798235330449
     },
     {
       "workerId": "control-sib-a",
-      "pid": 97493,
-      "startId": "517965:2",
+      "pid": 108376,
+      "startId": "552415:2",
       "method": "tools/call:work",
-      "atMs": 1798234986036
+      "atMs": 1798235330529
     },
     {
       "workerId": "control-sib-b",
-      "pid": 97511,
-      "startId": "517977:3",
+      "pid": 108394,
+      "startId": "552427:3",
       "method": "initialize",
-      "atMs": 1798234985793
+      "atMs": 1798235330286
     },
     {
       "workerId": "control-sib-b",
-      "pid": 97511,
-      "startId": "517977:3",
+      "pid": 108394,
+      "startId": "552427:3",
       "method": "tools/list",
-      "atMs": 1798234985975
+      "atMs": 1798235330468
     },
     {
       "workerId": "control-sib-b",
-      "pid": 97511,
-      "startId": "517977:3",
+      "pid": 108394,
+      "startId": "552427:3",
       "method": "tools/call:work",
-      "atMs": 1798234986056
+      "atMs": 1798235330548
     },
     {
       "workerId": "control-shared",
-      "pid": 97529,
-      "startId": "517990:4",
+      "pid": 108412,
+      "startId": "552439:4",
       "method": "initialize",
-      "atMs": 1798234985915
+      "atMs": 1798235330409
     },
     {
       "workerId": "control-shared",
-      "pid": 97529,
-      "startId": "517990:4",
+      "pid": 108412,
+      "startId": "552439:4",
       "method": "tools/list",
-      "atMs": 1798234985995
+      "atMs": 1798235330489
     },
     {
       "workerId": "control-shared",
-      "pid": 97529,
-      "startId": "517990:4",
+      "pid": 108412,
+      "startId": "552439:4",
       "method": "tools/call:work",
-      "atMs": 1798234986077
+      "atMs": 1798235330568
     },
     {
       "workerId": "fault-owner",
-      "pid": 97547,
-      "startId": "518018:5",
+      "pid": 108430,
+      "startId": "552467:5",
       "method": "initialize",
-      "atMs": 1798234986200
+      "atMs": 1798235330691
     },
     {
       "workerId": "fault-owner",
-      "pid": 97547,
-      "startId": "518018:5",
+      "pid": 108430,
+      "startId": "552467:5",
       "method": "tools/list",
-      "atMs": 1798234986593
+      "atMs": 1798235331081
     },
     {
       "workerId": "fault-sib-a",
-      "pid": 97565,
-      "startId": "518030:6",
+      "pid": 108448,
+      "startId": "552479:6",
       "method": "initialize",
-      "atMs": 1798234986329
+      "atMs": 1798235330813
     },
     {
       "workerId": "fault-sib-a",
-      "pid": 97565,
-      "startId": "518030:6",
+      "pid": 108448,
+      "startId": "552479:6",
       "method": "tools/list",
-      "atMs": 1798234986614
+      "atMs": 1798235331102
     },
     {
       "workerId": "fault-sib-a",
-      "pid": 97565,
-      "startId": "518030:6",
+      "pid": 108448,
+      "startId": "552479:6",
       "method": "tools/call:work",
-      "atMs": 1798234986723
+      "atMs": 1798235331211
     },
     {
       "workerId": "fault-sib-b",
-      "pid": 97583,
-      "startId": "518043:7",
+      "pid": 108466,
+      "startId": "552492:7",
       "method": "initialize",
-      "atMs": 1798234986451
+      "atMs": 1798235330935
     },
     {
       "workerId": "fault-sib-b",
-      "pid": 97583,
-      "startId": "518043:7",
+      "pid": 108466,
+      "startId": "552492:7",
       "method": "tools/list",
-      "atMs": 1798234986634
+      "atMs": 1798235331121
     },
     {
       "workerId": "fault-sib-b",
-      "pid": 97583,
-      "startId": "518043:7",
+      "pid": 108466,
+      "startId": "552492:7",
       "method": "tools/call:work",
-      "atMs": 1798234986744
+      "atMs": 1798235331232
     },
     {
       "workerId": "fault-shared",
-      "pid": 97601,
-      "startId": "518055:8",
+      "pid": 108484,
+      "startId": "552504:8",
       "method": "initialize",
-      "atMs": 1798234986574
+      "atMs": 1798235331061
     },
     {
       "workerId": "fault-shared",
-      "pid": 97601,
-      "startId": "518055:8",
+      "pid": 108484,
+      "startId": "552504:8",
       "method": "tools/list",
-      "atMs": 1798234986653
+      "atMs": 1798235331141
     },
     {
       "workerId": "fault-shared",
-      "pid": 97601,
-      "startId": "518055:8",
+      "pid": 108484,
+      "startId": "552504:8",
       "method": "tools/call:work",
-      "atMs": 1798234986764
+      "atMs": 1798235331251
     }
   ],
   "processSamples": [
     {
       "workerId": "control-owner",
-      "pid": 97475,
-      "startId": "517953:1",
-      "rssKib": 50940
+      "pid": 108358,
+      "startId": "552402:1",
+      "rssKib": 50916
     },
     {
       "workerId": "control-sib-a",
-      "pid": 97493,
-      "startId": "517965:2",
-      "rssKib": 50924
+      "pid": 108376,
+      "startId": "552415:2",
+      "rssKib": 50948
     },
     {
       "workerId": "control-sib-b",
-      "pid": 97511,
-      "startId": "517977:3",
+      "pid": 108394,
+      "startId": "552427:3",
       "rssKib": 50944
     },
     {
       "workerId": "control-shared",
-      "pid": 97529,
-      "startId": "517990:4",
-      "rssKib": 50952
+      "pid": 108412,
+      "startId": "552439:4",
+      "rssKib": 50924
     },
     {
       "workerId": "fault-owner",
-      "pid": 97547,
-      "startId": "518018:5",
+      "pid": 108430,
+      "startId": "552467:5",
       "rssKib": 0
     },
     {
       "workerId": "fault-sib-a",
-      "pid": 97565,
-      "startId": "518030:6",
-      "rssKib": 50920
+      "pid": 108448,
+      "startId": "552479:6",
+      "rssKib": 50944
     },
     {
       "workerId": "fault-sib-b",
-      "pid": 97583,
-      "startId": "518043:7",
-      "rssKib": 50920
+      "pid": 108466,
+      "startId": "552492:7",
+      "rssKib": 50916
     },
     {
       "workerId": "fault-shared",
-      "pid": 97601,
-      "startId": "518055:8",
-      "rssKib": 50964
+      "pid": 108484,
+      "startId": "552504:8",
+      "rssKib": 50948
     }
   ],
   "samples": {
@@ -270,20 +270,31 @@
     "reclamationSamples": [
       {
         "atMs": 0,
-        "ownedAlive": 3
+        "ownedAlive": 0,
+        "retainedAlive": 3,
+        "countedWorkerIds": []
       },
       {
         "atMs": 100,
-        "ownedAlive": 3
+        "ownedAlive": 0,
+        "retainedAlive": 3,
+        "countedWorkerIds": []
       },
       {
         "atMs": 200,
-        "ownedAlive": 3
+        "ownedAlive": 0,
+        "retainedAlive": 3,
+        "countedWorkerIds": []
       },
       {
         "atMs": 300,
-        "ownedAlive": 3
+        "ownedAlive": 0,
+        "retainedAlive": 3,
+        "countedWorkerIds": []
       }
+    ],
+    "reclaimTargets": [
+      "fault-owner"
     ],
     "retained": [
       "fault-sib-a",
@@ -304,8 +315,13 @@
     ],
     "containmentVerdict": "PASS",
     "containmentApplied": "baseline",
-    "timeToReclamationMs": 300,
-    "survivingOwnedProcessCount": 3,
+    "timeToReclamationMs": 0,
+    "survivingOwnedProcessCount": 0,
+    "retained": [
+      "fault-sib-a",
+      "fault-sib-b",
+      "fault-shared"
+    ],
     "reclamationFormula": "time-to-reclamation across a declared grace period, with the surviving owned-process count at the end of that period"
   },
   "notes": [

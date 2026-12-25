@@ -10,8 +10,10 @@ done: >
   isolation, and fault injection. Each calibration packet records
   machineId cursor-cloud-agent-vm, generated measurements from that run,
   a fixture transcript, and process samples. Packets are labelled
-  calibration. Investigation A has not started. Issue A board under
-  reports/factory/ was not edited.
+  calibration. M013 reclamation counts only the killed owner. Siblings
+  the harness still holds are listed in retained and are excluded from
+  the surviving owned-process count. Investigation A has not started.
+  Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
   reports/swarm-study/factory/gates/M011.json

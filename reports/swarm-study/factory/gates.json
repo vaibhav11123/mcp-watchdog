@@ -1745,9 +1745,12 @@
             "metrics.containmentVerdict",
             "metrics.timeToReclamationMs",
             "metrics.survivingOwnedProcessCount",
+            "metrics.retained",
             "samples.siblings",
             "samples.controlSiblings",
-            "samples.reclamationSamples"
+            "samples.reclamationSamples",
+            "samples.reclaimTargets",
+            "samples.retained"
           ]
         },
         {

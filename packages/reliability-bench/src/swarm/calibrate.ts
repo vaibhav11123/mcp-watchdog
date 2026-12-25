@@ -15,7 +15,7 @@ import {
   successfulStartupAmplification,
 } from './metrics';
 import { scoreFailureContainment, scoreWorkerIsolation } from './oracles';
-import { readLinuxProcess } from './processIdentity';
+import { readLinuxProcess, sampleLinuxTree } from './processIdentity';
 
 export const CALIBRATION_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const CALIBRATION_GENERATOR = 'swarm-calibrate';
@@ -549,6 +549,9 @@ export async function calibrateFault(repoRoot: string): Promise<CalibrationPacke
     controlSiblings: control.outcomes,
   });
 
+  const retained = fault.siblings.map((handle) => handle.workerId);
+  const retainedPids = new Set(fault.siblings.map((handle) => handle.pid));
+  const reclaimTargets = [fault.owner.workerId];
   const gracePeriodMs = 300;
   const reclaimSamples = [];
   const reclaimStart = Date.now();
@@ -557,16 +560,32 @@ export async function calibrateFault(repoRoot: string): Promise<CalibrationPacke
     if (wait > 0) {
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
-    const alive = [fault.owner, ...fault.siblings].filter((handle) => {
+    const ownerNow = readLinuxProcess(fault.owner.pid);
+    const ownerAlive = ownerNow !== null && ownerNow.startId === fault.owner.startId;
+    const ownedDescendants = ownerAlive
+      ? sampleLinuxTree(fault.owner.pid).filter(
+          (sample) => sample.pid !== fault.owner.pid && !retainedPids.has(sample.pid),
+        )
+      : [];
+    const countedWorkerIds = [
+      ...(ownerAlive ? [fault.owner.workerId] : []),
+      ...ownedDescendants.map((sample) => `fault-owner-desc-${sample.pid}`),
+    ];
+    const retainedAlive = fault.siblings.filter((handle) => {
       const now = readLinuxProcess(handle.pid);
       return now !== null && now.startId === handle.startId;
     }).length;
-    reclaimSamples.push({ atMs, ownedAlive: alive });
+    reclaimSamples.push({
+      atMs,
+      ownedAlive: countedWorkerIds.length,
+      retainedAlive,
+      countedWorkerIds,
+    });
   }
   const reclamation = resourceReclamation({
     gracePeriodMs,
     samples: reclaimSamples,
-    retained: fault.siblings.map((handle) => handle.workerId),
+    retained,
   });
 
   for (const handle of [...control.siblings, control.owner, ...fault.siblings]) {
@@ -583,7 +602,8 @@ export async function calibrateFault(repoRoot: string): Promise<CalibrationPacke
       controlSiblings: control.outcomes,
       gracePeriodMs,
       reclamationSamples: reclaimSamples,
-      retained: fault.siblings.map((handle) => handle.workerId),
+      reclaimTargets,
+      retained,
     },
     {
       formula: blast.formula,
@@ -596,6 +616,7 @@ export async function calibrateFault(repoRoot: string): Promise<CalibrationPacke
       containmentApplied: containment.applied,
       timeToReclamationMs: reclamation.timeToReclamationMs,
       survivingOwnedProcessCount: reclamation.survivingOwnedProcessCount,
+      retained: reclamation.retained,
       reclamationFormula: reclamation.formula,
     },
     [
@@ -731,6 +752,51 @@ export function checkCalibrationPacket(id: CalibrationId, packet: unknown): void
     !nearlyEqual(packet.metrics.controlBlastRadius, blast.controlBlastRadius)
   ) {
     throw new Error('fault measurements do not match the fixture samples');
+  }
+  const retained = packet.samples.retained;
+  const reclaimSamples = packet.samples.reclamationSamples;
+  const gracePeriodMs = packet.samples.gracePeriodMs;
+  if (!Array.isArray(retained) || retained.length === 0) {
+    throw new Error('documented retained processes are missing');
+  }
+  if (!Array.isArray(reclaimSamples) || typeof gracePeriodMs !== 'number') {
+    throw new Error('reclamation samples are missing');
+  }
+  const retainedIds = retained.map((id) => {
+    if (typeof id !== 'string' || id.trim() === '') {
+      throw new Error('documented retained processes are missing');
+    }
+    return id;
+  });
+  for (const sample of reclaimSamples) {
+    if (!isRecord(sample) || !Array.isArray(sample.countedWorkerIds)) {
+      throw new Error('reclamation samples must name the processes counted as survivors');
+    }
+    const counted = sample.countedWorkerIds.filter((id): id is string => typeof id === 'string');
+    if (counted.some((id) => retainedIds.includes(id))) {
+      throw new Error('retained processes are counted as survivors');
+    }
+    if (sample.ownedAlive !== counted.length) {
+      throw new Error('surviving owned-process count includes processes outside the reclaim set');
+    }
+  }
+  const reclamation = resourceReclamation({
+    gracePeriodMs,
+    samples: reclaimSamples as Array<{ atMs: number; ownedAlive: number }>,
+    retained: retainedIds,
+  });
+  if (
+    !nearlyEqual(packet.metrics.timeToReclamationMs, reclamation.timeToReclamationMs) ||
+    !nearlyEqual(packet.metrics.survivingOwnedProcessCount, reclamation.survivingOwnedProcessCount)
+  ) {
+    throw new Error('reclamation measurements do not match the fixture samples');
+  }
+  if (
+    typeof packet.metrics.survivingOwnedProcessCount === 'number' &&
+    packet.metrics.survivingOwnedProcessCount >= retainedIds.length &&
+    reclaimSamples.some((sample) => isRecord(sample) && sample.retainedAlive === retainedIds.length)
+  ) {
+    throw new Error('retained processes are counted as survivors');
   }
 }
 
