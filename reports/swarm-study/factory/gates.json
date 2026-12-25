@@ -2328,10 +2328,149 @@
           "kind": "jsonPresent",
           "path": "reports/swarm-study/investigation-c-fault.json",
           "fields": [
+            "machineId",
+            "metricSource",
+            "generator",
+            "gracePeriodMs",
+            "hosts"
+          ]
+        },
+        {
+          "name": "invc_control_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-c-control.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "invc_fault_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-c-fault.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "invc_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/claude.json"
+        },
+        {
+          "name": "invc_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/codex.json"
+        },
+        {
+          "name": "invc_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json"
+        },
+        {
+          "name": "invc_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/acyclic.json"
+        },
+        {
+          "name": "invc_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_claude_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "fields": [
             "lostWork",
+            "repeatedWork",
             "blastRadius",
-            "reclamation",
-            "recovery"
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_codex_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/codex.json",
+          "fields": [
+            "lostWork",
+            "repeatedWork",
+            "blastRadius",
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_gemini_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+          "fields": [
+            "lostWork",
+            "repeatedWork",
+            "blastRadius",
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-c-fault.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
+        },
+        {
+          "name": "invc_no_fixture_runtime",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "needles": [
+            "\"kind\": \"calibration\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "invc_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invc.ts",
+            "--check"
           ]
         }
       ]

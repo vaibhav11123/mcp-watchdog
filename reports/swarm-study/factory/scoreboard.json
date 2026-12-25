@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "Investigation C failure containment and recovery",
+  "next_single_action": "M014 discovery and confirmation",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -103,7 +103,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/InvB.json"
     },
-    "InvC": { "status": "pending" },
+    "InvC": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/InvC.json"
+    },
     "M014": { "status": "pending" },
     "M015": { "status": "pending" },
     "M022": { "status": "pending" },
