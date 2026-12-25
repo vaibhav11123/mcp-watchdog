@@ -1,0 +1,62 @@
+{
+  "board": "swarm-observatory-factory",
+  "issueABoard": "reports/factory/",
+  "next_single_action": "M002 freeze PROTOCOL, LIMITATIONS, REPRODUCE, claims, and ADR 0003",
+  "workOrders": {
+    "G000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/G000.json"
+    },
+    "P000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/P000.json"
+    },
+    "M000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M000.json"
+    },
+    "M021": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M021.json"
+    },
+    "M001": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M001.json"
+    },
+    "M002": { "status": "pending" },
+    "T000": { "status": "pending" },
+    "M003": { "status": "pending" },
+    "M004": { "status": "pending" },
+    "M005": { "status": "pending" },
+    "M006": { "status": "pending" },
+    "M007": { "status": "pending" },
+    "M008": { "status": "pending" },
+    "M009": { "status": "pending" },
+    "M016": { "status": "pending" },
+    "M011": { "status": "pending" },
+    "M012": { "status": "pending" },
+    "M013": { "status": "pending" },
+    "InvA": { "status": "pending" },
+    "InvB": { "status": "pending" },
+    "InvC": { "status": "pending" },
+    "M014": { "status": "pending" },
+    "M015": { "status": "pending" },
+    "M022": { "status": "pending" },
+    "M010": { "status": "pending" },
+    "M017": { "status": "pending" },
+    "M024": { "status": "pending" },
+    "Station3": { "status": "pending" },
+    "M023": { "status": "pending" },
+    "M018": { "status": "pending" },
+    "M019": { "status": "pending" },
+    "M020": {
+      "status": "pending",
+      "note": "Outside factory completion"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "M001",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M021",
+    "swarm_scoreboard",
+    "swarm_checkpoint",
+    "next_single_action_nonempty",
+    "reports_factory_unchanged",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M021",
+      "passed": true
+    },
+    {
+      "name": "swarm_scoreboard",
+      "passed": true
+    },
+    {
+      "name": "swarm_checkpoint",
+      "passed": true
+    },
+    {
+      "name": "next_single_action_nonempty",
+      "passed": true
+    },
+    {
+      "name": "reports_factory_unchanged",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}
