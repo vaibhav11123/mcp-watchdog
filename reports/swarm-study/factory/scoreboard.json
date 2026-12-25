@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M002 freeze PROTOCOL, LIMITATIONS, REPRODUCE, claims, and ADR 0003",
+  "next_single_action": "T000 freeze INVARIANTS.md and TEST-MATRIX.md",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -28,7 +28,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M001.json"
     },
-    "M002": { "status": "pending" },
+    "M002": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M002.json"
+    },
     "T000": { "status": "pending" },
     "M003": { "status": "pending" },
     "M004": { "status": "pending" },

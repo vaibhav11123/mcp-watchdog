@@ -1,0 +1,55 @@
+{
+  "id": "M002",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M001",
+    "protocol",
+    "limitations",
+    "reproduce",
+    "claims",
+    "adr_0003",
+    "protocol_names_three_problems",
+    "claims_unmeasured",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M001",
+      "passed": true
+    },
+    {
+      "name": "protocol",
+      "passed": true
+    },
+    {
+      "name": "limitations",
+      "passed": true
+    },
+    {
+      "name": "reproduce",
+      "passed": true
+    },
+    {
+      "name": "claims",
+      "passed": true
+    },
+    {
+      "name": "adr_0003",
+      "passed": true
+    },
+    {
+      "name": "protocol_names_three_problems",
+      "passed": true
+    },
+    {
+      "name": "claims_unmeasured",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}
