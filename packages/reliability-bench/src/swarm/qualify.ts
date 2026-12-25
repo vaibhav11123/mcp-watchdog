@@ -15,6 +15,17 @@ import { readLinuxProcess, type LinuxProcessSample } from './processIdentity';
 
 export type ObservationStatus = 'observed' | 'unsupported';
 
+export type CancelBasis = 'none' | 'exercised' | 'tool-used';
+
+export interface CancelEvidence {
+  exercised: boolean;
+  toolOffered: string | null;
+  toolUsed: boolean;
+  processExitSeen: boolean;
+  usedTools: string[];
+  basis: CancelBasis;
+}
+
 export interface QualificationPacket {
   workOrder: 'M016';
   host: 'claude' | 'codex' | 'gemini-cli' | 'acyclic';
@@ -28,12 +39,16 @@ export interface QualificationPacket {
   captureServer: boolean;
   mockCredentials: boolean;
   observedTools: string[];
+  usedTools: string[];
   observation: {
     spawn: ObservationStatus;
     mcpChildren: ObservationStatus;
     cancel: ObservationStatus;
     processIdentity: ObservationStatus;
   };
+  cancelEvidence: CancelEvidence;
+  cancelObservedFromProcessExitAlone: boolean;
+  cancelObservationConsistent: boolean;
   processIdentity: { pid: number; startId: string } | null;
   mcpChildCount: number;
   scenarioVerdict?: string;
@@ -93,10 +108,69 @@ function uniqueTools(names: readonly string[]): string[] {
 }
 
 function hasTool(tools: readonly string[], pattern: RegExp): boolean {
-  return tools.some((name) => {
-    const tail = name.split(/[:./]/).pop() ?? name;
-    return pattern.test(name) || pattern.test(tail);
-  });
+  return tools.some((name) => toolMatches(name, pattern));
+}
+
+function toolMatches(name: string, pattern: RegExp): boolean {
+  const tail = name.split(/[:./]/).pop() ?? name;
+  return pattern.test(name) || pattern.test(tail);
+}
+
+function cancelToolName(tools: readonly string[]): string | null {
+  return tools.find((name) => toolMatches(name, CANCEL_TOOL)) ?? null;
+}
+
+function cancelToolUsed(usedTools: readonly string[]): boolean {
+  return usedTools.some((name) => toolMatches(name, CANCEL_TOOL));
+}
+
+function cancelEvidenceFrom(input: {
+  tools: readonly string[];
+  usedTools: readonly string[];
+  exercised: boolean;
+  processExitSeen: boolean;
+}): CancelEvidence {
+  const toolOffered = cancelToolName(input.tools);
+  const toolUsed = cancelToolUsed(input.usedTools);
+  const basis: CancelBasis = input.exercised
+    ? 'exercised'
+    : toolOffered !== null && toolUsed
+      ? 'tool-used'
+      : 'none';
+  return {
+    exercised: input.exercised,
+    toolOffered,
+    toolUsed,
+    processExitSeen: input.processExitSeen,
+    usedTools: uniqueTools(input.usedTools),
+    basis,
+  };
+}
+
+function cancelObservedFromProcessExitAlone(
+  observationCancel: ObservationStatus,
+  evidence: CancelEvidence,
+): boolean {
+  return (
+    observationCancel === 'observed' &&
+    evidence.processExitSeen &&
+    !evidence.exercised &&
+    !evidence.toolUsed
+  );
+}
+
+function cancelObservationConsistent(
+  observationCancel: ObservationStatus,
+  evidence: CancelEvidence,
+): boolean {
+  if (cancelObservedFromProcessExitAlone(observationCancel, evidence)) {
+    return false;
+  }
+  const enough = evidence.exercised || (evidence.toolOffered !== null && evidence.toolUsed);
+  if (observationCancel === 'observed') {
+    return enough && (evidence.basis === 'exercised' || evidence.basis === 'tool-used');
+  }
+  return !enough && evidence.basis === 'none';
 }
 
 async function sampleDuring<T>(
@@ -154,14 +228,21 @@ function observationFrom(input: {
   samples: LinuxProcessSample[];
   mcpChildren: LinuxProcessSample[];
   mcpToolsSeen: boolean;
-  cancelReaped: boolean;
+  cancelEvidence: CancelEvidence;
 }): QualificationPacket['observation'] {
+  const cancelObserved =
+    input.cancelEvidence.exercised ||
+    (input.cancelEvidence.toolOffered !== null && input.cancelEvidence.toolUsed);
   return {
     spawn: hasTool(input.tools, SPAWN_TOOL) ? 'observed' : 'unsupported',
     mcpChildren: input.mcpChildren.length > 0 || input.mcpToolsSeen ? 'observed' : 'unsupported',
-    cancel: input.cancelReaped || hasTool(input.tools, CANCEL_TOOL) ? 'observed' : 'unsupported',
+    cancel: cancelObserved ? 'observed' : 'unsupported',
     processIdentity: input.samples.length > 0 ? 'observed' : 'unsupported',
   };
+}
+
+function usedToolsFromGamma(invokedLive: boolean, gammaName: string): string[] {
+  return invokedLive ? [gammaName] : [];
 }
 
 export async function qualifyClaude(repoRoot: string): Promise<QualificationPacket> {
@@ -194,11 +275,29 @@ export async function qualifyClaude(repoRoot: string): Promise<QualificationPack
     throw new Error('claude native tool capture failed');
   }
   const identity = sampled.samples[0] ?? native.samples[0] ?? null;
-  const cancelReaped = identity !== null && (await identityGone(identity));
   const tools = uniqueTools([...native.result.offeredTools, ...sampled.result.offeredTools]);
   if (tools.length === 0) {
     throw new Error('claude offered no captured tool names');
   }
+  const usedTools = uniqueTools([
+    ...usedToolsFromGamma(native.result.gammaInvokedLive, 'mcp__watchdog_test__gamma'),
+    ...usedToolsFromGamma(sampled.result.gammaInvokedLive, 'mcp__watchdog_test__gamma'),
+  ]);
+  const processExitSeen = identity !== null && (await identityGone(identity));
+  const cancelEvidence = cancelEvidenceFrom({
+    tools,
+    usedTools,
+    exercised: false,
+    processExitSeen,
+  });
+  const observation = observationFrom({
+    tools,
+    samples: [...native.samples, ...sampled.samples],
+    mcpChildren: [...native.mcpChildren, ...sampled.mcpChildren],
+    mcpToolsSeen:
+      sampled.result.turn1ModelTools.length > 0 || native.result.turn1ModelTools.length > 0,
+    cancelEvidence,
+  });
   return {
     workOrder: 'M016',
     host: 'claude',
@@ -212,20 +311,21 @@ export async function qualifyClaude(repoRoot: string): Promise<QualificationPack
     captureServer: true,
     mockCredentials: true,
     observedTools: tools,
-    observation: observationFrom({
-      tools,
-      samples: [...native.samples, ...sampled.samples],
-      mcpChildren: [...native.mcpChildren, ...sampled.mcpChildren],
-      mcpToolsSeen:
-        sampled.result.turn1ModelTools.length > 0 || native.result.turn1ModelTools.length > 0,
-      cancelReaped,
-    }),
+    usedTools,
+    observation,
+    cancelEvidence,
+    cancelObservedFromProcessExitAlone: cancelObservedFromProcessExitAlone(
+      observation.cancel,
+      cancelEvidence,
+    ),
+    cancelObservationConsistent: cancelObservationConsistent(observation.cancel, cancelEvidence),
     processIdentity: identity === null ? null : { pid: identity.pid, startId: identity.startId },
     mcpChildCount: Math.max(sampled.mcpChildren.length, native.mcpChildren.length),
     scenarioVerdict: sampled.result.verdict,
     notes: [
       'Driven through the capture server with mock Anthropic credentials.',
       'Native tool names include a non-bare Claude launch so Agent can be observed.',
+      'Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. A normal process exit is not a cancel.',
       'Fixture calibration does not replace this native qualification.',
     ],
   };
@@ -249,11 +349,25 @@ export async function qualifyCodex(repoRoot: string): Promise<QualificationPacke
     throw new Error(`codex capture-server qualification failed: ${sampled.result.verdict}`);
   }
   const identity = sampled.samples[0] ?? null;
-  const cancelReaped = identity !== null && (await identityGone(identity));
   const tools = uniqueTools([...sampled.result.offeredTools, ...sampled.result.statusCatalogTools]);
   if (tools.length === 0) {
     throw new Error('codex offered no captured tool names');
   }
+  const usedTools = usedToolsFromGamma(sampled.result.gammaInvokedLive, 'gamma');
+  const processExitSeen = identity !== null && (await identityGone(identity));
+  const cancelEvidence = cancelEvidenceFrom({
+    tools,
+    usedTools,
+    exercised: false,
+    processExitSeen,
+  });
+  const observation = observationFrom({
+    tools,
+    samples: sampled.samples,
+    mcpChildren: sampled.mcpChildren,
+    mcpToolsSeen: sampled.result.turn1ModelTools.length > 0,
+    cancelEvidence,
+  });
   return {
     workOrder: 'M016',
     host: 'codex',
@@ -267,18 +381,20 @@ export async function qualifyCodex(repoRoot: string): Promise<QualificationPacke
     captureServer: true,
     mockCredentials: true,
     observedTools: tools,
-    observation: observationFrom({
-      tools,
-      samples: sampled.samples,
-      mcpChildren: sampled.mcpChildren,
-      mcpToolsSeen: sampled.result.turn1ModelTools.length > 0,
-      cancelReaped,
-    }),
+    usedTools,
+    observation,
+    cancelEvidence,
+    cancelObservedFromProcessExitAlone: cancelObservedFromProcessExitAlone(
+      observation.cancel,
+      cancelEvidence,
+    ),
+    cancelObservationConsistent: cancelObservationConsistent(observation.cancel, cancelEvidence),
     processIdentity: identity === null ? null : { pid: identity.pid, startId: identity.startId },
     mcpChildCount: sampled.mcpChildren.length,
     scenarioVerdict: sampled.result.verdict,
     notes: [
       'Driven through the capture server with a mock model provider.',
+      'Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. Offering close_agent without using it is not a cancel.',
       'Fixture calibration does not replace this native qualification.',
     ],
   };
@@ -304,11 +420,25 @@ export async function qualifyGemini(repoRoot: string): Promise<QualificationPack
     throw new Error(`gemini capture-server qualification failed: ${sampled.result.verdict}`);
   }
   const identity = sampled.samples[0] ?? null;
-  const cancelReaped = identity !== null && (await identityGone(identity));
   const tools = uniqueTools(sampled.result.offeredTools);
   if (tools.length === 0) {
     throw new Error('gemini offered no captured tool names');
   }
+  const usedTools = usedToolsFromGamma(sampled.result.gammaInvokedLive, 'mcp_watchdog_test_gamma');
+  const processExitSeen = identity !== null && (await identityGone(identity));
+  const cancelEvidence = cancelEvidenceFrom({
+    tools,
+    usedTools,
+    exercised: false,
+    processExitSeen,
+  });
+  const observation = observationFrom({
+    tools,
+    samples: sampled.samples,
+    mcpChildren: sampled.mcpChildren,
+    mcpToolsSeen: sampled.result.turn1ModelTools.length > 0,
+    cancelEvidence,
+  });
   return {
     workOrder: 'M016',
     host: 'gemini-cli',
@@ -322,18 +452,20 @@ export async function qualifyGemini(repoRoot: string): Promise<QualificationPack
     captureServer: true,
     mockCredentials: true,
     observedTools: tools,
-    observation: observationFrom({
-      tools,
-      samples: sampled.samples,
-      mcpChildren: sampled.mcpChildren,
-      mcpToolsSeen: sampled.result.turn1ModelTools.length > 0,
-      cancelReaped,
-    }),
+    usedTools,
+    observation,
+    cancelEvidence,
+    cancelObservedFromProcessExitAlone: cancelObservedFromProcessExitAlone(
+      observation.cancel,
+      cancelEvidence,
+    ),
+    cancelObservationConsistent: cancelObservationConsistent(observation.cancel, cancelEvidence),
     processIdentity: identity === null ? null : { pid: identity.pid, startId: identity.startId },
     mcpChildCount: sampled.mcpChildren.length,
     scenarioVerdict: sampled.result.verdict,
     notes: [
       'Driven through the capture server with a mock Gemini API key.',
+      'Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. A normal process exit is not a cancel.',
       'Fixture calibration does not replace this native qualification.',
     ],
   };
@@ -427,10 +559,45 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
       child.pid === undefined
         ? []
         : sampleMatching(['acyclic']).filter((sample) => sample.ppid === child.pid);
+    const usedTools: string[] = [];
+    let cancelExercised = false;
+    const offeredCancel = cancelToolName(tools);
+    if (offeredCancel !== null) {
+      child.stdin.write(
+        encodeMcp({
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/call',
+          params: { name: offeredCancel, arguments: {} },
+        }),
+      );
+      try {
+        const cancelled = await readMcpMessage(buffer, 10_000);
+        cancelExercised = cancelled.error === undefined && cancelled.result !== undefined;
+        if (cancelExercised) {
+          usedTools.push(offeredCancel);
+        }
+      } catch {
+        cancelExercised = false;
+      }
+    }
     child.stdin.end();
     child.kill('SIGTERM');
     await new Promise((resolve) => setTimeout(resolve, 300));
-    const cancelReaped = identitySample !== null && (await identityGone(identitySample));
+    const processExitSeen = identitySample !== null && (await identityGone(identitySample));
+    const cancelEvidence = cancelEvidenceFrom({
+      tools,
+      usedTools,
+      exercised: cancelExercised,
+      processExitSeen,
+    });
+    const observation = observationFrom({
+      tools,
+      samples: identitySample === null ? [] : [identitySample],
+      mcpChildren,
+      mcpToolsSeen: tools.length > 0,
+      cancelEvidence,
+    });
     return {
       workOrder: 'M016',
       host: 'acyclic',
@@ -444,13 +611,14 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
       captureServer: false,
       mockCredentials: false,
       observedTools: tools,
-      observation: observationFrom({
-        tools,
-        samples: identitySample === null ? [] : [identitySample],
-        mcpChildren,
-        mcpToolsSeen: tools.length > 0,
-        cancelReaped,
-      }),
+      usedTools,
+      observation,
+      cancelEvidence,
+      cancelObservedFromProcessExitAlone: cancelObservedFromProcessExitAlone(
+        observation.cancel,
+        cancelEvidence,
+      ),
+      cancelObservationConsistent: cancelObservationConsistent(observation.cancel, cancelEvidence),
       processIdentity:
         identitySample === null
           ? null
@@ -460,6 +628,7 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
         tools.length === 0
           ? 'Acyclic MCP tools/list returned no tool names on this binary.'
           : 'Qualified from the installed Acyclic MCP server tools/list.',
+        'Cancel is observed only when a cancel tool was offered and the run used it. Closing the MCP process after tools/list is not a cancel.',
         'Fixture calibration does not replace this native qualification.',
       ],
     };

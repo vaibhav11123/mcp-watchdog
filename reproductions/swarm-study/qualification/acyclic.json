@@ -11,19 +11,31 @@
   "captureServer": false,
   "mockCredentials": false,
   "observedTools": [],
+  "usedTools": [],
   "observation": {
     "spawn": "unsupported",
     "mcpChildren": "observed",
-    "cancel": "observed",
+    "cancel": "unsupported",
     "processIdentity": "observed"
   },
+  "cancelEvidence": {
+    "exercised": false,
+    "toolOffered": null,
+    "toolUsed": false,
+    "processExitSeen": true,
+    "usedTools": [],
+    "basis": "none"
+  },
+  "cancelObservedFromProcessExitAlone": false,
+  "cancelObservationConsistent": true,
   "processIdentity": {
-    "pid": 74536,
-    "startId": "416242:33"
+    "pid": 81324,
+    "startId": "452979:30"
   },
   "mcpChildCount": 1,
   "notes": [
     "Acyclic MCP tools/list returned no tool names on this binary.",
+    "Cancel is observed only when a cancel tool was offered and the run used it. Closing the MCP process after tools/list is not a cancel.",
     "Fixture calibration does not replace this native qualification."
   ]
 }

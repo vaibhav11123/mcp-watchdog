@@ -39,6 +39,26 @@
     "codex_no_fixture_kind",
     "gemini_no_fixture_kind",
     "acyclic_no_fixture_kind",
+    "claude_cancel_status",
+    "claude_cancel_evidence",
+    "claude_cancel_basis",
+    "claude_cancel_not_from_exit_alone",
+    "claude_cancel_observation_consistent",
+    "codex_cancel_status",
+    "codex_cancel_evidence",
+    "codex_cancel_basis",
+    "codex_cancel_not_from_exit_alone",
+    "codex_cancel_observation_consistent",
+    "gemini_cancel_status",
+    "gemini_cancel_evidence",
+    "gemini_cancel_basis",
+    "gemini_cancel_not_from_exit_alone",
+    "gemini_cancel_observation_consistent",
+    "acyclic_cancel_status",
+    "acyclic_cancel_evidence",
+    "acyclic_cancel_basis",
+    "acyclic_cancel_not_from_exit_alone",
+    "acyclic_cancel_observation_consistent",
     "claude_binary_present",
     "codex_binary_present",
     "gemini_binary_present",
@@ -188,6 +208,86 @@
     },
     {
       "name": "acyclic_no_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "claude_cancel_status",
+      "passed": true
+    },
+    {
+      "name": "claude_cancel_evidence",
+      "passed": true
+    },
+    {
+      "name": "claude_cancel_basis",
+      "passed": true
+    },
+    {
+      "name": "claude_cancel_not_from_exit_alone",
+      "passed": true
+    },
+    {
+      "name": "claude_cancel_observation_consistent",
+      "passed": true
+    },
+    {
+      "name": "codex_cancel_status",
+      "passed": true
+    },
+    {
+      "name": "codex_cancel_evidence",
+      "passed": true
+    },
+    {
+      "name": "codex_cancel_basis",
+      "passed": true
+    },
+    {
+      "name": "codex_cancel_not_from_exit_alone",
+      "passed": true
+    },
+    {
+      "name": "codex_cancel_observation_consistent",
+      "passed": true
+    },
+    {
+      "name": "gemini_cancel_status",
+      "passed": true
+    },
+    {
+      "name": "gemini_cancel_evidence",
+      "passed": true
+    },
+    {
+      "name": "gemini_cancel_basis",
+      "passed": true
+    },
+    {
+      "name": "gemini_cancel_not_from_exit_alone",
+      "passed": true
+    },
+    {
+      "name": "gemini_cancel_observation_consistent",
+      "passed": true
+    },
+    {
+      "name": "acyclic_cancel_status",
+      "passed": true
+    },
+    {
+      "name": "acyclic_cancel_evidence",
+      "passed": true
+    },
+    {
+      "name": "acyclic_cancel_basis",
+      "passed": true
+    },
+    {
+      "name": "acyclic_cancel_not_from_exit_alone",
+      "passed": true
+    },
+    {
+      "name": "acyclic_cancel_observation_consistent",
       "passed": true
     },
     {

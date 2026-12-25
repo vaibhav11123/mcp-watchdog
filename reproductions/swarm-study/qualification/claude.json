@@ -27,21 +27,37 @@
     "mcp__watchdog_test__beta",
     "mcp__watchdog_test__gamma"
   ],
+  "usedTools": [
+    "mcp__watchdog_test__gamma"
+  ],
   "observation": {
     "spawn": "observed",
     "mcpChildren": "observed",
-    "cancel": "observed",
+    "cancel": "unsupported",
     "processIdentity": "observed"
   },
+  "cancelEvidence": {
+    "exercised": false,
+    "toolOffered": null,
+    "toolUsed": false,
+    "processExitSeen": true,
+    "usedTools": [
+      "mcp__watchdog_test__gamma"
+    ],
+    "basis": "none"
+  },
+  "cancelObservedFromProcessExitAlone": false,
+  "cancelObservationConsistent": true,
   "processIdentity": {
-    "pid": 73720,
-    "startId": "415434:4"
+    "pid": 80492,
+    "startId": "452168:4"
   },
   "mcpChildCount": 2,
   "scenarioVerdict": "PASS",
   "notes": [
     "Driven through the capture server with mock Anthropic credentials.",
     "Native tool names include a non-bare Claude launch so Agent can be observed.",
+    "Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. A normal process exit is not a cancel.",
     "Fixture calibration does not replace this native qualification."
   ]
 }

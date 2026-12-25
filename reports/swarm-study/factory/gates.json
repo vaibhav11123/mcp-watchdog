@@ -1105,72 +1105,312 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/claude.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "codex_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/codex.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "gemini_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "acyclic_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "claude_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/claude.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "codex_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/codex.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "gemini_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "acyclic_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "claude_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "claude_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "claude_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "claude_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "claude_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "codex_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "codex_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "codex_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "codex_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "codex_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "gemini_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "gemini_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "gemini_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "gemini_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "gemini_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "acyclic_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "acyclic_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
         },
         {
           "name": "claude_binary_present",
           "kind": "command",
-          "argv": ["claude", "--version"]
+          "argv": [
+            "claude",
+            "--version"
+          ]
         },
         {
           "name": "codex_binary_present",
           "kind": "command",
-          "argv": ["codex", "--version"]
+          "argv": [
+            "codex",
+            "--version"
+          ]
         },
         {
           "name": "gemini_binary_present",
           "kind": "command",
-          "argv": ["gemini", "--version"]
+          "argv": [
+            "gemini",
+            "--version"
+          ]
         },
         {
           "name": "acyclic_binary_present",
           "kind": "command",
-          "argv": ["acyclic", "--version"]
+          "argv": [
+            "acyclic",
+            "--version"
+          ]
         }
       ]
     },

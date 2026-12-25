@@ -34,20 +34,36 @@
     "view_image",
     "write_stdin"
   ],
+  "usedTools": [
+    "gamma"
+  ],
   "observation": {
     "spawn": "observed",
     "mcpChildren": "observed",
-    "cancel": "observed",
+    "cancel": "unsupported",
     "processIdentity": "observed"
   },
+  "cancelEvidence": {
+    "exercised": false,
+    "toolOffered": "multi_agent_v1::close_agent",
+    "toolUsed": false,
+    "processExitSeen": true,
+    "usedTools": [
+      "gamma"
+    ],
+    "basis": "none"
+  },
+  "cancelObservedFromProcessExitAlone": false,
+  "cancelObservationConsistent": true,
   "processIdentity": {
-    "pid": 73787,
-    "startId": "415637:7"
+    "pid": 80582,
+    "startId": "452380:7"
   },
   "mcpChildCount": 2,
   "scenarioVerdict": "PASS",
   "notes": [
     "Driven through the capture server with a mock model provider.",
+    "Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. Offering close_agent without using it is not a cancel.",
     "Fixture calibration does not replace this native qualification."
   ]
 }
