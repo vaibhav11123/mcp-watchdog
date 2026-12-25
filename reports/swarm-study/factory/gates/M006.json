@@ -1,0 +1,40 @@
+{
+  "id": "M006",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M005",
+    "contracts_baseline_tests",
+    "contracts_defect_tests",
+    "contracts_sharing_tests",
+    "oracle_unit_tests",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M005",
+      "passed": true
+    },
+    {
+      "name": "contracts_baseline_tests",
+      "passed": true
+    },
+    {
+      "name": "contracts_defect_tests",
+      "passed": true
+    },
+    {
+      "name": "contracts_sharing_tests",
+      "passed": true
+    },
+    {
+      "name": "oracle_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

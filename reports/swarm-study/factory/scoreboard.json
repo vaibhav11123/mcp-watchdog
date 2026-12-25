@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M006 implement six contract oracles and revised metric formulas",
+  "next_single_action": "M007 implement swarm:verify fail-closed checks",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -53,7 +53,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M005.json"
     },
-    "M006": { "status": "pending" },
+    "M006": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M006.json"
+    },
     "M007": { "status": "pending" },
     "M008": { "status": "pending" },
     "M009": { "status": "pending" },
