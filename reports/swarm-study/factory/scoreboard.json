@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M007 implement swarm:verify fail-closed checks",
+  "next_single_action": "M008 add remaining swarm CLI commands",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -58,7 +58,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M006.json"
     },
-    "M007": { "status": "pending" },
+    "M007": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M007.json"
+    },
     "M008": { "status": "pending" },
     "M009": { "status": "pending" },
     "M016": { "status": "pending" },

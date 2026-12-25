@@ -14,6 +14,7 @@ export default tseslint.config(
       'packages/detection-harness/src/**/*.ts',
       'scripts/reliability-bench.ts',
       'scripts/swarm-gate.ts',
+      'scripts/swarm-verify.ts',
     ],
     languageOptions: {
       parserOptions: {
