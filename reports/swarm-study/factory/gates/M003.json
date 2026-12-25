@@ -1,0 +1,30 @@
+{
+  "id": "M003",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:T000",
+    "packet_schema_tests",
+    "packet_schema_unit_tests",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:T000",
+      "passed": true
+    },
+    {
+      "name": "packet_schema_tests",
+      "passed": true
+    },
+    {
+      "name": "packet_schema_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

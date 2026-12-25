@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M003 freeze packet schema and assertRunPacket tests",
+  "next_single_action": "M004 instrument process identity with PID plus start identity",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -38,7 +38,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/T000.json"
     },
-    "M003": { "status": "pending" },
+    "M003": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M003.json"
+    },
     "M004": { "status": "pending" },
     "M005": { "status": "pending" },
     "M006": { "status": "pending" },
