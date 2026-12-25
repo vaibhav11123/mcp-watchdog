@@ -9,6 +9,7 @@
 
 import http from 'node:http';
 import type { Duplex } from 'node:stream';
+import { isHostToolName, resolveHostTool } from '../swarm/hostTools';
 
 export type ModelWireKind = 'openai-responses' | 'anthropic-messages' | 'gemini-generate';
 
@@ -31,6 +32,8 @@ export interface CapturedModelTurn {
   bodySnippet: string;
   rawToolsCount: number;
   atIso: string;
+  /** Forced when a planned tool resolved; inconclusive when a planned host tool is absent. */
+  plannedResolution: 'forced' | 'inconclusive' | 'none';
 }
 
 export interface TurnToolCallPlan {
@@ -61,6 +64,13 @@ function matchesMcpHint(name: string, hints: readonly string[]): boolean {
   return hints.some((h) => lower.includes(h.toLowerCase()));
 }
 
+function pushResolvableRef(refs: WireToolRef[], seen: Set<string>, ref: WireToolRef): void {
+  if (!seen.has(ref.matchKey)) {
+    seen.add(ref.matchKey);
+    refs.push(ref);
+  }
+}
+
 function extractOpenAiTools(
   body: Record<string, unknown>,
   hints: readonly string[],
@@ -68,11 +78,14 @@ function extractOpenAiTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
   const wireRefs: WireToolRef[] = [];
+  const resolvableRefs: WireToolRef[] = [];
   const seenKey = new Set<string>();
+  const seenResolvable = new Set<string>();
   const tools = Array.isArray(body.tools) ? body.tools : [];
   for (const entry of tools) {
     if (!entry || typeof entry !== 'object') continue;
@@ -87,28 +100,26 @@ function extractOpenAiTools(
         if (typeof inner?.name === 'string') {
           const disp = ns ? `${ns}::${inner.name}` : inner.name;
           all.push(disp);
+          const matchKey = ns ? `${ns}__${inner.name}` : inner.name;
+          const ref = {
+            callName: inner.name,
+            namespace: ns || undefined,
+            matchKey,
+          };
+          pushResolvableRef(resolvableRefs, seenResolvable, ref);
           if (matchesMcpHint(ns, hints) || matchesMcpHint(inner.name, hints)) {
             mcp.push(inner.name);
-            const matchKey = ns ? `${ns}__${inner.name}` : inner.name;
-            if (!seenKey.has(matchKey)) {
-              seenKey.add(matchKey);
-              wireRefs.push({
-                callName: inner.name,
-                namespace: ns || undefined,
-                matchKey,
-              });
-            }
+            pushResolvableRef(wireRefs, seenKey, ref);
           }
         }
       }
     } else if (typeof t.name === 'string') {
       all.push(t.name);
+      const ref = { callName: t.name, matchKey: t.name };
+      pushResolvableRef(resolvableRefs, seenResolvable, ref);
       if (matchesMcpHint(t.name, hints)) {
         mcp.push(t.name);
-        if (!seenKey.has(t.name)) {
-          seenKey.add(t.name);
-          wireRefs.push({ callName: t.name, matchKey: t.name });
-        }
+        pushResolvableRef(wireRefs, seenKey, ref);
       }
     }
   }
@@ -116,6 +127,7 @@ function extractOpenAiTools(
     all: [...new Set(all)].sort(),
     mcp: [...new Set(mcp)].sort(),
     wireRefs,
+    resolvableRefs,
   };
 }
 
@@ -126,6 +138,7 @@ function extractAnthropicTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -140,11 +153,13 @@ function extractAnthropicTools(
       }
     }
   }
+  const uniqAll = [...new Set(all)].sort();
   const uniqMcp = [...new Set(mcp)].sort();
   return {
-    all: [...new Set(all)].sort(),
+    all: uniqAll,
     mcp: uniqMcp,
     wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+    resolvableRefs: uniqAll.map((name) => ({ callName: name, matchKey: name })),
   };
 }
 
@@ -155,6 +170,7 @@ function extractGeminiTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -174,11 +190,13 @@ function extractGeminiTools(
       }
     }
   }
+  const uniqAll = [...new Set(all)].sort();
   const uniqMcp = [...new Set(mcp)].sort();
   return {
-    all: [...new Set(all)].sort(),
+    all: uniqAll,
     mcp: uniqMcp,
     wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+    resolvableRefs: uniqAll.map((name) => ({ callName: name, matchKey: name })),
   };
 }
 
@@ -204,6 +222,42 @@ function resolvePlannedToolCall(
     if (sub) return { name: sub.callName, namespace: sub.namespace, args: plan.args ?? {} };
   }
   return null;
+}
+
+function resolvePlan(
+  plan: TurnToolCallPlan | undefined,
+  extracted: { wireRefs: WireToolRef[]; resolvableRefs: WireToolRef[]; all: string[] },
+): {
+  call: { name: string; namespace?: string; args: Record<string, unknown> } | null;
+  plannedResolution: 'forced' | 'inconclusive' | 'none';
+} {
+  if (!plan) {
+    return { call: null, plannedResolution: 'none' };
+  }
+  const hinted = resolvePlannedToolCall(plan, extracted.wireRefs);
+  if (hinted) {
+    return { call: hinted, plannedResolution: 'forced' };
+  }
+  const offered = extracted.all.flatMap((name) => {
+    const parts = name.split('::');
+    return parts.length > 1 ? [name, parts[parts.length - 1]!] : [name];
+  });
+  if (isHostToolName(plan.toolName)) {
+    const host = resolveHostTool(offered, plan.toolName);
+    if (host.status === 'inconclusive') {
+      return { call: null, plannedResolution: 'inconclusive' };
+    }
+    const resolved = resolvePlannedToolCall(plan, extracted.resolvableRefs);
+    if (resolved) {
+      return { call: resolved, plannedResolution: 'forced' };
+    }
+    return { call: null, plannedResolution: 'inconclusive' };
+  }
+  const fallback = resolvePlannedToolCall(plan, extracted.resolvableRefs);
+  if (fallback) {
+    return { call: fallback, plannedResolution: 'forced' };
+  }
+  return { call: null, plannedResolution: 'inconclusive' };
 }
 
 export class ModelCaptureServer {
@@ -258,13 +312,15 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeOpenAiResponsesSse(res, turn, body, call);
+      const resolved = resolvePlan(plan, extracted);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeOpenAiResponsesSse(res, turn, body, resolved.call);
       return;
     }
 
@@ -283,13 +339,15 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeAnthropicMessagesResponse(res, turn, body, call);
+      const resolved = resolvePlan(plan, extracted);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeAnthropicMessagesResponse(res, turn, body, resolved.call);
       return;
     }
 
@@ -309,13 +367,15 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
       const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), call);
+      const resolved = resolvePlan(plan, extracted);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), resolved.call);
       return;
     }
 

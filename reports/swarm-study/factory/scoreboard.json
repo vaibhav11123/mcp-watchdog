@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M005 resolve host tools Agent, spawn_agent, and Acyclic spawn",
+  "next_single_action": "M006 implement six contract oracles and revised metric formulas",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -48,7 +48,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M004.json"
     },
-    "M005": { "status": "pending" },
+    "M005": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M005.json"
+    },
     "M006": { "status": "pending" },
     "M007": { "status": "pending" },
     "M008": { "status": "pending" },
