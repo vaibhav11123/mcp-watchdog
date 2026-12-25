@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M004 instrument process identity with PID plus start identity",
+  "next_single_action": "M005 resolve host tools Agent, spawn_agent, and Acyclic spawn",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -43,7 +43,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M003.json"
     },
-    "M004": { "status": "pending" },
+    "M004": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M004.json"
+    },
     "M005": { "status": "pending" },
     "M006": { "status": "pending" },
     "M007": { "status": "pending" },

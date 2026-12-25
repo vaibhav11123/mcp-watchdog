@@ -1,0 +1,30 @@
+{
+  "id": "M004",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M003",
+    "process_identity_tests",
+    "process_identity_unit_tests",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M003",
+      "passed": true
+    },
+    {
+      "name": "process_identity_tests",
+      "passed": true
+    },
+    {
+      "name": "process_identity_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

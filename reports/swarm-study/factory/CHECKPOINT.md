@@ -1,20 +1,20 @@
 # Swarm Observatory factory checkpoint
 
 goal: Swarm Observatory factory on the Cloud VM
-current_M: M003
+current_M: M004
 status: passed
-next_single_action: M004 instrument process identity with PID plus start identity
+next_single_action: M005 resolve host tools Agent, spawn_agent, and Acyclic spawn
 done: >
-  G000, P000, M000, M021, M001, M002, T000, and M003 gates exited 0.
-  assertRunPacket and assertClaimLedger fail closed on a missing transcript,
-  a supported claim without run ids, a hand-typed metric, a mixed-machine
-  series, and a witness missing a required evidence field. lint, format:check,
-  compile, and test:unit exited 0. Issue A board under reports/factory/ was
-  not edited.
+  G000, P000, M000, M021, M001, M002, T000, M003, and M004 gates exited 0.
+  Process identity is PID plus start identity. A reused PID after exit is not
+  attributed to the original worker. Reparented descendants stay in the owned
+  tree. Linux sampler is the default path. MCP transcripts, worker identity,
+  and lifecycle events are recorded. lint, format:check, compile, and test:unit
+  exited 0. Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
-  reports/swarm-study/factory/gates/M003.json
+  reports/swarm-study/factory/gates/M004.json
   reports/swarm-study/factory/scoreboard.json
   reports/swarm-study/factory/CHECKPOINT.md
-  packages/reliability-bench/src/swarm/packet.ts
-  test/unit/swarm/packet.schema.test.ts
+  packages/reliability-bench/src/swarm/processIdentity.ts
+  test/unit/swarm/process.identity.test.ts
