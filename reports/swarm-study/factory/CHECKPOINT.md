@@ -1,32 +1,30 @@
 # Swarm Observatory factory checkpoint
 
 goal: Swarm Observatory factory on the Cloud VM
-current_M: M008
+current_M: M009
 status: passed
-next_single_action: M009 Cloud VM build checkpoint
+next_single_action: M016 native-runtime qualification
 done: >
-  G000 through M008 gates exited 0. swarm:preflight, bench, discover, replay,
-  verify, compare, report, investigate, and gate are TypeScript entry points
-  that fail closed when required inputs are missing. A Node 22 launch of a
-  Node 24 reference server is unsupported. swarm:compare reports contract
-  changes, new failures, resource change, throughput change, and whether a
-  previous failure still reproduces. swarm:replay executes a saved schedule and
-  sets replayed only when the fingerprint matches. swarm:bench fails closed
-  with not_run until a run packet exists and assertRunPacket accepts its
-  transcript, machine id, and generated metrics. Empty packet files cannot
-  exit 0. Swarm package scripts use no bash globs. M009 has not started.
-  Issue A board under reports/factory/ was not edited.
+  G000 through M009 gates exited 0. Cloud VM lint, format:check, compile,
+  test:unit, build, xvfb-run test:host, reliability-bench --host all, and the
+  secret scan exited 0. Smoke was skipped because the connect path was not
+  touched. Induction tests cover INV-S1 through INV-S16 at Init and after every
+  legal Next step. Seeded packet properties keep schema closure, refuse
+  mixed-machine series, keep confirmation seeds distinct, and keep secret
+  values out of serialized packets. Named non-equivalent oracle mutants stay
+  killed. History checks detect injected faults only after reach and trigger.
+  Bounded exhaustive enumeration of workers 1..3, schedules of length <= 6, two
+  processes, PID reuse, and one injected fault wrote
+  reports/swarm-study/factory/bounded-exhaustive.json with violations: 0.
+  M016 has not started. Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
-  reports/swarm-study/factory/gates/M008.json
+  reports/swarm-study/factory/gates/M009.json
   reports/swarm-study/factory/scoreboard.json
   reports/swarm-study/factory/CHECKPOINT.md
-  packages/reliability-bench/src/swarm/commands.ts
-  test/unit/swarm/commands.test.ts
-  scripts/swarm-preflight.ts
-  scripts/swarm-bench.ts
-  scripts/swarm-discover.ts
-  scripts/swarm-replay.ts
-  scripts/swarm-compare.ts
-  scripts/swarm-report.ts
-  scripts/swarm-investigate.ts
+  reports/swarm-study/factory/bounded-exhaustive.json
+  test/unit/swarm/invariants.induction.test.ts
+  test/unit/swarm/packet.properties.test.ts
+  test/unit/swarm/boundedExhaustive.test.ts
+  test/unit/swarm/oracleMutations.test.ts
+  test/unit/swarm/history.checker.test.ts
