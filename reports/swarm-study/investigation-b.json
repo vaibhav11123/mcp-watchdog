@@ -1,0 +1,149 @@
+{
+  "workOrder": "InvB",
+  "machineId": "cursor-cloud-agent-vm",
+  "metricSource": "generated",
+  "generator": "swarm-invb",
+  "surfaces": [
+    "browser",
+    "memory",
+    "filesystem",
+    "sharedAppState",
+    "statefulConnections",
+    "control"
+  ],
+  "packets": [
+    {
+      "host": "claude",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-b/claude.json",
+      "canRun": true
+    },
+    {
+      "host": "codex",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-b/codex.json",
+      "canRun": true
+    },
+    {
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+      "canRun": true
+    },
+    {
+      "host": "acyclic",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-b/acyclic.json",
+      "canRun": false
+    }
+  ],
+  "playwright": {
+    "helpSaved": true,
+    "help": "Usage: Playwright MCP [options]\n\nOptions:\n  -V, --version                         output the version number\n  --allowed-hosts <hosts...>            comma-separated list of hosts this\n                                        server is allowed to serve from.\n                                        Defaults to localhost, loopback IPs and\n                                        the host passed via --host; other hosts\n                                        must be listed explicitly. Pass '*' to\n                                        disable the host check.\n  --allowed-origins <origins>           semicolon-separated list of TRUSTED\n                                        origins to allow the browser to request.\n                                        Default is to allow all.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --allow-unrestricted-file-access      allow access to files outside of the\n                                        workspace roots. Also allows\n                                        unrestricted access to file:// URLs. By\n                                        default access to file system is\n                                        restricted to workspace root directories\n                                        (or cwd if no roots are configured)\n                                        only, and navigation to file:// URLs is\n                                        blocked.\n  --bind [name]                         bind the browser, so that the Playwright\n                                        dashboard and other Playwright clients\n                                        can connect to it. The optional name is\n                                        the name of the browser for these\n                                        clients, it defaults to the name of the\n                                        MCP client.\n  --blocked-origins <origins>           semicolon-separated list of origins to\n                                        block the browser from requesting.\n                                        Blocklist is evaluated before allowlist.\n                                        If used without the allowlist, requests\n                                        not matching the blocklist are still\n                                        allowed.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --block-service-workers               block service workers\n  --browser <browser>                   browser or chrome channel to use,\n                                        possible values: chrome, firefox,\n                                        webkit, msedge.\n  --caps <caps>                         comma-separated list of additional\n                                        capabilities to enable, possible values:\n                                        vision, pdf, devtools.\n  --cdp-endpoint <endpoint>             CDP endpoint to connect to. Also a URL\n                                        such as remote-debugging://chrome, or\n                                        extension://chrome/Default to connect to\n                                        a browser profile with the Playwright\n                                        Extension.\n  --cdp-header <headers...>             CDP headers to send with the connect\n                                        request, multiple can be specified.\n  --cdp-timeout <timeout>               timeout in milliseconds for connecting\n                                        to CDP endpoint, defaults to 30000ms\n  --close-tabs-on-disconnect            only with --extension: close the tabs of\n                                        the session when the client disconnects,\n                                        also the tabs that the user picked for\n                                        it.\n  --codegen <lang>                      specify the language to use for code\n                                        generation, possible values:\n                                        \"typescript\", \"python\", \"java\",\n                                        \"csharp\", \"none\". Default is\n                                        \"typescript\".\n  --config <path>                       path to the configuration file.\n  --console-level <level>               level of console messages to return:\n                                        \"error\", \"warning\", \"info\", \"debug\".\n                                        Each level includes the messages of more\n                                        severe levels.\n  --device <device>                     device to emulate, for example: \"iPhone\n                                        15\"\n  --mobile                              emulate a generic mobile device (Pixel\n                                        10 for Chromium, iPhone 17 for WebKit).\n                                        Mobile pages are usually lighter, which\n                                        saves tokens. Cannot be combined with\n                                        --device.\n  --executable-path <path>              path to the browser executable.\n  --extension                           Connect to a running browser instance\n                                        (Edge/Chrome only). Requires the\n                                        \"Playwright Extension\" to be installed.\n  --endpoint <endpoint>                 Bound browser endpoint to connect to.\n  --file-paths <mode>                   how file paths are rendered in tool\n                                        results, \"relative\" to the workspace\n                                        root or \"absolute\". Default is\n                                        \"relative\".\n  --grant-permissions <permissions...>  List of permissions to grant to the\n                                        browser context, for example\n                                        \"geolocation\", \"clipboard-read\",\n                                        \"clipboard-write\".\n  --headless                            run browser in headless mode, headed by\n                                        default\n  --host <host>                         host to bind server to. Default is\n                                        localhost. Use 0.0.0.0 to bind to all\n                                        interfaces.\n  --idle-timeout <timeout>              close the browser after this many\n                                        milliseconds without a completed tool\n                                        call, the next tool call relaunches it.\n                                        Defaults to one hour for headless\n                                        browsers, never for headed ones, 0\n                                        disables.\n  --ignore-https-errors                 ignore https errors\n  --ignore-roots                        do not ask the client for its workspace\n                                        roots, use the current working directory\n                                        as the workspace root instead. Use this\n                                        with clients that advertise roots, but\n                                        can not answer the roots request.\n  --init-page <path...>                 path to TypeScript file to evaluate on\n                                        Playwright page object\n  --init-script <path...>               path to JavaScript file to add as an\n                                        initialization script. The script will\n                                        be evaluated in every page before any of\n                                        the page's scripts. Can be specified\n                                        multiple times.\n  --isolated                            keep the browser profile in memory, do\n                                        not save it to disk.\n  --image-responses <mode>              whether to send image responses to the\n                                        client. Can be \"allow\", \"omit\" or\n                                        \"only\". With \"only\", a response that\n                                        carries an image consists of the image\n                                        parts alone, without the text part.\n                                        Defaults to \"allow\".\n  --no-sandbox                          disable the sandbox for all process\n                                        types that are normally sandboxed.\n  --background                          do not activate controlled tabs or focus\n                                        the browser window when using\n                                        --extension.\n  --no-tab-group                        do not group controlled tabs when using\n                                        --extension.\n  --session-name <name>                 name of the session. With --extension,\n                                        it is the title of the tab group for\n                                        controlled tabs.\n  --resume-session                      only with --extension and a token:\n                                        resume the only free gray tab group with\n                                        the title given by --session-name,\n                                        otherwise start with a blank tab.\n  --session-color <color>               color of the session: blue, red, yellow,\n                                        green, pink, purple, cyan or orange.\n                                        With --extension, it is the color of the\n                                        tab group for controlled tabs.\n  --no-webmcp                           do not collect or expose the tools that\n                                        a page registers through the WebMCP API.\n  --output-dir <path>                   path to the directory for automatically\n                                        named output files, for example a\n                                        screenshot taken without an explicit\n                                        file name. Files with an explicit name\n                                        are resolved against the workspace root\n                                        instead and are not affected by this\n                                        option.\n  --output-max-size <bytes>             Threshold for evicting old output files,\n                                        in bytes.\n  --port <port>                         port to listen on for SSE transport.\n  --profile-dir-name <name>             name of the profile directory in the\n                                        user data dir to connect to with\n                                        --extension, for example \"Profile 1\".\n                                        Defaults to \"Default\".\n  --proxy-bypass <bypass>               comma-separated domains to bypass proxy,\n                                        for example\n                                        \".com,chromium.org,.domain.com\"\n  --proxy-server <proxy>                specify proxy server, for example\n                                        \"http://myproxy:3128\",\n                                        \"http://user:password@myproxy:3128\" or\n                                        \"socks5://myproxy:8080\"\n  --redact-url-params <names>           comma-separated list of URL query and\n                                        fragment parameter names, for example\n                                        \"access_token,code\", whose values are\n                                        replaced with <redacted> in the tool\n                                        responses.\n  --sandbox                             enable the sandbox for all process types\n                                        that are normally not sandboxed.\n  --save-session                        Whether to save the Playwright MCP\n                                        session into the output directory.\n  --secrets <path>                      path to a file containing secrets in the\n                                        dotenv format\n  --shared-browser-context              reuse the same browser context between\n                                        all connected HTTP clients.\n  --snapshot-boxes                      include each element's bounding box as\n                                        [box=x,y,width,height] in snapshots.\n                                        Coordinates are viewport-relative, in\n                                        CSS pixels.\n  --snapshot-mode <mode>                when taking snapshots for responses,\n                                        specifies the mode to use. Can be \"full\"\n                                        or \"none\". Default is \"full\".\n  --storage-state <path>                path to the storage state file for\n                                        isolated sessions.\n  --test-id-attribute <attribute>       specify the attribute to use for test\n                                        ids, defaults to \"data-testid\"\n  --timeout-action <timeout>            specify action timeout in milliseconds,\n                                        defaults to 5000ms\n  --timeout-navigation <timeout>        specify navigation timeout in\n                                        milliseconds, defaults to 60000ms\n  --timeout-settle <timeout>            how long to wait after each action for\n                                        triggered work to settle, in\n                                        milliseconds, defaults to 500ms\n  --user-agent <ua string>              specify user agent string\n  --user-data-dir <path>                path to the user data directory. If not\n                                        specified, a temporary directory will be\n                                        created.\n  --viewport-size <size>                specify browser viewport size in pixels,\n                                        for example \"1280x720\"\n  -h, --help                            display help for command\n",
+    "count1": {
+      "count": 1,
+      "status": "ran",
+      "isolated": true,
+      "markers": [
+        "### Result\n\"pw-1-0\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```"
+      ],
+      "identities": [
+        {
+          "pid": 259646,
+          "startId": "964551:1",
+          "comm": "MainThread",
+          "ppid": 259619
+        }
+      ],
+      "memory": {
+        "totalMiB": 16003,
+        "availableMiB": 13995,
+        "rssKib": 137812
+      }
+    },
+    "count2": {
+      "count": 2,
+      "status": "ran",
+      "isolated": true,
+      "markers": [
+        "### Result\n\"pw-2-0\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+        "### Result\n\"pw-2-1\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```"
+      ],
+      "identities": [
+        {
+          "pid": 259798,
+          "startId": "964716:2",
+          "comm": "MainThread",
+          "ppid": 259619
+        },
+        {
+          "pid": 259928,
+          "startId": "964872:3",
+          "comm": "MainThread",
+          "ppid": 259619
+        }
+      ],
+      "memory": {
+        "totalMiB": 16003,
+        "availableMiB": 13857,
+        "rssKib": 262776
+      }
+    },
+    "higher": {
+      "count": 4,
+      "status": "ran",
+      "isolated": true,
+      "markers": [
+        "### Result\n\"pw-4-0\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+        "### Result\n\"pw-4-1\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+        "### Result\n\"pw-4-2\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+        "### Result\n\"pw-4-3\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```"
+      ],
+      "identities": [
+        {
+          "pid": 260079,
+          "startId": "965043:4",
+          "comm": "MainThread",
+          "ppid": 259619
+        },
+        {
+          "pid": 260212,
+          "startId": "965199:5",
+          "comm": "MainThread",
+          "ppid": 259619
+        },
+        {
+          "pid": 260362,
+          "startId": "965355:6",
+          "comm": "MainThread",
+          "ppid": 259619
+        },
+        {
+          "pid": 260512,
+          "startId": "965510:7",
+          "comm": "MainThread",
+          "ppid": 259619
+        }
+      ],
+      "memory": {
+        "totalMiB": 16003,
+        "availableMiB": 13857,
+        "rssKib": 529476
+      }
+    },
+    "sharedHttp": {
+      "writer": "### Result\n\"shared-browser\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+      "reader": "### Result\n\"shared-browser\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => localStorage.getItem(\\'marker\\')');\n```",
+      "identities": [
+        {
+          "pid": 260669,
+          "startId": "965694:8",
+          "comm": "MainThread",
+          "ppid": 259619
+        }
+      ]
+    }
+  },
+  "finding": "violated intended private-state contract: gemini-cli:filesystem",
+  "tradeoff": "Playwright concurrent HTTP clients need --isolated or --shared-browser-context; a second HTTP client without those flags cannot reuse the default browser profile."
+}

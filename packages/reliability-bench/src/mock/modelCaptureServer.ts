@@ -46,9 +46,22 @@ export interface TurnToolCallPlan {
   args?: Record<string, unknown>;
 }
 
+export interface QueuedToolCall {
+  /** Exact model tool name to invoke (or suffix/substring match). */
+  toolName: string;
+  /** Optional substring match fallback (e.g. 'gamma' matches 'mcp__watchdog_test__gamma'). */
+  matchSubstring?: string;
+  args?: Record<string, unknown>;
+}
+
 export interface ModelCaptureOptions {
   /** Optional planned tool call(s) to force multi-turn execution inside one run. */
   toolCallPlans?: TurnToolCallPlan[];
+  /**
+   * Optional call queue. The next call is forced only after the host offers it.
+   * A turn that does not yet offer the tool leaves the queue unchanged.
+   */
+  toolCallQueue?: QueuedToolCall[];
   /** Optional server-tool-prefix filter (defaults include watchdog / alpha / beta / gamma / delta). */
   mcpMatchHints?: string[];
   /** Optional async hook called when a specific turn request arrives (before responding). */
@@ -264,6 +277,10 @@ export class ModelCaptureServer {
   private readonly server: http.Server;
   private readonly turns: CapturedModelTurn[] = [];
   private port = 0;
+  private queueIndex = 0;
+  private queueAwaitingAck = false;
+  private lastForcedName: string | null = null;
+  private requestChain: Promise<void> = Promise.resolve();
 
   constructor(private readonly opts: ModelCaptureOptions = {}) {
     const hints = opts.mcpMatchHints ?? DEFAULT_HINTS;
@@ -271,7 +288,10 @@ export class ModelCaptureServer {
       const chunks: Buffer[] = [];
       req.on('data', (chunk: Buffer) => chunks.push(chunk));
       req.on('end', () => {
-        void this.handleRequest(req, res, Buffer.concat(chunks).toString('utf8'), hints);
+        const rawBody = Buffer.concat(chunks).toString('utf8');
+        this.requestChain = this.requestChain
+          .then(() => this.handleRequest(req, res, rawBody, hints))
+          .catch(() => undefined);
       });
     });
     if (opts.onUpgrade) {
@@ -300,7 +320,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('/responses')) {
       const turn = this.turns.length + 1;
       const extracted = extractOpenAiTools(body, hints);
-      const bodySnippet = JSON.stringify(body.input ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.input ?? {}).slice(-8000);
       this.turns.push({
         turn,
         wire: 'openai-responses',
@@ -317,8 +337,7 @@ export class ModelCaptureServer {
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const resolved = resolvePlan(plan, extracted);
+      const resolved = this.resolveTurn(turn, extracted, body);
       this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
       this.writeOpenAiResponsesSse(res, turn, body, resolved.call);
       return;
@@ -327,7 +346,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('/v1/messages')) {
       const turn = this.turns.length + 1;
       const extracted = extractAnthropicTools(body, hints);
-      const bodySnippet = JSON.stringify(body.messages ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.messages ?? {}).slice(-8000);
       this.turns.push({
         turn,
         wire: 'anthropic-messages',
@@ -344,8 +363,7 @@ export class ModelCaptureServer {
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const resolved = resolvePlan(plan, extracted);
+      const resolved = this.resolveTurn(turn, extracted, body);
       this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
       this.writeAnthropicMessagesResponse(res, turn, body, resolved.call);
       return;
@@ -354,7 +372,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('streamGenerateContent') || urlPath.includes(':generateContent')) {
       const turn = this.turns.length + 1;
       const extracted = extractGeminiTools(body, hints);
-      const bodySnippet = JSON.stringify(body.contents ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.contents ?? {}).slice(-8000);
       const modelMatch = /models\/([^:?/]+)/.exec(urlPath);
       this.turns.push({
         turn,
@@ -372,8 +390,7 @@ export class ModelCaptureServer {
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const resolved = resolvePlan(plan, extracted);
+      const resolved = this.resolveTurn(turn, extracted, body);
       this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
       this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), resolved.call);
       return;
@@ -621,6 +638,55 @@ export class ModelCaptureServer {
       baseUrl: `http://127.0.0.1:${this.port}`,
       openAiBaseUrl: `http://127.0.0.1:${this.port}/v1`,
     };
+  }
+
+  queuedCallsRemaining(): number {
+    const queue = this.opts.toolCallQueue;
+    if (queue === undefined) {
+      return 0;
+    }
+    return Math.max(0, queue.length - this.queueIndex);
+  }
+
+  private resolveTurn(
+    turn: number,
+    extracted: { wireRefs: WireToolRef[]; resolvableRefs: WireToolRef[]; all: string[] },
+    body: Record<string, unknown>,
+  ): {
+    call: { name: string; namespace?: string; args: Record<string, unknown> } | null;
+    plannedResolution: 'forced' | 'inconclusive' | 'none';
+  } {
+    const queue = this.opts.toolCallQueue;
+    if (queue !== undefined) {
+      const transcript = JSON.stringify(body.input ?? body.messages ?? body.contents ?? {});
+      if (
+        this.queueAwaitingAck &&
+        this.lastForcedName !== null &&
+        transcript.includes(this.lastForcedName)
+      ) {
+        this.queueIndex += 1;
+        this.queueAwaitingAck = false;
+        this.lastForcedName = null;
+      }
+      const next = queue[this.queueIndex];
+      const plan =
+        next === undefined
+          ? undefined
+          : {
+              turn,
+              toolName: next.toolName,
+              matchSubstring: next.matchSubstring,
+              args: next.args,
+            };
+      const resolved = resolvePlan(plan, extracted);
+      if (resolved.call !== null) {
+        this.queueAwaitingAck = true;
+        this.lastForcedName = resolved.call.name;
+      }
+      return resolved;
+    }
+    const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
+    return resolvePlan(plan, extracted);
   }
 
   getTurns(): CapturedModelTurn[] {

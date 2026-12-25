@@ -1,0 +1,140 @@
+{
+  "id": "InvB",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:InvA",
+    "investigation_b",
+    "invb_claude_packet",
+    "invb_codex_packet",
+    "invb_gemini_packet",
+    "invb_acyclic_packet",
+    "invb_summary_machine",
+    "invb_summary_generated",
+    "invb_summary_generator",
+    "invb_claude_kind",
+    "invb_codex_kind",
+    "invb_gemini_kind",
+    "invb_acyclic_kind",
+    "invb_claude_not_fixture",
+    "invb_codex_not_fixture",
+    "invb_gemini_not_fixture",
+    "invb_acyclic_not_fixture",
+    "invb_claude_surfaces",
+    "invb_codex_surfaces",
+    "invb_gemini_surfaces",
+    "invb_playwright_count1",
+    "invb_playwright_count2",
+    "invb_no_hand_typed",
+    "invb_no_fixture_runtime",
+    "invb_recompute_from_runs",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:InvA",
+      "passed": true
+    },
+    {
+      "name": "investigation_b",
+      "passed": true
+    },
+    {
+      "name": "invb_claude_packet",
+      "passed": true
+    },
+    {
+      "name": "invb_codex_packet",
+      "passed": true
+    },
+    {
+      "name": "invb_gemini_packet",
+      "passed": true
+    },
+    {
+      "name": "invb_acyclic_packet",
+      "passed": true
+    },
+    {
+      "name": "invb_summary_machine",
+      "passed": true
+    },
+    {
+      "name": "invb_summary_generated",
+      "passed": true
+    },
+    {
+      "name": "invb_summary_generator",
+      "passed": true
+    },
+    {
+      "name": "invb_claude_kind",
+      "passed": true
+    },
+    {
+      "name": "invb_codex_kind",
+      "passed": true
+    },
+    {
+      "name": "invb_gemini_kind",
+      "passed": true
+    },
+    {
+      "name": "invb_acyclic_kind",
+      "passed": true
+    },
+    {
+      "name": "invb_claude_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "invb_codex_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "invb_gemini_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "invb_acyclic_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "invb_claude_surfaces",
+      "passed": true
+    },
+    {
+      "name": "invb_codex_surfaces",
+      "passed": true
+    },
+    {
+      "name": "invb_gemini_surfaces",
+      "passed": true
+    },
+    {
+      "name": "invb_playwright_count1",
+      "passed": true
+    },
+    {
+      "name": "invb_playwright_count2",
+      "passed": true
+    },
+    {
+      "name": "invb_no_hand_typed",
+      "passed": true
+    },
+    {
+      "name": "invb_no_fixture_runtime",
+      "passed": true
+    },
+    {
+      "name": "invb_recompute_from_runs",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

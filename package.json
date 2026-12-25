@@ -454,6 +454,7 @@
     "swarm:investigate": "tsx scripts/swarm-investigate.ts",
     "swarm:calibrate": "tsx scripts/swarm-calibrate.ts",
     "swarm:inva": "tsx scripts/swarm-inva.ts",
+    "swarm:invb": "tsx scripts/swarm-invb.ts",
     "harness": "tsx packages/detection-harness/src/cli.ts",
     "harness:json": "tsx packages/detection-harness/src/cli.ts --json",
     "test:cli-recovery": "vitest run test/unit/cli",

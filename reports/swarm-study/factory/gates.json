@@ -2107,6 +2107,204 @@
           "name": "investigation_b",
           "kind": "artifact",
           "path": "reports/swarm-study/investigation-b.json"
+        },
+        {
+          "name": "invb_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/claude.json"
+        },
+        {
+          "name": "invb_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/codex.json"
+        },
+        {
+          "name": "invb_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json"
+        },
+        {
+          "name": "invb_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json"
+        },
+        {
+          "name": "invb_summary_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "invb_summary_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "invb_summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "generator",
+          "equals": "swarm-invb"
+        },
+        {
+          "name": "invb_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_claude_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_codex_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_gemini_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_acyclic_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_claude_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_codex_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_gemini_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_playwright_count1",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "playwright.count1.status",
+          "equals": "ran"
+        },
+        {
+          "name": "invb_playwright_count2",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "playwright.count2.status",
+          "equals": "ran"
+        },
+        {
+          "name": "invb_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-b.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"verdictSource\": \"hand_typed\""
+          ]
+        },
+        {
+          "name": "invb_no_fixture_runtime",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "needles": [
+            "\"kind\": \"calibration\"",
+            "\"fixture\": true",
+            "\"label\": \"calibration\""
+          ]
+        },
+        {
+          "name": "invb_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invb.ts",
+            "--check"
+          ]
         }
       ]
     },

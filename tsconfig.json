@@ -32,7 +32,8 @@
     "scripts/swarm-investigate.ts",
     "scripts/swarm-qualify.ts",
     "scripts/swarm-calibrate.ts",
-    "scripts/swarm-inva.ts"
+    "scripts/swarm-inva.ts",
+    "scripts/swarm-invb.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
