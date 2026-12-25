@@ -13,6 +13,7 @@ export default tseslint.config(
       'packages/reliability-bench/src/**/*.ts',
       'packages/detection-harness/src/**/*.ts',
       'scripts/reliability-bench.ts',
+      'scripts/swarm-gate.ts',
     ],
     languageOptions: {
       parserOptions: {
