@@ -5,7 +5,7 @@
   "label": "calibration",
   "fixture": true,
   "machineId": "cursor-cloud-agent-vm",
-  "runId": "inva-fixture-1798236428546",
+  "runId": "inva-fixture-1798236949112",
   "generator": "swarm-inva",
   "metricSource": "generated",
   "canRunDelegation": true,
@@ -14,72 +14,72 @@
   "ladder": [
     {
       "concurrency": 1,
-      "initializationOverheadMs": 148,
+      "initializationOverheadMs": 153,
       "duplicatedProcesses": 0,
       "peakOwnedProcessCount": 2,
-      "peakRssKibSumUpperBound": 175308,
+      "peakRssKibSumUpperBound": 175444,
       "cpuTimeMs": 160,
-      "waitingAndOrchestrationMs": 148,
-      "toolExecutionMs": 25,
+      "waitingAndOrchestrationMs": 153,
+      "toolExecutionMs": 23,
       "correctCompletedWork": 1,
-      "wallClockSeconds": 0.173,
-      "usefulGoodput": 5.780346820809249,
+      "wallClockSeconds": 0.176,
+      "usefulGoodput": 5.6818181818181825,
       "clean": true
     },
     {
       "concurrency": 2,
-      "initializationOverheadMs": 158.5,
+      "initializationOverheadMs": 157.5,
       "duplicatedProcesses": 2,
       "peakOwnedProcessCount": 4,
-      "peakRssKibSumUpperBound": 347148,
-      "cpuTimeMs": 310,
-      "waitingAndOrchestrationMs": 168,
-      "toolExecutionMs": 44,
+      "peakRssKibSumUpperBound": 349956,
+      "cpuTimeMs": 320,
+      "waitingAndOrchestrationMs": 161,
+      "toolExecutionMs": 47,
       "correctCompletedWork": 2,
-      "wallClockSeconds": 0.19,
-      "usefulGoodput": 10.526315789473685,
+      "wallClockSeconds": 0.186,
+      "usefulGoodput": 10.75268817204301,
       "clean": true
     },
     {
       "concurrency": 4,
-      "initializationOverheadMs": 215.5,
+      "initializationOverheadMs": 214.25,
       "duplicatedProcesses": 6,
       "peakOwnedProcessCount": 8,
-      "peakRssKibSumUpperBound": 696164,
-      "cpuTimeMs": 640,
-      "waitingAndOrchestrationMs": 237,
-      "toolExecutionMs": 88,
+      "peakRssKibSumUpperBound": 691160,
+      "cpuTimeMs": 630,
+      "waitingAndOrchestrationMs": 247,
+      "toolExecutionMs": 94,
       "correctCompletedWork": 4,
-      "wallClockSeconds": 0.259,
-      "usefulGoodput": 15.444015444015443,
+      "wallClockSeconds": 0.273,
+      "usefulGoodput": 14.652014652014651,
       "clean": true
     },
     {
       "concurrency": 8,
-      "initializationOverheadMs": 377.125,
+      "initializationOverheadMs": 358.375,
       "duplicatedProcesses": 14,
       "peakOwnedProcessCount": 16,
-      "peakRssKibSumUpperBound": 1392120,
-      "cpuTimeMs": 1280,
-      "waitingAndOrchestrationMs": 424,
-      "toolExecutionMs": 192,
+      "peakRssKibSumUpperBound": 1387336,
+      "cpuTimeMs": 1230,
+      "waitingAndOrchestrationMs": 410,
+      "toolExecutionMs": 206,
       "correctCompletedWork": 8,
-      "wallClockSeconds": 0.451,
-      "usefulGoodput": 17.738359201773836,
+      "wallClockSeconds": 0.44,
+      "usefulGoodput": 18.181818181818183,
       "clean": true
     },
     {
       "concurrency": 16,
-      "initializationOverheadMs": 631.1875,
+      "initializationOverheadMs": 673.9375,
       "duplicatedProcesses": 30,
       "peakOwnedProcessCount": 32,
-      "peakRssKibSumUpperBound": 2765580,
-      "cpuTimeMs": 2650,
-      "waitingAndOrchestrationMs": 594,
-      "toolExecutionMs": 780,
+      "peakRssKibSumUpperBound": 2772644,
+      "cpuTimeMs": 2520,
+      "waitingAndOrchestrationMs": 774,
+      "toolExecutionMs": 649,
       "correctCompletedWork": 16,
-      "wallClockSeconds": 0.821,
-      "usefulGoodput": 19.4884287454324,
+      "wallClockSeconds": 0.829,
+      "usefulGoodput": 19.300361881785285,
       "clean": true
     }
   ],
@@ -87,73 +87,1629 @@
     "steps": [
       {
         "concurrency": 1,
-        "initializationOverheadMs": 148,
+        "initializationOverheadMs": 153,
         "duplicatedProcesses": 0,
         "peakOwnedProcessCount": 2,
-        "peakRssKibSumUpperBound": 175308,
+        "peakRssKibSumUpperBound": 175444,
         "cpuTimeMs": 160,
-        "waitingAndOrchestrationMs": 148,
-        "toolExecutionMs": 25,
+        "waitingAndOrchestrationMs": 153,
+        "toolExecutionMs": 23,
         "correctCompletedWork": 1,
-        "wallClockSeconds": 0.173,
-        "usefulGoodput": 5.780346820809249,
+        "wallClockSeconds": 0.176,
+        "usefulGoodput": 5.6818181818181825,
         "clean": true
       },
       {
         "concurrency": 2,
-        "initializationOverheadMs": 158.5,
+        "initializationOverheadMs": 157.5,
         "duplicatedProcesses": 2,
         "peakOwnedProcessCount": 4,
-        "peakRssKibSumUpperBound": 347148,
-        "cpuTimeMs": 310,
-        "waitingAndOrchestrationMs": 168,
-        "toolExecutionMs": 44,
+        "peakRssKibSumUpperBound": 349956,
+        "cpuTimeMs": 320,
+        "waitingAndOrchestrationMs": 161,
+        "toolExecutionMs": 47,
         "correctCompletedWork": 2,
-        "wallClockSeconds": 0.19,
-        "usefulGoodput": 10.526315789473685,
+        "wallClockSeconds": 0.186,
+        "usefulGoodput": 10.75268817204301,
         "clean": true
       },
       {
         "concurrency": 4,
-        "initializationOverheadMs": 215.5,
+        "initializationOverheadMs": 214.25,
         "duplicatedProcesses": 6,
         "peakOwnedProcessCount": 8,
-        "peakRssKibSumUpperBound": 696164,
-        "cpuTimeMs": 640,
-        "waitingAndOrchestrationMs": 237,
-        "toolExecutionMs": 88,
+        "peakRssKibSumUpperBound": 691160,
+        "cpuTimeMs": 630,
+        "waitingAndOrchestrationMs": 247,
+        "toolExecutionMs": 94,
         "correctCompletedWork": 4,
-        "wallClockSeconds": 0.259,
-        "usefulGoodput": 15.444015444015443,
+        "wallClockSeconds": 0.273,
+        "usefulGoodput": 14.652014652014651,
         "clean": true
       },
       {
         "concurrency": 8,
-        "initializationOverheadMs": 377.125,
+        "initializationOverheadMs": 358.375,
         "duplicatedProcesses": 14,
         "peakOwnedProcessCount": 16,
-        "peakRssKibSumUpperBound": 1392120,
-        "cpuTimeMs": 1280,
-        "waitingAndOrchestrationMs": 424,
-        "toolExecutionMs": 192,
+        "peakRssKibSumUpperBound": 1387336,
+        "cpuTimeMs": 1230,
+        "waitingAndOrchestrationMs": 410,
+        "toolExecutionMs": 206,
         "correctCompletedWork": 8,
-        "wallClockSeconds": 0.451,
-        "usefulGoodput": 17.738359201773836,
+        "wallClockSeconds": 0.44,
+        "usefulGoodput": 18.181818181818183,
         "clean": true
       },
       {
         "concurrency": 16,
-        "initializationOverheadMs": 631.1875,
+        "initializationOverheadMs": 673.9375,
         "duplicatedProcesses": 30,
         "peakOwnedProcessCount": 32,
-        "peakRssKibSumUpperBound": 2765580,
-        "cpuTimeMs": 2650,
-        "waitingAndOrchestrationMs": 594,
-        "toolExecutionMs": 780,
+        "peakRssKibSumUpperBound": 2772644,
+        "cpuTimeMs": 2520,
+        "waitingAndOrchestrationMs": 774,
+        "toolExecutionMs": 649,
         "correctCompletedWork": 16,
-        "wallClockSeconds": 0.821,
-        "usefulGoodput": 19.4884287454324,
+        "wallClockSeconds": 0.829,
+        "usefulGoodput": 19.300361881785285,
         "clean": true
+      }
+    ],
+    "rungs": [
+      {
+        "concurrency": 1,
+        "wallMs": 176,
+        "wallClockSeconds": 0.176,
+        "workers": [
+          {
+            "workerId": "fix-1-0",
+            "listed": true,
+            "completed": true,
+            "initMs": 153,
+            "workMs": 23,
+            "rss": 175444,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204501,
+              "startId": "714131:1",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204501,
+                "startId": "714131:1",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204512,
+                "startId": "714135:79",
+                "comm": "node",
+                "ppid": 204501
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 133
+              },
+              {
+                "method": "tools/list",
+                "atMs": 153
+              },
+              {
+                "method": "tools/call",
+                "atMs": 173,
+                "result": "ok:fix-1-0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concurrency": 2,
+        "wallMs": 186,
+        "wallClockSeconds": 0.186,
+        "workers": [
+          {
+            "workerId": "fix-2-0",
+            "listed": true,
+            "completed": true,
+            "initMs": 160,
+            "workMs": 22,
+            "rss": 174984,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204519,
+              "startId": "714149:80",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204519,
+                "startId": "714149:80",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204537,
+                "startId": "714152:82",
+                "comm": "node",
+                "ppid": 204519
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 139
+              },
+              {
+                "method": "tools/list",
+                "atMs": 160
+              },
+              {
+                "method": "tools/call",
+                "atMs": 180,
+                "result": "ok:fix-2-0"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-2-1",
+            "listed": true,
+            "completed": true,
+            "initMs": 155,
+            "workMs": 25,
+            "rss": 174972,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204525,
+              "startId": "714149:81",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204525,
+                "startId": "714149:81",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204547,
+                "startId": "714153:83",
+                "comm": "node",
+                "ppid": 204525
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 134
+              },
+              {
+                "method": "tools/list",
+                "atMs": 155
+              },
+              {
+                "method": "tools/call",
+                "atMs": 178,
+                "result": "ok:fix-2-1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concurrency": 4,
+        "wallMs": 273,
+        "wallClockSeconds": 0.273,
+        "workers": [
+          {
+            "workerId": "fix-4-0",
+            "listed": true,
+            "completed": true,
+            "initMs": 202,
+            "workMs": 26,
+            "rss": 172580,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204555,
+              "startId": "714167:84",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204555,
+                "startId": "714167:84",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204587,
+                "startId": "714172:88",
+                "comm": "node",
+                "ppid": 204555
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 182
+              },
+              {
+                "method": "tools/list",
+                "atMs": 202
+              },
+              {
+                "method": "tools/call",
+                "atMs": 226,
+                "result": "ok:fix-4-0"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-4-1",
+            "listed": true,
+            "completed": true,
+            "initMs": 247,
+            "workMs": 22,
+            "rss": 172216,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204561,
+              "startId": "714168:85",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204561,
+                "startId": "714168:85",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204606,
+                "startId": "714174:90",
+                "comm": "node",
+                "ppid": 204561
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 226
+              },
+              {
+                "method": "tools/list",
+                "atMs": 247
+              },
+              {
+                "method": "tools/call",
+                "atMs": 267,
+                "result": "ok:fix-4-1"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-4-2",
+            "listed": true,
+            "completed": true,
+            "initMs": 194,
+            "workMs": 23,
+            "rss": 172072,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204567,
+              "startId": "714168:86",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204567,
+                "startId": "714168:86",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204597,
+                "startId": "714173:89",
+                "comm": "node",
+                "ppid": 204567
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 174
+              },
+              {
+                "method": "tools/list",
+                "atMs": 194
+              },
+              {
+                "method": "tools/call",
+                "atMs": 215,
+                "result": "ok:fix-4-2"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-4-3",
+            "listed": true,
+            "completed": true,
+            "initMs": 214,
+            "workMs": 23,
+            "rss": 174292,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204573,
+              "startId": "714169:87",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204573,
+                "startId": "714169:87",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204618,
+                "startId": "714175:91",
+                "comm": "node",
+                "ppid": 204573
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 190
+              },
+              {
+                "method": "tools/list",
+                "atMs": 214
+              },
+              {
+                "method": "tools/call",
+                "atMs": 235,
+                "result": "ok:fix-4-3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concurrency": 8,
+        "wallMs": 440,
+        "wallClockSeconds": 0.44,
+        "workers": [
+          {
+            "workerId": "fix-8-0",
+            "listed": true,
+            "completed": true,
+            "initMs": 357,
+            "workMs": 23,
+            "rss": 172676,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204627,
+              "startId": "714195:92",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204627,
+                "startId": "714195:92",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204678,
+                "startId": "714201:101",
+                "comm": "node",
+                "ppid": 204627
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 327
+              },
+              {
+                "method": "tools/list",
+                "atMs": 357
+              },
+              {
+                "method": "tools/call",
+                "atMs": 377,
+                "result": "ok:fix-8-0"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-1",
+            "listed": true,
+            "completed": true,
+            "initMs": 353,
+            "workMs": 26,
+            "rss": 171704,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204633,
+              "startId": "714195:93",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204633,
+                "startId": "714195:93",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204676,
+                "startId": "714200:100",
+                "comm": "node",
+                "ppid": 204633
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 323
+              },
+              {
+                "method": "tools/list",
+                "atMs": 353
+              },
+              {
+                "method": "tools/call",
+                "atMs": 377,
+                "result": "ok:fix-8-1"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-2",
+            "listed": true,
+            "completed": true,
+            "initMs": 374,
+            "workMs": 23,
+            "rss": 172104,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204639,
+              "startId": "714196:94",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204639,
+                "startId": "714196:94",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204701,
+                "startId": "714203:102",
+                "comm": "node",
+                "ppid": 204639
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 347
+              },
+              {
+                "method": "tools/list",
+                "atMs": 374
+              },
+              {
+                "method": "tools/call",
+                "atMs": 395,
+                "result": "ok:fix-8-2"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-3",
+            "listed": true,
+            "completed": true,
+            "initMs": 369,
+            "workMs": 27,
+            "rss": 175280,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204640,
+              "startId": "714196:95",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204640,
+                "startId": "714196:95",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204721,
+                "startId": "714204:103",
+                "comm": "node",
+                "ppid": 204640
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 342
+              },
+              {
+                "method": "tools/list",
+                "atMs": 369
+              },
+              {
+                "method": "tools/call",
+                "atMs": 393,
+                "result": "ok:fix-8-3"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-4",
+            "listed": true,
+            "completed": true,
+            "initMs": 385,
+            "workMs": 25,
+            "rss": 174452,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204649,
+              "startId": "714197:96",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204649,
+                "startId": "714197:96",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204752,
+                "startId": "714210:106",
+                "comm": "node",
+                "ppid": 204649
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 358
+              },
+              {
+                "method": "tools/list",
+                "atMs": 385
+              },
+              {
+                "method": "tools/call",
+                "atMs": 406,
+                "result": "ok:fix-8-4"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-5",
+            "listed": true,
+            "completed": true,
+            "initMs": 374,
+            "workMs": 29,
+            "rss": 174656,
+            "cpu": 140,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204655,
+              "startId": "714198:97",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204655,
+                "startId": "714198:97",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204722,
+                "startId": "714204:104",
+                "comm": "node",
+                "ppid": 204655
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 347
+              },
+              {
+                "method": "tools/list",
+                "atMs": 374
+              },
+              {
+                "method": "tools/call",
+                "atMs": 400,
+                "result": "ok:fix-8-5"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-6",
+            "listed": true,
+            "completed": true,
+            "initMs": 311,
+            "workMs": 30,
+            "rss": 172280,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204670,
+              "startId": "714199:98",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204670,
+                "startId": "714199:98",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204741,
+                "startId": "714207:105",
+                "comm": "node",
+                "ppid": 204670
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 282
+              },
+              {
+                "method": "tools/list",
+                "atMs": 311
+              },
+              {
+                "method": "tools/call",
+                "atMs": 338,
+                "result": "ok:fix-8-6"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-8-7",
+            "listed": true,
+            "completed": true,
+            "initMs": 344,
+            "workMs": 23,
+            "rss": 174184,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204700,
+              "startId": "714203:99",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204700,
+                "startId": "714203:99",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204763,
+                "startId": "714215:107",
+                "comm": "node",
+                "ppid": 204700
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 323
+              },
+              {
+                "method": "tools/list",
+                "atMs": 344
+              },
+              {
+                "method": "tools/call",
+                "atMs": 365,
+                "result": "ok:fix-8-7"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concurrency": 16,
+        "wallMs": 829,
+        "wallClockSeconds": 0.829,
+        "workers": [
+          {
+            "workerId": "fix-16-0",
+            "listed": true,
+            "completed": true,
+            "initMs": 726,
+            "workMs": 41,
+            "rss": 175368,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204771,
+              "startId": "714239:108",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204771,
+                "startId": "714239:108",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204859,
+                "startId": "714248:121",
+                "comm": "node",
+                "ppid": 204771
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 693
+              },
+              {
+                "method": "tools/list",
+                "atMs": 726
+              },
+              {
+                "method": "tools/call",
+                "atMs": 763,
+                "result": "ok:fix-16-0"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-1",
+            "listed": true,
+            "completed": true,
+            "initMs": 723,
+            "workMs": 43,
+            "rss": 174108,
+            "cpu": 140,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204772,
+              "startId": "714239:109",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204772,
+                "startId": "714239:109",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204844,
+                "startId": "714247:118",
+                "comm": "node",
+                "ppid": 204772
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 689
+              },
+              {
+                "method": "tools/list",
+                "atMs": 723
+              },
+              {
+                "method": "tools/call",
+                "atMs": 764,
+                "result": "ok:fix-16-1"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-2",
+            "listed": true,
+            "completed": true,
+            "initMs": 763,
+            "workMs": 36,
+            "rss": 174896,
+            "cpu": 140,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204783,
+              "startId": "714239:110",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204783,
+                "startId": "714239:110",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204897,
+                "startId": "714251:126",
+                "comm": "node",
+                "ppid": 204783
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 719
+              },
+              {
+                "method": "tools/list",
+                "atMs": 763
+              },
+              {
+                "method": "tools/call",
+                "atMs": 795,
+                "result": "ok:fix-16-2"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-3",
+            "listed": true,
+            "completed": true,
+            "initMs": 682,
+            "workMs": 36,
+            "rss": 171020,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204784,
+              "startId": "714240:111",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204784,
+                "startId": "714240:111",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204891,
+                "startId": "714250:124",
+                "comm": "node",
+                "ppid": 204784
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 504
+              },
+              {
+                "method": "tools/list",
+                "atMs": 682
+              },
+              {
+                "method": "tools/call",
+                "atMs": 716,
+                "result": "ok:fix-16-3"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-4",
+            "listed": true,
+            "completed": true,
+            "initMs": 714,
+            "workMs": 48,
+            "rss": 170976,
+            "cpu": 180,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204795,
+              "startId": "714240:112",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204795,
+                "startId": "714240:112",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204848,
+                "startId": "714247:120",
+                "comm": "node",
+                "ppid": 204795
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 676
+              },
+              {
+                "method": "tools/list",
+                "atMs": 714
+              },
+              {
+                "method": "tools/call",
+                "atMs": 760,
+                "result": "ok:fix-16-4"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-5",
+            "listed": true,
+            "completed": true,
+            "initMs": 752,
+            "workMs": 31,
+            "rss": 174916,
+            "cpu": 170,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204798,
+              "startId": "714241:113",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204798,
+                "startId": "714241:113",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204959,
+                "startId": "714257:132",
+                "comm": "node",
+                "ppid": 204798
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 703
+              },
+              {
+                "method": "tools/list",
+                "atMs": 752
+              },
+              {
+                "method": "tools/call",
+                "atMs": 780,
+                "result": "ok:fix-16-5"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-6",
+            "listed": true,
+            "completed": true,
+            "initMs": 654,
+            "workMs": 40,
+            "rss": 174680,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204805,
+              "startId": "714243:114",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204805,
+                "startId": "714243:114",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204896,
+                "startId": "714251:125",
+                "comm": "node",
+                "ppid": 204805
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 476
+              },
+              {
+                "method": "tools/list",
+                "atMs": 654
+              },
+              {
+                "method": "tools/call",
+                "atMs": 692,
+                "result": "ok:fix-16-6"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-7",
+            "listed": true,
+            "completed": true,
+            "initMs": 678,
+            "workMs": 48,
+            "rss": 171396,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204813,
+              "startId": "714244:115",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204813,
+                "startId": "714244:115",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204929,
+                "startId": "714254:129",
+                "comm": "node",
+                "ppid": 204813
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 637
+              },
+              {
+                "method": "tools/list",
+                "atMs": 678
+              },
+              {
+                "method": "tools/call",
+                "atMs": 724,
+                "result": "ok:fix-16-7"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-8",
+            "listed": true,
+            "completed": true,
+            "initMs": 672,
+            "workMs": 52,
+            "rss": 173072,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204820,
+              "startId": "714245:116",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204820,
+                "startId": "714245:116",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 205015,
+                "startId": "714265:136",
+                "comm": "node",
+                "ppid": 204820
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 631
+              },
+              {
+                "method": "tools/list",
+                "atMs": 672
+              },
+              {
+                "method": "tools/call",
+                "atMs": 721,
+                "result": "ok:fix-16-8"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-9",
+            "listed": true,
+            "completed": true,
+            "initMs": 621,
+            "workMs": 44,
+            "rss": 171524,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204839,
+              "startId": "714246:117",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204839,
+                "startId": "714246:117",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 205006,
+                "startId": "714263:135",
+                "comm": "node",
+                "ppid": 204839
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 443
+              },
+              {
+                "method": "tools/list",
+                "atMs": 621
+              },
+              {
+                "method": "tools/call",
+                "atMs": 662,
+                "result": "ok:fix-16-9"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-10",
+            "listed": true,
+            "completed": true,
+            "initMs": 698,
+            "workMs": 28,
+            "rss": 174724,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204849,
+              "startId": "714247:119",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204849,
+                "startId": "714247:119",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204983,
+                "startId": "714259:133",
+                "comm": "node",
+                "ppid": 204849
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 650
+              },
+              {
+                "method": "tools/list",
+                "atMs": 698
+              },
+              {
+                "method": "tools/call",
+                "atMs": 724,
+                "result": "ok:fix-16-10"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-11",
+            "listed": true,
+            "completed": true,
+            "initMs": 637,
+            "workMs": 51,
+            "rss": 174372,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204874,
+              "startId": "714249:122",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204874,
+                "startId": "714249:122",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204957,
+                "startId": "714257:131",
+                "comm": "node",
+                "ppid": 204874
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 592
+              },
+              {
+                "method": "tools/list",
+                "atMs": 637
+              },
+              {
+                "method": "tools/call",
+                "atMs": 685,
+                "result": "ok:fix-16-11"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-12",
+            "listed": true,
+            "completed": true,
+            "initMs": 673,
+            "workMs": 28,
+            "rss": 174776,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204895,
+              "startId": "714251:123",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204895,
+                "startId": "714251:123",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 204996,
+                "startId": "714261:134",
+                "comm": "node",
+                "ppid": 204895
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 621
+              },
+              {
+                "method": "tools/list",
+                "atMs": 673
+              },
+              {
+                "method": "tools/call",
+                "atMs": 699,
+                "result": "ok:fix-16-12"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-13",
+            "listed": true,
+            "completed": true,
+            "initMs": 604,
+            "workMs": 55,
+            "rss": 175264,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204903,
+              "startId": "714252:127",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204903,
+                "startId": "714252:127",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 205027,
+                "startId": "714267:137",
+                "comm": "node",
+                "ppid": 204903
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 559
+              },
+              {
+                "method": "tools/list",
+                "atMs": 604
+              },
+              {
+                "method": "tools/call",
+                "atMs": 656,
+                "result": "ok:fix-16-13"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-14",
+            "listed": true,
+            "completed": true,
+            "initMs": 640,
+            "workMs": 32,
+            "rss": 171016,
+            "cpu": 160,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204928,
+              "startId": "714254:128",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204928,
+                "startId": "714254:128",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 205052,
+                "startId": "714283:139",
+                "comm": "node",
+                "ppid": 204928
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 584
+              },
+              {
+                "method": "tools/list",
+                "atMs": 640
+              },
+              {
+                "method": "tools/call",
+                "atMs": 665,
+                "result": "ok:fix-16-14"
+              }
+            ]
+          },
+          {
+            "workerId": "fix-16-15",
+            "listed": true,
+            "completed": true,
+            "initMs": 546,
+            "workMs": 36,
+            "rss": 170536,
+            "cpu": 150,
+            "processes": 2,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 204958,
+              "startId": "714257:130",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 204958,
+                "startId": "714257:130",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 205040,
+                "startId": "714272:138",
+                "comm": "node",
+                "ppid": 204958
+              }
+            ],
+            "captureTurns": [],
+            "mcpTranscript": [
+              {
+                "method": "initialize",
+                "atMs": 512
+              },
+              {
+                "method": "tools/list",
+                "atMs": 546
+              },
+              {
+                "method": "tools/call",
+                "atMs": 580,
+                "result": "ok:fix-16-15"
+              }
+            ]
+          }
+        ]
       }
     ],
     "spawnEvidence": {
@@ -172,72 +1728,72 @@
     "steps": [
       {
         "concurrency": 1,
-        "initializationOverheadMs": 148,
+        "initializationOverheadMs": 153,
         "duplicatedProcesses": 0,
         "peakOwnedProcessCount": 2,
-        "peakRssKibSumUpperBound": 175308,
+        "peakRssKibSumUpperBound": 175444,
         "cpuTimeMs": 160,
-        "waitingAndOrchestrationMs": 148,
-        "toolExecutionMs": 25,
+        "waitingAndOrchestrationMs": 153,
+        "toolExecutionMs": 23,
         "correctCompletedWork": 1,
-        "wallClockSeconds": 0.173,
-        "usefulGoodput": 5.780346820809249,
+        "wallClockSeconds": 0.176,
+        "usefulGoodput": 5.6818181818181825,
         "clean": true
       },
       {
         "concurrency": 2,
-        "initializationOverheadMs": 158.5,
+        "initializationOverheadMs": 157.5,
         "duplicatedProcesses": 2,
         "peakOwnedProcessCount": 4,
-        "peakRssKibSumUpperBound": 347148,
-        "cpuTimeMs": 310,
-        "waitingAndOrchestrationMs": 168,
-        "toolExecutionMs": 44,
+        "peakRssKibSumUpperBound": 349956,
+        "cpuTimeMs": 320,
+        "waitingAndOrchestrationMs": 161,
+        "toolExecutionMs": 47,
         "correctCompletedWork": 2,
-        "wallClockSeconds": 0.19,
-        "usefulGoodput": 10.526315789473685,
+        "wallClockSeconds": 0.186,
+        "usefulGoodput": 10.75268817204301,
         "clean": true
       },
       {
         "concurrency": 4,
-        "initializationOverheadMs": 215.5,
+        "initializationOverheadMs": 214.25,
         "duplicatedProcesses": 6,
         "peakOwnedProcessCount": 8,
-        "peakRssKibSumUpperBound": 696164,
-        "cpuTimeMs": 640,
-        "waitingAndOrchestrationMs": 237,
-        "toolExecutionMs": 88,
+        "peakRssKibSumUpperBound": 691160,
+        "cpuTimeMs": 630,
+        "waitingAndOrchestrationMs": 247,
+        "toolExecutionMs": 94,
         "correctCompletedWork": 4,
-        "wallClockSeconds": 0.259,
-        "usefulGoodput": 15.444015444015443,
+        "wallClockSeconds": 0.273,
+        "usefulGoodput": 14.652014652014651,
         "clean": true
       },
       {
         "concurrency": 8,
-        "initializationOverheadMs": 377.125,
+        "initializationOverheadMs": 358.375,
         "duplicatedProcesses": 14,
         "peakOwnedProcessCount": 16,
-        "peakRssKibSumUpperBound": 1392120,
-        "cpuTimeMs": 1280,
-        "waitingAndOrchestrationMs": 424,
-        "toolExecutionMs": 192,
+        "peakRssKibSumUpperBound": 1387336,
+        "cpuTimeMs": 1230,
+        "waitingAndOrchestrationMs": 410,
+        "toolExecutionMs": 206,
         "correctCompletedWork": 8,
-        "wallClockSeconds": 0.451,
-        "usefulGoodput": 17.738359201773836,
+        "wallClockSeconds": 0.44,
+        "usefulGoodput": 18.181818181818183,
         "clean": true
       },
       {
         "concurrency": 16,
-        "initializationOverheadMs": 631.1875,
+        "initializationOverheadMs": 673.9375,
         "duplicatedProcesses": 30,
         "peakOwnedProcessCount": 32,
-        "peakRssKibSumUpperBound": 2765580,
-        "cpuTimeMs": 2650,
-        "waitingAndOrchestrationMs": 594,
-        "toolExecutionMs": 780,
+        "peakRssKibSumUpperBound": 2772644,
+        "cpuTimeMs": 2520,
+        "waitingAndOrchestrationMs": 774,
+        "toolExecutionMs": 649,
         "correctCompletedWork": 16,
-        "wallClockSeconds": 0.821,
-        "usefulGoodput": 19.4884287454324,
+        "wallClockSeconds": 0.829,
+        "usefulGoodput": 19.300361881785285,
         "clean": true
       }
     ],

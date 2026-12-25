@@ -39,6 +39,11 @@
     "inva_gemini_concurrency",
     "inva_acyclic_concurrency",
     "inva_no_hand_typed",
+    "inva_fixture_rungs",
+    "inva_claude_rungs",
+    "inva_codex_rungs",
+    "inva_gemini_rungs",
+    "inva_acyclic_doctor",
     "inva_recompute_from_runs",
     "forbidden_scoreboard_status"
   ],
@@ -185,6 +190,26 @@
     },
     {
       "name": "inva_no_hand_typed",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_rungs",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_rungs",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_rungs",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_rungs",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_doctor",
       "passed": true
     },
     {

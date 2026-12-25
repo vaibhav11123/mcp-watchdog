@@ -2052,6 +2052,41 @@
           ]
         },
         {
+          "name": "inva_fixture_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_claude_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_codex_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_gemini_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_acyclic_doctor",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "fields": [
+            "samples.doctor.ok",
+            "samples.doctor.checks",
+            "samples.doctor.failingChecks",
+            "samples.spawnProbe.observedTools"
+          ]
+        },
+        {
           "name": "inva_recompute_from_runs",
           "kind": "command",
           "argv": [

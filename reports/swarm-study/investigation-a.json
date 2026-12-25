@@ -17,8 +17,8 @@
       "kind": "runtime",
       "path": "reproductions/swarm-study/investigation-a/claude.json",
       "canRunDelegation": true,
-      "counterproductiveConcurrency": null,
-      "counterproductiveNegative": true
+      "counterproductiveConcurrency": 8,
+      "counterproductiveNegative": false
     },
     {
       "host": "codex",

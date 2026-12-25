@@ -15,7 +15,7 @@ import { resolveGeminiBinary } from '../adapters/geminiCli';
 import { ModelCaptureServer, type CapturedModelTurn } from '../mock/modelCaptureServer';
 import { FS_BARRIER, resetBarrierDir, touchBarrier } from '../stdio/fsBarrier';
 import { usefulGoodput, waitingAndOrchestrationTime } from './metrics';
-import { sampleLinuxTree } from './processIdentity';
+import { readLinuxProcess, sampleLinuxTree } from './processIdentity';
 
 export const INVA_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const INVA_GENERATOR = 'swarm-inva';
@@ -51,6 +51,73 @@ export interface SpawnEvidence {
   completed: boolean;
 }
 
+export interface ProcessRef {
+  pid: number;
+  startId: string;
+  comm?: string;
+  ppid?: number;
+}
+
+export interface CaptureTurnSample {
+  turn: number;
+  toolNames: string[];
+  plannedResolution: string;
+  bodySnippet: string;
+  atIso: string;
+}
+
+export interface TranscriptEvent {
+  method: string;
+  atMs: number;
+  result?: string;
+}
+
+export interface WorkerSample {
+  workerId: string;
+  listed: boolean;
+  completed: boolean;
+  initMs: number;
+  workMs: number;
+  rss: number;
+  cpu: number;
+  processes: number;
+  offeredSpawn: boolean;
+  usedSpawn: boolean;
+  delegateTurnSeen: boolean;
+  identity: ProcessRef | null;
+  processTree: ProcessRef[];
+  captureTurns: CaptureTurnSample[];
+  mcpTranscript: TranscriptEvent[];
+}
+
+export interface RungSample {
+  concurrency: number;
+  wallMs: number;
+  wallClockSeconds: number;
+  workers: WorkerSample[];
+}
+
+export interface DoctorCheck {
+  name: string;
+  status: string;
+  detail: string;
+}
+
+export interface DoctorSample {
+  ok: boolean;
+  version: string | null;
+  checks: DoctorCheck[];
+  failingChecks: DoctorCheck[];
+  raw: unknown;
+}
+
+export interface SpawnProbe {
+  observedTools: string[];
+  spawnOffered: boolean;
+  identity: ProcessRef | null;
+  transcript: TranscriptEvent[];
+}
+
 export interface InvestigationPacket {
   workOrder: 'InvA';
   host: 'fixture' | 'claude' | 'codex' | 'gemini-cli' | 'acyclic';
@@ -65,25 +132,20 @@ export interface InvestigationPacket {
   cannotRunReason: string | null;
   version: string | null;
   ladder: LadderStep[];
-  samples: { steps: LadderStep[]; spawnEvidence?: SpawnEvidence };
+  samples: {
+    steps: LadderStep[];
+    rungs: RungSample[];
+    spawnEvidence?: SpawnEvidence;
+    doctor?: DoctorSample;
+    spawnProbe?: SpawnProbe;
+  };
   metrics: Record<string, unknown>;
   counterproductiveConcurrency: number | null;
   counterproductiveNegative: boolean;
   notes: string[];
 }
 
-interface WorkerResult {
-  listed: boolean;
-  completed: boolean;
-  initMs: number;
-  workMs: number;
-  rss: number;
-  cpu: number;
-  processes: number;
-  offeredSpawn: boolean;
-  usedSpawn: boolean;
-  delegateTurnSeen: boolean;
-}
+type WorkerResult = WorkerSample;
 
 interface PeakSample {
   rss: number;
@@ -193,6 +255,58 @@ function snippetHas(turns: CapturedModelTurn[], needle: string): boolean {
   return turns.some((turn) => turn.bodySnippet.includes(needle));
 }
 
+function identityOf(pid: number): ProcessRef | null {
+  if (pid <= 0) {
+    return null;
+  }
+  const sample = readLinuxProcess(pid);
+  return sample === null
+    ? null
+    : { pid: sample.pid, startId: sample.startId, comm: sample.comm, ppid: sample.ppid };
+}
+
+function treeOf(pid: number): ProcessRef[] {
+  if (pid <= 0) {
+    return [];
+  }
+  return sampleLinuxTree(pid).map((sample) => ({
+    pid: sample.pid,
+    startId: sample.startId,
+    comm: sample.comm,
+    ppid: sample.ppid,
+  }));
+}
+
+function compactTurns(turns: CapturedModelTurn[]): CaptureTurnSample[] {
+  return turns.map((turn) => ({
+    turn: turn.turn,
+    toolNames: [...turn.toolNames],
+    plannedResolution: turn.plannedResolution,
+    bodySnippet: turn.bodySnippet.slice(-500),
+    atIso: turn.atIso,
+  }));
+}
+
+function emptyWorker(workerId: string, started: number, peak: PeakSample): WorkerResult {
+  return {
+    workerId,
+    listed: false,
+    completed: false,
+    initMs: Math.max(1, Date.now() - started),
+    workMs: 0,
+    rss: peak.rss,
+    cpu: peak.cpu,
+    processes: peak.processes,
+    offeredSpawn: false,
+    usedSpawn: false,
+    delegateTurnSeen: false,
+    identity: null,
+    processTree: [],
+    captureTurns: [],
+    mcpTranscript: [],
+  };
+}
+
 async function runFixtureWorker(
   repoRoot: string,
   workerId: string,
@@ -213,6 +327,8 @@ async function runFixtureWorker(
     buffer.text += chunk;
   });
   const pid = child.pid ?? 0;
+  const identity = identityOf(pid);
+  const transcript: TranscriptEvent[] = [];
   const sampler = startPeakSampler(() => (child.exitCode === null ? pid : 0));
   try {
     child.stdin.write(
@@ -228,9 +344,11 @@ async function runFixtureWorker(
       }),
     );
     await readLine(buffer, 8_000);
+    transcript.push({ method: 'initialize', atMs: Date.now() - started });
     child.stdin.write(encode({ jsonrpc: '2.0', method: 'notifications/initialized' }));
     child.stdin.write(encode({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }));
     await readLine(buffer, 8_000);
+    transcript.push({ method: 'tools/list', atMs: Date.now() - started });
     const initMs = Math.max(1, Date.now() - started);
     const workStart = Date.now();
     child.stdin.write(
@@ -245,8 +363,10 @@ async function runFixtureWorker(
     const text =
       ((work.result as { content?: Array<{ text?: string }> } | undefined)?.content ?? [])[0]
         ?.text ?? '';
+    transcript.push({ method: 'tools/call', atMs: Date.now() - started, result: text });
     const peak = sampler.stop();
     return {
+      workerId,
       listed: true,
       completed: text.startsWith('ok:'),
       initMs,
@@ -257,27 +377,25 @@ async function runFixtureWorker(
       offeredSpawn: true,
       usedSpawn: true,
       delegateTurnSeen: text.startsWith('ok:'),
+      identity,
+      processTree: treeOf(pid),
+      captureTurns: [],
+      mcpTranscript: transcript,
     };
   } catch {
     const peak = sampler.stop();
     return {
-      listed: false,
-      completed: false,
-      initMs: Math.max(1, Date.now() - started),
-      workMs: 0,
-      rss: peak.rss,
-      cpu: peak.cpu,
-      processes: peak.processes,
-      offeredSpawn: false,
-      usedSpawn: false,
-      delegateTurnSeen: false,
+      ...emptyWorker(workerId, started, peak),
+      identity,
+      processTree: treeOf(pid),
+      mcpTranscript: transcript,
     };
   } finally {
     child.kill('SIGTERM');
   }
 }
 
-function stepFromWorkers(concurrency: number, wallMs: number, workers: WorkerResult[]): LadderStep {
+function stepFromWorkers(concurrency: number, wallMs: number, workers: WorkerSample[]): LadderStep {
   const init = workers.reduce((sum, worker) => sum + worker.initMs, 0) / workers.length;
   const tool = workers.reduce((sum, worker) => sum + worker.workMs, 0);
   const wait = waitingAndOrchestrationTime(
@@ -329,7 +447,10 @@ function packetFromSteps(input: {
   cannotRunReason: string | null;
   version: string | null;
   steps: LadderStep[];
+  rungs?: RungSample[];
   spawnEvidence?: SpawnEvidence;
+  doctor?: DoctorSample;
+  spawnProbe?: SpawnProbe;
   notes: string[];
 }): InvestigationPacket {
   const verdict = input.canRunDelegation
@@ -349,7 +470,13 @@ function packetFromSteps(input: {
     cannotRunReason: input.cannotRunReason,
     version: input.version,
     ladder: input.steps,
-    samples: { steps: input.steps, spawnEvidence: input.spawnEvidence },
+    samples: {
+      steps: input.steps,
+      rungs: input.rungs ?? [],
+      spawnEvidence: input.spawnEvidence,
+      doctor: input.doctor,
+      spawnProbe: input.spawnProbe,
+    },
     metrics: {
       metricSource: 'generated',
       generator: INVA_GENERATOR,
@@ -367,24 +494,38 @@ function packetFromSteps(input: {
 }
 
 async function runLadder(
-  runOne: (concurrency: number) => Promise<LadderStep>,
-): Promise<LadderStep[]> {
-  const steps: LadderStep[] = [];
+  runOne: (concurrency: number) => Promise<RungSample>,
+): Promise<RungSample[]> {
+  const rungs: RungSample[] = [];
   for (const concurrency of LADDER) {
     if (concurrency === 16) {
-      const eight = steps.find((step) => step.concurrency === 8);
-      if (!eight?.clean) {
+      const eight = rungs.find((rung) => rung.concurrency === 8);
+      const eightStep = eight === undefined ? undefined : stepFromRung(eight);
+      if (!eightStep?.clean) {
         break;
       }
     }
-    steps.push(await runOne(concurrency));
+    rungs.push(await runOne(concurrency));
   }
-  return steps;
+  return rungs;
+}
+
+function stepFromRung(rung: RungSample): LadderStep {
+  return stepFromWorkers(rung.concurrency, rung.wallMs, rung.workers);
+}
+
+function rungFromWorkers(concurrency: number, wallMs: number, workers: WorkerResult[]): RungSample {
+  return {
+    concurrency,
+    wallMs,
+    wallClockSeconds: Math.max(0.001, wallMs / 1000),
+    workers,
+  };
 }
 
 export async function investigateFixture(repoRoot: string): Promise<InvestigationPacket> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-inva-fix-'));
-  const steps = await runLadder(async (concurrency) => {
+  const rungs = await runLadder(async (concurrency) => {
     const started = Date.now();
     const workers = await Promise.all(
       Array.from({ length: concurrency }, (_, index) =>
@@ -395,8 +536,9 @@ export async function investigateFixture(repoRoot: string): Promise<Investigatio
         ),
       ),
     );
-    return stepFromWorkers(concurrency, Date.now() - started, workers);
+    return rungFromWorkers(concurrency, Date.now() - started, workers);
   });
+  const steps = rungs.map((rung) => stepFromRung(rung));
   return packetFromSteps({
     host: 'fixture',
     kind: 'calibration',
@@ -406,6 +548,7 @@ export async function investigateFixture(repoRoot: string): Promise<Investigatio
     cannotRunReason: null,
     version: 'scripted-fixture',
     steps,
+    rungs,
     spawnEvidence: {
       offered: true,
       used: true,
@@ -496,6 +639,8 @@ async function runClaudeSession(
     stdout += chunk;
   });
   const pid = child.pid ?? 0;
+  const identity = identityOf(pid);
+  const workerId = `claude-${pid}-${Date.now()}`;
   const sampler = startPeakSampler(() => (child.exitCode === null ? pid : 0));
   child.stdin.write(
     `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'turn 1' } })}\n`,
@@ -527,6 +672,7 @@ async function runClaudeSession(
   const delegateTurnSeen = snippetHas(capture.getTurns(), DELEGATE_TASK);
   const completed = spawnDelegates ? usedSpawn && delegateTurnSeen && peak.rss > 0 : sawTurn;
   const result: WorkerResult = {
+    workerId,
     listed: sawTurn,
     completed,
     initMs,
@@ -537,6 +683,10 @@ async function runClaudeSession(
     offeredSpawn,
     usedSpawn,
     delegateTurnSeen,
+    identity,
+    processTree: treeOf(pid),
+    captureTurns: compactTurns(capture.getTurns()),
+    mcpTranscript: [],
   };
   child.kill('SIGTERM');
   await capture.close();
@@ -597,6 +747,8 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   const pid = client.pid ?? 0;
+  const identity = identityOf(pid);
+  const workerId = `codex-${pid}-${Date.now()}`;
   const sampler = startPeakSampler(() => pid);
   try {
     await client.request('initialize', {
@@ -646,6 +798,7 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
         peak.rss > 0
       : sawTurn;
     return {
+      workerId,
       listed: sawTurn,
       completed,
       initMs,
@@ -656,20 +809,18 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
       offeredSpawn,
       usedSpawn,
       delegateTurnSeen,
+      identity,
+      processTree: treeOf(pid),
+      captureTurns: compactTurns(capture.getTurns()),
+      mcpTranscript: [],
     };
   } catch {
     const peak = sampler.stop();
     return {
-      listed: false,
-      completed: false,
-      initMs: Math.max(1, Date.now() - started),
-      workMs: 0,
-      rss: peak.rss,
-      cpu: peak.cpu,
-      processes: peak.processes,
-      offeredSpawn: false,
-      usedSpawn: false,
-      delegateTurnSeen: false,
+      ...emptyWorker(workerId, started, peak),
+      identity,
+      processTree: treeOf(pid),
+      captureTurns: compactTurns(capture.getTurns()),
     };
   } finally {
     sampler.stop();
@@ -751,6 +902,8 @@ async function runGeminiSession(
     stdout += chunk;
   });
   const pid = child.pid ?? 0;
+  const identity = identityOf(pid);
+  const workerId = `gemini-${pid}-${Date.now()}`;
   const sampler = startPeakSampler(() => (child.exitCode === null ? pid : 0));
   const sawTurn = await waitFor(() => capture.getTurns().length > 0, 30_000);
   const initMs = Math.max(1, Date.now() - started);
@@ -773,6 +926,7 @@ async function runGeminiSession(
     await waitFor(() => capture.getTurns().length > 1, 20_000);
   }
   const peak = sampler.stop();
+  const processTree = treeOf(pid);
   await waitFor(() => child.exitCode !== null, 20_000);
   const workMs = Math.max(1, Date.now() - started - initMs);
   const delegateTurnSeen = snippetHas(capture.getTurns(), DELEGATE_TASK);
@@ -785,6 +939,7 @@ async function runGeminiSession(
       peak.rss > 0
     : sawTurn;
   const result: WorkerResult = {
+    workerId,
     listed: sawTurn,
     completed,
     initMs,
@@ -795,6 +950,10 @@ async function runGeminiSession(
     offeredSpawn,
     usedSpawn: spawnDelegates ? usedSpawn : offeredSpawn,
     delegateTurnSeen,
+    identity,
+    processTree: processTree.length > 0 ? processTree : identity === null ? [] : [identity],
+    captureTurns: compactTurns(capture.getTurns()),
+    mcpTranscript: [],
   };
   if (child.exitCode === null) {
     child.kill('SIGTERM');
@@ -818,6 +977,7 @@ async function nativeLadder(
   offeredSpawn: boolean;
   usedSpawn: boolean;
   steps: LadderStep[];
+  rungs: RungSample[];
   evidence: SpawnEvidence;
 }> {
   const probe = await runSession(true);
@@ -826,6 +986,7 @@ async function nativeLadder(
       offeredSpawn: false,
       usedSpawn: false,
       steps: [],
+      rungs: [],
       evidence: {
         offered: false,
         used: false,
@@ -839,20 +1000,22 @@ async function nativeLadder(
       offeredSpawn: true,
       usedSpawn: probe.usedSpawn,
       steps: [],
+      rungs: [],
       evidence: evidenceFrom([probe]),
     };
   }
   const workersSeen: WorkerResult[] = [probe];
-  const steps = await runLadder(async (concurrency) => {
+  const rungs = await runLadder(async (concurrency) => {
     const started = Date.now();
     const workers = await Promise.all(Array.from({ length: concurrency }, () => runSession(true)));
     workersSeen.push(...workers);
-    return stepFromWorkers(concurrency, Date.now() - started, workers);
+    return rungFromWorkers(concurrency, Date.now() - started, workers);
   });
   return {
     offeredSpawn: true,
     usedSpawn: true,
-    steps,
+    steps: rungs.map((rung) => stepFromRung(rung)),
+    rungs,
     evidence: evidenceFrom(workersSeen),
   };
 }
@@ -918,6 +1081,7 @@ export async function investigateClaude(repoRoot: string): Promise<Investigation
     cannotRunReason: null,
     version: binary.versionText,
     steps: native.steps,
+    rungs: native.rungs,
     spawnEvidence: native.evidence,
     notes: [
       'Claude native delegation ladder driven through the capture server with mock credentials.',
@@ -961,6 +1125,7 @@ export async function investigateCodex(repoRoot: string): Promise<InvestigationP
     cannotRunReason: null,
     version: binary.versionText,
     steps: native.steps,
+    rungs: native.rungs,
     spawnEvidence: native.evidence,
     notes: [
       'Codex native delegation ladder driven through the capture server with a mock provider.',
@@ -1017,6 +1182,7 @@ export async function investigateGemini(repoRoot: string): Promise<Investigation
     cannotRunReason: null,
     version: binary.versionText,
     steps: native.steps,
+    rungs: native.rungs,
     spawnEvidence: native.evidence,
     notes: [
       'Gemini CLI delegation ladder driven through the capture server with a mock API key.',
@@ -1025,8 +1191,8 @@ export async function investigateGemini(repoRoot: string): Promise<Investigation
   });
 }
 
-export async function investigateAcyclic(): Promise<InvestigationPacket> {
-  const doctor = await new Promise<{ ok: boolean; text: string }>((resolve) => {
+async function runAcyclicDoctor(): Promise<DoctorSample> {
+  const text = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -1034,36 +1200,391 @@ export async function investigateAcyclic(): Promise<InvestigationPacket> {
     child.stdout.on('data', (chunk: Buffer) => {
       out += chunk.toString('utf8');
     });
-    child.on('close', () => {
-      try {
-        const parsed = JSON.parse(out) as { ok?: boolean };
-        resolve({ ok: parsed.ok === true, text: out });
-      } catch {
-        resolve({ ok: false, text: out });
-      }
+    child.stderr.on('data', (chunk: Buffer) => {
+      out += chunk.toString('utf8');
     });
-    child.on('error', () => resolve({ ok: false, text: '' }));
+    child.on('close', () => resolve(out));
+    child.on('error', () => resolve(''));
   });
+  try {
+    const parsed = JSON.parse(text) as {
+      ok?: boolean;
+      version?: string;
+      checks?: Array<{ name?: string; status?: string; detail?: string }>;
+    };
+    const checks = (parsed.checks ?? []).map((check) => ({
+      name: check.name ?? '',
+      status: check.status ?? '',
+      detail: check.detail ?? '',
+    }));
+    return {
+      ok: parsed.ok === true,
+      version: parsed.version ?? null,
+      checks,
+      failingChecks: checks.filter((check) => check.status === 'fail'),
+      raw: parsed,
+    };
+  } catch {
+    return {
+      ok: false,
+      version: null,
+      checks: [],
+      failingChecks: [
+        { name: 'doctor-json', status: 'fail', detail: 'doctor output was not JSON' },
+      ],
+      raw: text,
+    };
+  }
+}
+
+async function probeAcyclicSpawn(): Promise<SpawnProbe> {
+  const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['mcp'], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }) as ChildProcessWithoutNullStreams;
+  const buffer = { text: '' };
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    buffer.text += chunk;
+  });
+  const started = Date.now();
+  const identity = child.pid === undefined ? null : identityOf(child.pid);
+  const transcript: TranscriptEvent[] = [];
+  try {
+    child.stdin.write(
+      encode({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: { name: 'mcp-watchdog-inva', version: '0.6.1' },
+        },
+      }),
+    );
+    await readLine(buffer, 10_000);
+    transcript.push({ method: 'initialize', atMs: Date.now() - started });
+    child.stdin.write(encode({ jsonrpc: '2.0', method: 'notifications/initialized' }));
+    child.stdin.write(encode({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }));
+    const listed = await readLine(buffer, 10_000);
+    const tools = ((listed.result as { tools?: Array<{ name?: string }> } | undefined)?.tools ?? [])
+      .map((tool) => tool.name ?? '')
+      .filter((name) => name.length > 0);
+    transcript.push({
+      method: 'tools/list',
+      atMs: Date.now() - started,
+      result: tools.join(','),
+    });
+    return {
+      observedTools: tools,
+      spawnOffered: tools.some((name) => /(^|::)spawn$/.test(name) || name === 'spawn'),
+      identity,
+      transcript,
+    };
+  } catch {
+    return {
+      observedTools: [],
+      spawnOffered: false,
+      identity,
+      transcript,
+    };
+  } finally {
+    child.stdin.end();
+    child.kill('SIGTERM');
+  }
+}
+
+function spawnToolName(tools: string[]): string | null {
+  return (
+    tools.find((name) => name === 'spawn' || /(^|::)spawn$/.test(name) || name.endsWith('spawn')) ??
+    null
+  );
+}
+
+function waitToolName(tools: string[]): string | null {
+  return (
+    tools.find((name) => name === 'wait' || /(^|::)wait$/.test(name) || name.endsWith('wait')) ??
+    null
+  );
+}
+
+function mcpResultText(message: Record<string, unknown>): string {
+  const result = message.result as { content?: Array<{ text?: string }> } | undefined;
+  const fromContent = (result?.content ?? []).map((item) => item.text ?? '').join('\n');
+  if (fromContent.trim() !== '') {
+    return fromContent.slice(0, 500);
+  }
+  return JSON.stringify(message.result ?? message.error ?? message).slice(0, 500);
+}
+
+function acyclicWorkCompleted(message: Record<string, unknown>, detail: string): boolean {
+  if (message.error !== undefined) {
+    return false;
+  }
+  const lowered = detail.toLowerCase();
+  return lowered.includes('done') || lowered.includes('completed');
+}
+
+async function runAcyclicSpawnWorker(workerId: string): Promise<WorkerResult> {
+  const started = Date.now();
+  const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['mcp'], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }) as ChildProcessWithoutNullStreams;
+  const buffer = { text: '' };
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    buffer.text += chunk;
+  });
+  const pid = child.pid ?? 0;
+  const identity = identityOf(pid);
+  const transcript: TranscriptEvent[] = [];
+  const sampler = startPeakSampler(() => (child.exitCode === null ? pid : 0));
+  try {
+    child.stdin.write(
+      encode({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: { name: 'mcp-watchdog-inva', version: '0.6.1' },
+        },
+      }),
+    );
+    await readLine(buffer, 10_000);
+    transcript.push({ method: 'initialize', atMs: Date.now() - started });
+    child.stdin.write(encode({ jsonrpc: '2.0', method: 'notifications/initialized' }));
+    child.stdin.write(encode({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }));
+    const listed = await readLine(buffer, 10_000);
+    const tools = ((listed.result as { tools?: Array<{ name?: string }> } | undefined)?.tools ?? [])
+      .map((tool) => tool.name ?? '')
+      .filter((name) => name.length > 0);
+    transcript.push({
+      method: 'tools/list',
+      atMs: Date.now() - started,
+      result: tools.join(','),
+    });
+    const spawnName = spawnToolName(tools);
+    const initMs = Math.max(1, Date.now() - started);
+    if (spawnName === null) {
+      const peak = sampler.stop();
+      return {
+        ...emptyWorker(workerId, started, peak),
+        listed: true,
+        initMs,
+        identity,
+        processTree: treeOf(pid),
+        mcpTranscript: transcript,
+      };
+    }
+    const workStart = Date.now();
+    child.stdin.write(
+      encode({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: {
+          name: spawnName,
+          arguments: { prompt: DELEGATE_TASK, host: 'codex' },
+        },
+      }),
+    );
+    const spawned = await readLine(buffer, 45_000);
+    let detail = mcpResultText(spawned);
+    transcript.push({ method: 'tools/call', atMs: Date.now() - started, result: detail });
+    const waitName = waitToolName(tools);
+    if (waitName !== null) {
+      child.stdin.write(
+        encode({
+          jsonrpc: '2.0',
+          id: 4,
+          method: 'tools/call',
+          params: { name: waitName, arguments: {} },
+        }),
+      );
+      try {
+        const waited = await readLine(buffer, 45_000);
+        const waitDetail = mcpResultText(waited);
+        transcript.push({ method: 'tools/call', atMs: Date.now() - started, result: waitDetail });
+        detail = `${detail}\n${waitDetail}`;
+      } catch (error) {
+        const waitDetail = error instanceof Error ? error.message : 'wait call failed';
+        transcript.push({ method: 'tools/call', atMs: Date.now() - started, result: waitDetail });
+      }
+    }
+    const completed = acyclicWorkCompleted(spawned, detail);
+    const peak = sampler.stop();
+    return {
+      workerId,
+      listed: true,
+      completed,
+      initMs,
+      workMs: Math.max(1, Date.now() - workStart),
+      rss: peak.rss,
+      cpu: peak.cpu,
+      processes: peak.processes,
+      offeredSpawn: true,
+      usedSpawn: true,
+      delegateTurnSeen: completed,
+      identity,
+      processTree: treeOf(pid),
+      captureTurns: [],
+      mcpTranscript: transcript,
+    };
+  } catch {
+    const peak = sampler.stop();
+    return {
+      ...emptyWorker(workerId, started, peak),
+      identity,
+      processTree: treeOf(pid),
+      mcpTranscript: transcript,
+    };
+  } finally {
+    child.stdin.end();
+    child.kill('SIGTERM');
+  }
+}
+
+export async function investigateAcyclic(repoRoot: string): Promise<InvestigationPacket> {
+  void repoRoot;
+  const doctor = await runAcyclicDoctor();
+  const spawnProbe = await probeAcyclicSpawn();
+  const version = doctor.version === null ? 'acyclic 0.1.5' : `acyclic ${doctor.version}`;
+  if (!doctor.ok) {
+    const failed = doctor.failingChecks[0];
+    const reason =
+      failed === undefined
+        ? 'Acyclic doctor did not pass on this machine'
+        : `Acyclic doctor failed ${failed.name}: ${failed.detail}`;
+    return packetFromSteps({
+      host: 'acyclic',
+      kind: 'runtime',
+      label: 'Acyclic',
+      fixture: false,
+      canRunDelegation: false,
+      cannotRunReason: reason,
+      version,
+      steps: [],
+      rungs: [],
+      doctor,
+      spawnProbe,
+      spawnEvidence: {
+        offered: spawnProbe.spawnOffered,
+        used: false,
+        delegateTurnSeen: false,
+        completed: false,
+      },
+      notes: [
+        'Honest Acyclic packet. Doctor was run on this machine and the JSON result is stored.',
+        'Spawn was probed through acyclic mcp tools/list.',
+        'A fixture is not labelled as Acyclic.',
+      ],
+    });
+  }
+  if (!spawnProbe.spawnOffered) {
+    return packetFromSteps({
+      host: 'acyclic',
+      kind: 'runtime',
+      label: 'Acyclic',
+      fixture: false,
+      canRunDelegation: false,
+      cannotRunReason: 'Acyclic doctor passed, but tools/list did not offer spawn',
+      version,
+      steps: [],
+      rungs: [],
+      doctor,
+      spawnProbe,
+      spawnEvidence: {
+        offered: false,
+        used: false,
+        delegateTurnSeen: false,
+        completed: false,
+      },
+      notes: [
+        'Honest Acyclic packet. Doctor passed and spawn was probed.',
+        'A fixture is not labelled as Acyclic.',
+      ],
+    });
+  }
+  const probe = await runAcyclicSpawnWorker('acyclic-probe');
+  if (!probe.usedSpawn || !probe.delegateTurnSeen || !probe.completed) {
+    const detail =
+      probe.mcpTranscript
+        .filter((event) => event.method === 'tools/call')
+        .map((event) => event.result ?? '')
+        .join(' ')
+        .trim() || 'spawn call did not complete delegated work';
+    return packetFromSteps({
+      host: 'acyclic',
+      kind: 'runtime',
+      label: 'Acyclic',
+      fixture: false,
+      canRunDelegation: false,
+      cannotRunReason: `Acyclic doctor passed and spawn was offered, but the spawn call did not complete: ${detail}`,
+      version,
+      steps: [],
+      rungs: [],
+      doctor,
+      spawnProbe: {
+        ...spawnProbe,
+        transcript: [...spawnProbe.transcript, ...probe.mcpTranscript],
+      },
+      spawnEvidence: evidenceFrom([probe]),
+      notes: [
+        'Acyclic doctor passed and spawn was offered.',
+        'The spawn call was attempted on this machine.',
+        'A fixture is not labelled as Acyclic.',
+      ],
+    });
+  }
+  const rungs = await runLadder(async (concurrency) => {
+    const started = Date.now();
+    const workers = await Promise.all(
+      Array.from({ length: concurrency }, (_, index) =>
+        runAcyclicSpawnWorker(`acyclic-${concurrency}-${index}`),
+      ),
+    );
+    return rungFromWorkers(concurrency, Date.now() - started, workers);
+  });
+  const steps = rungs.map((rung) => stepFromRung(rung));
+  const workers = rungs.flatMap((rung) => rung.workers);
+  if (steps.length === 0 || !steps.every((step) => step.clean)) {
+    return packetFromSteps({
+      host: 'acyclic',
+      kind: 'runtime',
+      label: 'Acyclic',
+      fixture: false,
+      canRunDelegation: false,
+      cannotRunReason:
+        'Acyclic doctor passed and spawn ran, but a ladder rung did not complete delegated work',
+      version,
+      steps: [],
+      rungs,
+      doctor,
+      spawnProbe,
+      spawnEvidence: evidenceFrom(workers.length > 0 ? workers : [probe]),
+      notes: [
+        'Acyclic doctor passed and the spawn ladder was attempted.',
+        'A fixture is not labelled as Acyclic.',
+      ],
+    });
+  }
   return packetFromSteps({
     host: 'acyclic',
     kind: 'runtime',
     label: 'Acyclic',
     fixture: false,
-    canRunDelegation: false,
-    cannotRunReason: doctor.ok
-      ? 'Acyclic doctor passed, but this binary did not expose a spawn tool'
-      : 'Acyclic doctor did not pass on this machine',
-    version: 'acyclic 0.1.5',
-    steps: [],
-    spawnEvidence: {
-      offered: false,
-      used: false,
-      delegateTurnSeen: false,
-      completed: false,
-    },
+    canRunDelegation: true,
+    cannotRunReason: null,
+    version,
+    steps,
+    rungs,
+    doctor,
+    spawnProbe,
+    spawnEvidence: evidenceFrom(workers),
     notes: [
-      'Honest Acyclic packet. Doctor was run on this machine.',
-      doctor.ok ? 'Doctor passed.' : 'Doctor ok is false.',
+      'Acyclic doctor passed. The delegation ladder called spawn on each worker.',
       'A fixture is not labelled as Acyclic.',
     ],
   });
@@ -1086,7 +1607,7 @@ export async function investigateA(repoRoot: string): Promise<Record<string, unk
     path.join(repoRoot, 'reproductions/swarm-study/investigation-a/gemini-cli.json'),
     gemini,
   );
-  const acyclic = await investigateAcyclic();
+  const acyclic = await investigateAcyclic(repoRoot);
   writeJson(path.join(repoRoot, 'reproductions/swarm-study/investigation-a/acyclic.json'), acyclic);
   const packets = [fixture, claude, codex, gemini, acyclic];
   const summary = {
@@ -1206,13 +1727,63 @@ export function checkInvestigationA(repoRoot: string): void {
       if (!isRecord(packet.samples) || !Array.isArray(packet.samples.steps)) {
         throw new Error(`${host} packet is missing recorded samples`);
       }
+      if (!Array.isArray(packet.samples.rungs) || packet.samples.rungs.length !== steps.length) {
+        throw new Error(`${host} packet is missing per-rung run evidence`);
+      }
       if (host !== 'fixture') {
         const evidence = packet.samples.spawnEvidence;
         if (!isRecord(evidence) || evidence.used !== true || evidence.delegateTurnSeen !== true) {
           throw new Error(`${host} packet treats an offered spawn tool as completed delegation`);
         }
       }
-      for (const step of steps) {
+      for (let index = 0; index < steps.length; index += 1) {
+        const step = steps[index]!;
+        const rung = packet.samples.rungs[index];
+        if (!isRecord(rung) || !Array.isArray(rung.workers)) {
+          throw new Error(`${host} packet is missing per-worker samples`);
+        }
+        if (rung.concurrency !== step.concurrency || rung.workers.length !== step.concurrency) {
+          throw new Error(`${host} rung worker count does not match concurrency`);
+        }
+        for (const worker of rung.workers) {
+          if (!isRecord(worker) || !isRecord(worker.identity)) {
+            throw new Error(`${host} worker is missing a process identity`);
+          }
+          if (
+            typeof worker.identity.pid !== 'number' ||
+            typeof worker.identity.startId !== 'string'
+          ) {
+            throw new Error(`${host} worker is missing a process identity`);
+          }
+          if (!Array.isArray(worker.processTree) || worker.processTree.length === 0) {
+            throw new Error(`${host} worker is missing process-tree samples`);
+          }
+          if (host === 'fixture' || host === 'acyclic') {
+            if (
+              !Array.isArray(worker.mcpTranscript) ||
+              !worker.mcpTranscript.some(
+                (event) => isRecord(event) && event.method === 'tools/call',
+              )
+            ) {
+              throw new Error(`${host} worker is missing a run transcript`);
+            }
+          } else if (!Array.isArray(worker.captureTurns) || worker.captureTurns.length === 0) {
+            throw new Error(`${host} worker is missing capture turns`);
+          }
+        }
+        const recomputedStep = stepFromWorkers(
+          step.concurrency,
+          typeof rung.wallMs === 'number' ? rung.wallMs : Math.round(step.wallClockSeconds * 1000),
+          rung.workers as WorkerSample[],
+        );
+        if (
+          recomputedStep.correctCompletedWork !== step.correctCompletedWork ||
+          !nearlyEqual(recomputedStep.usefulGoodput, step.usefulGoodput) ||
+          recomputedStep.peakRssKibSumUpperBound !== step.peakRssKibSumUpperBound ||
+          recomputedStep.cpuTimeMs !== step.cpuTimeMs
+        ) {
+          throw new Error(`${host} ladder aggregates do not match the per-worker samples`);
+        }
         if (
           typeof step.initializationOverheadMs !== 'number' ||
           typeof step.duplicatedProcesses !== 'number' ||
@@ -1235,6 +1806,47 @@ export function checkInvestigationA(repoRoot: string): void {
       }
     } else if (typeof packet.cannotRunReason !== 'string' || packet.cannotRunReason.trim() === '') {
       throw new Error(`${host} cannot-run packet is missing a reason`);
+    }
+    if (host === 'acyclic') {
+      if (!isRecord(packet.samples) || !isRecord(packet.samples.doctor)) {
+        throw new Error('acyclic packet is missing doctor output');
+      }
+      if (
+        typeof packet.samples.doctor.ok !== 'boolean' ||
+        !Array.isArray(packet.samples.doctor.checks)
+      ) {
+        throw new Error('acyclic packet is missing doctor output');
+      }
+      if (packet.samples.doctor.ok !== true) {
+        if (
+          !Array.isArray(packet.samples.doctor.failingChecks) ||
+          packet.samples.doctor.failingChecks.length === 0
+        ) {
+          throw new Error('acyclic packet is missing the failing doctor check');
+        }
+      }
+      if (
+        !isRecord(packet.samples.spawnProbe) ||
+        !Array.isArray(packet.samples.spawnProbe.observedTools)
+      ) {
+        throw new Error('acyclic packet is missing a spawn probe');
+      }
+      if (packet.samples.doctor.ok === true && packet.canRunDelegation !== true) {
+        const reason = typeof packet.cannotRunReason === 'string' ? packet.cannotRunReason : '';
+        if (packet.samples.spawnProbe.spawnOffered === true) {
+          const transcript = packet.samples.spawnProbe.transcript;
+          const attempted =
+            Array.isArray(transcript) &&
+            transcript.some((event) => isRecord(event) && event.method === 'tools/call');
+          if (!attempted) {
+            throw new Error(
+              'acyclic doctor passed and spawn was offered, but spawn was not attempted',
+            );
+          }
+        } else if (!reason.includes('tools/list did not offer spawn')) {
+          throw new Error('acyclic doctor passed without a probed spawn-unavailable reason');
+        }
+      }
     }
   }
   if (machines.size !== 1) {

@@ -8,8 +8,11 @@ done: >
   G000 through M016, fixture calibration M011–M013, and Investigation A
   gates exited 0. Investigation A measured the cost of delegation on
   calibrated fixtures, Claude native, Codex native, and Gemini CLI.
-  Acyclic received an honest cannot-run packet because doctor did not
-  pass. Packets record machineId cursor-cloud-agent-vm and generated
+  Runnable packets record per-rung process identities, process trees,
+  and capture turns or fixture transcripts. Acyclic doctor --json was
+  rerun on this machine: ok false, failing check platform-certification.
+  Spawn was probed through acyclic mcp tools/list and returned no tools.
+  Packets record machineId cursor-cloud-agent-vm and generated
   measurements from those runs. A fixture is not labelled as a runtime.
   Investigation B has not started. Issue A board under reports/factory/
   was not edited.
