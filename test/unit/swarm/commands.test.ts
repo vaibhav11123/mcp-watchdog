@@ -60,6 +60,39 @@ function writeJson(root: string, rel: string, value: unknown): void {
   fs.writeFileSync(abs, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+function writeValidRunPacket(root: string, rel: string): void {
+  const runDir = path.join(root, rel);
+  fs.mkdirSync(runDir, { recursive: true });
+  writeJson(root, `${rel}/manifest.json`, {
+    runId: 'run-a',
+    machineId: 'cursor-cloud-agent-vm',
+    kind: 'fixture',
+    label: 'calibration',
+  });
+  writeJson(root, `${rel}/environment.json`, { machineId: 'cursor-cloud-agent-vm' });
+  writeJson(root, `${rel}/model-metadata.json`, { model: 'capture-server' });
+  writeJson(root, `${rel}/schedule.json`, { steps: [{ op: 'note', text: 'start' }] });
+  writeJson(root, `${rel}/metrics.json`, {
+    metricSource: 'generated',
+    generator: 'scripts/swarm-metrics.ts',
+    formula: 'correct completed tasks / wall-clock seconds',
+    observationBoundary: 'worker spawn through task completion',
+    missingDataRule: 'missing sample fails closed',
+    values: { usefulGoodput: 1 },
+  });
+  writeJson(root, `${rel}/verdict.json`, { verdict: 'PASS' });
+  writeJson(root, `${rel}/trace.json`, { events: [{ name: 'tools/list' }] });
+  writeJson(root, `${rel}/provenance.json`, {
+    machineId: 'cursor-cloud-agent-vm',
+    cpuCount: 4,
+    memoryBytes: 16780632064,
+  });
+  writeJson(root, `${rel}/gates.json`, { packet: true });
+  for (const name of ['events.jsonl', 'process-samples.jsonl', 'mcp-transcript.jsonl']) {
+    fs.writeFileSync(path.join(runDir, name), `${JSON.stringify({ method: 'tools/list' })}\n`);
+  }
+}
+
 describe('swarm commands', () => {
   it('treats a Node 22 launch of a Node 24 reference server as unsupported', () => {
     const launch = classifyReferenceServerLaunch('v22.24.0');
@@ -92,7 +125,7 @@ describe('swarm commands', () => {
     expect(swarmBenchMain(['--manifest', 'manifest.json'], root)).not.toBe(0);
   });
 
-  it('accepts a bench manifest only when a run packet exists', () => {
+  it('fails if bench exits 0 when packet files are empty objects', () => {
     const root = tempRoot();
     writeJson(root, 'manifest.json', {
       workload: 'delegation',
@@ -104,6 +137,20 @@ describe('swarm commands', () => {
     for (const name of REQUIRED_PACKET_FILES) {
       fs.writeFileSync(path.join(runDir, name), name.endsWith('.jsonl') ? '{}\n' : '{}\n');
     }
+    const result = runBench(['--manifest', 'manifest.json'], root);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toMatch(/not_run/);
+    expect(swarmBenchMain(['--manifest', 'manifest.json'], root)).not.toBe(0);
+  });
+
+  it('accepts a bench manifest only when a real run packet exists', () => {
+    const root = tempRoot();
+    writeJson(root, 'manifest.json', {
+      workload: 'delegation',
+      machineId: 'cursor-cloud-agent-vm',
+      runPacket: 'runs/run-a',
+    });
+    writeValidRunPacket(root, 'runs/run-a');
     expect(swarmBenchMain(['--manifest', 'manifest.json'], root)).toBe(0);
   });
 

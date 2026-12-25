@@ -12,9 +12,10 @@ done: >
   changes, new failures, resource change, throughput change, and whether a
   previous failure still reproduces. swarm:replay executes a saved schedule and
   sets replayed only when the fingerprint matches. swarm:bench fails closed
-  with not_run until a run packet exists. Swarm package scripts use no bash
-  globs. M009 has not started. Issue A board under reports/factory/ was not
-  edited.
+  with not_run until a run packet exists and assertRunPacket accepts its
+  transcript, machine id, and generated metrics. Empty packet files cannot
+  exit 0. Swarm package scripts use no bash globs. M009 has not started.
+  Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
   reports/swarm-study/factory/gates/M008.json

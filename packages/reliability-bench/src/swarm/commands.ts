@@ -13,7 +13,7 @@ import {
   type ExplorerStep,
 } from '../discover/explorer';
 import { BarrierSet, replaySchedule, type RecordedSchedule, type ScheduleStep } from '../schedule';
-import { REQUIRED_PACKET_FILES } from './packet';
+import { assertRunPacket, PacketSchemaError, REQUIRED_PACKET_FILES } from './packet';
 
 export const REFERENCE_SERVER_NODE_MAJOR = 24;
 
@@ -236,10 +236,23 @@ export function runBench(argv: string[], repoRoot: string): CommandResult {
   if (missingPacketFile !== undefined) {
     return fail(`bench run packet is missing ${missingPacketFile}: not_run`);
   }
+  let packet: Record<string, unknown>;
+  try {
+    packet = loadRunPacketFromDir(packetDir);
+    assertRunPacket(packet);
+  } catch (error) {
+    const detail =
+      error instanceof PacketSchemaError || error instanceof Error
+        ? error.message
+        : 'invalid packet';
+    return fail(`bench run packet is not_run: ${detail}`);
+  }
   const machineId =
-    typeof parsed.machineId === 'string' && parsed.machineId !== ''
-      ? parsed.machineId
-      : 'cursor-cloud-agent-vm';
+    typeof packet.machineId === 'string' && packet.machineId !== ''
+      ? packet.machineId
+      : typeof parsed.machineId === 'string' && parsed.machineId !== ''
+        ? parsed.machineId
+        : 'cursor-cloud-agent-vm';
   return ok({
     command: 'swarm:bench',
     workload: parsed.workload,
@@ -247,6 +260,73 @@ export function runBench(argv: string[], repoRoot: string): CommandResult {
     runPacket: packetRel,
     status: 'measured',
   });
+}
+
+function isEmptyRecord(value: unknown): boolean {
+  return isRecord(value) && Object.keys(value).length === 0;
+}
+
+function readPacketJson(filePath: string, label: string): unknown {
+  const text = fs.readFileSync(filePath, 'utf8').trim();
+  if (text === '') {
+    throw new Error(`${label} is empty`);
+  }
+  const parsed = JSON.parse(text) as unknown;
+  if (isEmptyRecord(parsed)) {
+    throw new Error(`${label} is empty`);
+  }
+  return parsed;
+}
+
+function readPacketJsonl(filePath: string, label: string): unknown[] {
+  const text = fs.readFileSync(filePath, 'utf8').trim();
+  if (text === '') {
+    throw new Error(`${label} is empty`);
+  }
+  const rows = text.split('\n').flatMap((line) => {
+    const trimmed = line.trim();
+    if (trimmed === '') {
+      return [];
+    }
+    return [JSON.parse(trimmed) as unknown];
+  });
+  if (rows.length === 0 || rows.every((row) => isEmptyRecord(row))) {
+    throw new Error(`${label} is empty`);
+  }
+  return rows;
+}
+
+function loadRunPacketFromDir(packetDir: string): Record<string, unknown> {
+  const files: Record<string, boolean> = {};
+  const loaded: Record<string, unknown> = {};
+  for (const name of REQUIRED_PACKET_FILES) {
+    const abs = path.join(packetDir, name);
+    files[name] = true;
+    loaded[name] = name.endsWith('.jsonl') ? readPacketJsonl(abs, name) : readPacketJson(abs, name);
+  }
+  const manifest = isRecord(loaded['manifest.json']) ? loaded['manifest.json'] : {};
+  const provenance = isRecord(loaded['provenance.json']) ? loaded['provenance.json'] : {};
+  const metrics = loaded['metrics.json'];
+  const transcript = Array.isArray(loaded['mcp-transcript.jsonl'])
+    ? loaded['mcp-transcript.jsonl']
+    : [];
+  return {
+    runId: typeof manifest.runId === 'string' ? manifest.runId : path.basename(packetDir),
+    machineId:
+      typeof manifest.machineId === 'string'
+        ? manifest.machineId
+        : typeof provenance.machineId === 'string'
+          ? provenance.machineId
+          : '',
+    kind: typeof manifest.kind === 'string' ? manifest.kind : '',
+    label: typeof manifest.label === 'string' ? manifest.label : undefined,
+    files,
+    mcpTranscript: transcript,
+    metrics,
+    provenance,
+    series: manifest.series,
+    witness: manifest.witness ?? null,
+  };
 }
 
 export function runDiscover(argv: string[], repoRoot: string): CommandResult {
