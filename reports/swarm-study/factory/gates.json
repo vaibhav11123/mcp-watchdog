@@ -842,6 +842,41 @@
           ]
         },
         {
+          "name": "induction_checks_init",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "holds at Init",
+            "Init_G",
+            "Init_V",
+            "Init_P"
+          ]
+        },
+        {
+          "name": "induction_checks_every_legal_next",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "every legal Next_G step",
+            "every legal Next_V step",
+            "every legal Next_P",
+            "Start",
+            "Write",
+            "Gate",
+            "All",
+            "Support"
+          ]
+        },
+        {
+          "name": "induction_illegal_step_fail_closed",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "disabled",
+            "fail closed"
+          ]
+        },
+        {
           "name": "proof_unit_tests",
           "kind": "command",
           "argv": [

@@ -19,6 +19,9 @@
     "mutation_tests",
     "bounded_exhaustive_tests",
     "induction_names_every_inv_s",
+    "induction_checks_init",
+    "induction_checks_every_legal_next",
+    "induction_illegal_step_fail_closed",
     "proof_unit_tests",
     "reliability_bench_host_all",
     "forbidden_scoreboard_status"
@@ -86,6 +89,18 @@
     },
     {
       "name": "induction_names_every_inv_s",
+      "passed": true
+    },
+    {
+      "name": "induction_checks_init",
+      "passed": true
+    },
+    {
+      "name": "induction_checks_every_legal_next",
+      "passed": true
+    },
+    {
+      "name": "induction_illegal_step_fail_closed",
       "passed": true
     },
     {
