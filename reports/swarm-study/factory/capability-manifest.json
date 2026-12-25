@@ -1,0 +1,105 @@
+{
+  "workOrder": "M021",
+  "requiredEnvironment": "cloudVm",
+  "cloudVm": {
+    "id": "cursor-cloud-agent-vm",
+    "authorizedAccess": "authorized",
+    "required": true,
+    "hostname": "cursor",
+    "os": "Linux 6.12.120+",
+    "arch": "x86_64",
+    "claude": "2.1.358",
+    "codex": "0.180.0",
+    "geminiCli": "0.74.1",
+    "acyclic": "0.1.5",
+    "ollama": "0.40.26",
+    "node24": "v24.24.0",
+    "nodeDefault": "v22.24.0",
+    "installation": {
+      "claude": "installed",
+      "codex": "installed",
+      "geminiCli": "installed",
+      "acyclic": "installed",
+      "ollama": "installed",
+      "node24": "installed"
+    },
+    "keys": {
+      "GROQ_API_KEY": false,
+      "OPENROUTER_API_KEY": false,
+      "GEMINI_API_KEY": false,
+      "GOOGLE_API_KEY": false
+    },
+    "modelRoutes": {
+      "captureServerMock": {
+        "present": true,
+        "required": true
+      },
+      "groq": {
+        "present": false,
+        "status": "no_secret"
+      },
+      "openrouter": {
+        "present": false,
+        "status": "no_secret"
+      },
+      "geminiApi": {
+        "present": false,
+        "status": "no_secret"
+      },
+      "ollamaLocal": {
+        "present": true,
+        "modelLoad": "not_run"
+      }
+    },
+    "inferenceBudget": "unknown",
+    "orchestration": {
+      "claudeNative": "installed_unqualified",
+      "codexNative": "installed_unqualified",
+      "geminiCli": "installed_unqualified",
+      "acyclicRootCoordination": true,
+      "acyclicManagedChildViews": "unsupported_until_native_mount_certification"
+    },
+    "observation": {
+      "captureServerClaude": true,
+      "captureServerCodex": true,
+      "captureServerGeminiCli": true,
+      "playwrightIsolatedClient": true
+    },
+    "hardware": {
+      "cpu": {
+        "model": "Intel(R) Xeon(R) Processor",
+        "count": 4
+      },
+      "memoryBytes": 16780632064,
+      "diskBytes": 271966244864
+    }
+  },
+  "environments": {
+    "macbookAir": {
+      "required": false,
+      "authorizedAccess": "unauthorized",
+      "note": "Not a required measurement host. Laptop packets are never mixed with Cloud numbers. No laptop inventory copied."
+    },
+    "githubActions": {
+      "required": false,
+      "authorizedAccess": "unknown",
+      "note": "CI is required after a later push. Actions is not a second measurement campaign."
+    },
+    "githubCodespaces": {
+      "required": false,
+      "authorizedAccess": "unauthorized"
+    },
+    "iitDelhiCompute": {
+      "required": false,
+      "authorizedAccess": "unauthorized"
+    },
+    "chatGptLogin": {
+      "required": false,
+      "authorizedAccess": "unauthorized"
+    },
+    "claudeForOpenSource": {
+      "required": false,
+      "authorizedAccess": "unknown"
+    }
+  }
+}
