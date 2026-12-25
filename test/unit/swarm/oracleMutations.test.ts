@@ -9,77 +9,153 @@ import {
   singleMachineSeries,
 } from '../../../packages/reliability-bench/src/swarm/oracleChecks';
 
+type CheckerSet = {
+  confirmationSeedDiffers: typeof confirmationSeedDiffers;
+  singleMachineSeries: typeof singleMachineSeries;
+  simulationLabelAllowed: typeof simulationLabelAllowed;
+  acceptGeneratedMetric: typeof acceptGeneratedMetric;
+  pidIdentityMatches: typeof pidIdentityMatches;
+  negativeResultVisible: typeof negativeResultVisible;
+  liveRouteSucceeded: typeof liveRouteSucceeded;
+};
+
 type Mutant = {
   name: string;
   equivalent: boolean;
-  killed: () => boolean;
+  checkers: CheckerSet;
 };
 
-describe('swarm oracle mutations', () => {
-  it('kills every named non-equivalent mutant', () => {
-    const mutants: Mutant[] = [
-      {
-        name: 'drop seed inequality',
-        equivalent: false,
-        killed: () =>
-          confirmationSeedDiffers(7, 7) === false &&
-          ((discovery: number, confirmation: number) => discovery === confirmation || true)(
-            7,
-            7,
-          ) === true,
-      },
-      {
-        name: 'drop machine-id check',
-        equivalent: false,
-        killed: () =>
-          singleMachineSeries(['vm-a', 'vm-b']) === false &&
-          ((_ids: string[]) => true)(['vm-a', 'vm-b']) === true,
-      },
-      {
-        name: 'treat simulation as runtime',
-        equivalent: false,
-        killed: () =>
-          simulationLabelAllowed('simulation', 'runtime') === false &&
-          ((_kind: string, _label: string) => true)('simulation', 'runtime') === true,
-      },
-      {
-        name: 'accept a hand-typed metric',
-        equivalent: false,
-        killed: () =>
-          acceptGeneratedMetric('hand_typed') === false &&
-          ((_source: string) => true)('hand_typed') === true,
-      },
-      {
-        name: 'ignore PID start identity',
-        equivalent: false,
-        killed: () =>
-          pidIdentityMatches({ pid: 9, startId: '1:1' }, { pid: 9, startId: '2:2' }) === false &&
-          ((event: { pid: number }, identity: { pid: number }) => event.pid === identity.pid)(
-            { pid: 9 },
-            { pid: 9 },
-          ) === true,
-      },
-      {
-        name: 'hide a negative result',
-        equivalent: false,
-        killed: () =>
-          negativeResultVisible('FAIL', []) === false &&
-          ((_verdict: string, _ledger: string[]) => true)('FAIL', []) === true,
-      },
-      {
-        name: 'treat no_secret as success when the key is present',
-        equivalent: false,
-        killed: () =>
-          liveRouteSucceeded(true, 'no_secret') === false &&
-          ((_keyPresent: boolean, status: string) => status === 'no_secret' || status === 'probed')(
-            true,
-            'no_secret',
-          ) === true,
-      },
-    ];
+const realCheckers: CheckerSet = {
+  confirmationSeedDiffers,
+  singleMachineSeries,
+  simulationLabelAllowed,
+  acceptGeneratedMetric,
+  pidIdentityMatches,
+  negativeResultVisible,
+  liveRouteSucceeded,
+};
 
-    const survivors = mutants.filter((mutant) => !mutant.equivalent && !mutant.killed());
-    expect(mutants.map((mutant) => mutant.name)).toEqual([
+function assertHonestCases(checkers: CheckerSet): void {
+  expect(checkers.confirmationSeedDiffers(7, 8)).toBe(true);
+  expect(checkers.confirmationSeedDiffers(7, 7)).toBe(false);
+  expect(checkers.singleMachineSeries(['vm-a', 'vm-a'])).toBe(true);
+  expect(checkers.singleMachineSeries(['vm-a', 'vm-b'])).toBe(false);
+  expect(checkers.simulationLabelAllowed('simulation', 'simulation')).toBe(true);
+  expect(checkers.simulationLabelAllowed('simulation', 'runtime')).toBe(false);
+  expect(checkers.acceptGeneratedMetric('generated')).toBe(true);
+  expect(checkers.acceptGeneratedMetric('hand_typed')).toBe(false);
+  expect(checkers.pidIdentityMatches({ pid: 9, startId: '1:1' }, { pid: 9, startId: '1:1' })).toBe(
+    true,
+  );
+  expect(checkers.pidIdentityMatches({ pid: 9, startId: '1:1' }, { pid: 9, startId: '2:2' })).toBe(
+    false,
+  );
+  expect(checkers.negativeResultVisible('FAIL', ['run-fail'])).toBe(true);
+  expect(checkers.negativeResultVisible('FAIL', [])).toBe(false);
+  expect(checkers.liveRouteSucceeded(false, 'no_secret')).toBe(true);
+  expect(checkers.liveRouteSucceeded(true, 'probed')).toBe(true);
+  expect(checkers.liveRouteSucceeded(true, 'no_secret')).toBe(false);
+}
+
+function honestCasesHold(checkers: CheckerSet): boolean {
+  try {
+    assertHonestCases(checkers);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mutantDropSeedInequality(discoverySeed: number, confirmationSeed: number): boolean {
+  void discoverySeed;
+  void confirmationSeed;
+  return confirmationSeedDiffers(discoverySeed, confirmationSeed) || true;
+}
+
+function mutantDropMachineIdCheck(machineIds: readonly string[]): boolean {
+  void machineIds;
+  return true;
+}
+
+function mutantTreatSimulationAsRuntime(kind: string, label: string): boolean {
+  if (kind === 'simulation') {
+    return true;
+  }
+  return simulationLabelAllowed(kind, label);
+}
+
+function mutantAcceptHandTypedMetric(metricSource: string): boolean {
+  return metricSource === 'generated' || metricSource === 'hand_typed';
+}
+
+function mutantIgnorePidStartIdentity(
+  event: { pid: number; startId: string },
+  identity: { pid: number; startId: string },
+): boolean {
+  return event.pid === identity.pid;
+}
+
+function mutantHideNegativeResult(verdict: string, ledgerRunIds: readonly string[]): boolean {
+  void verdict;
+  void ledgerRunIds;
+  return true;
+}
+
+function mutantTreatNoSecretAsSuccessWhenKeyPresent(keyPresent: boolean, status: string): boolean {
+  if (keyPresent && status === 'no_secret') {
+    return true;
+  }
+  return liveRouteSucceeded(keyPresent, status);
+}
+
+const namedMutants: Mutant[] = [
+  {
+    name: 'drop seed inequality',
+    equivalent: false,
+    checkers: { ...realCheckers, confirmationSeedDiffers: mutantDropSeedInequality },
+  },
+  {
+    name: 'drop machine-id check',
+    equivalent: false,
+    checkers: { ...realCheckers, singleMachineSeries: mutantDropMachineIdCheck },
+  },
+  {
+    name: 'treat simulation as runtime',
+    equivalent: false,
+    checkers: { ...realCheckers, simulationLabelAllowed: mutantTreatSimulationAsRuntime },
+  },
+  {
+    name: 'accept a hand-typed metric',
+    equivalent: false,
+    checkers: { ...realCheckers, acceptGeneratedMetric: mutantAcceptHandTypedMetric },
+  },
+  {
+    name: 'ignore PID start identity',
+    equivalent: false,
+    checkers: { ...realCheckers, pidIdentityMatches: mutantIgnorePidStartIdentity },
+  },
+  {
+    name: 'hide a negative result',
+    equivalent: false,
+    checkers: { ...realCheckers, negativeResultVisible: mutantHideNegativeResult },
+  },
+  {
+    name: 'treat no_secret as success when the key is present',
+    equivalent: false,
+    checkers: {
+      ...realCheckers,
+      liveRouteSucceeded: mutantTreatNoSecretAsSuccessWhenKeyPresent,
+    },
+  },
+];
+
+function survivingMutants(mutants: readonly Mutant[]): Mutant[] {
+  return mutants.filter((mutant) => !mutant.equivalent && honestCasesHold(mutant.checkers));
+}
+
+describe('swarm oracle mutations', () => {
+  it('kills every named non-equivalent mutant of the real checkers', () => {
+    expect(namedMutants.map((mutant) => mutant.name)).toEqual([
       'drop seed inequality',
       'drop machine-id check',
       'treat simulation as runtime',
@@ -88,17 +164,39 @@ describe('swarm oracle mutations', () => {
       'hide a negative result',
       'treat no_secret as success when the key is present',
     ]);
-    expect(survivors).toEqual([]);
+    expect(honestCasesHold(realCheckers)).toBe(true);
+    for (const mutant of namedMutants) {
+      expect(honestCasesHold(mutant.checkers)).toBe(false);
+    }
+    expect(survivingMutants(namedMutants)).toEqual([]);
+  });
+
+  it('a surviving non-equivalent mutant fails the suite', () => {
+    const weakPositiveOnly = (checkers: CheckerSet): boolean => {
+      try {
+        expect(checkers.confirmationSeedDiffers(7, 8)).toBe(true);
+        expect(checkers.singleMachineSeries(['vm-a', 'vm-a'])).toBe(true);
+        expect(checkers.simulationLabelAllowed('simulation', 'simulation')).toBe(true);
+        expect(checkers.acceptGeneratedMetric('generated')).toBe(true);
+        expect(
+          checkers.pidIdentityMatches({ pid: 9, startId: '1:1' }, { pid: 9, startId: '1:1' }),
+        ).toBe(true);
+        expect(checkers.negativeResultVisible('FAIL', ['run-fail'])).toBe(true);
+        expect(checkers.liveRouteSucceeded(false, 'no_secret')).toBe(true);
+        expect(checkers.liveRouteSucceeded(true, 'probed')).toBe(true);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const survivors = namedMutants.filter(
+      (mutant) => !mutant.equivalent && weakPositiveOnly(mutant.checkers),
+    );
+    expect(survivors.length).toBeGreaterThan(0);
+    expect(() => expect(survivors).toEqual([])).toThrow();
   });
 
   it('keeps the real checkers accepting the honest cases', () => {
-    expect(confirmationSeedDiffers(7, 8)).toBe(true);
-    expect(singleMachineSeries(['vm-a', 'vm-a'])).toBe(true);
-    expect(simulationLabelAllowed('simulation', 'simulation')).toBe(true);
-    expect(acceptGeneratedMetric('generated')).toBe(true);
-    expect(pidIdentityMatches({ pid: 9, startId: '1:1' }, { pid: 9, startId: '1:1' })).toBe(true);
-    expect(negativeResultVisible('FAIL', ['run-fail'])).toBe(true);
-    expect(liveRouteSucceeded(false, 'no_secret')).toBe(true);
-    expect(liveRouteSucceeded(true, 'probed')).toBe(true);
+    assertHonestCases(realCheckers);
   });
 });
