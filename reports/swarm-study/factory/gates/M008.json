@@ -1,0 +1,80 @@
+{
+  "id": "M008",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M007",
+    "script_preflight",
+    "script_bench",
+    "script_discover",
+    "script_replay",
+    "script_verify",
+    "script_compare",
+    "script_report",
+    "script_investigate",
+    "script_gate",
+    "command_unit_tests",
+    "swarm_scripts_no_bash_glob",
+    "command_unit_tests_run",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M007",
+      "passed": true
+    },
+    {
+      "name": "script_preflight",
+      "passed": true
+    },
+    {
+      "name": "script_bench",
+      "passed": true
+    },
+    {
+      "name": "script_discover",
+      "passed": true
+    },
+    {
+      "name": "script_replay",
+      "passed": true
+    },
+    {
+      "name": "script_verify",
+      "passed": true
+    },
+    {
+      "name": "script_compare",
+      "passed": true
+    },
+    {
+      "name": "script_report",
+      "passed": true
+    },
+    {
+      "name": "script_investigate",
+      "passed": true
+    },
+    {
+      "name": "script_gate",
+      "passed": true
+    },
+    {
+      "name": "command_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "swarm_scripts_no_bash_glob",
+      "passed": true
+    },
+    {
+      "name": "command_unit_tests_run",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

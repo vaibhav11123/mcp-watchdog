@@ -57,6 +57,12 @@ export interface PackageScriptPredicate {
   script: string;
 }
 
+export interface PackageScriptNoGlobPredicate {
+  name: string;
+  kind: 'packageScriptNoGlob';
+  scripts: string[];
+}
+
 export interface JsonEqualsPredicate {
   name: string;
   kind: 'jsonEquals';
@@ -168,6 +174,7 @@ export type GatePredicate =
   | ArtifactPredicate
   | RequiredIdsPredicate
   | PackageScriptPredicate
+  | PackageScriptNoGlobPredicate
   | JsonEqualsPredicate
   | JsonInPredicate
   | JsonBooleanPredicate
@@ -433,6 +440,29 @@ function evaluatePredicate(
           isRecord(pkg) && isRecord(pkg.scripts) ? pkg.scripts[predicate.script] : undefined;
         if (typeof script !== 'string' || script.length === 0) {
           return { name, passed: false, reason: `package.json missing script ${predicate.script}` };
+        }
+        return { name, passed: true };
+      }
+      case 'packageScriptNoGlob': {
+        const pkgPath = resolveRepoPath(repoRoot, 'package.json');
+        if (!fs.existsSync(pkgPath)) {
+          return { name, passed: false, reason: 'package.json missing' };
+        }
+        const pkg = readJsonFile(pkgPath);
+        const scripts = isRecord(pkg) && isRecord(pkg.scripts) ? pkg.scripts : undefined;
+        if (!scripts) {
+          return { name, passed: false, reason: 'package.json missing scripts' };
+        }
+        const globbed = predicate.scripts.filter((scriptName) => {
+          const script = scripts[scriptName];
+          return typeof script !== 'string' || /[*?[\]]/.test(script);
+        });
+        if (globbed.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `swarm script uses a bash glob: ${globbed.join(', ')}`,
+          };
         }
         return { name, passed: true };
       }

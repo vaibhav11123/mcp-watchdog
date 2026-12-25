@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M008 add remaining swarm CLI commands",
+  "next_single_action": "M009 Cloud VM build checkpoint",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -63,7 +63,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M007.json"
     },
-    "M008": { "status": "pending" },
+    "M008": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M008.json"
+    },
     "M009": { "status": "pending" },
     "M016": { "status": "pending" },
     "M011": { "status": "pending" },

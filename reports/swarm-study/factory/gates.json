@@ -679,6 +679,36 @@
           "name": "script_gate",
           "kind": "packageScript",
           "script": "swarm:gate"
+        },
+        {
+          "name": "command_unit_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/commands.test.ts"
+        },
+        {
+          "name": "swarm_scripts_no_bash_glob",
+          "kind": "packageScriptNoGlob",
+          "scripts": [
+            "swarm:preflight",
+            "swarm:bench",
+            "swarm:discover",
+            "swarm:replay",
+            "swarm:verify",
+            "swarm:compare",
+            "swarm:report",
+            "swarm:investigate",
+            "swarm:gate"
+          ]
+        },
+        {
+          "name": "command_unit_tests_run",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/commands.test.ts"
+          ]
         }
       ]
     },

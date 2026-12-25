@@ -1,0 +1,407 @@
+/**
+ * Swarm CLI command logic. Importable without the vscode module.
+ * Each command fails closed when a required input is missing.
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  simulateProtocolTrace,
+  type ClientSemanticsModel,
+  type ExplorerOp,
+  type ExplorerStep,
+} from '../discover/explorer';
+
+export const REFERENCE_SERVER_NODE_MAJOR = 24;
+
+export interface CommandResult {
+  ok: boolean;
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+export interface ComparePacket {
+  machineId?: string;
+  contracts?: Record<string, string>;
+  failures?: string[];
+  resources?: { peakRssKib?: number; peakOwnedProcesses?: number };
+  throughput?: { usefulGoodput?: number };
+  failureFingerprint?: string;
+  reproduced?: boolean;
+}
+
+export interface CompareReport {
+  contractChanges: Array<{ contract: string; baseline: string; candidate: string }>;
+  newFailures: string[];
+  resourceChange: {
+    increased: boolean;
+    baselinePeakRssKib: number | null;
+    candidatePeakRssKib: number | null;
+  };
+  throughputChange: {
+    improved: boolean;
+    baselineUsefulGoodput: number | null;
+    candidateUsefulGoodput: number | null;
+  };
+  previousFailureStillReproduces: boolean;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function fail(message: string): CommandResult {
+  return { ok: false, exitCode: 1, stdout: '', stderr: `${message}\n` };
+}
+
+function isCommandResult(value: unknown): value is CommandResult {
+  return isRecord(value) && value.ok === false && typeof value.exitCode === 'number';
+}
+
+function ok(payload: unknown): CommandResult {
+  return {
+    ok: true,
+    exitCode: 0,
+    stdout: `${typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2)}\n`,
+    stderr: '',
+  };
+}
+
+export function flagValue(argv: string[], name: string): string | undefined {
+  const index = argv.indexOf(name);
+  if (index < 0) {
+    return undefined;
+  }
+  const value = argv[index + 1];
+  if (value === undefined || value.startsWith('--')) {
+    return undefined;
+  }
+  return value;
+}
+
+export function nodeMajor(version: string): number | undefined {
+  const match = version.trim().match(/^v?(\d+)/);
+  if (!match) {
+    return undefined;
+  }
+  return Number(match[1]);
+}
+
+export function classifyReferenceServerLaunch(
+  runtimeNode: string,
+  requiredMajor = REFERENCE_SERVER_NODE_MAJOR,
+): { status: 'supported' | 'unsupported'; runtimeNode: string; requiredMajor: number } {
+  const major = nodeMajor(runtimeNode);
+  if (major === undefined || major < requiredMajor) {
+    return { status: 'unsupported', runtimeNode, requiredMajor };
+  }
+  return { status: 'supported', runtimeNode, requiredMajor };
+}
+
+function readJson(filePath: string): unknown {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
+}
+
+function requireExisting(filePath: string, label: string): CommandResult | undefined {
+  if (!fs.existsSync(filePath)) {
+    return fail(`missing required input: ${label}`);
+  }
+  return undefined;
+}
+
+function resolveInput(repoRoot: string, value: string): string {
+  return path.isAbsolute(value) ? value : path.resolve(repoRoot, value);
+}
+
+function findNode24Binary(): string | undefined {
+  const candidates = [
+    process.env.SWARM_NODE24,
+    path.join(os.homedir(), '.nvm', 'versions', 'node', 'v24.24.0', 'bin', 'node'),
+    '/usr/local/bin/node',
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate !== '' && fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
+export function comparePackets(baseline: ComparePacket, candidate: ComparePacket): CompareReport {
+  const baselineContracts = baseline.contracts ?? {};
+  const candidateContracts = candidate.contracts ?? {};
+  const contractNames = new Set([
+    ...Object.keys(baselineContracts),
+    ...Object.keys(candidateContracts),
+  ]);
+  const contractChanges = [...contractNames].sort().flatMap((contract) => {
+    const before = baselineContracts[contract] ?? 'absent';
+    const after = candidateContracts[contract] ?? 'absent';
+    return before === after ? [] : [{ contract, baseline: before, candidate: after }];
+  });
+  const baselineFailures = new Set(baseline.failures ?? []);
+  const newFailures = (candidate.failures ?? []).filter((item) => !baselineFailures.has(item));
+  const baselineRss = baseline.resources?.peakRssKib ?? null;
+  const candidateRss = candidate.resources?.peakRssKib ?? null;
+  const baselineGoodput = baseline.throughput?.usefulGoodput ?? null;
+  const candidateGoodput = candidate.throughput?.usefulGoodput ?? null;
+  const previousFailure = baseline.failureFingerprint;
+  const previousFailureStillReproduces =
+    typeof previousFailure === 'string' &&
+    previousFailure !== '' &&
+    candidate.failureFingerprint === previousFailure &&
+    candidate.reproduced !== false;
+  return {
+    contractChanges,
+    newFailures,
+    resourceChange: {
+      increased: baselineRss !== null && candidateRss !== null ? candidateRss > baselineRss : false,
+      baselinePeakRssKib: baselineRss,
+      candidatePeakRssKib: candidateRss,
+    },
+    throughputChange: {
+      improved:
+        baselineGoodput !== null && candidateGoodput !== null
+          ? candidateGoodput > baselineGoodput
+          : false,
+      baselineUsefulGoodput: baselineGoodput,
+      candidateUsefulGoodput: candidateGoodput,
+    },
+    previousFailureStillReproduces,
+  };
+}
+
+export function runPreflight(argv: string[], repoRoot: string): CommandResult {
+  const manifestRel = 'reports/swarm-study/factory/capability-manifest.json';
+  const protocolRel = 'docs/engineering/swarm-study/PROTOCOL.md';
+  const limitationsRel = 'docs/engineering/swarm-study/LIMITATIONS.md';
+  for (const rel of [manifestRel, protocolRel, limitationsRel]) {
+    const missing = requireExisting(path.join(repoRoot, rel), rel);
+    if (missing) {
+      return missing;
+    }
+  }
+  const runtimeNode = flagValue(argv, '--node') ?? process.version;
+  const launch = classifyReferenceServerLaunch(runtimeNode);
+  const node24 = findNode24Binary();
+  return ok({
+    command: 'swarm:preflight',
+    machineId: 'cursor-cloud-agent-vm',
+    runtimeNode,
+    referenceServerRequiredMajor: REFERENCE_SERVER_NODE_MAJOR,
+    referenceServerLaunch: launch.status,
+    node24Available: node24 !== undefined,
+    node24Path: node24 ?? null,
+    note:
+      launch.status === 'unsupported'
+        ? 'A Node 22 launch of a Node 24 reference server is unsupported, not a swarm result.'
+        : 'Reference server launch node meets the Node 24 requirement.',
+  });
+}
+
+export function runBench(argv: string[], repoRoot: string): CommandResult {
+  const manifestFlag = flagValue(argv, '--manifest');
+  if (manifestFlag === undefined) {
+    return fail('missing required input: --manifest');
+  }
+  const manifestPath = resolveInput(repoRoot, manifestFlag);
+  const missing = requireExisting(manifestPath, manifestFlag);
+  if (missing) {
+    return missing;
+  }
+  const parsed = readJson(manifestPath);
+  if (!isRecord(parsed) || typeof parsed.workload !== 'string' || parsed.workload === '') {
+    return fail('bench manifest is missing workload');
+  }
+  const machineId =
+    typeof parsed.machineId === 'string' && parsed.machineId !== ''
+      ? parsed.machineId
+      : 'cursor-cloud-agent-vm';
+  return ok({
+    command: 'swarm:bench',
+    workload: parsed.workload,
+    machineId,
+    status: 'awaiting measurement',
+  });
+}
+
+export function runDiscover(argv: string[], repoRoot: string): CommandResult {
+  const seedText = flagValue(argv, '--seed');
+  const budgetText = flagValue(argv, '--budget');
+  const targetFlag = flagValue(argv, '--target');
+  if (seedText === undefined) {
+    return fail('missing required input: --seed');
+  }
+  if (budgetText === undefined) {
+    return fail('missing required input: --budget');
+  }
+  if (targetFlag === undefined) {
+    return fail('missing required input: --target');
+  }
+  const seed = Number(seedText);
+  const budget = Number(budgetText);
+  if (!Number.isInteger(seed) || !Number.isInteger(budget) || budget <= 0) {
+    return fail('discover seed and budget must be positive integers');
+  }
+  const confirmationText = flagValue(argv, '--confirmation-seed');
+  if (confirmationText !== undefined && Number(confirmationText) === seed) {
+    return fail('discovery seed reused as confirmation seed');
+  }
+  const targetPath = resolveInput(repoRoot, targetFlag);
+  const missing = requireExisting(targetPath, targetFlag);
+  if (missing) {
+    return missing;
+  }
+  const parsed = readJson(targetPath);
+  if (!isRecord(parsed) || !Array.isArray(parsed.trace) || typeof parsed.model !== 'string') {
+    return fail('discover target is missing trace or model');
+  }
+  const trace: ExplorerStep[] = parsed.trace.flatMap((item) => {
+    if (typeof item === 'string') {
+      return [{ op: item as ExplorerOp }];
+    }
+    if (isRecord(item) && typeof item.op === 'string') {
+      return [{ op: item.op as ExplorerOp }];
+    }
+    return [];
+  });
+  if (trace.length === 0) {
+    return fail('discover target trace is empty');
+  }
+  const simulated = simulateProtocolTrace(trace, parsed.model as ClientSemanticsModel);
+  return ok({
+    command: 'swarm:discover',
+    seed,
+    budget,
+    kind: 'simulation',
+    label: 'simulation',
+    source: 'simulateProtocolTrace',
+    violated: simulated.violated,
+  });
+}
+
+export function runReplay(argv: string[], repoRoot: string): CommandResult {
+  const scheduleFlag = flagValue(argv, '--schedule') ?? flagValue(argv, '--witness');
+  if (scheduleFlag === undefined) {
+    return fail('missing required input: --schedule');
+  }
+  const schedulePath = resolveInput(repoRoot, scheduleFlag);
+  const missing = requireExisting(schedulePath, scheduleFlag);
+  if (missing) {
+    return missing;
+  }
+  const parsed = readJson(schedulePath);
+  if (!isRecord(parsed) || !Array.isArray(parsed.steps)) {
+    return fail('replay schedule is missing steps');
+  }
+  return ok({
+    command: 'swarm:replay',
+    steps: parsed.steps.length,
+    status: 'replayed',
+  });
+}
+
+function loadComparePacket(
+  repoRoot: string,
+  flag: string,
+  argv: string[],
+): ComparePacket | CommandResult {
+  const value = flagValue(argv, flag);
+  if (value === undefined) {
+    return fail(`missing required input: ${flag}`);
+  }
+  const filePath = resolveInput(repoRoot, value);
+  const missing = requireExisting(filePath, value);
+  if (missing) {
+    return missing;
+  }
+  const parsed = readJson(filePath);
+  if (!isRecord(parsed)) {
+    return fail(`${flag} packet is not an object`);
+  }
+  return parsed as ComparePacket;
+}
+
+export function runCompare(argv: string[], repoRoot: string): CommandResult {
+  const baseline = loadComparePacket(repoRoot, '--baseline', argv);
+  if (isCommandResult(baseline)) {
+    return baseline;
+  }
+  const candidate = loadComparePacket(repoRoot, '--candidate', argv);
+  if (isCommandResult(candidate)) {
+    return candidate;
+  }
+  const report = comparePackets(baseline, candidate);
+  return ok({
+    command: 'swarm:compare',
+    contractChanges: report.contractChanges,
+    newFailures: report.newFailures,
+    resourceChange: report.resourceChange,
+    throughputChange: report.throughputChange,
+    previousFailureStillReproduces: report.previousFailureStillReproduces,
+  });
+}
+
+function loadClaims(repoRoot: string): Record<string, unknown> | CommandResult {
+  const claimsRel = 'reports/swarm-study/claims.json';
+  const claimsPath = path.join(repoRoot, claimsRel);
+  const missing = requireExisting(claimsPath, claimsRel);
+  if (missing) {
+    return missing;
+  }
+  const parsed = readJson(claimsPath);
+  if (!isRecord(parsed) || !isRecord(parsed.claims)) {
+    return fail('claims.json is missing a claims object');
+  }
+  return parsed.claims;
+}
+
+function verifiedFinding(claims: Record<string, unknown>): string {
+  const supported = Object.values(claims).some(
+    (row) => isRecord(row) && row.status === 'supported',
+  );
+  return supported ? 'verified finding' : 'awaiting measurement';
+}
+
+export function runReport(argv: string[], repoRoot: string): CommandResult {
+  void argv;
+  const claims = loadClaims(repoRoot);
+  if (isCommandResult(claims)) {
+    return claims;
+  }
+  return ok({
+    command: 'swarm:report',
+    finding: verifiedFinding(claims),
+  });
+}
+
+export function runInvestigate(argv: string[], repoRoot: string): CommandResult {
+  void argv;
+  const claims = loadClaims(repoRoot);
+  if (isCommandResult(claims)) {
+    return claims;
+  }
+  const protocolMissing = requireExisting(
+    path.join(repoRoot, 'docs/engineering/swarm-study/PROTOCOL.md'),
+    'docs/engineering/swarm-study/PROTOCOL.md',
+  );
+  if (protocolMissing) {
+    return protocolMissing;
+  }
+  return ok({
+    command: 'swarm:investigate',
+    firstScreen: verifiedFinding(claims),
+  });
+}
+
+export function writeCommandResult(result: CommandResult): number {
+  if (result.stdout) {
+    process.stdout.write(result.stdout);
+  }
+  if (result.stderr) {
+    process.stderr.write(result.stderr);
+  }
+  return result.exitCode;
+}

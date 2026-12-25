@@ -1,26 +1,28 @@
 # Swarm Observatory factory checkpoint
 
 goal: Swarm Observatory factory on the Cloud VM
-current_M: M007
+current_M: M008
 status: passed
-next_single_action: M008 add remaining swarm CLI commands
+next_single_action: M009 Cloud VM build checkpoint
 done: >
-  G000 through M007 gates exited 0. swarm:verify loads claims, packets, the
-  ledger, curves, and study texts from disk, and fails closed when those inputs
-  are missing. It rejects an unsupported claim, a supported claim with no
-  generator path, a reused confirmation seed, a mixed-machine curve, a hidden
-  failed run, a pilot labelled as a general effectiveness result, a claim that
-  testing proved a third-party runtime cannot fail, and a simulateProtocolTrace
-  result labelled as a runtime finding. Authentic failed runs stay visible.
-  M008 has not started. Issue A board under reports/factory/ was not edited.
+  G000 through M008 gates exited 0. swarm:preflight, bench, discover, replay,
+  verify, compare, report, investigate, and gate are TypeScript entry points
+  that fail closed when required inputs are missing. A Node 22 launch of a
+  Node 24 reference server is unsupported. swarm:compare reports contract
+  changes, new failures, resource change, throughput change, and whether a
+  previous failure still reproduces. Swarm package scripts use no bash globs.
+  M009 has not started. Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
-  reports/swarm-study/factory/gates/M007.json
+  reports/swarm-study/factory/gates/M008.json
   reports/swarm-study/factory/scoreboard.json
   reports/swarm-study/factory/CHECKPOINT.md
-  packages/reliability-bench/src/swarm/verify.ts
-  scripts/swarm-verify.ts
-  test/unit/swarm/verify.test.ts
-  reports/swarm-study/claims.json
-  reports/swarm-study/ledger.json
-  reports/swarm-study/curves.json
+  packages/reliability-bench/src/swarm/commands.ts
+  test/unit/swarm/commands.test.ts
+  scripts/swarm-preflight.ts
+  scripts/swarm-bench.ts
+  scripts/swarm-discover.ts
+  scripts/swarm-replay.ts
+  scripts/swarm-compare.ts
+  scripts/swarm-report.ts
+  scripts/swarm-investigate.ts
