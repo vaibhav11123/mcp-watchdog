@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   classifyReferenceServerLaunch,
   comparePackets,
+  runBench,
+  runReplay,
 } from '../../../packages/reliability-bench/src/swarm/commands';
+import { REQUIRED_PACKET_FILES } from '../../../packages/reliability-bench/src/swarm/packet';
 import { main as swarmBenchMain } from '../../../scripts/swarm-bench';
 import { main as swarmCompareMain } from '../../../scripts/swarm-compare';
 import { main as swarmDiscoverMain } from '../../../scripts/swarm-discover';
@@ -77,12 +80,30 @@ describe('swarm commands', () => {
     expect(swarmBenchMain([], tempRoot())).toBe(1);
   });
 
-  it('accepts a bench manifest', () => {
+  it('fails if bench exits 0 from a manifest with no run', () => {
     const root = tempRoot();
     writeJson(root, 'manifest.json', {
       workload: 'delegation',
       machineId: 'cursor-cloud-agent-vm',
     });
+    const result = runBench(['--manifest', 'manifest.json'], root);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toMatch(/not_run/);
+    expect(swarmBenchMain(['--manifest', 'manifest.json'], root)).not.toBe(0);
+  });
+
+  it('accepts a bench manifest only when a run packet exists', () => {
+    const root = tempRoot();
+    writeJson(root, 'manifest.json', {
+      workload: 'delegation',
+      machineId: 'cursor-cloud-agent-vm',
+      runPacket: 'runs/run-a',
+    });
+    const runDir = path.join(root, 'runs', 'run-a');
+    fs.mkdirSync(runDir, { recursive: true });
+    for (const name of REQUIRED_PACKET_FILES) {
+      fs.writeFileSync(path.join(runDir, name), name.endsWith('.jsonl') ? '{}\n' : '{}\n');
+    }
     expect(swarmBenchMain(['--manifest', 'manifest.json'], root)).toBe(0);
   });
 
@@ -102,14 +123,74 @@ describe('swarm commands', () => {
     ).toBe(0);
   });
 
-  it('fails closed when replay is missing its schedule', () => {
-    expect(swarmReplayMain([], tempRoot())).toBe(1);
+  it('fails closed when replay is missing its schedule', async () => {
+    expect(await swarmReplayMain([], tempRoot())).toBe(1);
   });
 
-  it('replays a saved schedule', () => {
+  it('fails if replay reports replayed without execution', async () => {
     const root = tempRoot();
-    writeJson(root, 'schedule.json', { steps: [{ op: 'note', text: 'start' }] });
-    expect(swarmReplayMain(['--schedule', 'schedule.json'], root)).toBe(0);
+    writeJson(root, 'schedule.json', {
+      steps: [{ op: 'note', text: 'start' }],
+      fingerprint: 'stale_discovery_overwrite',
+    });
+    const result = await runReplay(['--schedule', 'schedule.json'], root);
+    expect(result.stdout).not.toMatch(/"status": "replayed"/);
+    expect(result.exitCode).not.toBe(0);
+    expect(await swarmReplayMain(['--schedule', 'schedule.json'], root)).not.toBe(0);
+  });
+
+  it('replays an explorer trace only when the fingerprint matches', async () => {
+    const root = tempRoot();
+    const witness = {
+      model: 'broken-overwrite',
+      fingerprint: 'stale_discovery_overwrite',
+      trace: [
+        { op: 'connect' },
+        { op: 'begin_discovery' },
+        { op: 'register_tool', toolName: 'gamma' },
+        { op: 'deliver_notify' },
+        { op: 'complete_discovery', targetRequestIndex: 'newest' },
+        { op: 'complete_discovery', targetRequestIndex: 'oldest' },
+      ],
+    };
+    writeJson(root, 'witness.json', witness);
+    const matched = await runReplay(['--witness', 'witness.json'], root);
+    expect(matched.exitCode).toBe(0);
+    expect(JSON.parse(matched.stdout)).toMatchObject({
+      executed: true,
+      source: 'simulateProtocolTrace',
+      status: 'replayed',
+      observedFingerprint: 'stale_discovery_overwrite',
+    });
+
+    writeJson(root, 'drifted.json', { ...witness, fingerprint: 'other-failure' });
+    const drifted = await runReplay(['--witness', 'drifted.json'], root);
+    expect(drifted.exitCode).toBe(0);
+    expect(JSON.parse(drifted.stdout)).toMatchObject({
+      executed: true,
+      status: 'drifted',
+    });
+  });
+
+  it('replays a saved wait/signal schedule through the schedule path', async () => {
+    const root = tempRoot();
+    writeJson(root, 'schedule.json', {
+      seed: 1,
+      scenario: 'replay',
+      client: 'control',
+      fingerprint: 'schedule:ok',
+      steps: [
+        { op: 'signal', barrier: 'ready' },
+        { op: 'wait', barrier: 'ready' },
+      ],
+    });
+    const matched = await runReplay(['--schedule', 'schedule.json'], root);
+    expect(matched.exitCode).toBe(0);
+    expect(JSON.parse(matched.stdout)).toMatchObject({
+      executed: true,
+      source: 'replaySchedule',
+      status: 'replayed',
+    });
   });
 
   it('fails closed when compare is missing baseline or candidate', () => {

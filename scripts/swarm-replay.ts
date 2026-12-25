@@ -6,10 +6,12 @@
  */
 import { runReplay, writeCommandResult } from '../packages/reliability-bench/src/swarm/commands';
 
-export function main(argv: string[], repoRoot = process.cwd()): number {
-  return writeCommandResult(runReplay(argv, repoRoot));
+export async function main(argv: string[], repoRoot = process.cwd()): Promise<number> {
+  return writeCommandResult(await runReplay(argv, repoRoot));
 }
 
 if (require.main === module) {
-  process.exitCode = main(process.argv.slice(2));
+  void main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
 }

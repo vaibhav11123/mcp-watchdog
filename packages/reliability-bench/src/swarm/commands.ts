@@ -12,6 +12,8 @@ import {
   type ExplorerOp,
   type ExplorerStep,
 } from '../discover/explorer';
+import { BarrierSet, replaySchedule, type RecordedSchedule, type ScheduleStep } from '../schedule';
+import { REQUIRED_PACKET_FILES } from './packet';
 
 export const REFERENCE_SERVER_NODE_MAJOR = 24;
 
@@ -215,6 +217,25 @@ export function runBench(argv: string[], repoRoot: string): CommandResult {
   if (!isRecord(parsed) || typeof parsed.workload !== 'string' || parsed.workload === '') {
     return fail('bench manifest is missing workload');
   }
+  const packetFlag = flagValue(argv, '--packet');
+  const packetRel =
+    packetFlag ??
+    (typeof parsed.runPacket === 'string' && parsed.runPacket !== ''
+      ? parsed.runPacket
+      : undefined);
+  if (packetRel === undefined) {
+    return fail('bench has no run packet: not_run');
+  }
+  const packetDir = resolveInput(repoRoot, packetRel);
+  if (!fs.existsSync(packetDir) || !fs.statSync(packetDir).isDirectory()) {
+    return fail('bench has no run packet: not_run');
+  }
+  const missingPacketFile = REQUIRED_PACKET_FILES.find(
+    (name) => !fs.existsSync(path.join(packetDir, name)),
+  );
+  if (missingPacketFile !== undefined) {
+    return fail(`bench run packet is missing ${missingPacketFile}: not_run`);
+  }
   const machineId =
     typeof parsed.machineId === 'string' && parsed.machineId !== ''
       ? parsed.machineId
@@ -223,7 +244,8 @@ export function runBench(argv: string[], repoRoot: string): CommandResult {
     command: 'swarm:bench',
     workload: parsed.workload,
     machineId,
-    status: 'awaiting measurement',
+    runPacket: packetRel,
+    status: 'measured',
   });
 }
 
@@ -282,7 +304,53 @@ export function runDiscover(argv: string[], repoRoot: string): CommandResult {
   });
 }
 
-export function runReplay(argv: string[], repoRoot: string): CommandResult {
+function parseExplorerTrace(value: unknown): ExplorerStep[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item) => {
+    if (typeof item === 'string') {
+      return [{ op: item as ExplorerOp }];
+    }
+    if (isRecord(item) && typeof item.op === 'string') {
+      const step: ExplorerStep = { op: item.op as ExplorerOp };
+      if (typeof item.toolName === 'string') {
+        step.toolName = item.toolName;
+      }
+      if (item.targetRequestIndex === 'oldest' || item.targetRequestIndex === 'newest') {
+        step.targetRequestIndex = item.targetRequestIndex;
+      }
+      return [step];
+    }
+    return [];
+  });
+}
+
+function parseScheduleSteps(value: unknown): ScheduleStep[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const steps: ScheduleStep[] = [];
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.op !== 'string') {
+      continue;
+    }
+    if (item.op === 'note' && typeof item.text === 'string') {
+      steps.push({ op: 'note', text: item.text });
+      continue;
+    }
+    if ((item.op === 'wait' || item.op === 'signal') && typeof item.barrier === 'string') {
+      steps.push({ op: item.op, barrier: item.barrier });
+    }
+  }
+  return steps;
+}
+
+function explorerFingerprint(outcome: { violated: boolean; failureClass: string | null }): string {
+  return outcome.violated && outcome.failureClass ? outcome.failureClass : 'none';
+}
+
+export async function runReplay(argv: string[], repoRoot: string): Promise<CommandResult> {
   const scheduleFlag = flagValue(argv, '--schedule') ?? flagValue(argv, '--witness');
   if (scheduleFlag === undefined) {
     return fail('missing required input: --schedule');
@@ -293,13 +361,53 @@ export function runReplay(argv: string[], repoRoot: string): CommandResult {
     return missing;
   }
   const parsed = readJson(schedulePath);
-  if (!isRecord(parsed) || !Array.isArray(parsed.steps)) {
-    return fail('replay schedule is missing steps');
+  if (!isRecord(parsed)) {
+    return fail('replay input is not an object');
   }
+  const fingerprint = typeof parsed.fingerprint === 'string' ? parsed.fingerprint : undefined;
+  if (fingerprint === undefined || fingerprint === '') {
+    return fail('replay is missing a failure fingerprint');
+  }
+
+  let observed: string | undefined;
+  let source: 'simulateProtocolTrace' | 'replaySchedule' | undefined;
+  const trace = parseExplorerTrace(parsed.trace ?? parsed.steps);
+  if (typeof parsed.model === 'string' && parsed.model !== '' && trace.length > 0) {
+    const outcome = simulateProtocolTrace(trace, parsed.model as ClientSemanticsModel);
+    observed = explorerFingerprint(outcome);
+    source = 'simulateProtocolTrace';
+  } else {
+    const steps = parseScheduleSteps(parsed.steps);
+    const executable = steps.some((step) => step.op === 'wait' || step.op === 'signal');
+    if (!executable) {
+      return fail('replay did not execute a saved schedule');
+    }
+    const schedule: RecordedSchedule = {
+      seed: typeof parsed.seed === 'number' ? parsed.seed : 0,
+      scenario: typeof parsed.scenario === 'string' ? parsed.scenario : 'swarm-replay',
+      client: typeof parsed.client === 'string' ? parsed.client : 'swarm',
+      steps,
+      startedAt:
+        typeof parsed.startedAt === 'string' ? parsed.startedAt : new Date(0).toISOString(),
+    };
+    const result = await replaySchedule(schedule, new BarrierSet(), { stepTimeoutMs: 50 });
+    observed = result.ok
+      ? 'schedule:ok'
+      : `schedule:timeout:${result.timedOutBarrier ?? 'unknown'}`;
+    source = 'replaySchedule';
+  }
+
+  if (source === undefined || observed === undefined) {
+    return fail('replay did not execute a saved schedule');
+  }
+  const status = observed === fingerprint ? 'replayed' : 'drifted';
   return ok({
     command: 'swarm:replay',
-    steps: parsed.steps.length,
-    status: 'replayed',
+    executed: true,
+    source,
+    expectedFingerprint: fingerprint,
+    observedFingerprint: observed,
+    status,
   });
 }
 

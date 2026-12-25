@@ -10,8 +10,11 @@ done: >
   that fail closed when required inputs are missing. A Node 22 launch of a
   Node 24 reference server is unsupported. swarm:compare reports contract
   changes, new failures, resource change, throughput change, and whether a
-  previous failure still reproduces. Swarm package scripts use no bash globs.
-  M009 has not started. Issue A board under reports/factory/ was not edited.
+  previous failure still reproduces. swarm:replay executes a saved schedule and
+  sets replayed only when the fingerprint matches. swarm:bench fails closed
+  with not_run until a run packet exists. Swarm package scripts use no bash
+  globs. M009 has not started. Issue A board under reports/factory/ was not
+  edited.
 evidence: >
   reports/swarm-study/factory/gates.json
   reports/swarm-study/factory/gates/M008.json
