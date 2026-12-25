@@ -1,0 +1,315 @@
+{
+  "workOrder": "M013",
+  "kind": "calibration",
+  "label": "calibration",
+  "campaign": "fixture-calibration",
+  "publicCampaign": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "m013-1798234987065",
+  "generator": "swarm-calibrate",
+  "metricSource": "generated",
+  "fixture": {
+    "kind": "scripted",
+    "entry": "packages/reliability-bench/src/stdio/calibrationFixtureMain.ts"
+  },
+  "mcpTranscript": [
+    {
+      "workerId": "control-owner",
+      "pid": 97475,
+      "startId": "517953:1",
+      "method": "initialize",
+      "atMs": 1798234985546
+    },
+    {
+      "workerId": "control-owner",
+      "pid": 97475,
+      "startId": "517953:1",
+      "method": "tools/list",
+      "atMs": 1798234985934
+    },
+    {
+      "workerId": "control-owner",
+      "pid": 97475,
+      "startId": "517953:1",
+      "method": "tools/call:work",
+      "atMs": 1798234986016
+    },
+    {
+      "workerId": "control-sib-a",
+      "pid": 97493,
+      "startId": "517965:2",
+      "method": "initialize",
+      "atMs": 1798234985670
+    },
+    {
+      "workerId": "control-sib-a",
+      "pid": 97493,
+      "startId": "517965:2",
+      "method": "tools/list",
+      "atMs": 1798234985955
+    },
+    {
+      "workerId": "control-sib-a",
+      "pid": 97493,
+      "startId": "517965:2",
+      "method": "tools/call:work",
+      "atMs": 1798234986036
+    },
+    {
+      "workerId": "control-sib-b",
+      "pid": 97511,
+      "startId": "517977:3",
+      "method": "initialize",
+      "atMs": 1798234985793
+    },
+    {
+      "workerId": "control-sib-b",
+      "pid": 97511,
+      "startId": "517977:3",
+      "method": "tools/list",
+      "atMs": 1798234985975
+    },
+    {
+      "workerId": "control-sib-b",
+      "pid": 97511,
+      "startId": "517977:3",
+      "method": "tools/call:work",
+      "atMs": 1798234986056
+    },
+    {
+      "workerId": "control-shared",
+      "pid": 97529,
+      "startId": "517990:4",
+      "method": "initialize",
+      "atMs": 1798234985915
+    },
+    {
+      "workerId": "control-shared",
+      "pid": 97529,
+      "startId": "517990:4",
+      "method": "tools/list",
+      "atMs": 1798234985995
+    },
+    {
+      "workerId": "control-shared",
+      "pid": 97529,
+      "startId": "517990:4",
+      "method": "tools/call:work",
+      "atMs": 1798234986077
+    },
+    {
+      "workerId": "fault-owner",
+      "pid": 97547,
+      "startId": "518018:5",
+      "method": "initialize",
+      "atMs": 1798234986200
+    },
+    {
+      "workerId": "fault-owner",
+      "pid": 97547,
+      "startId": "518018:5",
+      "method": "tools/list",
+      "atMs": 1798234986593
+    },
+    {
+      "workerId": "fault-sib-a",
+      "pid": 97565,
+      "startId": "518030:6",
+      "method": "initialize",
+      "atMs": 1798234986329
+    },
+    {
+      "workerId": "fault-sib-a",
+      "pid": 97565,
+      "startId": "518030:6",
+      "method": "tools/list",
+      "atMs": 1798234986614
+    },
+    {
+      "workerId": "fault-sib-a",
+      "pid": 97565,
+      "startId": "518030:6",
+      "method": "tools/call:work",
+      "atMs": 1798234986723
+    },
+    {
+      "workerId": "fault-sib-b",
+      "pid": 97583,
+      "startId": "518043:7",
+      "method": "initialize",
+      "atMs": 1798234986451
+    },
+    {
+      "workerId": "fault-sib-b",
+      "pid": 97583,
+      "startId": "518043:7",
+      "method": "tools/list",
+      "atMs": 1798234986634
+    },
+    {
+      "workerId": "fault-sib-b",
+      "pid": 97583,
+      "startId": "518043:7",
+      "method": "tools/call:work",
+      "atMs": 1798234986744
+    },
+    {
+      "workerId": "fault-shared",
+      "pid": 97601,
+      "startId": "518055:8",
+      "method": "initialize",
+      "atMs": 1798234986574
+    },
+    {
+      "workerId": "fault-shared",
+      "pid": 97601,
+      "startId": "518055:8",
+      "method": "tools/list",
+      "atMs": 1798234986653
+    },
+    {
+      "workerId": "fault-shared",
+      "pid": 97601,
+      "startId": "518055:8",
+      "method": "tools/call:work",
+      "atMs": 1798234986764
+    }
+  ],
+  "processSamples": [
+    {
+      "workerId": "control-owner",
+      "pid": 97475,
+      "startId": "517953:1",
+      "rssKib": 50940
+    },
+    {
+      "workerId": "control-sib-a",
+      "pid": 97493,
+      "startId": "517965:2",
+      "rssKib": 50924
+    },
+    {
+      "workerId": "control-sib-b",
+      "pid": 97511,
+      "startId": "517977:3",
+      "rssKib": 50944
+    },
+    {
+      "workerId": "control-shared",
+      "pid": 97529,
+      "startId": "517990:4",
+      "rssKib": 50952
+    },
+    {
+      "workerId": "fault-owner",
+      "pid": 97547,
+      "startId": "518018:5",
+      "rssKib": 0
+    },
+    {
+      "workerId": "fault-sib-a",
+      "pid": 97565,
+      "startId": "518030:6",
+      "rssKib": 50920
+    },
+    {
+      "workerId": "fault-sib-b",
+      "pid": 97583,
+      "startId": "518043:7",
+      "rssKib": 50920
+    },
+    {
+      "workerId": "fault-shared",
+      "pid": 97601,
+      "startId": "518055:8",
+      "rssKib": 50964
+    }
+  ],
+  "samples": {
+    "siblings": [
+      {
+        "workerId": "fault-sib-a",
+        "sharedFailedResource": false,
+        "outcomeChanged": false,
+        "stalled": false
+      },
+      {
+        "workerId": "fault-sib-b",
+        "sharedFailedResource": false,
+        "outcomeChanged": false,
+        "stalled": false
+      },
+      {
+        "workerId": "fault-shared",
+        "sharedFailedResource": true,
+        "outcomeChanged": false,
+        "stalled": false
+      }
+    ],
+    "controlSiblings": [
+      {
+        "workerId": "control-sib-a",
+        "sharedFailedResource": false,
+        "outcomeChanged": false,
+        "stalled": false
+      },
+      {
+        "workerId": "control-sib-b",
+        "sharedFailedResource": false,
+        "outcomeChanged": false,
+        "stalled": false
+      },
+      {
+        "workerId": "control-shared",
+        "sharedFailedResource": true,
+        "outcomeChanged": false,
+        "stalled": false
+      }
+    ],
+    "gracePeriodMs": 300,
+    "reclamationSamples": [
+      {
+        "atMs": 0,
+        "ownedAlive": 3
+      },
+      {
+        "atMs": 100,
+        "ownedAlive": 3
+      },
+      {
+        "atMs": 200,
+        "ownedAlive": 3
+      },
+      {
+        "atMs": 300,
+        "ownedAlive": 3
+      }
+    ],
+    "retained": [
+      "fault-sib-a",
+      "fault-sib-b",
+      "fault-shared"
+    ]
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-calibrate",
+    "formula": "among sibling workers that did not own the injected fault, the fraction whose task outcome changed or stalled past the sibling deadline, compared with a matched no-fault control",
+    "observationBoundary": "fault injection through sibling deadline",
+    "missingDataRule": "intentionally shared dependencies are reported separately",
+    "blastRadius": 0,
+    "controlBlastRadius": 0,
+    "sharedDependencyWorkers": [
+      "fault-shared"
+    ],
+    "containmentVerdict": "PASS",
+    "containmentApplied": "baseline",
+    "timeToReclamationMs": 300,
+    "survivingOwnedProcessCount": 3,
+    "reclamationFormula": "time-to-reclamation across a declared grace period, with the surviving owned-process count at the end of that period"
+  },
+  "notes": [
+    "Scripted fixture calibration for fault injection.",
+    "A matched no-fault control ran on the same machine before the injected owner fault."
+  ]
+}

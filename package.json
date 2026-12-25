@@ -452,6 +452,7 @@
     "swarm:compare": "tsx scripts/swarm-compare.ts",
     "swarm:report": "tsx scripts/swarm-report.ts",
     "swarm:investigate": "tsx scripts/swarm-investigate.ts",
+    "swarm:calibrate": "tsx scripts/swarm-calibrate.ts",
     "harness": "tsx packages/detection-harness/src/cli.ts",
     "harness:json": "tsx packages/detection-harness/src/cli.ts --json",
     "test:cli-recovery": "vitest run test/unit/cli",

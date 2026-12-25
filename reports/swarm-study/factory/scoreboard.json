@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M011 fixture calibration for amplification",
+  "next_single_action": "Investigation A cost of delegation",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -78,9 +78,21 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M016.json"
     },
-    "M011": { "status": "pending" },
-    "M012": { "status": "pending" },
-    "M013": { "status": "pending" },
+    "M011": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M011.json"
+    },
+    "M012": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M012.json"
+    },
+    "M013": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M013.json"
+    },
     "InvA": { "status": "pending" },
     "InvB": { "status": "pending" },
     "InvC": { "status": "pending" },

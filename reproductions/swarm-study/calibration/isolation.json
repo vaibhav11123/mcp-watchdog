@@ -1,0 +1,287 @@
+{
+  "workOrder": "M012",
+  "kind": "calibration",
+  "label": "calibration",
+  "campaign": "fixture-calibration",
+  "publicCampaign": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "m012-1798234865932",
+  "generator": "swarm-calibrate",
+  "metricSource": "generated",
+  "fixture": {
+    "kind": "scripted",
+    "entry": "packages/reliability-bench/src/stdio/calibrationFixtureMain.ts"
+  },
+  "mcpTranscript": [
+    {
+      "workerId": "private-a",
+      "pid": 92275,
+      "startId": "505899:1",
+      "method": "initialize",
+      "atMs": 1798234865013
+    },
+    {
+      "workerId": "private-a",
+      "pid": 92275,
+      "startId": "505899:1",
+      "method": "tools/list",
+      "atMs": 1798234865157
+    },
+    {
+      "workerId": "private-a",
+      "pid": 92275,
+      "startId": "505899:1",
+      "method": "tools/call:write",
+      "atMs": 1798234865197
+    },
+    {
+      "workerId": "private-a",
+      "pid": 92275,
+      "startId": "505899:1",
+      "method": "tools/call:read",
+      "atMs": 1798234865238
+    },
+    {
+      "workerId": "private-b",
+      "pid": 92293,
+      "startId": "505912:2",
+      "method": "initialize",
+      "atMs": 1798234865136
+    },
+    {
+      "workerId": "private-b",
+      "pid": 92293,
+      "startId": "505912:2",
+      "method": "tools/list",
+      "atMs": 1798234865177
+    },
+    {
+      "workerId": "private-b",
+      "pid": 92293,
+      "startId": "505912:2",
+      "method": "tools/call:read",
+      "atMs": 1798234865218
+    },
+    {
+      "workerId": "shared-a",
+      "pid": 92311,
+      "startId": "505934:3",
+      "method": "initialize",
+      "atMs": 1798234865361
+    },
+    {
+      "workerId": "shared-a",
+      "pid": 92311,
+      "startId": "505934:3",
+      "method": "tools/list",
+      "atMs": 1798234865503
+    },
+    {
+      "workerId": "shared-a",
+      "pid": 92311,
+      "startId": "505934:3",
+      "method": "tools/call:write",
+      "atMs": 1798234865544
+    },
+    {
+      "workerId": "shared-a",
+      "pid": 92311,
+      "startId": "505934:3",
+      "method": "tools/call:read",
+      "atMs": 1798234865584
+    },
+    {
+      "workerId": "shared-b",
+      "pid": 92329,
+      "startId": "505946:4",
+      "method": "initialize",
+      "atMs": 1798234865482
+    },
+    {
+      "workerId": "shared-b",
+      "pid": 92329,
+      "startId": "505946:4",
+      "method": "tools/list",
+      "atMs": 1798234865523
+    },
+    {
+      "workerId": "shared-b",
+      "pid": 92329,
+      "startId": "505946:4",
+      "method": "tools/call:read",
+      "atMs": 1798234865563
+    },
+    {
+      "workerId": "leak-a",
+      "pid": 92347,
+      "startId": "505969:5",
+      "method": "initialize",
+      "atMs": 1798234865706
+    },
+    {
+      "workerId": "leak-a",
+      "pid": 92347,
+      "startId": "505969:5",
+      "method": "tools/list",
+      "atMs": 1798234865851
+    },
+    {
+      "workerId": "leak-a",
+      "pid": 92347,
+      "startId": "505969:5",
+      "method": "tools/call:write",
+      "atMs": 1798234865892
+    },
+    {
+      "workerId": "leak-a",
+      "pid": 92347,
+      "startId": "505969:5",
+      "method": "tools/call:read",
+      "atMs": 1798234865932
+    },
+    {
+      "workerId": "leak-b",
+      "pid": 92365,
+      "startId": "505981:6",
+      "method": "initialize",
+      "atMs": 1798234865832
+    },
+    {
+      "workerId": "leak-b",
+      "pid": 92365,
+      "startId": "505981:6",
+      "method": "tools/list",
+      "atMs": 1798234865872
+    },
+    {
+      "workerId": "leak-b",
+      "pid": 92365,
+      "startId": "505981:6",
+      "method": "tools/call:read",
+      "atMs": 1798234865911
+    }
+  ],
+  "processSamples": [
+    {
+      "workerId": "private-a",
+      "pid": 92275,
+      "startId": "505899:1",
+      "rssKib": 50932
+    },
+    {
+      "workerId": "private-b",
+      "pid": 92293,
+      "startId": "505912:2",
+      "rssKib": 50956
+    },
+    {
+      "workerId": "shared-a",
+      "pid": 92311,
+      "startId": "505934:3",
+      "rssKib": 50944
+    },
+    {
+      "workerId": "shared-b",
+      "pid": 92329,
+      "startId": "505946:4",
+      "rssKib": 50948
+    },
+    {
+      "workerId": "leak-a",
+      "pid": 92347,
+      "startId": "505969:5",
+      "rssKib": 50940
+    },
+    {
+      "workerId": "leak-b",
+      "pid": 92365,
+      "startId": "505981:6",
+      "rssKib": 50956
+    }
+  ],
+  "samples": {
+    "private": {
+      "sharing": "private",
+      "writes": [
+        {
+          "workerId": "private-a",
+          "key": "token",
+          "value": "private-secret"
+        }
+      ],
+      "reads": [
+        {
+          "workerId": "private-a",
+          "key": "token",
+          "value": "private-secret"
+        },
+        {
+          "workerId": "private-b",
+          "key": "token",
+          "value": null
+        }
+      ]
+    },
+    "shared": {
+      "sharing": "shared",
+      "writes": [
+        {
+          "workerId": "shared-a",
+          "key": "token",
+          "value": "shared-secret"
+        }
+      ],
+      "reads": [
+        {
+          "workerId": "shared-a",
+          "key": "token",
+          "value": "shared-secret"
+        },
+        {
+          "workerId": "shared-b",
+          "key": "token",
+          "value": "shared-secret"
+        }
+      ]
+    },
+    "leak": {
+      "sharing": "private",
+      "writes": [
+        {
+          "workerId": "leak-a",
+          "key": "token",
+          "value": "leak-secret"
+        }
+      ],
+      "reads": [
+        {
+          "workerId": "leak-a",
+          "key": "token",
+          "value": "leak-secret"
+        },
+        {
+          "workerId": "leak-b",
+          "key": "token",
+          "value": "leak-secret"
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-calibrate",
+    "formula": "if the configuration requested sharing, record shared; if the configuration requested privacy and a private write is visible to another worker, record FAIL",
+    "observationBoundary": "private or shared fixture write through sibling read",
+    "missingDataRule": "documented sharing is not scored as a private-state leak",
+    "privateVerdict": "PASS",
+    "privateApplied": "baseline",
+    "sharedVerdict": "PASS",
+    "sharedApplied": "sharing",
+    "leakVerdict": "FAIL",
+    "leakApplied": "defect"
+  },
+  "notes": [
+    "Scripted fixture calibration for isolation.",
+    "Private, documented sharing, and miswired leak cases were run on live fixtures."
+  ]
+}

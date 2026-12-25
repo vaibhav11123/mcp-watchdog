@@ -1430,6 +1430,114 @@
           "path": "reproductions/swarm-study/calibration/amplification.json",
           "field": "kind",
           "equals": "calibration"
+        },
+        {
+          "name": "m011_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m011_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m011_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m011_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m011_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m011_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m011_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m011_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "fields": [
+            "metrics.successfulStartupAmplification",
+            "metrics.startupFailureRate",
+            "metrics.wastedStartupWorkMs",
+            "metrics.processAmplification",
+            "metrics.rssAmplification",
+            "metrics.rssLabel",
+            "metrics.formula",
+            "samples.oneWorkerSpawnToListMs",
+            "samples.workers"
+          ]
+        },
+        {
+          "name": "m011_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m011_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m011_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "runId"
+        },
+        {
+          "name": "m011_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m011_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M011"
+          ]
         }
       ]
     },
@@ -1449,6 +1557,114 @@
           "path": "reproductions/swarm-study/calibration/isolation.json",
           "field": "kind",
           "equals": "calibration"
+        },
+        {
+          "name": "m012_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m012_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m012_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m012_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m012_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m012_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m012_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m012_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "fields": [
+            "metrics.privateVerdict",
+            "metrics.sharedVerdict",
+            "metrics.leakVerdict",
+            "metrics.privateApplied",
+            "metrics.sharedApplied",
+            "metrics.leakApplied",
+            "samples.private",
+            "samples.shared",
+            "samples.leak"
+          ]
+        },
+        {
+          "name": "m012_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m012_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m012_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "runId"
+        },
+        {
+          "name": "m012_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m012_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M012"
+          ]
         }
       ]
     },
@@ -1468,6 +1684,114 @@
           "path": "reproductions/swarm-study/calibration/fault-injection.json",
           "field": "kind",
           "equals": "calibration"
+        },
+        {
+          "name": "m013_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m013_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m013_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m013_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m013_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m013_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m013_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m013_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "fields": [
+            "metrics.blastRadius",
+            "metrics.controlBlastRadius",
+            "metrics.sharedDependencyWorkers",
+            "metrics.containmentVerdict",
+            "metrics.timeToReclamationMs",
+            "metrics.survivingOwnedProcessCount",
+            "samples.siblings",
+            "samples.controlSiblings",
+            "samples.reclamationSamples"
+          ]
+        },
+        {
+          "name": "m013_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m013_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m013_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "runId"
+        },
+        {
+          "name": "m013_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m013_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M013"
+          ]
         }
       ]
     },
