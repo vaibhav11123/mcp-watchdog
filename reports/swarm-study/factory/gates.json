@@ -554,6 +554,52 @@
             "test/unit/swarm/contracts.defect.test.ts",
             "test/unit/swarm/contracts.sharing.test.ts"
           ]
+        },
+        {
+          "name": "oracle_mutation_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/oracleMutations.test.ts"
+        },
+        {
+          "name": "history_checker_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/history.checker.test.ts"
+        },
+        {
+          "name": "mutation_tests_name_required_mutants",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/oracleMutations.test.ts",
+          "needles": [
+            "drop seed inequality",
+            "drop machine-id check",
+            "treat simulation as runtime",
+            "accept a hand-typed metric",
+            "ignore PID start identity",
+            "hide a negative result",
+            "treat no_secret as success when the key is present"
+          ]
+        },
+        {
+          "name": "history_tests_require_reach_and_trigger",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/history.checker.test.ts",
+          "needles": [
+            "stale catalog",
+            "leaked process",
+            "sibling blast",
+            "reach and trigger"
+          ]
+        },
+        {
+          "name": "mutation_and_history_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/oracleMutations.test.ts",
+            "test/unit/swarm/history.checker.test.ts"
+          ]
         }
       ]
     },
