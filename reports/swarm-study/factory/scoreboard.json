@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "Investigation A cost of delegation",
+  "next_single_action": "Investigation B isolation versus tool state",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -93,7 +93,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M013.json"
     },
-    "InvA": { "status": "pending" },
+    "InvA": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/InvA.json"
+    },
     "InvB": { "status": "pending" },
     "InvC": { "status": "pending" },
     "M014": { "status": "pending" },

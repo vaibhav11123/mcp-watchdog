@@ -1,0 +1,200 @@
+{
+  "id": "InvA",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M013",
+    "investigation_a",
+    "inva_fixture_packet",
+    "inva_claude_packet",
+    "inva_codex_packet",
+    "inva_gemini_packet",
+    "inva_acyclic_packet",
+    "inva_summary_machine",
+    "inva_summary_generated",
+    "inva_summary_generator",
+    "inva_summary_concurrency",
+    "inva_fixture_machine",
+    "inva_claude_machine",
+    "inva_codex_machine",
+    "inva_gemini_machine",
+    "inva_acyclic_machine",
+    "inva_fixture_generated",
+    "inva_claude_generated",
+    "inva_codex_generated",
+    "inva_gemini_generated",
+    "inva_acyclic_generated",
+    "inva_fixture_kind",
+    "inva_claude_kind",
+    "inva_codex_kind",
+    "inva_gemini_kind",
+    "inva_acyclic_kind",
+    "inva_claude_not_fixture",
+    "inva_codex_not_fixture",
+    "inva_gemini_not_fixture",
+    "inva_acyclic_not_fixture",
+    "inva_fixture_concurrency",
+    "inva_claude_concurrency",
+    "inva_codex_concurrency",
+    "inva_gemini_concurrency",
+    "inva_acyclic_concurrency",
+    "inva_no_hand_typed",
+    "inva_recompute_from_runs",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M013",
+      "passed": true
+    },
+    {
+      "name": "investigation_a",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_packet",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_packet",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_packet",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_packet",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_packet",
+      "passed": true
+    },
+    {
+      "name": "inva_summary_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_summary_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_summary_generator",
+      "passed": true
+    },
+    {
+      "name": "inva_summary_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_machine",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_generated",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_kind",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_kind",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_kind",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_kind",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "inva_fixture_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_claude_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_codex_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_gemini_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_acyclic_concurrency",
+      "passed": true
+    },
+    {
+      "name": "inva_no_hand_typed",
+      "passed": true
+    },
+    {
+      "name": "inva_recompute_from_runs",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

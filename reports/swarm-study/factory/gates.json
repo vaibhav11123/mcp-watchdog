@@ -1807,6 +1807,259 @@
           "name": "investigation_a",
           "kind": "artifact",
           "path": "reports/swarm-study/investigation-a.json"
+        },
+        {
+          "name": "inva_fixture_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json"
+        },
+        {
+          "name": "inva_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/claude.json"
+        },
+        {
+          "name": "inva_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/codex.json"
+        },
+        {
+          "name": "inva_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json"
+        },
+        {
+          "name": "inva_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json"
+        },
+        {
+          "name": "inva_summary_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_summary_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "generator",
+          "equals": "swarm-inva"
+        },
+        {
+          "name": "inva_summary_concurrency",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/investigation-a.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative",
+            "packets"
+          ]
+        },
+        {
+          "name": "inva_fixture_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_claude_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_codex_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_gemini_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_acyclic_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_fixture_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_claude_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_codex_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_gemini_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_acyclic_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_fixture_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "inva_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_claude_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_codex_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_gemini_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_acyclic_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_fixture_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_claude_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_codex_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_gemini_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_acyclic_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-a.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
+        },
+        {
+          "name": "inva_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-inva.ts",
+            "--check"
+          ]
         }
       ]
     },

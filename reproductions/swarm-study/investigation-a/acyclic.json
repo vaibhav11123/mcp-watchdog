@@ -1,0 +1,41 @@
+{
+  "workOrder": "InvA",
+  "host": "acyclic",
+  "kind": "runtime",
+  "label": "Acyclic",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "inva-acyclic-1798236478758",
+  "generator": "swarm-inva",
+  "metricSource": "generated",
+  "canRunDelegation": false,
+  "cannotRunReason": "Acyclic doctor did not pass on this machine",
+  "version": "acyclic 0.1.5",
+  "ladder": [],
+  "samples": {
+    "steps": [],
+    "spawnEvidence": {
+      "offered": false,
+      "used": false,
+      "delegateTurnSeen": false,
+      "completed": false
+    }
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-inva",
+    "formula": "correct completed work divided by wall-clock seconds, with initialization overhead, duplicated processes, memory, CPU, and waiting recorded beside it",
+    "observationBoundary": "delegation ladder through completed work at each concurrency",
+    "missingDataRule": "a runtime that cannot run the delegation workload records an honest packet",
+    "steps": [],
+    "counterproductiveConcurrency": null,
+    "counterproductiveNegative": true
+  },
+  "counterproductiveConcurrency": null,
+  "counterproductiveNegative": true,
+  "notes": [
+    "Honest Acyclic packet. Doctor was run on this machine.",
+    "Doctor ok is false.",
+    "A fixture is not labelled as Acyclic."
+  ]
+}
