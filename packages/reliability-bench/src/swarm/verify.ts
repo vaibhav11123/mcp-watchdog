@@ -68,8 +68,8 @@ function claimSupportedWithoutEvidence(claim: VerifyClaim, packetIds: Set<string
   if (claim.metricSource !== undefined && claim.metricSource !== 'generated') {
     return true;
   }
-  if (claim.status === 'supported' && (claim.generator === undefined || claim.generator === '')) {
-    return claim.metricSource !== undefined;
+  if (claim.generator === undefined || claim.generator.trim() === '') {
+    return true;
   }
   return false;
 }
@@ -128,10 +128,17 @@ export function verifySwarm(input: VerifyInput): VerifyResult {
   }
 
   for (const text of input.texts) {
-    if (PILOT_GENERAL.test(text) && !/\bnot a general effectiveness\b/i.test(text)) {
+    if (
+      PILOT_GENERAL.test(text) &&
+      !/\bnot a general effectiveness\b/i.test(text) &&
+      !/\bcannot become a general effectiveness\b/i.test(text)
+    ) {
       reasons.push('pilot labelled as a general effectiveness result');
     }
-    if (CANNOT_FAIL.test(text)) {
+    if (
+      CANNOT_FAIL.test(text) &&
+      !/\b(not a proof|does not prove|cannot prove|do not prove|do not claim)\b/i.test(text)
+    ) {
       reasons.push('claim that testing proved a third-party runtime cannot fail');
     }
   }

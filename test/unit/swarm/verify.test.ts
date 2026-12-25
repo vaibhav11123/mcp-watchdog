@@ -1,7 +1,9 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { verifySwarm } from '../../../packages/reliability-bench/src/swarm/verify';
+import { loadDefaultInput, main as swarmVerifyMain } from '../../../scripts/swarm-verify';
 
 const VERIFY_MODULE = path.resolve(
   __dirname,
@@ -40,6 +42,21 @@ describe('swarm verify', () => {
     const result = verifySwarm(honestInput());
     expect(result.ok).toBe(true);
     expect(result.visibleFailedRunIds).toEqual(['run-fail']);
+  });
+
+  it('rejects a supported claim with run ids and no generator path', () => {
+    const input = honestInput();
+    input.claims = [
+      {
+        id: 'SWARM-001',
+        status: 'supported',
+        statement: 'concurrency can amplify MCP startup cost.',
+        runIds: ['run-fail'],
+      },
+    ];
+    const result = verifySwarm(input);
+    expect(result.ok).toBe(false);
+    expect(result.reasons.join(' ')).toMatch(/generator|unsupported claim/i);
   });
 
   it('rejects an unsupported claim', () => {
@@ -110,5 +127,178 @@ describe('swarm verify', () => {
     const source = fs.readFileSync(VERIFY_MODULE, 'utf8');
     expect(source).not.toMatch(/from ['"]vscode['"]/);
     expect(source).not.toMatch(/require\(['"]vscode['"]\)/);
+  });
+});
+
+const temps: string[] = [];
+
+afterEach(() => {
+  for (const dir of temps.splice(0)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function writeJson(root: string, rel: string, value: unknown): void {
+  const abs = path.join(root, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+function makeStudyRoot(): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-verify-'));
+  temps.push(root);
+  writeJson(root, 'reports/swarm-study/claims.json', {
+    claims: {
+      'SWARM-001': {
+        status: 'unmeasured',
+        statement: 'concurrency can amplify MCP startup cost.',
+      },
+    },
+  });
+  writeJson(root, 'reports/swarm-study/ledger.json', { runIds: ['run-fail'] });
+  writeJson(root, 'reports/swarm-study/curves.json', {
+    curves: [{ machineIds: ['cursor-cloud-agent-vm'] }],
+  });
+  fs.mkdirSync(path.join(root, 'docs', 'engineering', 'swarm-study'), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'docs', 'engineering', 'swarm-study', 'LIMITATIONS.md'),
+    'A forty-request pilot is a pilot, not a general effectiveness conclusion.\n',
+  );
+  writeJson(root, 'reproductions/swarm-study/runs/run-fail/packet.json', {
+    runId: 'run-fail',
+    machineId: 'cursor-cloud-agent-vm',
+    kind: 'runtime',
+    label: 'runtime',
+    verdict: 'FAIL',
+    discoverySeed: 11,
+    confirmationSeed: 29,
+    source: 'capture',
+  });
+  return root;
+}
+
+describe('swarm verify CLI disk inputs', () => {
+  it('loads claims, packets, ledger, curves, and study texts from disk', () => {
+    const root = makeStudyRoot();
+    const input = loadDefaultInput(root);
+    expect(input.claims.map((claim) => claim.id)).toEqual(['SWARM-001']);
+    expect(input.packets.map((packet) => packet.runId)).toEqual(['run-fail']);
+    expect(input.ledgerRunIds).toEqual(['run-fail']);
+    expect(input.curves).toEqual([{ machineIds: ['cursor-cloud-agent-vm'] }]);
+    expect(input.texts.join('\n')).toMatch(/not a general effectiveness/);
+    expect(swarmVerifyMain([], root)).toBe(0);
+  });
+
+  it('fails closed when required study inputs are missing', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-verify-missing-'));
+    temps.push(root);
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a disk packet that reuses a confirmation seed', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reproductions/swarm-study/runs/run-fail/packet.json', {
+      runId: 'run-fail',
+      machineId: 'cursor-cloud-agent-vm',
+      kind: 'runtime',
+      label: 'runtime',
+      verdict: 'FAIL',
+      discoverySeed: 11,
+      confirmationSeed: 11,
+      source: 'capture',
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a disk curve that mixes machines', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reports/swarm-study/curves.json', {
+      curves: [{ machineIds: ['cursor-cloud-agent-vm', 'other-machine'] }],
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a disk ledger that hides a failed run', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reports/swarm-study/ledger.json', { runIds: [] });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a disk simulation labelled as runtime', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reproductions/swarm-study/runs/run-fail/packet.json', {
+      runId: 'run-fail',
+      machineId: 'cursor-cloud-agent-vm',
+      kind: 'simulation',
+      label: 'runtime',
+      verdict: 'FAIL',
+      discoverySeed: 11,
+      confirmationSeed: 29,
+      source: 'simulateProtocolTrace',
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('fails closed when a disk run directory is missing packet files', () => {
+    const root = makeStudyRoot();
+    fs.rmSync(path.join(root, 'reproductions', 'swarm-study', 'runs', 'run-fail', 'packet.json'));
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a schema-layout disk packet that reuses a confirmation seed', () => {
+    const root = makeStudyRoot();
+    const runDir = path.join(root, 'reproductions', 'swarm-study', 'runs', 'run-schema');
+    fs.mkdirSync(runDir, { recursive: true });
+    for (const name of [
+      'manifest.json',
+      'environment.json',
+      'events.jsonl',
+      'process-samples.jsonl',
+      'mcp-transcript.jsonl',
+      'model-metadata.json',
+      'schedule.json',
+      'metrics.json',
+      'verdict.json',
+      'trace.json',
+      'provenance.json',
+      'gates.json',
+    ]) {
+      const abs = path.join(runDir, name);
+      if (name.endsWith('.jsonl')) {
+        fs.writeFileSync(abs, '{}\n');
+      } else {
+        fs.writeFileSync(abs, '{}\n');
+      }
+    }
+    writeJson(root, 'reproductions/swarm-study/runs/run-schema/manifest.json', {
+      runId: 'run-schema',
+      kind: 'runtime',
+      label: 'runtime',
+      source: 'capture',
+    });
+    writeJson(root, 'reproductions/swarm-study/runs/run-schema/verdict.json', { verdict: 'PASS' });
+    writeJson(root, 'reproductions/swarm-study/runs/run-schema/provenance.json', {
+      machineId: 'cursor-cloud-agent-vm',
+    });
+    writeJson(root, 'reproductions/swarm-study/runs/run-schema/schedule.json', {
+      discoverySeed: 4,
+      confirmationSeed: 4,
+    });
+    writeJson(root, 'reports/swarm-study/ledger.json', { runIds: ['run-fail', 'run-schema'] });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects a supported claim on disk with run ids and no generator', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reports/swarm-study/claims.json', {
+      claims: {
+        'SWARM-001': {
+          status: 'supported',
+          statement: 'concurrency can amplify MCP startup cost.',
+          runIds: ['run-fail'],
+        },
+      },
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
   });
 });

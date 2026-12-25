@@ -4,50 +4,266 @@
  *
  *   npm run swarm:verify
  *
- * Fail closed on unsupported claims and the M007 rejection cases.
+ * Loads claims, packets, ledger, curves, and study texts from disk.
+ * Missing required inputs fail closed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { verifySwarm, type VerifyInput } from '../packages/reliability-bench/src/swarm/verify';
+import { REQUIRED_PACKET_FILES } from '../packages/reliability-bench/src/swarm/packet';
+import {
+  verifySwarm,
+  type VerifyClaim,
+  type VerifyInput,
+  type VerifyPacket,
+} from '../packages/reliability-bench/src/swarm/verify';
 
 function readJson(filePath: string): unknown {
   return JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
 }
 
-function loadDefaultInput(repoRoot: string): VerifyInput {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function failLoad(message: string): never {
+  throw new Error(message);
+}
+
+function requireFile(filePath: string, rel: string): void {
+  if (!fs.existsSync(filePath)) {
+    failLoad(`missing required input: ${rel}`);
+  }
+}
+
+function loadClaims(repoRoot: string): VerifyClaim[] {
   const claimsPath = path.join(repoRoot, 'reports', 'swarm-study', 'claims.json');
-  const claimsFile = fs.existsSync(claimsPath)
-    ? (readJson(claimsPath) as { claims?: Record<string, { status?: string; statement?: string }> })
-    : { claims: {} };
-  const claims = Object.entries(claimsFile.claims ?? {}).map(([id, row]) => ({
-    id,
-    status: row.status ?? 'unmeasured',
-    statement: row.statement,
-  }));
+  requireFile(claimsPath, 'reports/swarm-study/claims.json');
+  const parsed = readJson(claimsPath);
+  if (!isRecord(parsed) || !isRecord(parsed.claims)) {
+    failLoad('claims.json is missing a claims object');
+  }
+  return Object.entries(parsed.claims).map(([id, row]) => {
+    if (!isRecord(row)) {
+      failLoad(`claim ${id} is not an object`);
+    }
+    return {
+      id,
+      status: typeof row.status === 'string' ? row.status : 'unmeasured',
+      statement: typeof row.statement === 'string' ? row.statement : undefined,
+      runIds: Array.isArray(row.runIds)
+        ? row.runIds.filter((item): item is string => typeof item === 'string')
+        : undefined,
+      metricSource: typeof row.metricSource === 'string' ? row.metricSource : undefined,
+      generator: typeof row.generator === 'string' ? row.generator : undefined,
+    };
+  });
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return typeof value === 'number' ? value : undefined;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+function readRecordIfPresent(filePath: string): Record<string, unknown> | undefined {
+  if (!fs.existsSync(filePath)) {
+    return undefined;
+  }
+  const parsed = readJson(filePath);
+  if (!isRecord(parsed)) {
+    failLoad(`${path.basename(filePath)} is not an object`);
+  }
+  return parsed;
+}
+
+function packetFromRecord(parsed: Record<string, unknown>, runId: string): VerifyPacket {
+  const required = ['runId', 'machineId', 'kind', 'label', 'verdict'] as const;
+  for (const field of required) {
+    if (typeof parsed[field] !== 'string' || parsed[field] === '') {
+      failLoad(`packet ${runId} missing ${field}`);
+    }
+  }
   return {
-    claims,
-    packets: [],
-    ledgerRunIds: [],
-    curves: [],
-    texts: [],
+    runId: String(parsed.runId),
+    machineId: String(parsed.machineId),
+    kind: String(parsed.kind),
+    label: String(parsed.label),
+    verdict: String(parsed.verdict),
+    discoverySeed: optionalNumber(parsed.discoverySeed),
+    confirmationSeed: optionalNumber(parsed.confirmationSeed),
+    source: optionalString(parsed.source),
+  };
+}
+
+function firstString(
+  records: Array<Record<string, unknown> | undefined>,
+  keys: string[],
+): string | undefined {
+  for (const record of records) {
+    if (!record) {
+      continue;
+    }
+    for (const key of keys) {
+      const value = optionalString(record[key]);
+      if (value !== undefined) {
+        return value;
+      }
+    }
+  }
+  return undefined;
+}
+
+function firstNumber(
+  records: Array<Record<string, unknown> | undefined>,
+  keys: string[],
+): number | undefined {
+  for (const record of records) {
+    if (!record) {
+      continue;
+    }
+    for (const key of keys) {
+      const value = optionalNumber(record[key]);
+      if (value !== undefined) {
+        return value;
+      }
+    }
+  }
+  return undefined;
+}
+
+function loadSchemaPacket(runDir: string, runId: string): VerifyPacket {
+  for (const name of REQUIRED_PACKET_FILES) {
+    if (!fs.existsSync(path.join(runDir, name))) {
+      failLoad(`missing required packet file ${name} for ${runId}`);
+    }
+  }
+  const manifest = readRecordIfPresent(path.join(runDir, 'manifest.json'));
+  const verdict = readRecordIfPresent(path.join(runDir, 'verdict.json'));
+  const provenance = readRecordIfPresent(path.join(runDir, 'provenance.json'));
+  const environment = readRecordIfPresent(path.join(runDir, 'environment.json'));
+  const schedule = readRecordIfPresent(path.join(runDir, 'schedule.json'));
+  const metrics = readRecordIfPresent(path.join(runDir, 'metrics.json'));
+  const machineId = firstString([provenance, environment, manifest], ['machineId']);
+  const kind = firstString([manifest, verdict], ['kind']);
+  const label = firstString([manifest, verdict], ['label']);
+  const verdictValue = firstString([verdict, manifest], ['verdict', 'status']);
+  if (!machineId || !kind || !label || !verdictValue) {
+    failLoad(`packet ${runId} is missing machineId, kind, label, or verdict`);
+  }
+  return {
+    runId: firstString([manifest], ['runId']) ?? runId,
+    machineId,
+    kind,
+    label,
+    verdict: verdictValue,
+    discoverySeed: firstNumber([schedule, manifest], ['discoverySeed']),
+    confirmationSeed: firstNumber([schedule, manifest], ['confirmationSeed']),
+    source: firstString([manifest, metrics, provenance], ['source']),
+  };
+}
+
+function loadPacket(runDir: string, runId: string): VerifyPacket {
+  const schemaComplete = REQUIRED_PACKET_FILES.every((name) =>
+    fs.existsSync(path.join(runDir, name)),
+  );
+  if (schemaComplete) {
+    return loadSchemaPacket(runDir, runId);
+  }
+  const packetPath = path.join(runDir, 'packet.json');
+  if (!fs.existsSync(packetPath)) {
+    failLoad(`missing required packet files for ${runId}`);
+  }
+  const parsed = readJson(packetPath);
+  if (!isRecord(parsed)) {
+    failLoad(`packet.json for ${runId} is not an object`);
+  }
+  return packetFromRecord(parsed, runId);
+}
+
+function loadPackets(repoRoot: string): VerifyPacket[] {
+  const runsRoot = path.join(repoRoot, 'reproductions', 'swarm-study', 'runs');
+  if (!fs.existsSync(runsRoot)) {
+    return [];
+  }
+  return fs
+    .readdirSync(runsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => loadPacket(path.join(runsRoot, entry.name), entry.name));
+}
+
+function loadLedger(repoRoot: string): string[] {
+  const ledgerPath = path.join(repoRoot, 'reports', 'swarm-study', 'ledger.json');
+  requireFile(ledgerPath, 'reports/swarm-study/ledger.json');
+  const parsed = readJson(ledgerPath);
+  if (!isRecord(parsed) || !Array.isArray(parsed.runIds)) {
+    failLoad('ledger.json is missing runIds');
+  }
+  return parsed.runIds.filter((item): item is string => typeof item === 'string');
+}
+
+function loadCurves(repoRoot: string): Array<{ machineIds: string[] }> {
+  const curvesPath = path.join(repoRoot, 'reports', 'swarm-study', 'curves.json');
+  requireFile(curvesPath, 'reports/swarm-study/curves.json');
+  const parsed = readJson(curvesPath);
+  if (!isRecord(parsed) || !Array.isArray(parsed.curves)) {
+    failLoad('curves.json is missing curves');
+  }
+  return parsed.curves.map((curve, index) => {
+    if (!isRecord(curve) || !Array.isArray(curve.machineIds)) {
+      failLoad(`curves[${index}] is missing machineIds`);
+    }
+    return {
+      machineIds: curve.machineIds.filter((item): item is string => typeof item === 'string'),
+    };
+  });
+}
+
+function loadTexts(repoRoot: string): string[] {
+  const docsRoot = path.join(repoRoot, 'docs', 'engineering', 'swarm-study');
+  requireFile(docsRoot, 'docs/engineering/swarm-study');
+  const texts = fs
+    .readdirSync(docsRoot)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => fs.readFileSync(path.join(docsRoot, name), 'utf8'));
+  if (texts.length === 0) {
+    failLoad('missing required study texts in docs/engineering/swarm-study');
+  }
+  return texts;
+}
+
+export function loadDefaultInput(repoRoot: string): VerifyInput {
+  return {
+    claims: loadClaims(repoRoot),
+    packets: loadPackets(repoRoot),
+    ledgerRunIds: loadLedger(repoRoot),
+    curves: loadCurves(repoRoot),
+    texts: loadTexts(repoRoot),
   };
 }
 
 export function main(argv: string[], repoRoot = process.cwd()): number {
-  const inputFlag = argv.indexOf('--input');
-  const input =
-    inputFlag >= 0 && argv[inputFlag + 1]
-      ? (readJson(path.resolve(repoRoot, argv[inputFlag + 1]!)) as VerifyInput)
-      : loadDefaultInput(repoRoot);
-  const result = verifySwarm(input);
-  if (!result.ok) {
-    for (const reason of result.reasons) {
-      process.stderr.write(`${reason}\n`);
+  try {
+    const inputFlag = argv.indexOf('--input');
+    const input =
+      inputFlag >= 0 && argv[inputFlag + 1]
+        ? (readJson(path.resolve(repoRoot, argv[inputFlag + 1]!)) as VerifyInput)
+        : loadDefaultInput(repoRoot);
+    const result = verifySwarm(input);
+    if (!result.ok) {
+      for (const reason of result.reasons) {
+        process.stderr.write(`${reason}\n`);
+      }
+      return 1;
     }
+    process.stdout.write('swarm verify passed\n');
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'swarm verify failed closed';
+    process.stderr.write(`${message}\n`);
     return 1;
   }
-  process.stdout.write('swarm verify passed\n');
-  return 0;
 }
 
 if (require.main === module) {
