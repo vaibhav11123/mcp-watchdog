@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "T000 freeze INVARIANTS.md and TEST-MATRIX.md",
+  "next_single_action": "M003 freeze packet schema and assertRunPacket tests",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -33,7 +33,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M002.json"
     },
-    "T000": { "status": "pending" },
+    "T000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/T000.json"
+    },
     "M003": { "status": "pending" },
     "M004": { "status": "pending" },
     "M005": { "status": "pending" },

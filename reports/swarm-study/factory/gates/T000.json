@@ -1,0 +1,45 @@
+{
+  "id": "T000",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M002",
+    "invariants",
+    "test_matrix",
+    "invariants_name_inv_s_and_theorems",
+    "test_matrix_names_required_tests",
+    "no_measurement_packet_yet",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M002",
+      "passed": true
+    },
+    {
+      "name": "invariants",
+      "passed": true
+    },
+    {
+      "name": "test_matrix",
+      "passed": true
+    },
+    {
+      "name": "invariants_name_inv_s_and_theorems",
+      "passed": true
+    },
+    {
+      "name": "test_matrix_names_required_tests",
+      "passed": true
+    },
+    {
+      "name": "no_measurement_packet_yet",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}
