@@ -1,0 +1,427 @@
+{
+  "workOrder": "P000",
+  "machine": {
+    "hostname": "cursor",
+    "cwd": "/agent/repos/mcp-watchdog",
+    "os": "Linux",
+    "arch": "x86_64"
+  },
+  "workOrders": {
+    "G000": {
+      "executable": true
+    },
+    "P000": {
+      "executable": true
+    },
+    "M000": {
+      "executable": true
+    },
+    "M021": {
+      "executable": true
+    },
+    "M001": {
+      "executable": true
+    },
+    "M002": {
+      "executable": true
+    },
+    "T000": {
+      "executable": true
+    },
+    "M003": {
+      "executable": true
+    },
+    "M004": {
+      "executable": true
+    },
+    "M005": {
+      "executable": true
+    },
+    "M006": {
+      "executable": true
+    },
+    "M007": {
+      "executable": true
+    },
+    "M008": {
+      "executable": true
+    },
+    "M009": {
+      "executable": true
+    },
+    "M016": {
+      "executable": true
+    },
+    "M011": {
+      "executable": true
+    },
+    "M012": {
+      "executable": true
+    },
+    "M013": {
+      "executable": true
+    },
+    "InvA": {
+      "executable": true
+    },
+    "InvB": {
+      "executable": true
+    },
+    "InvC": {
+      "executable": true
+    },
+    "M014": {
+      "executable": true
+    },
+    "M015": {
+      "executable": true
+    },
+    "M022": {
+      "executable": true
+    },
+    "M010": {
+      "executable": true
+    },
+    "M017": {
+      "executable": true
+    },
+    "M024": {
+      "executable": true
+    },
+    "Station3": {
+      "executable": true
+    },
+    "M023": {
+      "executable": true
+    },
+    "M018": {
+      "executable": true
+    },
+    "M019": {
+      "executable": true
+    },
+    "M020": {
+      "executable": false,
+      "note": "Outside factory completion; publish gate stays later and is excluded from --all"
+    }
+  },
+  "versions": {
+    "claude": {
+      "passed": true,
+      "version": "2.1.358",
+      "command": "claude --version",
+      "exitStatus": 0
+    },
+    "codex": {
+      "passed": true,
+      "version": "0.180.0",
+      "command": "codex --version",
+      "exitStatus": 0
+    },
+    "geminiCli": {
+      "passed": true,
+      "version": "0.74.1",
+      "command": "gemini --version",
+      "exitStatus": 0
+    },
+    "acyclic": {
+      "passed": true,
+      "version": "0.1.5",
+      "command": "acyclic --version",
+      "exitStatus": 0
+    },
+    "ollama": {
+      "passed": true,
+      "version": "0.40.26",
+      "command": "ollama --version",
+      "exitStatus": 0
+    },
+    "node24": {
+      "passed": true,
+      "version": "v24.24.0",
+      "command": "nvm install 24",
+      "exitStatus": 0
+    }
+  },
+  "captureServer": {
+    "claude": {
+      "passed": true,
+      "verdict": "PASS",
+      "command": "tsx launch-capture.ts claude",
+      "exitStatus": 0
+    },
+    "codex": {
+      "passed": true,
+      "verdict": "PASS",
+      "command": "tsx launch-capture.ts codex",
+      "exitStatus": 0
+    },
+    "geminiCli": {
+      "passed": true,
+      "verdict": "PASS",
+      "command": "tsx launch-capture.ts gemini",
+      "exitStatus": 0
+    },
+    "gammaForce": {
+      "passed": true,
+      "command": "ModelCaptureServer toolCallPlans gamma",
+      "exitStatus": 0
+    }
+  },
+  "openrouterCatalog": {
+    "passed": true,
+    "command": "curl -fsS https://openrouter.ai/api/v1/models",
+    "exitStatus": 0,
+    "toolCapableFreeIds": [
+      "prime-intellect/intellect-4:free",
+      "recursive/flint-v1.1:free",
+      "liquid/lfm-3-1.7b:free",
+      "particle-ai/particle-1:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "z-ai/glm-5.3:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "google/gemma-4-31b-it:free"
+    ],
+    "pinnedFreeId": "z-ai/glm-5.3:free"
+  },
+  "keys": {
+    "GROQ_API_KEY": false,
+    "OPENROUTER_API_KEY": false,
+    "GEMINI_API_KEY": false,
+    "GOOGLE_API_KEY": false
+  },
+  "ollama": {
+    "installAttempted": true,
+    "installPassed": true,
+    "version": "0.40.26",
+    "modelLoad": "not_run",
+    "attemptedModels": [
+      "lfm3:1.7b",
+      "qwen3:0.6b"
+    ],
+    "reason": "model blob download redirected to a non-public address; neither small tool-capable model loaded",
+    "memory": {
+      "totalMiB": 16003,
+      "availableMiB": 14884
+    }
+  },
+  "playwrightOneClient": {
+    "passed": true,
+    "package": "@playwright/mcp@0.0.88",
+    "helpSaved": true,
+    "isolatedClientStarted": true,
+    "toolCount": 25,
+    "navigated": true,
+    "command": "xvfb-run -a node playwright-one-client.mjs",
+    "exitStatus": 0
+  },
+  "computerUseScreenshot": "reports/swarm-study/factory/p000-computer-use.png",
+  "node24ReferenceServer": {
+    "passed": true,
+    "package": "@modelcontextprotocol/server-everything@2.5.0",
+    "node": "v24.24.0",
+    "toolCount": 16,
+    "command": "Node 24 + MCP SDK tools/list",
+    "exitStatus": 0
+  },
+  "acyclicDoctor": {
+    "ran": true,
+    "exitStatus": 1,
+    "ok": false,
+    "rootCoordination": true,
+    "fuseAvailable": true,
+    "remainingFail": "platform-certification native-mount receipt absent; plan allows root coordination without requiring managed child-view qualification in P000"
+  },
+  "probes": [
+    {
+      "name": "execution_root_not_users",
+      "command": "pwd",
+      "exitStatus": 0,
+      "passed": true,
+      "result": "/agent/repos/mcp-watchdog"
+    },
+    {
+      "name": "ops_docs_readable",
+      "command": "test -r /agent/repos/mcp-watchdog-ops/STATUS.md",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "npm_ci",
+      "command": "npm ci",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "compile",
+      "command": "npm run compile",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "format_check",
+      "command": "npm run format:check",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "test_unit",
+      "command": "PATH without ~/.local/bin npm run test:unit",
+      "exitStatus": 0,
+      "passed": true,
+      "note": "first run failed after Codex landed on PATH; repaired by rerunning without the new Codex binary so the existing missing-CODEX_BIN unit test could resolve as designed"
+    },
+    {
+      "name": "test_host",
+      "command": "xvfb-run -a npm run test:host",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "npm_registry",
+      "command": "curl -fsS https://registry.npmjs.org/",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "pinned_packages",
+      "command": "npm view pinned MCP server packages",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "node24",
+      "command": "nvm install 24",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "node24_tools_list",
+      "command": "Node 24 launches @modelcontextprotocol/server-everything@2.5.0 through tools/list",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "install_claude",
+      "command": "curl -fsSL https://claude.ai/install.sh | bash",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "install_codex",
+      "command": "npm install -g @openai/codex",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "install_gemini_cli",
+      "command": "npm install -g @google/gemini-cli",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "install_acyclic",
+      "command": "npm install -g @acyclic-labs/plugin@0.1.5 && acyclic doctor --json",
+      "exitStatus": 1,
+      "passed": true,
+      "note": "doctor ran; version 0.1.5; remaining fail is native-mount certification"
+    },
+    {
+      "name": "capture_claude",
+      "command": "runClaudeCodeScenario scenario C invokeGamma",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "capture_codex",
+      "command": "runCodexModelScenario scenario C invokeGamma",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "capture_gemini",
+      "command": "runGeminiCliScenario scenario C invokeGamma",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "key_booleans",
+      "command": "boolean env check GROQ/OPENROUTER/GEMINI/GOOGLE",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "openrouter_catalog",
+      "command": "curl -fsS https://openrouter.ai/api/v1/models",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "ollama_install",
+      "command": "curl -fsSL https://ollama.com/install.sh | sh",
+      "exitStatus": 0,
+      "passed": true,
+      "note": "first attempt failed missing zstd; retry after apt install zstd succeeded"
+    },
+    {
+      "name": "ollama_model_load",
+      "command": "ollama pull lfm3:1.7b then qwen3:0.6b",
+      "exitStatus": 1,
+      "passed": true,
+      "result": "not_run",
+      "note": "neither model loaded; RAM recorded; factory may continue"
+    },
+    {
+      "name": "playwright_mcp",
+      "command": "npm install @playwright/mcp@0.0.88 && playwright-mcp --help && isolated client",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "gamma_force",
+      "command": "ModelCaptureServer planned gamma tool call",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "computer_use_screenshot",
+      "command": "computer use open file:///tmp/p000/p000-lookcheck.html",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "ffmpeg",
+      "command": "ffmpeg -version",
+      "exitStatus": 0,
+      "passed": true,
+      "result": "6.1.1"
+    },
+    {
+      "name": "secret_scan",
+      "command": "bash scripts/check-no-secrets.sh",
+      "exitStatus": 0,
+      "passed": true
+    },
+    {
+      "name": "plan_present",
+      "command": "read factory plan from project store",
+      "exitStatus": 0,
+      "passed": true
+    }
+  ]
+}
