@@ -1,0 +1,29 @@
+{
+  "workOrder": "M016",
+  "host": "acyclic",
+  "kind": "runtime",
+  "label": "Acyclic",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "binaryPath": "/home/ubuntu/.local/bin/acyclic",
+  "version": "acyclic 0.1.5",
+  "hostPresent": true,
+  "captureServer": false,
+  "mockCredentials": false,
+  "observedTools": [],
+  "observation": {
+    "spawn": "unsupported",
+    "mcpChildren": "observed",
+    "cancel": "observed",
+    "processIdentity": "observed"
+  },
+  "processIdentity": {
+    "pid": 74536,
+    "startId": "416242:33"
+  },
+  "mcpChildCount": 1,
+  "notes": [
+    "Acyclic MCP tools/list returned no tool names on this binary.",
+    "Fixture calibration does not replace this native qualification."
+  ]
+}

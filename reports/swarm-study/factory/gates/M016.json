@@ -1,0 +1,215 @@
+{
+  "id": "M016",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M009",
+    "qualify_claude",
+    "qualify_codex",
+    "qualify_gemini",
+    "qualify_acyclic",
+    "claude_version",
+    "codex_version",
+    "gemini_version",
+    "acyclic_version",
+    "claude_runtime_kind",
+    "codex_runtime_kind",
+    "gemini_runtime_kind",
+    "acyclic_runtime_kind",
+    "claude_not_fixture",
+    "codex_not_fixture",
+    "gemini_not_fixture",
+    "acyclic_not_fixture",
+    "claude_host_present",
+    "codex_host_present",
+    "gemini_host_present",
+    "acyclic_host_present",
+    "claude_observed_tools",
+    "codex_observed_tools",
+    "gemini_observed_tools",
+    "acyclic_observed_tools_field",
+    "claude_observation_fields",
+    "codex_observation_fields",
+    "gemini_observation_fields",
+    "claude_spawn_status",
+    "codex_spawn_status",
+    "gemini_spawn_status",
+    "acyclic_spawn_status",
+    "claude_no_fixture_kind",
+    "codex_no_fixture_kind",
+    "gemini_no_fixture_kind",
+    "acyclic_no_fixture_kind",
+    "claude_binary_present",
+    "codex_binary_present",
+    "gemini_binary_present",
+    "acyclic_binary_present",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M009",
+      "passed": true
+    },
+    {
+      "name": "qualify_claude",
+      "passed": true
+    },
+    {
+      "name": "qualify_codex",
+      "passed": true
+    },
+    {
+      "name": "qualify_gemini",
+      "passed": true
+    },
+    {
+      "name": "qualify_acyclic",
+      "passed": true
+    },
+    {
+      "name": "claude_version",
+      "passed": true
+    },
+    {
+      "name": "codex_version",
+      "passed": true
+    },
+    {
+      "name": "gemini_version",
+      "passed": true
+    },
+    {
+      "name": "acyclic_version",
+      "passed": true
+    },
+    {
+      "name": "claude_runtime_kind",
+      "passed": true
+    },
+    {
+      "name": "codex_runtime_kind",
+      "passed": true
+    },
+    {
+      "name": "gemini_runtime_kind",
+      "passed": true
+    },
+    {
+      "name": "acyclic_runtime_kind",
+      "passed": true
+    },
+    {
+      "name": "claude_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "codex_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "gemini_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "acyclic_not_fixture",
+      "passed": true
+    },
+    {
+      "name": "claude_host_present",
+      "passed": true
+    },
+    {
+      "name": "codex_host_present",
+      "passed": true
+    },
+    {
+      "name": "gemini_host_present",
+      "passed": true
+    },
+    {
+      "name": "acyclic_host_present",
+      "passed": true
+    },
+    {
+      "name": "claude_observed_tools",
+      "passed": true
+    },
+    {
+      "name": "codex_observed_tools",
+      "passed": true
+    },
+    {
+      "name": "gemini_observed_tools",
+      "passed": true
+    },
+    {
+      "name": "acyclic_observed_tools_field",
+      "passed": true
+    },
+    {
+      "name": "claude_observation_fields",
+      "passed": true
+    },
+    {
+      "name": "codex_observation_fields",
+      "passed": true
+    },
+    {
+      "name": "gemini_observation_fields",
+      "passed": true
+    },
+    {
+      "name": "claude_spawn_status",
+      "passed": true
+    },
+    {
+      "name": "codex_spawn_status",
+      "passed": true
+    },
+    {
+      "name": "gemini_spawn_status",
+      "passed": true
+    },
+    {
+      "name": "acyclic_spawn_status",
+      "passed": true
+    },
+    {
+      "name": "claude_no_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "codex_no_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "gemini_no_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "acyclic_no_fixture_kind",
+      "passed": true
+    },
+    {
+      "name": "claude_binary_present",
+      "passed": true
+    },
+    {
+      "name": "codex_binary_present",
+      "passed": true
+    },
+    {
+      "name": "gemini_binary_present",
+      "passed": true
+    },
+    {
+      "name": "acyclic_binary_present",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

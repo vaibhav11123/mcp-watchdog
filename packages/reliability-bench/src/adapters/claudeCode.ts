@@ -55,6 +55,8 @@ export interface ClaudeScenarioResult {
   };
   systemInitTools: string[][];
   turn1ModelTools: string[];
+  turn1AllTools: string[];
+  offeredTools: string[];
   turn2ModelTools: string[];
   allTurns: Array<{ turn: number; mcpToolNames: string[] }>;
   toolsListRpcCount: number;
@@ -490,6 +492,8 @@ export async function runClaudeCodeScenario(
       reachAck,
       systemInitTools,
       turn1ModelTools: turn1,
+      turn1AllTools: turns[0] ? [...turns[0].toolNames].sort() : [],
+      offeredTools: [...new Set(turns.flatMap((turn) => turn.toolNames))].sort(),
       turn2ModelTools: turn2,
       allTurns: turns.map((t) => ({ turn: t.turn, mcpToolNames: stripPrefix(t.mcpToolNames) })),
       toolsListRpcCount,

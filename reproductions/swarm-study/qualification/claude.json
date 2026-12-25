@@ -1,0 +1,47 @@
+{
+  "workOrder": "M016",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "binaryPath": "/home/ubuntu/.local/bin/claude",
+  "version": "2.1.358 (Claude Code)",
+  "hostPresent": true,
+  "captureServer": true,
+  "mockCredentials": true,
+  "observedTools": [
+    "Agent",
+    "Bash",
+    "DeferredToolPlaceholder",
+    "Edit",
+    "ListAgents",
+    "Read",
+    "ReportFindings",
+    "ScheduleWakeup",
+    "Skill",
+    "ToolSearch",
+    "Workflow",
+    "Write",
+    "mcp__watchdog_test__alpha",
+    "mcp__watchdog_test__beta",
+    "mcp__watchdog_test__gamma"
+  ],
+  "observation": {
+    "spawn": "observed",
+    "mcpChildren": "observed",
+    "cancel": "observed",
+    "processIdentity": "observed"
+  },
+  "processIdentity": {
+    "pid": 73720,
+    "startId": "415434:4"
+  },
+  "mcpChildCount": 2,
+  "scenarioVerdict": "PASS",
+  "notes": [
+    "Driven through the capture server with mock Anthropic credentials.",
+    "Native tool names include a non-bare Claude launch so Agent can be observed.",
+    "Fixture calibration does not replace this native qualification."
+  ]
+}

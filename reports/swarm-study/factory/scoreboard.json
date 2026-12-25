@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M016 native-runtime qualification",
+  "next_single_action": "M011 fixture calibration for amplification",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -73,7 +73,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M009.json"
     },
-    "M016": { "status": "pending" },
+    "M016": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M016.json"
+    },
     "M011": { "status": "pending" },
     "M012": { "status": "pending" },
     "M013": { "status": "pending" },

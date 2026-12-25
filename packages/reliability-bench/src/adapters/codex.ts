@@ -254,6 +254,8 @@ export interface CodexModelScenarioResult {
   };
   statusCatalogTools: string[];
   turn1ModelTools: string[];
+  turn1AllTools: string[];
+  offeredTools: string[];
   turn2ModelTools: string[];
   allTurns: Array<{ turn: number; mcpToolNames: string[] }>;
   toolsListRpcCount: number;
@@ -625,6 +627,8 @@ ${envLines}
       reachAck,
       statusCatalogTools,
       turn1ModelTools,
+      turn1AllTools: turns[0] ? [...turns[0].toolNames].sort() : [],
+      offeredTools: [...new Set(turns.flatMap((turn) => turn.toolNames))].sort(),
       turn2ModelTools,
       allTurns: turns.map((t) => ({ turn: t.turn, mcpToolNames: [...t.mcpToolNames].sort() })),
       toolsListRpcCount,

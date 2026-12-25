@@ -29,7 +29,8 @@
     "scripts/swarm-replay.ts",
     "scripts/swarm-compare.ts",
     "scripts/swarm-report.ts",
-    "scripts/swarm-investigate.ts"
+    "scripts/swarm-investigate.ts",
+    "scripts/swarm-qualify.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
