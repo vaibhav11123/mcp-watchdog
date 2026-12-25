@@ -11,8 +11,7 @@
       "executable": true
     },
     "P000": {
-      "executable": false,
-      "reason": "npm run test:unit failed with Codex on PATH"
+      "executable": true
     },
     "M000": {
       "executable": true
@@ -283,12 +282,12 @@
     {
       "name": "test_unit",
       "command": "npm run test:unit",
-      "exitStatus": 1,
-      "passed": false,
-      "note": "Required Codex install is present. Unit tests must succeed on this normal PATH. Product code was not changed.",
+      "exitStatus": 0,
+      "passed": true,
       "path": "normal PATH including ~/.local/bin",
       "codexOnPath": true,
-      "failingTest": "test/unit/reliability-bench/callTool.test.ts > codex binary resolver > returns null when CODEX_BIN points at a missing path"
+      "codexVersion": "codex-cli 0.180.0",
+      "note": "Reran with required Codex install on PATH after fail-closed CODEX_BIN resolver fix. 456 tests passed."
     },
     {
       "name": "test_host",

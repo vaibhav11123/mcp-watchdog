@@ -1,7 +1,7 @@
 {
   "id": "P000",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
   "predicates": [
     "predecessor:G000",
     "executability_json",
@@ -34,8 +34,7 @@
     },
     {
       "name": "every_required_work_order_executable",
-      "passed": false,
-      "reason": "reports/swarm-study/factory/executability.json workOrders failed for: P000"
+      "passed": true
     },
     {
       "name": "claude_version_probe",
@@ -102,7 +101,5 @@
       "passed": true
     }
   ],
-  "failingReasons": [
-    "reports/swarm-study/factory/executability.json workOrders failed for: P000"
-  ]
+  "failingReasons": []
 }

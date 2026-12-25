@@ -124,23 +124,32 @@ export async function buildCodexAppServerExtraArgs(codexBin: string): Promise<st
   return args;
 }
 
+async function codexInfoIfUsable(candidate: string): Promise<CodexBinaryInfo | null> {
+  if (candidate !== 'codex' && !(await isExecutable(candidate))) return null;
+  const ver = await runCapture(candidate, ['--version']);
+  if (ver.code !== 0 && candidate === 'codex') return null;
+  if (ver.code !== 0 && !(await isExecutable(candidate))) return null;
+  return {
+    path: candidate,
+    versionText: (ver.stdout || ver.stderr || '').trim() || 'unknown',
+    hostFacingCatalog: codexHostFacingCapability('live'),
+  };
+}
+
 /** Resolve Codex CLI from PATH or CODEX_BIN. Returns null when unavailable. */
 export async function resolveCodexBinary(preferredPath?: string): Promise<CodexBinaryInfo | null> {
-  const candidates = [preferredPath, process.env.CODEX_BIN, 'codex'].filter(
-    (x): x is string => typeof x === 'string' && x.length > 0,
-  );
-  for (const candidate of candidates) {
-    if (candidate !== 'codex' && !(await isExecutable(candidate))) continue;
-    const ver = await runCapture(candidate, ['--version']);
-    if (ver.code !== 0 && candidate === 'codex') continue;
-    if (ver.code !== 0 && !(await isExecutable(candidate))) continue;
-    return {
-      path: candidate,
-      versionText: (ver.stdout || ver.stderr || '').trim() || 'unknown',
-      hostFacingCatalog: codexHostFacingCapability('live'),
-    };
+  if (typeof preferredPath === 'string' && preferredPath.length > 0) {
+    const preferred = await codexInfoIfUsable(preferredPath);
+    if (preferred) return preferred;
   }
-  return null;
+
+  const envBin = process.env.CODEX_BIN;
+  if (typeof envBin === 'string' && envBin.length > 0) {
+    // A set CODEX_BIN is authoritative. A missing path must not fall through to PATH.
+    return (await isExecutable(envBin)) ? await codexInfoIfUsable(envBin) : null;
+  }
+
+  return codexInfoIfUsable('codex');
 }
 
 export type LiveCodexBlocker =
