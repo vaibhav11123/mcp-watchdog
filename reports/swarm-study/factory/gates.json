@@ -1388,11 +1388,15 @@
         },
         {
           "name": "acyclic_binary_present",
-          "kind": "command",
+          "kind": "commandJsonEquals",
           "argv": [
-            "acyclic",
-            "--version"
-          ]
+            "npx",
+            "tsx",
+            "scripts/host-version.ts",
+            "acyclic"
+          ],
+          "field": "version",
+          "equals": "acyclic 0.1.5"
         }
       ]
     },

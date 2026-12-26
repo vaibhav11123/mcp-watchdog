@@ -56,7 +56,8 @@ class TailBuffer {
   }
 }
 
-function killTree(pid: number, signal: NodeJS.Signals): void {
+/** Signal `pid`'s process group (spawn it with `detached` on POSIX), or its tree on Windows. */
+export function killTree(pid: number, signal: NodeJS.Signals): void {
   try {
     if (process.platform === 'win32') {
       spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], {
