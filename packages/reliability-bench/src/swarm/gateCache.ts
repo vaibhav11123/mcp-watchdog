@@ -44,6 +44,7 @@ const RUNNER_SOURCES = [
   'gate.ts',
   'gateCache.ts',
   'exec.ts',
+  'measurementLock.ts',
   'scheduler.ts',
   'worktree.ts',
   'outcomes.ts',

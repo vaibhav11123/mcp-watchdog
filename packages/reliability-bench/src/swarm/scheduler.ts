@@ -7,6 +7,11 @@
  * Every other task runs as soon as its `after` tasks have settled and enough
  * tokens are free. With one token the pool runs tasks strictly in the order
  * they were added.
+ *
+ * An `exclusive` task (a measurement) is a barrier that holds every token: it
+ * starts once every task added before it (and its `after` tasks) has settled,
+ * and tasks added after it start once it has settled, except those it names
+ * in `after`.
  */
 
 export interface PoolTask<T> {
@@ -16,6 +21,8 @@ export interface PoolTask<T> {
   lock?: string;
   /** Ids of tasks that must settle (pass or fail) first. */
   after?: string[];
+  /** Runs alone on the whole pool. */
+  exclusive?: boolean;
   run: () => Promise<T>;
 }
 
@@ -59,6 +66,9 @@ export class TaskPool<T> {
   }
 
   private cost(entry: Entry<T>): number {
+    if (entry.task.exclusive) {
+      return this.size;
+    }
     return Math.min(this.size, Math.max(1, Math.floor(entry.task.cpu ?? 1)));
   }
 
@@ -68,6 +78,21 @@ export class TaskPool<T> {
     }
     const deps = entry.task.after ?? [];
     if (deps.some((id) => this.byId.get(id) && this.byId.get(id)!.state !== 'done')) {
+      return false;
+    }
+    if (entry.task.exclusive) {
+      if (this.entries.some((other) => other.order < entry.order && other.state !== 'done')) {
+        return false;
+      }
+    } else if (
+      this.entries.some(
+        (other) =>
+          other.task.exclusive &&
+          other.order < entry.order &&
+          other.state !== 'done' &&
+          !(other.task.after ?? []).includes(entry.task.id),
+      )
+    ) {
       return false;
     }
     const lock = entry.task.lock;

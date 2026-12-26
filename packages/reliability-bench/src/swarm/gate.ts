@@ -31,6 +31,15 @@ import { describeFailure, DEFAULT_COMMAND_TIMEOUT_MS, execBounded } from './exec
 import { scanPublicFile, summarizeLeaks } from '../hygiene/publicOutput';
 import { CACHE_DIR_REL, GateCommandCache, isCacheableArgv, type CommandInputs } from './gateCache';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
+import {
+  acquireExclusive,
+  acquireShared,
+  assessRun,
+  checkSeriesLog,
+  defaultMachineLockDir,
+  MEASUREMENT_SERIES_ENV,
+  sampleClocks,
+} from './measurementLock';
 import { TaskPool } from './scheduler';
 import {
   BASELINE_OUTCOME,
@@ -197,6 +206,13 @@ interface CommandScheduling {
   cpu?: number;
   /** Commands naming the same lock run one at a time, in spec order. */
   lock?: string;
+  /**
+   * The command is a measurement: it runs alone on the machine (commands
+   * before it in spec order finish first, later ones wait, and so do other
+   * processes' gate commands and series), it is never cached, and it fails if
+   * a VM pause hits all of its attempts.
+   */
+  measurement?: boolean;
 }
 
 export interface CommandPredicate extends CommandScheduling {
@@ -276,6 +292,16 @@ export interface NoMeasurementPacketsPredicate {
   roots: string[];
 }
 
+/**
+ * Each series log (written by `swarm:measure`) must show the machine lock held
+ * for the whole series and a clean last attempt for every run.
+ */
+export interface MeasurementSeriesPredicate {
+  name: string;
+  kind: 'measurementSeries';
+  paths: string[];
+}
+
 export type GatePredicate =
   | ArtifactPredicate
   | RequiredIdsPredicate
@@ -300,7 +326,8 @@ export type GatePredicate =
   | SameMachinePredicate
   | PublicOutputScanPredicate
   | NoMeasurementPacketsPredicate
-  | PublicationGatePredicate;
+  | PublicationGatePredicate
+  | MeasurementSeriesPredicate;
 
 export interface GateSpecEntry {
   predecessors: string[];
@@ -372,6 +399,8 @@ export interface SwarmGateOptions {
   planned?: Map<GatePredicate, Promise<PredicateResult>>;
   /** Starts the held commands of a gate whose consumed inputs resolved to run. */
   release?: (gateId: string) => void;
+  /** Machine lock shared with measurement series; runSwarmGate uses the default. */
+  machineLockDir?: string;
 }
 
 type CommandLikePredicate = CommandPredicate | CommandJsonEqualsPredicate | VitestFilesPredicate;
@@ -653,6 +682,7 @@ async function evaluatePredicate(
   predicate: GatePredicate,
   repoRoot: string,
   signal?: AbortSignal,
+  extraEnv?: Readonly<Record<string, string>>,
 ): Promise<PredicateResult> {
   const name = predicate.name;
   try {
@@ -929,7 +959,12 @@ async function evaluatePredicate(
           return { name, passed: false, reason: 'command argv is empty' };
         }
         const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
-        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        const result = await execBounded(predicate.argv, {
+          cwd: repoRoot,
+          extraEnv,
+          timeoutMs,
+          signal,
+        });
         if (result.status !== 0 || result.timedOut || result.aborted) {
           return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
@@ -941,7 +976,7 @@ async function evaluatePredicate(
         }
         const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
         const argv = vitestArgv(predicate.files);
-        const result = await execBounded(argv, { cwd: repoRoot, timeoutMs, signal });
+        const result = await execBounded(argv, { cwd: repoRoot, extraEnv, timeoutMs, signal });
         if (result.status !== 0 || result.timedOut || result.aborted) {
           return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
@@ -952,7 +987,12 @@ async function evaluatePredicate(
           return { name, passed: false, reason: 'command argv is empty' };
         }
         const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
-        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        const result = await execBounded(predicate.argv, {
+          cwd: repoRoot,
+          extraEnv,
+          timeoutMs,
+          signal,
+        });
         if (result.status !== 0 || result.timedOut || result.aborted) {
           return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
@@ -1099,6 +1139,22 @@ async function evaluatePredicate(
         }
         return { name, passed: true };
       }
+      case 'measurementSeries': {
+        if (!Array.isArray(predicate.paths) || predicate.paths.length === 0) {
+          return { name, passed: false, reason: 'measurementSeries paths are empty' };
+        }
+        for (const rel of predicate.paths) {
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `series log missing: ${rel}` };
+          }
+          const reasons = checkSeriesLog(fs.readFileSync(abs, 'utf8'));
+          if (reasons.length > 0) {
+            return { name, passed: false, reason: `${rel}: ${reasons.join('; ')}` };
+          }
+        }
+        return { name, passed: true };
+      }
       default: {
         return { name, passed: false, reason: 'unknown predicate kind' };
       }
@@ -1184,6 +1240,8 @@ interface CommandRun {
   /** The suite report a `vitestFiles` predicate may read its verdict from. */
   report?: () => VitestReport | undefined;
   onReportVerdict?: () => void;
+  /** Added to the command's environment; a measurement passes its series lock token. */
+  extraEnv?: Readonly<Record<string, string>>;
 }
 
 async function evaluateCommandPredicate(
@@ -1205,11 +1263,11 @@ async function evaluateCommandPredicate(
       predicate.kind === 'command' && run.extraArgs
         ? { ...predicate, argv: [...predicate.argv, ...run.extraArgs] }
         : predicate;
-    return evaluatePredicate(spec, target, options.repoRoot, options.signal);
+    return evaluatePredicate(spec, target, options.repoRoot, options.signal, run.extraEnv);
   };
   const cache = options.commandCache;
   const argv = commandArgv(predicate);
-  if (!cache || !Array.isArray(argv) || !isCacheableArgv(argv)) {
+  if (!cache || !Array.isArray(argv) || !isCacheableArgv(argv) || predicate.measurement) {
     if (cache) {
       cache.stats.volatile += 1;
     }
@@ -1237,6 +1295,64 @@ function defaultJobs(): number {
   return typeof os.availableParallelism === 'function'
     ? os.availableParallelism()
     : os.cpus().length;
+}
+
+const MEASUREMENT_ATTEMPTS = 3;
+
+/**
+ * Runs a planned command under the machine lock: shared for ordinary commands,
+ * exclusive for a measurement, which is also rerun when a VM pause hits it.
+ */
+async function onMachine(
+  predicate: CommandLikePredicate,
+  label: string,
+  options: SwarmGateOptions,
+  run: (extraEnv?: Readonly<Record<string, string>>) => Promise<PredicateResult>,
+): Promise<PredicateResult> {
+  const dir = options.machineLockDir;
+  const lockOptions = {
+    dir,
+    label: `swarm:gate ${label}`,
+    signal: options.signal,
+    onWait: (message: string) => options.report?.(`swarm:gate ${label} ${message}`),
+  };
+  let release: (() => void) | undefined;
+  let extraEnv: Record<string, string> | undefined;
+  try {
+    if (dir !== undefined && predicate.measurement) {
+      const lock = await acquireExclusive(lockOptions);
+      release = lock.release;
+      extraEnv = { [MEASUREMENT_SERIES_ENV]: lock.owner.token };
+    } else if (dir !== undefined) {
+      release = (await acquireShared(lockOptions)).release;
+    }
+    if (!predicate.measurement) {
+      return await run();
+    }
+    let reasons: string[] = [];
+    for (let attempt = 1; attempt <= MEASUREMENT_ATTEMPTS; attempt += 1) {
+      const before = await sampleClocks();
+      const result = await run(extraEnv);
+      const assessment = assessRun(before, await sampleClocks());
+      if (!assessment.contaminated) {
+        return result;
+      }
+      reasons = assessment.reasons;
+    }
+    return {
+      name: predicate.name,
+      passed: false,
+      reason: `measurement contaminated on all ${MEASUREMENT_ATTEMPTS} attempts: ${reasons.join('; ')}`,
+    };
+  } catch (err) {
+    return {
+      name: predicate.name,
+      passed: false,
+      reason: err instanceof Error ? err.message : 'machine lock unavailable',
+    };
+  } finally {
+    release?.();
+  }
 }
 
 interface CommandPlan {
@@ -1285,6 +1401,7 @@ function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions
   const reusable = (predicate: CommandLikePredicate): boolean =>
     (options.cacheMode ?? 'use') === 'use' &&
     cache !== undefined &&
+    !predicate.measurement &&
     isCacheableArgv(commandArgv(predicate)) &&
     cache.lookup(cache.keyFor(commandKeyInput(predicate))) !== undefined;
   const producer = order.findIndex(
@@ -1326,18 +1443,22 @@ function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions
       id: `${index}:${gateId}/${predicate.name}`,
       cpu: predicate.cpu,
       lock: predicate.lock,
+      exclusive: predicate.measurement === true,
       after: readsReport ? [`${producer}:${order[producer]![0]}/${order[producer]![1].name}`] : [],
       run: () =>
-        evaluateCommandPredicate(spec, gateId, predicate, options, {
-          extraArgs:
-            index === producer
-              ? ['--', '--reporter=default', '--reporter=json', `--outputFile.json=${reportFile}`]
-              : undefined,
-          report: readsReport ? () => readVitestReport(reportFile) : undefined,
-          onReportVerdict: () => {
-            plan.reportVerdicts += 1;
-          },
-        }),
+        onMachine(predicate, `${gateId}/${predicate.name}`, options, (extraEnv) =>
+          evaluateCommandPredicate(spec, gateId, predicate, options, {
+            extraEnv,
+            extraArgs:
+              index === producer
+                ? ['--', '--reporter=default', '--reporter=json', `--outputFile.json=${reportFile}`]
+                : undefined,
+            report: readsReport ? () => readVitestReport(reportFile) : undefined,
+            onReportVerdict: () => {
+              plan.reportVerdicts += 1;
+            },
+          }),
+        ),
     });
     result.catch(() => undefined);
     plan.results.set(predicate, result);
@@ -1781,6 +1902,8 @@ export async function runSwarmGate(
     cacheMode,
     auditMismatches,
     jobs,
+    report: options.report,
+    machineLockDir: options.machineLockDir ?? defaultMachineLockDir(),
   };
   const plan = planCommands(spec, roots, evalOptions);
   evalOptions.planned = plan.results;

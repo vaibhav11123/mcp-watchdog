@@ -16,6 +16,8 @@ const MAX_CAPTURE_BYTES = 4 * 1024 * 1024;
 export interface ExecOptions {
   cwd: string;
   env?: NodeJS.ProcessEnv;
+  /** Set on top of `env` (or the default environment). */
+  extraEnv?: Readonly<Record<string, string>>;
   timeoutMs?: number;
   signal?: AbortSignal;
 }
@@ -96,7 +98,9 @@ export function execBounded(argv: string[], options: ExecOptions): Promise<ExecR
 
     const child = spawn(resolveCommand(rawCmd!), args, {
       cwd: options.cwd,
-      env: options.env ?? process.env,
+      env: options.extraEnv
+        ? { ...(options.env ?? process.env), ...options.extraEnv }
+        : (options.env ?? process.env),
       shell: process.platform === 'win32' && /\.cmd$/i.test(resolveCommand(rawCmd!)),
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],

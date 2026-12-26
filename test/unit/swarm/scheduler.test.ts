@@ -120,4 +120,56 @@ describe('TaskPool', () => {
     await Promise.all([blocker, small, lane]);
     expect(order).toEqual(['lane', 'small']);
   });
+
+  it('drains running tasks before an exclusive task and runs nothing beside it', async () => {
+    const pool = new TaskPool<string>(4);
+    const events: string[] = [];
+    let running = 0;
+    let crowded = false;
+    const task = (id: string, ms: number, exclusive = false) =>
+      pool.add({
+        id,
+        exclusive,
+        run: async () => {
+          running += 1;
+          if (exclusive && running > 1) {
+            crowded = true;
+          }
+          events.push(`start:${id}`);
+          await new Promise((done) => setTimeout(done, ms));
+          events.push(`end:${id}`);
+          running -= 1;
+          if (exclusive) {
+            crowded ||= running > 0;
+          }
+          return id;
+        },
+      });
+    await Promise.all([task('before', 30), task('measure', 20, true), task('after', 5)]);
+    expect(crowded).toBe(false);
+    expect(events).toEqual([
+      'start:before',
+      'end:before',
+      'start:measure',
+      'end:measure',
+      'start:after',
+      'end:after',
+    ]);
+  });
+
+  it('lets an exclusive task wait for later tasks it names, holding back the rest', async () => {
+    const pool = new TaskPool<string>(2);
+    const order: string[] = [];
+    await Promise.all([
+      pool.add({
+        id: 'measure',
+        exclusive: true,
+        after: ['setup'],
+        run: async () => (order.push('measure'), 'measure'),
+      }),
+      pool.add({ id: 'setup', run: async () => (order.push('setup'), 'setup') }),
+      pool.add({ id: 'later', run: async () => (order.push('later'), 'later') }),
+    ]);
+    expect(order).toEqual(['setup', 'measure', 'later']);
+  });
 });

@@ -31,6 +31,8 @@ const USAGE = `MCP Watchdog swarm factory gate
   --audit-cache   run fresh and fail, clearing the cache, if a stored pass disagrees
   --jobs N        command slots (default: one per CPU; 1 runs commands one at a time)
   --spec <path>   evaluate another gate spec; a spec marked freshOnly never uses the cache
+
+  Commands wait while a measurement series (npm run swarm:measure) holds the machine.
 `;
 
 export async function main(
