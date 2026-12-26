@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { constants as fsConstants } from 'node:fs';
 import { CodexAppServerClient } from './codexAppServer';
+import { childEnv } from '../hygiene/childEnv';
 import { ModelCaptureServer } from '../mock/modelCaptureServer';
 import type { GuardMode } from '../policies/catalogGuardProxy';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
@@ -59,7 +60,7 @@ function runCapture(
   args: string[],
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv() });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (c: Buffer) => {
@@ -86,6 +87,7 @@ export async function codexSupportsMcpToolListChangedFlag(codexBin: string): Pro
   return new Promise((resolve) => {
     const child = spawn(codexBin, ['--enable', 'mcp_tool_list_changed', 'app-server', '--stdio'], {
       stdio: ['pipe', 'pipe', 'pipe'],
+      env: childEnv(),
     });
     let err = '';
     let settled = false;
@@ -395,7 +397,7 @@ ${envLines}
 
     client = await CodexAppServerClient.start({
       codexBin: binary.path,
-      env: { ...process.env, CODEX_HOME: codexHome, NO_COLOR: '1' },
+      env: childEnv({ extra: { CODEX_HOME: codexHome, NO_COLOR: '1' } }),
       extraArgs,
     });
     await client.request('initialize', {

@@ -7,12 +7,11 @@
  * over stdio. Not used by unit tests (it needs npm and the network).
  */
 
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { installFromLock } from '../../hygiene/pinnedInstall';
 import {
   StdioClientTransport,
   getDefaultEnvironment,
@@ -111,51 +110,32 @@ export function createWorkTree(redactor: Redactor): { tree: WorkTree; root: stri
   };
 }
 
-function sri256(file: string): string {
-  return `sha256-${createHash('sha256').update(fs.readFileSync(file)).digest('base64')}`;
-}
-
-export function installPinnedServers(
+export async function installPinnedServers(
+  repoRoot: string,
   pinsRoot: string,
   installRoot: string,
   log: (line: string) => void,
-): InstalledServer[] {
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+): Promise<InstalledServer[]> {
   const installed: InstalledServer[] = [];
   for (const pin of PINNED_SERVERS) {
-    const pinDir = path.join(pinsRoot, `server-filesystem-${pin.version}`);
-    const lock = JSON.parse(fs.readFileSync(path.join(pinDir, 'package-lock.json'), 'utf8')) as {
-      packages: Record<string, { version?: string; integrity?: string }>;
-    };
-    const entry = lock.packages[`node_modules/${SERVER_PACKAGE}`];
-    if (!entry || entry.version !== pin.version || entry.integrity !== pin.integrity) {
-      throw new Error(`lockfile for ${pin.version} does not pin the recorded integrity`);
-    }
-    const target = path.join(installRoot, pin.version);
-    fs.mkdirSync(target, { recursive: true });
-    for (const f of ['package.json', 'package-lock.json']) {
-      fs.copyFileSync(path.join(pinDir, f), path.join(target, f));
-    }
     log(`npm ci ${SERVER_PACKAGE}@${pin.version}`);
-    execFileSync(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--loglevel=error'], {
-      cwd: target,
-      stdio: ['ignore', 'ignore', 'inherit'],
-      shell: process.platform === 'win32',
+    const { record, entryPath } = await installFromLock({
+      repoRoot,
+      lockDir: path.join(pinsRoot, `server-filesystem-${pin.version}`),
+      packageName: SERVER_PACKAGE,
+      expectedVersion: pin.version,
+      expectedIntegrity: pin.integrity,
+      installRoot,
     });
-    const pkgDir = path.join(target, 'node_modules', ...SERVER_PACKAGE.split('/'));
-    const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8')) as {
-      version: string;
-    };
-    const distIndex = path.join(pkgDir, 'dist', 'index.js');
     installed.push({
       version: pin.version,
-      entry: distIndex,
+      entry: entryPath,
       provenance: {
         version: pin.version,
         integrity: pin.integrity,
-        lockfileIntegrity: entry.integrity,
-        distIndexSha256: sri256(distIndex),
-        installedVersion: pkg.version,
+        lockfileIntegrity: record.lockfileIntegrity,
+        distIndexSha256: record.entrySha256,
+        installedVersion: record.installedVersion,
       },
     });
   }
@@ -200,7 +180,15 @@ export interface LiveRunOptions {
   log: (line: string) => void;
 }
 
-export async function runLive(opts: LiveRunOptions): Promise<{ written: string[] }> {
+export interface LiveHarnessError {
+  cellId: string;
+  repeat: number;
+  error: string;
+}
+
+export async function runLive(
+  opts: LiveRunOptions,
+): Promise<{ written: string[]; harnessErrors: LiveHarnessError[] }> {
   const reportDir = opts.outDir;
   const pinsRoot = path.join(
     opts.repoRoot,
@@ -218,7 +206,7 @@ export async function runLive(opts: LiveRunOptions): Promise<{ written: string[]
   redactor.add(realpathOr(os.tmpdir()), '<tmp>');
   redactor.add(os.tmpdir(), '<tmp>');
 
-  const servers = installPinnedServers(pinsRoot, installRoot, opts.log);
+  const servers = await installPinnedServers(opts.repoRoot, pinsRoot, installRoot, opts.log);
   const byVersion = new Map(servers.map((s) => [s.version, s]));
 
   const units: Array<{ cell: ReturnType<typeof enumerateCells>[number]; repeat: number }> = [];
@@ -294,5 +282,8 @@ export async function runLive(opts: LiveRunOptions): Promise<{ written: string[]
   fs.mkdirSync(reportDir, { recursive: true });
   fs.writeFileSync(path.join(reportDir, OBSERVATIONS_FILE), text);
   fs.rmSync(installRoot, { recursive: true, force: true });
-  return { written: [OBSERVATIONS_FILE, ...writeContractTable(reportDir)] };
+  const harnessErrors = observations.flatMap((o) =>
+    o.harnessError ? [{ cellId: o.cellId, repeat: o.repeat, error: o.harnessError }] : [],
+  );
+  return { written: [OBSERVATIONS_FILE, ...writeContractTable(reportDir)], harnessErrors };
 }

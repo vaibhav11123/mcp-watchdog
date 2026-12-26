@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { ListRootsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { childEnv } from '../hygiene/childEnv';
 import { parseWireTapLog, type FrameRecord, type WireTapRecord } from './format';
 import { partitionProbeFrames, planProbeSchedule, runProbe } from './probe';
 
@@ -53,8 +54,6 @@ export async function runFilesystemSmoke(
   const logPath = options.logPath ?? path.join(work, 'wire-tap.jsonl');
   const canary = `wiretap_smoke_canary_${Date.now()}abc`;
 
-  const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) if (typeof v === 'string') env[k] = v;
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [
@@ -72,10 +71,11 @@ export async function runFilesystemSmoke(
       dirB,
     ],
     cwd: work,
-    env: {
-      ...env,
-      RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify({ WIRETAP_SMOKE_TOKEN: canary }),
-    },
+    env: childEnv({
+      extra: {
+        RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify({ WIRETAP_SMOKE_TOKEN: canary }),
+      },
+    }),
     stderr: 'pipe',
   });
   let roots = [{ uri: pathToFileURL(dirA).href, name: 'a' }];

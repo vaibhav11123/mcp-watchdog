@@ -79,6 +79,28 @@ describe('wire-tap recorder framing', () => {
     expect(JSON.parse(frames(sink)[0].raw).params.data).toBe('é✓');
   });
 
+  it('decodes multibyte characters fed one byte at a time in both directions and on stderr', () => {
+    const sink = memorySink();
+    const rec = new WireTapRecorder({ sink });
+    const text = 'héllo ✓ wörld 🚀';
+    const feed = (b: Buffer, to: (c: Buffer) => void) => {
+      for (let i = 0; i < b.length; i++) to(b.subarray(i, i + 1));
+    };
+    feed(line({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: text } }), (c) =>
+      rec.observe('c2s', c),
+    );
+    feed(line({ jsonrpc: '2.0', id: 1, result: { content: [{ text }] } }), (c) =>
+      rec.observe('s2c', c),
+    );
+    feed(Buffer.from(`server says ${text}\n`), (c) => rec.observeStderr(c));
+    const fs = frames(sink);
+    expect(JSON.parse(fs[0].raw).params.name).toBe(text);
+    expect(JSON.parse(fs[1].raw).result.content[0].text).toBe(text);
+    expect(records(sink).find((r) => r.kind === 'stderr')).toMatchObject({
+      line: `server says ${text}`,
+    });
+  });
+
   it('records bytes left without a newline at stream end as a partial frame', () => {
     const sink = memorySink();
     const rec = new WireTapRecorder({ sink });

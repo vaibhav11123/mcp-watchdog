@@ -7,6 +7,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { syntheticWorkRoot } from '../hygiene/workDirs';
 import { probeAvailability } from '../../../detection-harness/src/probes/availability';
 import type { CorpusEntry } from '../../../detection-harness/src/types';
 
@@ -109,7 +111,7 @@ function run(
 ): Promise<{ ok: boolean; ms: number; error?: string }> {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
+    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv() });
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
@@ -196,8 +198,7 @@ async function installOnce(
   repoRoot: string,
   server: SubsetServer,
 ): Promise<{ install: InstallRow; launch: LaunchSpec | null }> {
-  const prefix = path.join(repoRoot, '.m010-work', server.id);
-  fs.mkdirSync(prefix, { recursive: true });
+  const prefix = syntheticWorkRoot(`wd-m010-${server.id}-`, repoRoot);
   const result = await run(
     'npm',
     [

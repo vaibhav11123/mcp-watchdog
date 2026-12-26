@@ -8,6 +8,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
 import { resolveClaudeBinary, runClaudeCodeScenario } from '../adapters/claudeCode';
 import { resolveCodexBinary, runCodexModelScenario } from '../adapters/codex';
 import { resolveGeminiBinary, runGeminiCliScenario } from '../adapters/geminiCli';
@@ -503,7 +504,10 @@ async function resolveAcyclicBinary(): Promise<{ path: string; versionText: stri
   ].filter((item): item is string => typeof item === 'string' && item.length > 0);
   for (const candidate of candidates) {
     const version = await new Promise<{ code: number; out: string }>((resolve) => {
-      const child = spawn(candidate, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = spawn(candidate, ['--version'], {
+        env: childEnv(),
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
       let out = '';
       child.stdout.on('data', (chunk: Buffer) => {
         out += chunk.toString('utf8');
@@ -528,6 +532,7 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
     throw new Error('missing host: acyclic');
   }
   const child = spawn(binary.path, ['mcp'], {
+    env: childEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
   }) as ChildProcessWithoutNullStreams;
   const buffer = { text: '' };

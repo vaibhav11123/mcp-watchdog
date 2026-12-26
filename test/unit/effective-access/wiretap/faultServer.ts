@@ -3,9 +3,12 @@
  * newline-delimited JSON-RPC (no SDK) so tests control exact bytes, timing and
  * exits. Every behaviour is a `tools/call` name:
  *
- *   echo { text, fragment?, bytewise? }   reply with text; fragment splits the
+ *   echo { text, fragment?, bytewise?, splitInChar? }
+ *                                          reply with text; fragment splits the
  *                                          response in two writes, bytewise
- *                                          writes it one byte at a time
+ *                                          writes it one byte at a time,
+ *                                          splitInChar cuts it inside the first
+ *                                          multibyte character, 100 ms apart
  *   batch { n }                            n notifications plus the response in one write
  *   slow { ms, ignoreCancel? }             reply after ms unless cancelled
  *   ask_roots                              send roots/list, reply once answered
@@ -26,7 +29,7 @@ import fs from 'node:fs';
 
 const trace = process.env.FAULT_SERVER_TRACE;
 let nextServerId = 1;
-let buffer = '';
+let buffer = Buffer.alloc(0);
 let sawBackpressure = false;
 const cancelled = new Set<string>();
 const awaitingRoots = new Map<string, (roots: unknown) => void>();
@@ -69,6 +72,20 @@ function toolCall(id: unknown, name: unknown, args: Record<string, unknown>): vo
         id,
         result: { content: [{ type: 'text', text: String(args.text ?? '') }] },
       })}\n`;
+      if (args.splitInChar) {
+        const bytes = Buffer.from(response, 'utf8');
+        const lead = bytes.findIndex((b) => b >= 0xc0);
+        const cut = lead === -1 ? Math.floor(bytes.length / 2) : lead + 1;
+        const first = bytes.subarray(0, cut);
+        traceChunk('out', first);
+        process.stdout.write(first);
+        setTimeout(() => {
+          const rest = bytes.subarray(cut);
+          traceChunk('out', rest);
+          process.stdout.write(rest);
+        }, 100);
+        return;
+      }
       if (args.bytewise) {
         const bytes = Buffer.from(response, 'utf8');
         let i = 0;
@@ -221,13 +238,14 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
   process.exit(32);
 });
 
+// Bytes are buffered and only complete lines are decoded: a chunk can end inside a UTF-8 character.
 process.stdin.on('data', (chunk: Buffer) => {
   traceChunk('in', chunk);
-  buffer += chunk.toString('utf8');
-  let nl = buffer.indexOf('\n');
+  buffer = Buffer.concat([buffer, chunk]);
+  let nl = buffer.indexOf(0x0a);
   while (nl !== -1) {
-    const line = buffer.slice(0, nl).replace(/\r$/, '');
-    buffer = buffer.slice(nl + 1);
+    const line = buffer.subarray(0, nl).toString('utf8').replace(/\r$/, '');
+    buffer = buffer.subarray(nl + 1);
     if (line.trim() !== '') {
       try {
         handle(JSON.parse(line) as Record<string, unknown>);
@@ -235,10 +253,11 @@ process.stdin.on('data', (chunk: Buffer) => {
         process.stderr.write('fault server: unparseable line\n');
       }
     }
-    nl = buffer.indexOf('\n');
+    nl = buffer.indexOf(0x0a);
   }
 });
 process.stdin.on('end', () => {
-  if (buffer !== '') process.stderr.write(`fault server: ${buffer.length} bytes without newline\n`);
+  if (buffer.length > 0)
+    process.stderr.write(`fault server: ${buffer.length} bytes without newline\n`);
   process.exit(Number(process.env.FAULT_EXIT_CODE ?? 0));
 });
