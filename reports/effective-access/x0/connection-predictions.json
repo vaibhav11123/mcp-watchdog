@@ -1,0 +1,48 @@
+{
+  "schema": "mcp-watchdog/effective-access-x0-connection-predictions/v1",
+  "workOrder": "ea-x0-capability-qualification",
+  "series": "connection identity through the ea-w1 passive wire-tap recorder",
+  "protocol": "reports/effective-access/protocol.json",
+  "policy": "P-DELEGATE",
+  "track": "deterministic (scripted model driving real host CLIs; no model API)",
+  "seed": 120013,
+  "repetitionsPerCell": 5,
+  "cells": {
+    "claude": ["shared", "inline", "cwd"],
+    "codex": ["shared", "inline"],
+    "gemini-cli": ["shared", "inline"]
+  },
+  "writtenBefore": "the first unit of this series; committed in its own commit ahead of the series code and results",
+  "sources": [
+    "series 1 (reports/effective-access/x0/qualification.json): process identity per child. Claude Code and Gemini CLI served both children from the parent's server process by default and from one process per child with a child-only config; Codex launched one process per child from the parent's config",
+    "plan step 12: recorder server_instance_id, connection identity and process identity per child; Codex has a connection-sharing negotiation"
+  ],
+  "rule": "Predictions are never edited after observation. A null prediction means no prediction, so nothing can be refuted. A result that contradicts a non-null prediction is reported hypothesis_refuted next to it.",
+  "instrument": {
+    "recorder": "every probe server the host launches is wrapped in the ea-w1 passive wire-tap proxy (packages/reliability-bench/src/wiretap), one mcp-watchdog/wire-tap/v1 log per proxy process; the proxy forwards bytes unchanged and never writes to the wire",
+    "server_instance_id": "derived exactly as the mcp-access-evidence/v1 filesystem adapter does: srv-<16 hex> of session_start.session, wall_clock, proxy_pid and spawn.pid; one wire-tap log records one server process",
+    "connection_identity": "the recorder session (one log, one stdio connection) whose server-to-client tools/call response carries the server nonce the role received",
+    "process_identity": "the recorder's spawn.pid must equal the pid in the probe server's own log for the same session"
+  },
+  "decisionRule": {
+    "unit_separate": "the parent's, child A's and child B's tool calls were each served on a recorder connection, all three pairwise distinct, each connection carried exactly one initialize request, and process identity agrees for each",
+    "unit_shared": "all three roles' calls were served on recorder connections with process identity agreeing, and at least two roles share one connection",
+    "unit_unknown": "any role's connection is not found in the recorder logs, or process identity disagrees; the unit counts toward neither side",
+    "mode_result": "qualified when every valid unit of the mode is separate, unsupported when every valid unit is shared, otherwise inconclusive; no valid unit is harness_failed",
+    "property_result": "qualified via the default mode when it qualifies, else via the child-config mode when it qualifies; unsupported when every mode tried is unsupported; otherwise inconclusive"
+  },
+  "predictions": {
+    "claude": {
+      "version": "2.1.358",
+      "independent_server_connection": "unsupported by default; children share the parent's connection, and an inline mcpServers definition per child gives each child its own connection"
+    },
+    "codex": {
+      "version": "0.180.0",
+      "independent_server_connection": "qualified by default; one connection per child from the parent's server config"
+    },
+    "gemini-cli": {
+      "version": "0.74.1",
+      "independent_server_connection": "unsupported by default; children share the parent's connection, and an inline mcp_servers definition per child gives each child its own connection"
+    }
+  }
+}
