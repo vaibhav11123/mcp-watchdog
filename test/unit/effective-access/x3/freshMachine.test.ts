@@ -313,7 +313,9 @@ describe('ea-x3 registered run', () => {
       [...new Set(committedX1r.observations.map((o) => o.cellId))].sort(),
     );
     expect(Object.keys(outcome.cells.x1).sort()).toEqual(
-      subsetCellKeys(signedSubset(predictions)).sort(),
+      subsetCellKeys(
+        signedSubset(predictions).filter((c) => plan.x1.tuples.includes(c.tuple)),
+      ).sort(),
     );
     for (const part of ['x1r', 'x1'] as const) {
       const statuses = Object.values(outcome.cells[part]);
