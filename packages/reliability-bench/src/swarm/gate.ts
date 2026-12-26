@@ -11,15 +11,21 @@
  * predecessor is looked up rather than recomputed. `--fresh`, CI, and any gate
  * marked `freshOnly` (the publish decision) bypass the cache; `--audit-cache`
  * runs fresh and fails closed, clearing the cache, if a stored pass disagrees.
+ *
+ * Every command predicate in the requested closure is started up front on a
+ * CPU-token pool (scheduler.ts); gates then read their results in the same
+ * order as a serial run. `--jobs 1` runs them one at a time in spec order.
  */
 
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describeFailure, DEFAULT_COMMAND_TIMEOUT_MS, execBounded } from './exec';
 import { scanPublicFile, summarizeLeaks } from '../hygiene/publicOutput';
 import { CACHE_DIR_REL, GateCommandCache, isCacheableArgv, type CommandInputs } from './gateCache';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
+import { TaskPool } from './scheduler';
 import { diffSnapshots, snapshotWorktree } from './worktree';
 
 export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
@@ -162,7 +168,15 @@ export interface SecretScanPredicate {
   paths: string[];
 }
 
-export interface CommandPredicate {
+/** How a command shares the machine with the others in one gate run. */
+interface CommandScheduling {
+  /** CPU tokens held while running (default 1). */
+  cpu?: number;
+  /** Commands naming the same lock run one at a time, in spec order. */
+  lock?: string;
+}
+
+export interface CommandPredicate extends CommandScheduling {
   name: string;
   kind: 'command';
   argv: string[];
@@ -170,10 +184,28 @@ export interface CommandPredicate {
   timeoutMs?: number;
   /** Paths left out of this command's cache key; every other file is an input. */
   inputs?: CommandInputs;
+  /**
+   * The command runs the whole vitest suite and accepts vitest flags after
+   * `--`; `vitestFiles` predicates in the same run read its JSON report.
+   */
+  vitestReport?: boolean;
+}
+
+/**
+ * Every listed vitest file must pass. When a `vitestReport` command ran in the
+ * same invocation and its report lists every file, the verdict is read from
+ * that report; otherwise the files run as `npx vitest run <files>`.
+ */
+export interface VitestFilesPredicate extends CommandScheduling {
+  name: string;
+  kind: 'vitestFiles';
+  files: string[];
+  timeoutMs?: number;
+  inputs?: CommandInputs;
 }
 
 /** The command must exit 0 and its last stdout line must be JSON whose `field` equals `equals`. */
-export interface CommandJsonEqualsPredicate {
+export interface CommandJsonEqualsPredicate extends CommandScheduling {
   name: string;
   kind: 'commandJsonEquals';
   argv: string[];
@@ -240,6 +272,7 @@ export type GatePredicate =
   | SecretScanPredicate
   | CommandPredicate
   | CommandJsonEqualsPredicate
+  | VitestFilesPredicate
   | JsonArtifactFieldPredicate
   | SameMachinePredicate
   | PublicOutputScanPredicate
@@ -292,6 +325,28 @@ export interface SwarmGateOptions {
   auditMismatches?: string[];
   /** Receives one summary line per invocation (swarm:gate prints it to stderr). */
   report?: (line: string) => void;
+  /** Concurrent command slots (CPU tokens); defaults to the machine's parallelism. */
+  jobs?: number;
+  /** Results of commands already started by planCommands, keyed by predicate. */
+  planned?: Map<GatePredicate, Promise<PredicateResult>>;
+}
+
+type CommandLikePredicate = CommandPredicate | CommandJsonEqualsPredicate | VitestFilesPredicate;
+
+function isCommandLike(predicate: GatePredicate): predicate is CommandLikePredicate {
+  return (
+    predicate.kind === 'command' ||
+    predicate.kind === 'commandJsonEquals' ||
+    predicate.kind === 'vitestFiles'
+  );
+}
+
+function vitestArgv(files: string[]): string[] {
+  return ['npx', 'vitest', 'run', ...files];
+}
+
+function commandArgv(predicate: CommandLikePredicate): string[] {
+  return predicate.kind === 'vitestFiles' ? vitestArgv(predicate.files) : predicate.argv;
 }
 
 export type GateCacheMode = 'use' | 'fresh' | 'audit';
@@ -760,6 +815,18 @@ async function evaluatePredicate(
         }
         return { name, passed: true };
       }
+      case 'vitestFiles': {
+        if (!Array.isArray(predicate.files) || predicate.files.length === 0) {
+          return { name, passed: false, reason: 'vitestFiles lists no files' };
+        }
+        const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+        const argv = vitestArgv(predicate.files);
+        const result = await execBounded(argv, { cwd: repoRoot, timeoutMs, signal });
+        if (result.status !== 0 || result.timedOut || result.aborted) {
+          return { name, passed: false, reason: describeFailure(result, timeoutMs) };
+        }
+        return { name, passed: true };
+      }
       case 'commandJsonEquals': {
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
@@ -921,35 +988,221 @@ async function evaluatePredicate(
   }
 }
 
+interface VitestReport {
+  testResults?: Array<{ name?: unknown; status?: unknown }>;
+}
+
+function readVitestReport(file: string): VitestReport | undefined {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as VitestReport;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The verdict for `predicate` from a whole-suite report, or undefined when the
+ * report is missing, unreadable, or does not give every file a pass/fail
+ * status (the files then run on their own).
+ */
+function vitestReportVerdict(
+  report: VitestReport | undefined,
+  repoRoot: string,
+  predicate: VitestFilesPredicate,
+): PredicateResult | undefined {
+  if (!report || !Array.isArray(report.testResults)) {
+    return undefined;
+  }
+  const roots = [path.resolve(repoRoot), fs.realpathSync.native(repoRoot)];
+  const statuses = new Map<string, string>();
+  for (const entry of report.testResults) {
+    if (typeof entry.name !== 'string' || typeof entry.status !== 'string') {
+      continue;
+    }
+    for (const root of roots) {
+      const rel = path.relative(root, entry.name);
+      if (!rel.startsWith('..') && !path.isAbsolute(rel)) {
+        statuses.set(posixRel(rel), entry.status);
+      }
+    }
+  }
+  const failed: string[] = [];
+  for (const file of predicate.files) {
+    const status = statuses.get(posixRel(path.normalize(file)));
+    if (status !== 'passed' && status !== 'failed') {
+      return undefined;
+    }
+    if (status === 'failed') {
+      failed.push(file);
+    }
+  }
+  return failed.length === 0
+    ? { name: predicate.name, passed: true }
+    : {
+        name: predicate.name,
+        passed: false,
+        reason: `vitest files failed in the suite run: ${failed.join(', ')}`,
+      };
+}
+
+function commandKeyInput(
+  predicate: CommandLikePredicate,
+): Parameters<GateCommandCache['keyFor']>[0] {
+  return {
+    kind: predicate.kind,
+    argv: commandArgv(predicate),
+    timeoutMs: predicate.timeoutMs,
+    field: predicate.kind === 'commandJsonEquals' ? predicate.field : undefined,
+    equals: predicate.kind === 'commandJsonEquals' ? predicate.equals : undefined,
+    inputs: predicate.inputs,
+  };
+}
+
+interface CommandRun {
+  /** Appended to a `vitestReport` command's argv (never part of its cache key). */
+  extraArgs?: string[];
+  /** The suite report a `vitestFiles` predicate may read its verdict from. */
+  report?: () => VitestReport | undefined;
+  onReportVerdict?: () => void;
+}
+
 async function evaluateCommandPredicate(
   spec: GateSpec,
   gateId: string,
-  predicate: CommandPredicate | CommandJsonEqualsPredicate,
+  predicate: CommandLikePredicate,
   options: SwarmGateOptions,
+  run: CommandRun = {},
 ): Promise<PredicateResult> {
+  const execute = async (): Promise<PredicateResult> => {
+    if (predicate.kind === 'vitestFiles' && run.report) {
+      const verdict = vitestReportVerdict(run.report(), options.repoRoot, predicate);
+      if (verdict) {
+        run.onReportVerdict?.();
+        return verdict;
+      }
+    }
+    const target =
+      predicate.kind === 'command' && run.extraArgs
+        ? { ...predicate, argv: [...predicate.argv, ...run.extraArgs] }
+        : predicate;
+    return evaluatePredicate(spec, target, options.repoRoot, options.signal);
+  };
   const cache = options.commandCache;
-  if (!cache || !Array.isArray(predicate.argv) || !isCacheableArgv(predicate.argv)) {
+  const argv = commandArgv(predicate);
+  if (!cache || !Array.isArray(argv) || !isCacheableArgv(argv)) {
     if (cache) {
       cache.stats.volatile += 1;
     }
-    return evaluatePredicate(spec, predicate, options.repoRoot, options.signal);
+    return execute();
   }
   const mode = options.cacheMode ?? 'use';
-  const key = cache.keyFor(predicate);
+  const key = cache.keyFor(commandKeyInput(predicate));
   const prior = cache.lookup(key);
   if (mode === 'use' && prior) {
     cache.stats.hits += 1;
     return { name: predicate.name, passed: true, cached: true };
   }
   const started = Date.now();
-  const result = await evaluatePredicate(spec, predicate, options.repoRoot, options.signal);
+  const result = await execute();
   cache.stats.ran += 1;
   if (result.passed) {
-    cache.store(key, predicate.argv, Date.now() - started);
+    cache.store(key, argv, Date.now() - started);
   } else if (mode === 'audit' && prior) {
     options.auditMismatches?.push(`${gateId}/${predicate.name}`);
   }
   return result;
+}
+
+function defaultJobs(): number {
+  return typeof os.availableParallelism === 'function'
+    ? os.availableParallelism()
+    : os.cpus().length;
+}
+
+interface CommandPlan {
+  results: Map<GatePredicate, Promise<PredicateResult>>;
+  readonly jobs: number;
+  reportVerdicts: number;
+  /** Waits for every started command, then removes the temporary report. */
+  finish(): Promise<void>;
+}
+
+/**
+ * Starts every command-like predicate of `roots` and their predecessors on a
+ * TaskPool, in the order a serial evaluation would reach them.
+ */
+function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions): CommandPlan {
+  const order: Array<[string, CommandLikePredicate]> = [];
+  const seen = new Set<string>();
+  const visit = (id: string): void => {
+    const entry = spec.gates[id];
+    if (seen.has(id) || !entry || detectCycle(spec, id, [])) {
+      return;
+    }
+    seen.add(id);
+    for (const pred of entry.predecessors) {
+      visit(pred);
+    }
+    for (const predicate of entry.predicates) {
+      if (isCommandLike(predicate)) {
+        order.push([id, predicate]);
+      }
+    }
+  };
+  for (const root of roots) {
+    visit(root);
+  }
+
+  const cache = options.commandCache;
+  const reusable = (predicate: CommandLikePredicate): boolean =>
+    (options.cacheMode ?? 'use') === 'use' &&
+    cache !== undefined &&
+    isCacheableArgv(commandArgv(predicate)) &&
+    cache.lookup(cache.keyFor(commandKeyInput(predicate))) !== undefined;
+  const producer = order.findIndex(
+    ([, predicate]) =>
+      predicate.kind === 'command' && predicate.vitestReport === true && !reusable(predicate),
+  );
+  const reportDir =
+    producer >= 0 ? fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-gate-vitest-')) : undefined;
+  const reportFile = reportDir ? path.join(reportDir, 'report.json') : undefined;
+
+  const pool = new TaskPool<PredicateResult>(options.jobs ?? defaultJobs());
+  const plan: CommandPlan = {
+    results: new Map(),
+    jobs: pool.size,
+    reportVerdicts: 0,
+    finish: async () => {
+      await Promise.allSettled(plan.results.values());
+      if (reportDir) {
+        fs.rmSync(reportDir, { recursive: true, force: true });
+      }
+    },
+  };
+  order.forEach(([gateId, predicate], index) => {
+    const readsReport =
+      reportFile !== undefined && predicate.kind === 'vitestFiles' && !reusable(predicate);
+    const result = pool.add({
+      id: `${index}:${gateId}/${predicate.name}`,
+      cpu: predicate.cpu,
+      lock: predicate.lock,
+      after: readsReport ? [`${producer}:${order[producer]![0]}/${order[producer]![1].name}`] : [],
+      run: () =>
+        evaluateCommandPredicate(spec, gateId, predicate, options, {
+          extraArgs:
+            index === producer
+              ? ['--', '--reporter=default', '--reporter=json', `--outputFile.json=${reportFile}`]
+              : undefined,
+          report: readsReport ? () => readVitestReport(reportFile) : undefined,
+          onReportVerdict: () => {
+            plan.reportVerdicts += 1;
+          },
+        }),
+    });
+    result.catch(() => undefined);
+    plan.results.set(predicate, result);
+  });
+  return plan;
 }
 
 function failResult(id: string, exitCode: GateExitCode, reason: string): GateEvalResult {
@@ -1004,10 +1257,13 @@ export async function evaluateGate(
   }
 
   for (const predicate of entry.predicates) {
+    const planned = options.planned?.get(predicate);
     predicates.push(
-      predicate.kind === 'command' || predicate.kind === 'commandJsonEquals'
-        ? await evaluateCommandPredicate(loaded, id, predicate, options)
-        : await evaluatePredicate(loaded, predicate, options.repoRoot, options.signal),
+      planned
+        ? await planned
+        : isCommandLike(predicate)
+          ? await evaluateCommandPredicate(loaded, id, predicate, options)
+          : await evaluatePredicate(loaded, predicate, options.repoRoot, options.signal),
     );
   }
 
@@ -1044,14 +1300,17 @@ export async function evaluateGate(
   return result;
 }
 
-export async function evaluateAll(options: SwarmGateOptions): Promise<{
+export async function evaluateAll(
+  options: SwarmGateOptions,
+  loaded?: GateSpec,
+): Promise<{
   exitCode: GateExitCode;
   results: GateEvalResult[];
   failingReasons: string[];
 }> {
   let spec: GateSpec;
   try {
-    spec = loadGateSpec(options.repoRoot, options.specPath);
+    spec = loaded ?? loadGateSpec(options.repoRoot, options.specPath);
   } catch (err) {
     const reason = err instanceof Error ? err.message : 'gate spec unusable';
     return { exitCode: 2, results: [], failingReasons: [reason] };
@@ -1122,6 +1381,7 @@ export async function runSwarmGate(
   let all = false;
   let freshFlag = false;
   let audit = false;
+  let jobs = options.jobs;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') {
@@ -1135,6 +1395,8 @@ export async function runSwarmGate(
       all = true;
     } else if (arg === '--id' && argv[i + 1]) {
       id = argv[++i];
+    } else if (arg === '--jobs' && /^[1-9][0-9]*$/.test(argv[i + 1] ?? '')) {
+      jobs = Number(argv[++i]);
     } else if (arg === '--help' || arg === '-h') {
       return 0;
     } else {
@@ -1187,6 +1449,15 @@ export async function runSwarmGate(
     commandCache,
     cacheMode,
     auditMismatches,
+    jobs,
+  };
+  const plan = planCommands(spec, roots, evalOptions);
+  evalOptions.planned = plan.results;
+  const settle = async (): Promise<void> => {
+    await plan.finish();
+    options.report?.(
+      `swarm:gate schedule: ${plan.jobs} jobs, ${plan.results.size} commands, ${plan.reportVerdicts} vitest verdicts read from the suite report`,
+    );
   };
   const cacheFailure = (): string | undefined => {
     if (commandCache) {
@@ -1209,7 +1480,8 @@ export async function runSwarmGate(
   };
 
   if (all) {
-    const evaluated = await evaluateAll(evalOptions);
+    const evaluated = await evaluateAll(evalOptions, spec);
+    await settle();
     const hermetic = hermeticReason();
     const audited = cacheFailure();
     const allPredicates: PredicateResult[] = evaluated.results.map((result) => ({
@@ -1245,6 +1517,7 @@ export async function runSwarmGate(
   }
 
   let result = await evaluateGate(id!, evalOptions, spec);
+  await settle();
   const hermetic = hermeticReason();
   const audited = cacheFailure();
   for (const [name, reason] of [

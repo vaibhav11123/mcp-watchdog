@@ -21,12 +21,13 @@ import { runSwarmGate } from '../packages/reliability-bench/src/swarm/gate';
 
 const USAGE = `MCP Watchdog swarm factory gate
 
-  npm run swarm:gate -- --id <work-order> [--fresh]
-  npm run swarm:gate -- --all [--fresh | --audit-cache]
+  npm run swarm:gate -- --id <work-order> [--fresh] [--jobs N]
+  npm run swarm:gate -- --all [--fresh | --audit-cache] [--jobs N]
 
   Passing command predicates are reused when their input hash is unchanged.
   --fresh         run every command (CI and freshOnly gates always do)
   --audit-cache   run fresh and fail, clearing the cache, if a stored pass disagrees
+  --jobs N        command slots (default: one per CPU; 1 runs commands one at a time)
 `;
 
 export async function main(
