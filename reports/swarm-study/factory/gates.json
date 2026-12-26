@@ -3407,6 +3407,7 @@
         "M019"
       ],
       "excludeFromAll": true,
+      "freshOnly": true,
       "predicates": [
         {
           "name": "publish_decision",

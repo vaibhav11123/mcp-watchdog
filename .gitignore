@@ -14,6 +14,8 @@ skills-lock.json
 !docs/media/
 .DS_Store
 .vscode-test/
+# swarm:gate command memo (never evidence)
+.factory-cache/
 out-test/
 coverage/
 
