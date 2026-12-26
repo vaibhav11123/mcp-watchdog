@@ -3016,7 +3016,9 @@
             "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
           ],
           "field": "machineIdentity",
-          "claimRoots": ["reproductions/swarm-study/station3"]
+          "claimRoots": [
+            "reproductions/swarm-study/station3"
+          ]
         },
         {
           "name": "station3_rerun_identity_relation",
@@ -3252,6 +3254,147 @@
           "name": "html_investigation",
           "kind": "artifact",
           "path": "reports/swarm-study/investigation.html"
+        },
+        {
+          "name": "manifest",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/manifest.json"
+        },
+        {
+          "name": "recording",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/recording/reproduction.webm"
+        },
+        {
+          "name": "recording_render_record",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/recording/render.json"
+        },
+        {
+          "name": "trace_leak_rerun",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/leak-rerun-30015.trace.json"
+        },
+        {
+          "name": "trace_m015_paired",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/m015-paired.trace.json"
+        },
+        {
+          "name": "trace_invb_private",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json"
+        },
+        {
+          "name": "manifest_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "generator",
+          "equals": "swarm-m019"
+        },
+        {
+          "name": "manifest_metric_source",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "manifest_cited_run_ids_verified",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "citedRunIdsVerified",
+          "equals": true
+        },
+        {
+          "name": "manifest_publication_pending",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "publication",
+          "equals": "pending Vaibhav"
+        },
+        {
+          "name": "first_screen_kind",
+          "kind": "jsonIn",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "firstScreen",
+          "allowed": [
+            "verified finding",
+            "awaiting measurement"
+          ]
+        },
+        {
+          "name": "first_screen_screenshot",
+          "kind": "jsonArtifactField",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "lookcheck.firstScreenScreenshot"
+        },
+        {
+          "name": "lookcheck_first_screen_visible",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/m019-lookcheck/lookcheck.json",
+          "field": "firstScreenVisible",
+          "equals": true
+        },
+        {
+          "name": "investigation_regenerates_from_verified_packets",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-investigate.ts"
+          ]
+        },
+        {
+          "name": "lookcheck_matches_current_html",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-investigate.ts",
+            "--lookcheck"
+          ]
+        },
+        {
+          "name": "investigation_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/investigationM019.test.ts"
+          ]
+        },
+        {
+          "name": "investigation_states_ledger_as_is",
+          "kind": "fileContains",
+          "path": "reports/swarm-study/investigation.html",
+          "needles": [
+            "station3-rerun-gemini-cli-30015",
+            "data-ledger-status=\"inconclusive\"",
+            "data-ledger-status=\"unmeasured\"",
+            "identity unproven",
+            "Interpretation and publication are decided by Vaibhav."
+          ]
+        },
+        {
+          "name": "investigation_no_overclaim",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation.html",
+          "needles": [
+            "cannot fail",
+            "is published",
+            "independent samples confirm"
+          ]
+        },
+        {
+          "name": "outputs_no_secrets",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/investigation.html",
+            "reports/swarm-study/investigation",
+            "reports/swarm-study/factory/m019-lookcheck"
+          ]
         }
       ]
     },

@@ -532,46 +532,6 @@ export function runCompare(argv: string[], repoRoot: string): CommandResult {
   });
 }
 
-function loadClaims(repoRoot: string): Record<string, unknown> | CommandResult {
-  const claimsRel = 'reports/swarm-study/claims.json';
-  const claimsPath = path.join(repoRoot, claimsRel);
-  const missing = requireExisting(claimsPath, claimsRel);
-  if (missing) {
-    return missing;
-  }
-  const parsed = readJson(claimsPath);
-  if (!isRecord(parsed) || !isRecord(parsed.claims)) {
-    return fail('claims.json is missing a claims object');
-  }
-  return parsed.claims;
-}
-
-function verifiedFinding(claims: Record<string, unknown>): string {
-  const supported = Object.values(claims).some(
-    (row) => isRecord(row) && row.status === 'supported',
-  );
-  return supported ? 'verified finding' : 'awaiting measurement';
-}
-
-export function runInvestigate(argv: string[], repoRoot: string): CommandResult {
-  void argv;
-  const claims = loadClaims(repoRoot);
-  if (isCommandResult(claims)) {
-    return claims;
-  }
-  const protocolMissing = requireExisting(
-    path.join(repoRoot, 'docs/engineering/swarm-study/PROTOCOL.md'),
-    'docs/engineering/swarm-study/PROTOCOL.md',
-  );
-  if (protocolMissing) {
-    return protocolMissing;
-  }
-  return ok({
-    command: 'swarm:investigate',
-    firstScreen: verifiedFinding(claims),
-  });
-}
-
 export function writeCommandResult(result: CommandResult): number {
   if (result.stdout) {
     process.stdout.write(result.stdout);

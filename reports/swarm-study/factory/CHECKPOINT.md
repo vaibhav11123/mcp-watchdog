@@ -1,9 +1,9 @@
 # Swarm Observatory factory checkpoint
 
 goal: Swarm Observatory factory on the Cloud VM
-current_M: M018
-status: passed
-next_single_action: Coordinator acceptance of M018; M019 not started
+current_M: M019
+status: pending
+next_single_action: Run npm run swarm:gate -- --id M019 on the measurement VM; M019 outputs and lookcheck are committed
 done: >
   G000 through M016, fixture calibration M011–M013, Investigation A,
   Investigation B, Investigation C, M014, M015, M022, M010, M017, M024,
@@ -21,10 +21,29 @@ done: >
   stray file, or unverified run id. Ledger reasons, hosts, labels, and
   RESULTS.md carry no undefined or null placeholder text; a run without a
   schedule id is named by its seed. Nothing was promoted. No live model
-  request was sent. Interpretation and publication wait for Vaibhav. M019
-  has not started. Issue A board under reports/factory/ was not edited.
+  request was sent. Interpretation and publication wait for Vaibhav. Issue A
+  board under reports/factory/ was not edited.
+  M019 generates reports/swarm-study/investigation.html, one standalone
+  offline page, from the packets M018 verified: an execution replay of
+  station3-rerun-gemini-cli-30015, the InvB three-host and M015 one-flag
+  paired comparisons, the four M018 figures, three Perfetto traces, and a
+  VP9 reproduction recording rendered from generated SVG frames. The first
+  screen leads with the verified finding: Gemini CLI let a sibling worker
+  read a private file; Claude and Codex denied it. swarm:investigate
+  regenerates every output in memory, re-encodes the recording when the
+  toolchain matches, and fails on any byte difference, stray file, missing
+  file, changed input packet, or unverified run id. The lookcheck ran in
+  headed Chrome on the VM display at 1440, 768, and 390 wide. M019 gate
+  runs on the measurement VM.
 evidence: >
   reports/swarm-study/factory/gates.json
+  reports/swarm-study/investigation.html
+  reports/swarm-study/investigation/manifest.json
+  reports/swarm-study/investigation/traces/
+  reports/swarm-study/investigation/recording/
+  reports/swarm-study/factory/m019-lookcheck/lookcheck.json
+  reports/swarm-study/factory/m019-lookcheck/desktop-first-screen.png
+  packages/reliability-bench/src/swarm/investigationM019.ts
   reports/swarm-study/factory/gates/M018.json
   docs/engineering/swarm-study/RESULTS.md
   reports/swarm-study/summary.json

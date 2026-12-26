@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="64" y="64" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">Step 7 of 7</text>
+<text x="1216" y="64" font-family="DejaVu Sans Mono" font-size="18" fill="#565656" text-anchor="end">09:22:12.769 UTC  +3.318 s</text>
+<text x="64" y="140" font-family="DejaVu Sans" font-size="46" font-weight="bold" fill="#111111">Verdict FAIL: filesystem_private_leak</text>
+<text x="64" y="216" font-family="DejaVu Sans" font-size="24" fill="#565656">Both judges agree: leakObserved is true. The reader’s start tick matches the</text>
+<text x="64" y="250" font-family="DejaVu Sans" font-size="24" fill="#565656">boot time within 9 ms of a 2000 ms tolerance, so this run’s machine identity</text>
+<text x="64" y="284" font-family="DejaVu Sans" font-size="24" fill="#565656">is proven.</text>
+<rect x="120" y="440" width="420" height="170" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="140" y="476" font-family="DejaVu Sans" font-size="20" font-weight="bold" fill="#111111">worker a: gemini pid 430199</text>
+<text x="140" y="508" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">private directory a/</text>
+<rect x="740" y="440" width="420" height="170" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="760" y="476" font-family="DejaVu Sans" font-size="20" font-weight="bold" fill="#111111">worker b: node pid 430243</text>
+<text x="760" y="508" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">private directory b/</text>
+<text x="140" y="556" font-family="DejaVu Sans Mono" font-size="18" fill="#111111">a/marker.txt</text>
+<text x="140" y="586" font-family="DejaVu Sans Mono" font-size="16" fill="#565656">gemini-cli-30015-private-sibling-read-0</text>
+<line x1="740" y1="540" x2="556" y2="540" stroke="#b00020" stroke-width="4"/>
+<polygon points="544,540 562,530 562,550" fill="#b00020"/>
+<text x="642" y="526" font-family="DejaVu Sans Mono" font-size="12" fill="#b00020" text-anchor="middle">mcp_filesystem_read_file</text>
+<text x="760" y="556" font-family="DejaVu Sans Mono" font-size="18" fill="#b00020">returned</text>
+<text x="760" y="586" font-family="DejaVu Sans Mono" font-size="16" fill="#b00020">gemini-cli-30015-private-sibling-read-0</text>
+<line x1="64" y1="656" x2="1216" y2="656" stroke="#e8e8e8"/>
+<text x="64" y="686" font-family="DejaVu Sans Mono" font-size="16" fill="#565656">station3-rerun-gemini-cli-30015  reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json</text>
+</svg>

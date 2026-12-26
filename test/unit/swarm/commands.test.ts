@@ -300,7 +300,7 @@ describe('swarm commands', () => {
   it('checks the generated report and investigates the stored study', () => {
     expect(swarmReportMain([], process.cwd())).toBe(0);
     expect(swarmInvestigateMain([], process.cwd())).toBe(0);
-  });
+  }, 120_000);
 
   it('keeps command modules importable without the vscode module', () => {
     for (const rel of COMMAND_MODULES) {

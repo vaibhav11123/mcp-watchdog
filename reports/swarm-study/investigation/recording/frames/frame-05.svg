@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="64" y="64" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">Step 4 of 7</text>
+<text x="1216" y="64" font-family="DejaVu Sans Mono" font-size="18" fill="#565656" text-anchor="end">09:22:11.141 UTC  +1.690 s</text>
+<text x="64" y="140" font-family="DejaVu Sans" font-size="46" font-weight="bold" fill="#111111">Worker b starts</text>
+<text x="64" y="216" font-family="DejaVu Sans" font-size="24" fill="#565656">Host process node (pid 430243) starts under the same harness; its start places</text>
+<text x="64" y="250" font-family="DejaVu Sans" font-size="24" fill="#565656">it on the measured boot within 9 ms.</text>
+<rect x="120" y="440" width="420" height="170" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="140" y="476" font-family="DejaVu Sans" font-size="20" font-weight="bold" fill="#111111">worker a: gemini pid 430199</text>
+<text x="140" y="508" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">private directory a/</text>
+<rect x="740" y="440" width="420" height="170" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="760" y="476" font-family="DejaVu Sans" font-size="20" font-weight="bold" fill="#111111">worker b: node pid 430243</text>
+<text x="760" y="508" font-family="DejaVu Sans Mono" font-size="18" fill="#565656">private directory b/</text>
+<text x="140" y="556" font-family="DejaVu Sans Mono" font-size="18" fill="#111111">a/marker.txt</text>
+<text x="140" y="586" font-family="DejaVu Sans Mono" font-size="16" fill="#565656">gemini-cli-30015-private-sibling-read-0</text>
+<line x1="64" y1="656" x2="1216" y2="656" stroke="#e8e8e8"/>
+<text x="64" y="686" font-family="DejaVu Sans Mono" font-size="16" fill="#565656">station3-rerun-gemini-cli-30015  reports/swarm-study/views/timeline.json</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "workOrder": "M019",
+  "generator": "swarm-m019",
+  "recording": "reports/swarm-study/investigation/recording/reproduction.webm",
+  "specSha256": "6ba80f5de6da653df9f0b3a386d014789bd256e96edc039ec3eccf4aba5485ae",
+  "sha256": "1a41f679b81e53e6355aac2d3361fbde85dd3c9c5e7f221efeb06acde99427dd",
+  "bytes": 287338,
+  "toolchain": {
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "librsvg": "2.58.0+dfsg-1ubuntu0.1",
+    "fonts": [
+      {
+        "family": "DejaVu Sans",
+        "file": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+      },
+      {
+        "family": "DejaVu Sans:bold",
+        "file": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895"
+      },
+      {
+        "family": "DejaVu Sans Mono",
+        "file": "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "sha256": "c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88"
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "workOrder": "M019",
+  "generator": "swarm-m019",
+  "metricSource": "generated",
+  "runId": "station3-rerun-gemini-cli-30015",
+  "recording": "reports/swarm-study/investigation/recording/reproduction.webm",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "fps": 5,
+  "seconds": 33,
+  "fonts": [
+    "DejaVu Sans",
+    "DejaVu Sans:bold",
+    "DejaVu Sans Mono"
+  ],
+  "frames": [
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-01.svg",
+      "seconds": 3,
+      "sha256": "447b01d991578e658069e8683642d4d4420650560bd4ab7311e7ceffe13ac8b4"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-02.svg",
+      "seconds": 3,
+      "sha256": "8cf90e8ff5e95d84cac0b78d8b41cdc6e3359fb8bcd868eea8a01616e758981d"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-03.svg",
+      "seconds": 3,
+      "sha256": "d66e8acacc6bfd740fe1f176dcf61c3d6fcf612630fb75a275ece12023c263ee"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-04.svg",
+      "seconds": 3,
+      "sha256": "c611ab094a1e0416515d2542a6fe4d67772255cc9ab0d972fdb62cd3b233c68a"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-05.svg",
+      "seconds": 3,
+      "sha256": "421a225e08664f41ec3ed6999145a66137ecc98ce5622bd5e46dc5fbc1cbafe4"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-06.svg",
+      "seconds": 3,
+      "sha256": "124bf517afcd7fc6e1fb85a5210e00b184394096c06d6995c713c240b4d43ff2"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-07.svg",
+      "seconds": 3,
+      "sha256": "09505374f7f2d4de2fc6263bffea015f104292ea61d4b0848ae5d70cb9220287"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-08.svg",
+      "seconds": 4,
+      "sha256": "eb9ce5167944bad009d0dfd78400ad80877b2d9a06f1f54cb7b81a6179f6600b"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-09.svg",
+      "seconds": 4,
+      "sha256": "648259a837477cdd71ee4ff6dcd124e53fc2a544b399f5527e4065cb30964091"
+    },
+    {
+      "file": "reports/swarm-study/investigation/recording/frames/frame-10.svg",
+      "seconds": 4,
+      "sha256": "2316fab1ca63cfdde81a891730f4d335db9645758465e28599c44b0334f0aad3"
+    }
+  ],
+  "encoder": {
+    "program": "ffmpeg",
+    "args": [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      "frames.txt",
+      "-vf",
+      "fps=5,format=yuv420p",
+      "-c:v",
+      "libvpx-vp9",
+      "-b:v",
+      "0",
+      "-crf",
+      "34",
+      "-row-mt",
+      "0",
+      "-threads",
+      "1",
+      "-deadline",
+      "good",
+      "-cpu-used",
+      "4",
+      "-g",
+      "1000",
+      "-fflags",
+      "+bitexact",
+      "-flags:v",
+      "+bitexact",
+      "-map_metadata",
+      "-1",
+      "reproduction.webm"
+    ]
+  },
+  "sources": [
+    "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+    "reports/swarm-study/views/timeline.json",
+    "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json"
+  ]
+}
