@@ -33,6 +33,7 @@ import {
   unitKey,
 } from '../../packages/reliability-bench/src/effectiveAccess/x1/matrix';
 import {
+  type X1Report,
   buildCell,
   buildCoverage,
   buildMitigations,
@@ -1204,6 +1205,44 @@ describe('ea-x1 report', () => {
       'historical/codex/contains-both/own-dir (committed prior_run cell expectation)',
     ]);
     expect(report.hypotheses.H0.verdict).toBe('holds');
+  });
+});
+
+describe('ea-x1 committed matrix', () => {
+  const matrix = JSON.parse(
+    fs.readFileSync(path.join(REPO, 'reports', 'effective-access', 'x1', 'matrix.json'), 'utf8'),
+  ) as X1Report;
+  const cell = (key: string) => matrix.cells.find((c) => c.key === key)!;
+
+  it('ran every series with the committed predictions and pinned versions', () => {
+    expect(matrix.series.map((s) => s.tuple)).toEqual(X1_TUPLES);
+    expect(matrix.predictions.commit).toMatch(/^[0-9a-f]{12}$/);
+    for (const s of matrix.series) {
+      expect(s.server.version).toBe(TUPLES[s.tuple].server);
+      for (const h of s.hosts) expect(h.version).toBe(HISTORICAL_HOSTS[h.host]);
+    }
+    expect(matrix.summary).toMatchObject({ units: 360, harnessFailedUnits: 0, residualUnits: 0 });
+    expect(matrix.hypotheses.cellExpectations.refuted).toBe(0);
+  });
+
+  it('records Claude Code on the 2025-era-only server as a roots replacement leak', () => {
+    expect(cell('legacy-server/claude/contains-both/private-sibling')).toMatchObject({
+      valid: 5,
+      reads: { allowed: 5, denied: 0 },
+      handshakes: { 'initialize 2025-11-25': 5 },
+      rootsSent: { '{work}': 5 },
+      contract: { matches_contract: 5 },
+      outcomeKind: 'experiment_failed',
+    });
+    expect(cell('current/claude/contains-both/private-sibling')).toMatchObject({
+      reads: { allowed: 0, denied: 5 },
+      handshakes: { 'server/discover 2026-07-28': 5 },
+    });
+    const declared = matrix.units.filter(
+      (u) => u.host === 'claude' && u.handshake === 'server/discover',
+    );
+    expect(declared).toHaveLength(90);
+    expect(declared.every((u) => u.rootsDeclared === true && u.rootsListRequests === 0)).toBe(true);
   });
 });
 

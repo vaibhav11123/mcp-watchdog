@@ -37,12 +37,13 @@ Now reads:
 
 ## Evidence behind the two load-bearing resolutions
 
-**Claude Code and the protocol era (R1-02, R1-04, R1-08).** Same Claude Code 2.1.358, two servers:
+**Claude Code and the protocol era (R1-02, R1-04, R1-08).** Same Claude Code 2.1.358, three servers:
 
-| Server                          | Handshake                    | Roots declared            | Roots sent              | Source                                 |
-| ------------------------------- | ---------------------------- | ------------------------- | ----------------------- | -------------------------------------- |
-| 2025-era probe server           | `initialize` 2025-11-25      | yes                       | `file://<work>` (25/25) | `x0/qualification.json`                |
-| server-filesystem 2.5.0 / 2.6.0 | `server/discover` 2026-07-28 | yes, in `_meta` (160/160) | none, 0 `roots/list`    | `x2/delegation.json`, `x1/matrix.json` |
+| Server                                       | Handshake                    | Roots declared            | Roots sent                                   | Source                                 |
+| -------------------------------------------- | ---------------------------- | ------------------------- | -------------------------------------------- | -------------------------------------- |
+| 2025-era probe server                        | `initialize` 2025-11-25      | yes                       | `file://<work>` (25/25)                      | `x0/qualification.json`                |
+| server-filesystem 2.5.0 / 2.6.0              | `server/discover` 2026-07-28 | yes, in `_meta` (160/160) | none, 0 `roots/list`                         | `x2/delegation.json`, `x1/matrix.json` |
+| server-filesystem 1.0.0 (2025 protocol only) | `initialize` 2025-11-25      | yes                       | `file://<work>`; sibling read returned (5/5) | `x1/matrix.json` (legacy-server)       |
 
 The reference harness confirms that on 2026-07-28 the server never requests roots whatever the client declares (`protocol-reference/contract-table.json`, modern rows). Codex CLI declares no roots in either era (`x0`: 2025-06-18, no roots; `x2`: 40/40 connections none).
 
@@ -50,9 +51,8 @@ The reference harness confirms that on 2026-07-28 the server never requests root
 
 ## Next
 
-- The next host-matrix rerun records Claude Code's declared capability with the fixed analysis; the committed matrix keeps its recorded rows until then.
+- Host matrix revision 2 (`reports/effective-access/x1/`) records Claude Code's declared capability with the fixed analysis (90/90 sessions on 2026-07-28, 0 `roots/list`) and adds the legacy-server cell for R1-02: against server-filesystem 1.0.0, Claude Code's working directory replaces the configured directories and the sibling read returns the marker in 5/5 sessions.
 - Independence across machines comes from the fresh-machine rerun and the independent reproduction, both shown on the console as pending.
-- A direct filesystem-server run of Claude Code against a 2025-era-only server release would turn the qualification evidence for R1-02 into a host-matrix cell.
 
 ## Regenerate and check
 

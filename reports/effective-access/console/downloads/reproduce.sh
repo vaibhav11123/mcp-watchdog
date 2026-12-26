@@ -33,12 +33,13 @@ step_protocol_reference() {
 }
 
 # Rerun the host matrix
-# Needs: Network access to npm for the pinned hosts and server. Each series ran in about 146 s on a 4 vCPU Cloud VM; run them one at a time with nothing else on the machine.
-# Expect: 270 units; reports/effective-access/x1/matrix.json is rewritten from your run.
+# Needs: Network access to npm for the pinned hosts and server. Each series ran in about 145 s on a 4 vCPU Cloud VM; run them one at a time with nothing else on the machine.
+# Expect: 360 units; reports/effective-access/x1/matrix.json is rewritten from your run.
 step_matrix() {
   npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run
   npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run
   npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run
+  npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir /tmp/ea-x1-run
   npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run
 }
 

@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 532
+          "lowestBottom": 555
         }
       },
       {
@@ -32,7 +32,7 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 624
+          "caveatBottom": 647
         }
       },
       {
@@ -95,7 +95,7 @@
     },
     {
       "path": "reports/effective-access/x1/matrix.json",
-      "sri": "sha256-gzPUXu2k4lgYM4V5Zp5r1aCz8XNllrQZ5q3NbDjvFpk="
+      "sri": "sha256-fRG/GGzbB7/9I4JdG4GF4i4iL0hwm7zK7t2uHulOrTY="
     },
     {
       "path": "reports/effective-access/protocol-reference/contract-table.json",
@@ -145,7 +145,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-1uNfJlkKHn5CdKNCPtlOdjbqIcxYsVM6XbFDpAFB/xc="
+      "sri": "sha256-GVOd+zRfelMOcxM8hGkDGAw2hIkiOMlQQjfZXyQLBXY="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
@@ -169,15 +169,15 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-G+xVKqh4xPamukNkJH2yEZgeQKsSYTEC6Q0jeWJrU6g="
+      "sri": "sha256-hb1U33SxcNd4jXAkqYSPFU+ncq4kSrfcBwHSbAYW8Zc="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-1jU9u5+HCswEMWd/AaoQ5R38Rjvc+d+ZKRejCDjcRqI="
+      "sri": "sha256-OeIpgUgYKJc78leAwVxqMhkgxqbQgE862VovmqmX7Vw="
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-lnkFKI8kRgp5f/m+uKiEsgFyFkX1RMvdj7/H66NMNno="
+      "sri": "sha256-K8XJtSAf7sJJ271Ua+UuWAAJxjdWlgyEzDYCsjHLzRQ="
     }
   ]
 }
