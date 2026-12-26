@@ -261,6 +261,7 @@ describe('child env at every spawn site', () => {
   const transparentRelays = new Set([
     'packages/reliability-bench/src/stdio/wireTapProxyMain.ts',
     'packages/reliability-bench/src/effectiveAccess/x0/wireTapLaunch.ts',
+    'packages/reliability-bench/src/effectiveAccess/x1/wireTapLauncherMain.ts',
   ]);
 
   it('exempts only relays that exist', () => {
