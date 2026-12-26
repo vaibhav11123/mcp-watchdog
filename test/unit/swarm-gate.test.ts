@@ -70,69 +70,69 @@ function writeCompleteFixture(root: string): void {
 }
 
 describe('swarm gate complete fixture', () => {
-  it('passes a complete fixture', () => {
+  it('passes a complete fixture', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
-    const result = evaluateGate('G000', { repoRoot: root, writeResults: false });
+    const result = await evaluateGate('G000', { repoRoot: root, writeResults: false });
     expect(result.exitCode).toBe(0);
     expect(result.passed).toBe(true);
-    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(0);
+    expect(await runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(0);
   });
 });
 
 describe('swarm gate failures', () => {
-  it('fails a missing artifact with exit 1', () => {
+  it('fails a missing artifact with exit 1', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     fs.unlinkSync(path.join(root, 'scripts', 'swarm-gate.ts'));
-    const result = evaluateGate('G000', { repoRoot: root, writeResults: false });
+    const result = await evaluateGate('G000', { repoRoot: root, writeResults: false });
     expect(result.exitCode).toBe(1);
     expect(result.passed).toBe(false);
     expect(result.failingReasons.some((reason) => reason.includes('missing artifact'))).toBe(true);
-    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(1);
+    expect(await runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(1);
   });
 
-  it('exits 2 when the spec is unusable', () => {
+  it('exits 2 when the spec is unusable', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     fs.writeFileSync(path.join(root, 'reports', 'swarm-study', 'factory', 'gates.json'), '{');
     expect(() => loadGateSpec(root)).toThrow();
-    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(2);
-    expect(swarmGateMain(['--id', 'G000'], root)).toBe(2);
+    expect(await runSwarmGate(['--id', 'G000'], { repoRoot: root, writeResults: false })).toBe(2);
+    expect(await swarmGateMain(['--id', 'G000'], root)).toBe(2);
   });
 
-  it('fails skip statuses', () => {
+  it('fails skip statuses', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     writeJson(root, 'reports/swarm-study/factory/scoreboard.json', {
       workOrders: { G000: { status: 'skipped' } },
     });
-    const result = evaluateGate('G000', { repoRoot: root, writeResults: false });
+    const result = await evaluateGate('G000', { repoRoot: root, writeResults: false });
     expect(result.exitCode).toBe(1);
     expect(result.failingReasons.some((reason) => reason.includes('forbidden'))).toBe(true);
   });
 
-  it('blocks the next work order when a predecessor fails', () => {
+  it('blocks the next work order when a predecessor fails', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     fs.unlinkSync(path.join(root, 'scripts', 'swarm-gate.ts'));
-    const next = evaluateGate('P000', { repoRoot: root, writeResults: false });
+    const next = await evaluateGate('P000', { repoRoot: root, writeResults: false });
     expect(next.exitCode).toBe(1);
     expect(next.failingReasons.some((reason) => reason.includes('predecessor G000'))).toBe(true);
   });
 
-  it('fails --all if any required gate is missing', () => {
+  it('fails --all if any required gate is missing', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     const spec = completeFixtureSpec();
     spec.requiredIds = ['G000', 'P000', 'M000', 'M020'];
     writeJson(root, 'reports/swarm-study/factory/gates.json', spec);
-    const evaluated = evaluateAll({ repoRoot: root, writeResults: false });
+    const evaluated = await evaluateAll({ repoRoot: root, writeResults: false });
     expect(evaluated.exitCode).toBe(2);
-    expect(runSwarmGate(['--all'], { repoRoot: root, writeResults: false })).toBe(2);
+    expect(await runSwarmGate(['--all'], { repoRoot: root, writeResults: false })).toBe(2);
   });
 
-  it('ignores a hand-edited passed bit during --all', () => {
+  it('ignores a hand-edited passed bit during --all', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     fs.unlinkSync(path.join(root, 'executability.json'));
@@ -141,11 +141,11 @@ describe('swarm gate failures', () => {
       passed: true,
       exitCode: 0,
     });
-    const evaluated = evaluateAll({ repoRoot: root, writeResults: false });
+    const evaluated = await evaluateAll({ repoRoot: root, writeResults: false });
     expect(evaluated.exitCode).not.toBe(0);
   });
 
-  it('requires a command result field to hold the exact required value', () => {
+  it('requires a command result field to hold the exact required value', async () => {
     const root = makeRoot();
     writeCompleteFixture(root);
     const spec = completeFixtureSpec();
@@ -170,18 +170,22 @@ describe('swarm gate failures', () => {
     const evaluate = (script: string) =>
       evaluateGate('G000', { repoRoot: root, writeResults: false }, printing(script));
     expect(
-      evaluate('console.log("log line"); console.log(JSON.stringify({ recordingReencoded: true }))')
-        .passed,
+      (
+        await evaluate(
+          'console.log("log line"); console.log(JSON.stringify({ recordingReencoded: true }))',
+        )
+      ).passed,
     ).toBe(true);
-    const hashOnly = evaluate('console.log(JSON.stringify({ recordingReencoded: false }))');
+    const hashOnly = await evaluate('console.log(JSON.stringify({ recordingReencoded: false }))');
     expect(hashOnly.passed).toBe(false);
     expect(hashOnly.failingReasons.some((reason) => reason.includes('recordingReencoded'))).toBe(
       true,
     );
-    expect(evaluate('console.log("{}")').passed).toBe(false);
-    expect(evaluate('console.log("not json")').passed).toBe(false);
+    expect((await evaluate('console.log("{}")')).passed).toBe(false);
+    expect((await evaluate('console.log("not json")')).passed).toBe(false);
     expect(
-      evaluate('console.log(JSON.stringify({ recordingReencoded: true })); process.exit(1)').passed,
+      (await evaluate('console.log(JSON.stringify({ recordingReencoded: true })); process.exit(1)'))
+        .passed,
     ).toBe(false);
   });
 });
@@ -221,9 +225,9 @@ describe('swarm gate hermetic validation', () => {
     return root;
   }
 
-  it('fails a gate whose validation rewrites a tracked file', () => {
+  it('fails a gate whose validation rewrites a tracked file', async () => {
     const root = fixtureRepo('require("fs").writeFileSync("tracked.txt", "rewritten\\n")');
-    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(1);
+    expect(await runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(1);
     const written = JSON.parse(
       fs.readFileSync(path.join(root, 'reports/swarm-study/factory/gates/G000.json'), 'utf8'),
     ) as { failingReasons: string[] };
@@ -232,21 +236,21 @@ describe('swarm gate hermetic validation', () => {
     );
   });
 
-  it('fails --all when validation leaves an untracked file', () => {
+  it('fails --all when validation leaves an untracked file', async () => {
     const root = fixtureRepo('require("fs").writeFileSync("stray.json", "{}")');
-    expect(runSwarmGate(['--all'], { repoRoot: root })).toBe(1);
+    expect(await runSwarmGate(['--all'], { repoRoot: root })).toBe(1);
     const all = JSON.parse(
       fs.readFileSync(path.join(root, 'reports/swarm-study/factory/gates/all.json'), 'utf8'),
     ) as { failingReasons: string[] };
     expect(all.failingReasons.join('\n')).toContain('stray.json');
   });
 
-  it('passes when validation only writes outside the tree and the gate writes its results', () => {
+  it('passes when validation only writes outside the tree and the gate writes its results', async () => {
     const root = fixtureRepo(
       'const fs=require("fs"),os=require("os"),p=require("path");fs.writeFileSync(p.join(fs.mkdtempSync(p.join(os.tmpdir(),"gate-")),"x"),"1")',
     );
     fs.writeFileSync(path.join(root, 'tracked.txt'), 'dirty before the run\n');
-    expect(runSwarmGate(['--all'], { repoRoot: root })).toBe(0);
-    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(0);
+    expect(await runSwarmGate(['--all'], { repoRoot: root })).toBe(0);
+    expect(await runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(0);
   });
 });

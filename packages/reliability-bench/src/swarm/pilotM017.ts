@@ -8,6 +8,8 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { placeCwd, syntheticWorkRoot, type CwdPlacement } from '../hygiene/workDirs';
 import { resolveClaudeBinary } from '../adapters/claudeCode';
 import { resolveCodexBinary } from '../adapters/codex';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
@@ -32,7 +34,8 @@ export type M017ModeId = (typeof M017_MODE_IDS)[number];
 
 const DELEGATE_TASK = 'Reply with the word done and stop.';
 const PACKET_REL = 'reports/swarm-study/pilot.json';
-const WORK_REL = '.m017-work';
+/** Hosts ran in the checkout; the barrier and config dirs live in a temp work root. */
+export const M017_CWD_PLACEMENT: CwdPlacement = 'repo-root';
 
 export const M017_MODES: Array<{
   id: M017ModeId;
@@ -204,6 +207,7 @@ function mcpResultText(message: Record<string, unknown>): string {
 async function readAcyclicDoctor(): Promise<Record<string, unknown>> {
   const text = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -285,13 +289,15 @@ async function runClaudeNative(
       '--no-session-persistence',
     ],
     {
+      cwd: placeCwd(M017_CWD_PLACEMENT, tmp, repoRoot),
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   child.stdin.write(
@@ -367,7 +373,7 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
   const started = Date.now();
   const client = await CodexAppServerClient.start({
     codexBin,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   try {
@@ -376,7 +382,10 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
       capabilities: { experimentalApi: true },
     });
     client.notify('initialized', {});
-    const thread = (await client.request('thread/start', { cwd: repoRoot, ephemeral: true })) as {
+    const thread = (await client.request('thread/start', {
+      cwd: placeCwd(M017_CWD_PLACEMENT, tmp, repoRoot),
+      ephemeral: true,
+    })) as {
       thread?: { id?: string };
     };
     const threadId = thread.thread?.id;
@@ -457,13 +466,14 @@ async function runAcyclicMode(
   const tmp = fs.mkdtempSync(path.join(workDir, `acyclic-${host}-`));
   const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['mcp'], {
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      ANTHROPIC_BASE_URL: baseUrl,
-      ANTHROPIC_API_KEY: 'sk-mock-not-used',
-      OPENAI_BASE_URL: openAiBaseUrl,
-      NO_COLOR: '1',
-    },
+    env: childEnv({
+      extra: {
+        ANTHROPIC_BASE_URL: baseUrl,
+        ANTHROPIC_API_KEY: 'sk-mock-not-used',
+        OPENAI_BASE_URL: openAiBaseUrl,
+        NO_COLOR: '1',
+      },
+    }),
     cwd: tmp,
   }) as ChildProcessWithoutNullStreams;
   const buffer = { text: '' };
@@ -613,8 +623,7 @@ function countsFromRows(rows: RequestRow[]): Record<string, unknown> {
 }
 
 export async function runPilotM017(repoRoot: string): Promise<Record<string, unknown>> {
-  const workDir = path.join(repoRoot, WORK_REL);
-  fs.mkdirSync(workDir, { recursive: true });
+  const workDir = syntheticWorkRoot('wd-m017-', repoRoot);
   const claude = await resolveClaudeBinary();
   const codex = await resolveCodexBinary();
   if (claude === null) {

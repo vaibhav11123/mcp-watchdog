@@ -50,14 +50,17 @@ async function waitFor(check: () => boolean, what: string, timeoutMs = 20_000): 
   }
 }
 
-function readTrace(file: string, tag: 'in' | 'out'): Buffer {
-  if (!fs.existsSync(file)) return Buffer.alloc(0);
-  const parts = fs
+function traceChunks(file: string, tag: 'in' | 'out'): Buffer[] {
+  if (!fs.existsSync(file)) return [];
+  return fs
     .readFileSync(file, 'utf8')
     .split('\n')
     .filter((l) => l.startsWith(`${tag} `))
     .map((l) => Buffer.from(l.slice(tag.length + 1), 'base64'));
-  return Buffer.concat(parts);
+}
+
+function readTrace(file: string, tag: 'in' | 'out'): Buffer {
+  return Buffer.concat(traceChunks(file, tag));
 }
 
 function readLog(file: string): WireTapRecord[] {
@@ -72,6 +75,17 @@ function sessionEnd(records: WireTapRecord[]) {
   const end = records.at(-1);
   if (end?.kind !== 'session_end') throw new Error(`last record is ${String(end?.kind)}`);
   return end.stats;
+}
+
+/** True when the buffer ends partway through a UTF-8 multibyte sequence. */
+function endsInsideCharacter(buf: Buffer): boolean {
+  for (let back = 1; back <= Math.min(4, buf.length); back++) {
+    const b = buf[buf.length - back];
+    if ((b & 0xc0) === 0x80) continue;
+    const len = b >= 0xf0 ? 4 : b >= 0xe0 ? 3 : b >= 0xc0 ? 2 : 1;
+    return back < len;
+  }
+  return false;
 }
 
 function parseLines(text: string): Array<Record<string, unknown>> {
@@ -178,6 +192,11 @@ describe('wire-tap proxy faults: framing', () => {
     for (let i = 0; i < init.length; i++) fake.send(init.subarray(i, i + 1));
     await waitFor(() => fake.response(0) !== undefined, 'initialize');
 
+    // The chunks exactly as the recorder observes them, per direction.
+    const seen = { c2s: [] as Buffer[], s2c: [] as Buffer[] };
+    fake.clientIn.on('data', (c: Buffer) => seen.c2s.push(c));
+    fake.handle.child.stdout?.on('data', (c: Buffer) => seen.s2c.push(c));
+
     const text = 'héllo ✓ wörld 🚀';
     const req = Buffer.from(call(1, 'echo', { text, bytewise: true }));
     for (let i = 0; i < req.length; i++) {
@@ -187,11 +206,32 @@ describe('wire-tap proxy faults: framing', () => {
     await waitFor(() => fake.response(1) !== undefined, 'bytewise echo');
     fake.send(call(2, 'echo', { text, fragment: true }));
     await waitFor(() => fake.response(2) !== undefined, 'fragmented echo');
+
+    // Deterministic split inside every multibyte character host to server, and inside one
+    // character server to host (two writes 100 ms apart).
+    const req3 = Buffer.from(call(3, 'echo', { text, splitInChar: true }));
+    let from = 0;
+    for (let i = 0; i < req3.length; i++) {
+      if (req3[i] >= 0xc0) {
+        fake.send(req3.subarray(from, i + 1));
+        await new Promise((r) => setTimeout(r, 100));
+        from = i + 1;
+      }
+    }
+    fake.send(req3.subarray(from));
+    await waitFor(() => fake.response(3) !== undefined, 'split-in-character echo');
     fake.end();
     const exit = await fake.handle.done;
 
     expect(exit.code).toBe(0);
     fake.expectByteIdentity();
+    // The split reached the recorder in both directions and the server's own stdin reads.
+    expect(seen.c2s.some(endsInsideCharacter)).toBe(true);
+    expect(seen.s2c.some(endsInsideCharacter)).toBe(true);
+    expect(traceChunks(fake.tracePath, 'in').some(endsInsideCharacter)).toBe(true);
+    for (const id of [1, 2, 3]) {
+      expect(fake.response(id)).toMatchObject({ result: { content: [{ text }] } });
+    }
     const frames = framesOf(readLog(logPath));
     expect(frames.map((f) => [f.dir, f.rpc, f.id, f.method])).toEqual([
       ['c2s', 'request', 0, 'initialize'],
@@ -200,6 +240,8 @@ describe('wire-tap proxy faults: framing', () => {
       ['s2c', 'response', 1, 'tools/call'],
       ['c2s', 'request', 2, 'tools/call'],
       ['s2c', 'response', 2, 'tools/call'],
+      ['c2s', 'request', 3, 'tools/call'],
+      ['s2c', 'response', 3, 'tools/call'],
     ]);
     for (const f of frames.slice(2)) expect(f.raw).toContain(text);
     expect(frames.every((f) => !f.parse_error && !f.flags)).toBe(true);

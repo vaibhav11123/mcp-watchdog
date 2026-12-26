@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { constants as fsConstants } from 'node:fs';
+import { childEnv } from '../hygiene/childEnv';
 import { ModelCaptureServer } from '../mock/modelCaptureServer';
 import type { GuardMode } from '../policies/catalogGuardProxy';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
@@ -87,7 +88,7 @@ async function isExecutable(p: string): Promise<boolean> {
 
 function runVersion(cmd: string): Promise<{ code: number; out: string }> {
   return new Promise((resolve) => {
-    const child = spawn(cmd, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(cmd, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv() });
     let out = '';
     child.stdout.on('data', (c: Buffer) => {
       out += c.toString('utf8');
@@ -234,12 +235,13 @@ export async function runClaudeCodeScenario(
 
     const child = spawn(binary.path, cliArgs, {
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     });
 
     const parsedEvents: Array<Record<string, unknown>> = [];

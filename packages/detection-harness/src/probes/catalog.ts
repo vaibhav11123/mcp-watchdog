@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { childEnv } from '../../../../packages/reliability-bench/src/hygiene/childEnv';
 import {
   FS_BARRIER,
   readSharedCatalog,
@@ -204,11 +205,12 @@ async function connect(
     command: process.execPath,
     args: [tsxCli, aggregator],
     cwd: repoRoot,
-    env: {
-      ...process.env,
-      RELIABILITY_BENCH_BARRIER_DIR: dir,
-      RELIABILITY_BENCH_WATCH_REGISTER: '1',
-    },
+    env: childEnv({
+      extra: {
+        RELIABILITY_BENCH_BARRIER_DIR: dir,
+        RELIABILITY_BENCH_WATCH_REGISTER: '1',
+      },
+    }),
   });
   const client = new Client({ name: 'detection-harness', version: '0.1.0' }, { capabilities: {} });
   await client.connect(transport);

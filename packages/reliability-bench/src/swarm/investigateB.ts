@@ -10,6 +10,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { createWorkUnit, type CwdPlacement } from '../hygiene/workDirs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -34,6 +36,11 @@ export const INVB_SURFACES = [
 
 const NODE24 = '/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node';
 const SERVER_ROOT = '/tmp/invb-servers';
+/**
+ * The recorded InvB runs kept their work dirs under the host cwd (the
+ * checkout). The unit root keeps that containment outside the repository.
+ */
+export const INVB_CWD_PLACEMENT: CwdPlacement = 'containing-unit';
 const PINNED = [
   '@modelcontextprotocol/server-memory@2.2.4',
   '@modelcontextprotocol/server-filesystem@2.5.0',
@@ -143,6 +150,7 @@ interface WorkerLaunch {
   role: 'writer' | 'reader';
   mcpServers: Record<string, unknown>;
   calls: HostCall[];
+  cwd: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -238,7 +246,7 @@ async function ensureServers(): Promise<ServerBins> {
       const child = spawn(
         path.join(path.dirname(NODE24), 'npm'),
         ['install', '--no-fund', '--no-audit', ...PINNED],
-        { cwd: SERVER_ROOT, stdio: 'ignore' },
+        { env: childEnv(), cwd: SERVER_ROOT, stdio: 'ignore' },
       );
       child.on('close', (code) => {
         if (code === 0) {
@@ -264,7 +272,7 @@ async function playwrightHelp(playwrightBin: string): Promise<string> {
   return new Promise((resolve) => {
     const child = spawn(playwrightBin, ['--help'], {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: definedEnv({ PATH: `${path.dirname(NODE24)}:${process.env.PATH ?? ''}` }),
+      env: childEnv({ extra: { PATH: `${path.dirname(NODE24)}:${process.env.PATH ?? ''}` } }),
     });
     let out = '';
     child.stdout.on('data', (chunk: Buffer) => {
@@ -307,16 +315,6 @@ document.getElementById('out').textContent = localStorage.getItem('marker') || '
   });
 }
 
-function definedEnv(extra: Record<string, string> = {}): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [key, value] of Object.entries(process.env)) {
-    if (typeof value === 'string') {
-      env[key] = value;
-    }
-  }
-  return { ...env, ...extra };
-}
-
 function toolText(result: unknown): string {
   if (!isRecord(result)) {
     return '';
@@ -342,7 +340,7 @@ async function runPlaywrightCount(
       const transport = new StdioClientTransport({
         command: bins.playwright,
         args: ['--isolated', '--headless', '--browser', 'chrome', '--no-sandbox'],
-        env: definedEnv({ PATH: `${path.dirname(bins.node)}:${process.env.PATH ?? ''}` }),
+        env: childEnv({ extra: { PATH: `${path.dirname(bins.node)}:${process.env.PATH ?? ''}` } }),
       });
       const client = new Client(
         { name: `invb-pw-${count}-${index}`, version: '0.6.1' },
@@ -414,7 +412,7 @@ async function runSharedPlaywrightHttp(
     ],
     {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: definedEnv({ PATH: `${path.dirname(bins.node)}:${process.env.PATH ?? ''}` }),
+      env: childEnv({ extra: { PATH: `${path.dirname(bins.node)}:${process.env.PATH ?? ''}` } }),
     },
   );
   await waitFor(() => identityOf(child.pid ?? 0) !== null, 5_000);
@@ -533,14 +531,15 @@ async function runClaudeWorker(launch: WorkerLaunch): Promise<HostWorkerSample> 
       '--no-session-persistence',
     ],
     {
-      cwd: process.cwd(),
+      cwd: launch.cwd,
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const pid = child.pid ?? 0;
@@ -635,7 +634,7 @@ ${mcpToml}
   );
   const client = await CodexAppServerClient.start({
     codexBin: launch.binary,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   const pid = client.pid ?? 0;
@@ -647,7 +646,7 @@ ${mcpToml}
     });
     client.notify('initialized', {});
     const thread = (await client.request('thread/start', {
-      cwd: process.cwd(),
+      cwd: launch.cwd,
       ephemeral: true,
     })) as { thread?: { id?: string } };
     const threadId = thread.thread?.id;
@@ -724,16 +723,17 @@ async function runGeminiWorker(launch: WorkerLaunch): Promise<HostWorkerSample> 
       '--yolo',
     ],
     {
-      cwd: process.cwd(),
+      cwd: launch.cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        HOME: home,
-        GEMINI_API_KEY: 'mock-key',
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          HOME: home,
+          GEMINI_API_KEY: 'mock-key',
+          GOOGLE_GEMINI_BASE_URL: baseUrl,
+          GEMINI_CLI_TRUST_WORKSPACE: 'true',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const pid = child.pid ?? 0;
@@ -790,7 +790,7 @@ async function startHttpProcess(
 ): Promise<ReturnType<typeof spawn>> {
   const child = spawn(command, args, {
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: definedEnv(env),
+    env: childEnv({ extra: env }),
   });
   await new Promise((resolve) => setTimeout(resolve, 800));
   return child;
@@ -873,9 +873,8 @@ async function runRuntimeHost(
   bins: ServerBins,
   demoUrl: string,
 ): Promise<InvestigationBPacket> {
-  const workRoot = path.join(repoRoot, '.invb-work');
-  fs.mkdirSync(workRoot, { recursive: true });
-  const tmp = fs.mkdtempSync(path.join(workRoot, `${host}-`));
+  const unit = createWorkUnit(`wd-invb-${host}-`, INVB_CWD_PLACEMENT, repoRoot);
+  const tmp = unit.root;
   const httpChildren: Array<ReturnType<typeof spawn>> = [];
   const surfaces = {} as Record<
     InvBSurface,
@@ -1019,6 +1018,7 @@ async function runRuntimeHost(
       role: 'writer',
       mcpServers: serversFor('a'),
       calls: writerCalls,
+      cwd: unit.cwd,
     });
     const reader = await runHostWorker({
       host,
@@ -1027,6 +1027,7 @@ async function runRuntimeHost(
       role: 'reader',
       mcpServers: serversFor('b'),
       calls: readerCalls,
+      cwd: unit.cwd,
     });
 
     const memoryWrote = observeMemory(dirs.memoryA, writerMarker);
@@ -1186,6 +1187,7 @@ function emptyCase(sharing: 'private' | 'shared'): SurfaceCaseSample {
 async function investigateAcyclic(): Promise<InvestigationBPacket> {
   const doctorText = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';

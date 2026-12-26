@@ -21,13 +21,10 @@ coverage/
 mcp-watchdog-test/vendored/**/node_modules/
 mcp-watchdog-test/vendored/**/filesystem-repo/
 
-# M014 discovery scratch under the workspace so Gemini Roots can write
+# Earlier in-repo swarm scratch dirs; runners now create work dirs under the OS temp dir
 .m014-work/
-# M015 intervention scratch under the workspace so Gemini Roots can write
 .m015-work/
-# M010 field-study install prefixes
 .m010-work/
-# M017 capture-server pilot scratch
 .m017-work/
 
 # Local env / secrets — never commit

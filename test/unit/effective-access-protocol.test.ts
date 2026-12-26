@@ -207,8 +207,12 @@ describe('sign-off gates', () => {
     }
   });
 
-  it('pass on the committed signed files', () => {
-    const result = evaluateGate('ea-signoff', { repoRoot: REPO_ROOT }, signOffSpec(predicates));
+  it('pass on the committed signed files', async () => {
+    const result = await evaluateGate(
+      'ea-signoff',
+      { repoRoot: REPO_ROOT },
+      signOffSpec(predicates),
+    );
     expect(result.failingReasons).toEqual([]);
     expect(result.passed).toBe(true);
     expect(result.exitCode).toBe(0);
@@ -216,14 +220,18 @@ describe('sign-off gates', () => {
 
   for (const rel of [PROTOCOL_REL, RELEASE_TASK_REL]) {
     for (const { label, apply, reason } of UNSIGNINGS) {
-      it(`fail on a copy of ${path.basename(rel)} with ${label}`, () => {
+      it(`fail on a copy of ${path.basename(rel)} with ${label}`, async () => {
         const root = copySigned();
-        expect(evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates)).passed).toBe(
-          true,
-        );
+        expect(
+          (await evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates))).passed,
+        ).toBe(true);
 
         unsign(root, rel, apply);
-        const result = evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates));
+        const result = await evaluateGate(
+          'ea-signoff',
+          { repoRoot: root },
+          signOffSpec(predicates),
+        );
         expect(result.passed).toBe(false);
         expect(result.exitCode).toBe(1);
         expect(result.failingReasons).toHaveLength(1);

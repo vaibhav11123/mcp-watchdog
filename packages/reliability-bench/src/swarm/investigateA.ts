@@ -8,6 +8,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { placeCwd, type CwdPlacement } from '../hygiene/workDirs';
 import { resolveClaudeBinary } from '../adapters/claudeCode';
 import { resolveCodexBinary } from '../adapters/codex';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
@@ -19,6 +21,8 @@ import { readLinuxProcess, sampleLinuxTree } from './processIdentity';
 
 export const INVA_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const INVA_GENERATOR = 'swarm-inva';
+/** Hosts ran in the checkout; barrier and config dirs live under the OS temp dir. */
+export const INVA_CWD_PLACEMENT: CwdPlacement = 'repo-root';
 const LADDER = [1, 2, 4, 8, 16] as const;
 const DELEGATE_TASK = 'Reply with the word done and stop.';
 const FIXTURE_REL = path.join(
@@ -315,11 +319,12 @@ async function runFixtureWorker(
   const started = Date.now();
   const child = spawn(process.execPath, [tsxCli(repoRoot), path.join(repoRoot, FIXTURE_REL)], {
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      CALIBRATION_WORKER_ID: workerId,
-      CALIBRATION_MEMORY_PATH: memoryPath,
-    },
+    env: childEnv({
+      extra: {
+        CALIBRATION_WORKER_ID: workerId,
+        CALIBRATION_MEMORY_PATH: memoryPath,
+      },
+    }),
   }) as ChildProcessWithoutNullStreams;
   const buffer = { text: '' };
   child.stdout.setEncoding('utf8');
@@ -624,13 +629,15 @@ async function runClaudeSession(
       '--no-session-persistence',
     ],
     {
+      cwd: placeCwd(INVA_CWD_PLACEMENT, tmp, repoRoot),
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   let stdout = '';
@@ -743,7 +750,7 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
   const started = Date.now();
   const client = await CodexAppServerClient.start({
     codexBin,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   const pid = client.pid ?? 0;
@@ -756,7 +763,10 @@ RELIABILITY_BENCH_WATCH_REGISTER = "1"
       capabilities: { experimentalApi: true },
     });
     client.notify('initialized', {});
-    const thread = (await client.request('thread/start', { cwd: repoRoot, ephemeral: true })) as {
+    const thread = (await client.request('thread/start', {
+      cwd: placeCwd(INVA_CWD_PLACEMENT, tmp, repoRoot),
+      ephemeral: true,
+    })) as {
       thread?: { id?: string };
     };
     const threadId = thread.thread?.id;
@@ -885,15 +895,17 @@ async function runGeminiSession(
       '--yolo',
     ],
     {
+      cwd: placeCwd(INVA_CWD_PLACEMENT, tmp, repoRoot),
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        HOME: home,
-        GEMINI_API_KEY: 'mock-key',
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          HOME: home,
+          GEMINI_API_KEY: 'mock-key',
+          GOOGLE_GEMINI_BASE_URL: baseUrl,
+          GEMINI_CLI_TRUST_WORKSPACE: 'true',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   let stdout = '';
@@ -1194,6 +1206,7 @@ export async function investigateGemini(repoRoot: string): Promise<Investigation
 async function runAcyclicDoctor(): Promise<DoctorSample> {
   const text = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -1239,6 +1252,7 @@ async function runAcyclicDoctor(): Promise<DoctorSample> {
 
 async function probeAcyclicSpawn(): Promise<SpawnProbe> {
   const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['mcp'], {
+    env: childEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
   }) as ChildProcessWithoutNullStreams;
   const buffer = { text: '' };
@@ -1328,6 +1342,7 @@ function acyclicWorkCompleted(message: Record<string, unknown>, detail: string):
 async function runAcyclicSpawnWorker(workerId: string): Promise<WorkerResult> {
   const started = Date.now();
   const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['mcp'], {
+    env: childEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
   }) as ChildProcessWithoutNullStreams;
   const buffer = { text: '' };

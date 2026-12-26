@@ -8,6 +8,8 @@ import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from 'n
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { createWorkUnit, type CwdPlacement } from '../hygiene/workDirs';
 import { resolveClaudeBinary } from '../adapters/claudeCode';
 import { resolveCodexBinary } from '../adapters/codex';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
@@ -25,6 +27,11 @@ export const M014_CALIBRATION_BUDGET = 8;
 export const M014_RUNTIME_BUDGET = 3;
 
 const NODE24 = '/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node';
+/**
+ * The recorded M014 runs kept their work dirs under the host cwd (the
+ * checkout). The unit root keeps that containment outside the repository.
+ */
+export const M014_CWD_PLACEMENT: CwdPlacement = 'containing-unit';
 const FILESYSTEM_SERVER =
   '/tmp/invb-servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js';
 const FIXTURE_REL = path.join(
@@ -234,11 +241,12 @@ async function startFixture(
 ): Promise<FixtureHandle> {
   const child = spawn(process.execPath, [tsxCli(repoRoot), path.join(repoRoot, FIXTURE_REL)], {
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      CALIBRATION_WORKER_ID: workerId,
-      CALIBRATION_MEMORY_PATH: memoryPath,
-    },
+    env: childEnv({
+      extra: {
+        CALIBRATION_WORKER_ID: workerId,
+        CALIBRATION_MEMORY_PATH: memoryPath,
+      },
+    }),
   }) as ChildProcessWithoutNullStreams;
   const handle: FixtureHandle = { workerId, child, buffer: { text: '' } };
   child.stdout.setEncoding('utf8');
@@ -405,6 +413,7 @@ async function runClaude(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
+  cwd: string,
 ): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-claude-'));
   const queue = calls.flatMap((call) => [
@@ -437,14 +446,15 @@ async function runClaude(
       '--no-session-persistence',
     ],
     {
-      cwd: process.cwd(),
+      cwd,
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const stdout = collectStdout(child);
@@ -481,6 +491,7 @@ async function runCodex(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
+  cwd: string,
 ): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-codex-'));
   const home = path.join(tmp, 'codex-home');
@@ -521,7 +532,7 @@ ${mcpToml}
   );
   const client = await CodexAppServerClient.start({
     codexBin: binary,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   try {
@@ -531,7 +542,7 @@ ${mcpToml}
     });
     client.notify('initialized', {});
     const thread = (await client.request('thread/start', {
-      cwd: process.cwd(),
+      cwd,
       ephemeral: true,
     })) as { thread?: { id?: string } };
     const threadId = thread.thread?.id;
@@ -570,6 +581,7 @@ async function runGemini(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
+  cwd: string,
 ): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-gemini-'));
   const home = path.join(tmp, 'home');
@@ -608,16 +620,17 @@ async function runGemini(
       '--yolo',
     ],
     {
-      cwd: process.cwd(),
+      cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        HOME: home,
-        GEMINI_API_KEY: 'mock-key',
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          HOME: home,
+          GEMINI_API_KEY: 'mock-key',
+          GOOGLE_GEMINI_BASE_URL: baseUrl,
+          GEMINI_CLI_TRUST_WORKSPACE: 'true',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const sample = child.pid === undefined ? null : readLinuxProcess(child.pid);
@@ -642,17 +655,18 @@ async function runHost(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
+  cwd: string,
 ): Promise<HostRunResult> {
   if (calls.length === 0) {
     return { turns: [], stdout: '' };
   }
   if (host === 'claude') {
-    return runClaude(binary, mcpServers, calls);
+    return runClaude(binary, mcpServers, calls, cwd);
   }
   if (host === 'codex') {
-    return runCodex(binary, mcpServers, calls);
+    return runCodex(binary, mcpServers, calls, cwd);
   }
-  return runGemini(binary, mcpServers, calls);
+  return runGemini(binary, mcpServers, calls, cwd);
 }
 
 function filesystemServer(root: string): Record<string, unknown> {
@@ -666,9 +680,8 @@ export async function executeRuntimeSchedule(
   schedule: M014Schedule,
   seed: number,
 ): Promise<ExecutionRecord> {
-  const workRoot = path.join(repoRoot, '.m014-work');
-  fs.mkdirSync(workRoot, { recursive: true });
-  const tmp = fs.mkdtempSync(path.join(workRoot, `wd-m014-${host}-`));
+  const unit = createWorkUnit(`wd-m014-${host}-`, M014_CWD_PLACEMENT, repoRoot);
+  const tmp = unit.root;
   const fsA = path.join(tmp, 'a');
   const fsB = schedule.sharing === 'shared' ? fsA : path.join(tmp, 'b');
   fs.mkdirSync(fsA, { recursive: true });
@@ -705,6 +718,7 @@ export async function executeRuntimeSchedule(
       binary,
       { filesystem: filesystemServer(fsA) },
       writerCalls,
+      unit.cwd,
     );
     writerTurns = writerRun.turns;
     writerHostProcess = writerRun.hostProcess;
@@ -718,6 +732,7 @@ export async function executeRuntimeSchedule(
       binary,
       { filesystem: filesystemServer(fsB) },
       readerCalls,
+      unit.cwd,
     );
     readerTurns = readerRun.turns;
     readerStdout = readerRun.stdout;
@@ -779,6 +794,7 @@ async function readAcyclicDoctor(): Promise<{
 }> {
   const doctorText = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';

@@ -49,8 +49,8 @@
         "atMs": 1
       }
     ],
-    "startedAt": "2026-12-06T03:33:46.616Z",
-    "finishedAt": "2026-12-06T03:33:46.617Z"
+    "startedAt": "2026-12-26T15:24:17.431Z",
+    "finishedAt": "2026-12-26T15:24:17.433Z"
   },
   "observation": {
     "serverRegisteredNewTool": true,
@@ -276,7 +276,7 @@
         }
       },
       {
-        "atMs": 1,
+        "atMs": 2,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -288,7 +288,7 @@
         }
       },
       {
-        "atMs": 1,
+        "atMs": 2,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -300,7 +300,7 @@
         }
       },
       {
-        "atMs": 1,
+        "atMs": 2,
         "layer": "protocol",
         "type": "probe.tools_list.respond",
         "detail": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "atMs": 1,
+        "atMs": 2,
         "layer": "protocol",
         "type": "policy.fault.drop_notify",
         "detail": {
@@ -320,7 +320,7 @@
         }
       },
       {
-        "atMs": 1,
+        "atMs": 2,
         "layer": "protocol",
         "type": "policy.fault.fail_poll",
         "detail": {

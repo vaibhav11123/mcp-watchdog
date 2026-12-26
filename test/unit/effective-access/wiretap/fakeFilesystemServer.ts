@@ -17,7 +17,7 @@ let allowed: string[] = process.argv.slice(2);
 let rootsInForce = false;
 let nextServerId = 1;
 let clientSupportsRoots = false;
-let buffer = '';
+let buffer = Buffer.alloc(0);
 
 function traceChunk(tag: 'in' | 'out', data: Buffer | string): void {
   if (!trace) return;
@@ -156,13 +156,14 @@ function handle(msg: Record<string, unknown>): void {
   }
 }
 
+// Bytes are buffered and only complete lines are decoded: a chunk can end inside a UTF-8 character.
 process.stdin.on('data', (chunk: Buffer) => {
   traceChunk('in', chunk);
-  buffer += chunk.toString('utf8');
-  let nl = buffer.indexOf('\n');
+  buffer = Buffer.concat([buffer, chunk]);
+  let nl = buffer.indexOf(0x0a);
   while (nl !== -1) {
-    const line = buffer.slice(0, nl).replace(/\r$/, '');
-    buffer = buffer.slice(nl + 1);
+    const line = buffer.subarray(0, nl).toString('utf8').replace(/\r$/, '');
+    buffer = buffer.subarray(nl + 1);
     if (line.trim() !== '') {
       try {
         handle(JSON.parse(line) as Record<string, unknown>);
@@ -170,7 +171,7 @@ process.stdin.on('data', (chunk: Buffer) => {
         process.stderr.write('fake server: unparseable line\n');
       }
     }
-    nl = buffer.indexOf('\n');
+    nl = buffer.indexOf(0x0a);
   }
 });
 process.stdin.on('end', () => process.exit(Number(process.env.FAKE_EXIT_CODE ?? 0)));

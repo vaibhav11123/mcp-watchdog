@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { childEnv } from '../hygiene/childEnv';
 import { createCatalogGuardBridge, type GuardMode } from '../policies/catalogGuardProxy';
 
 async function main(): Promise<void> {
@@ -31,13 +32,6 @@ async function main(): Promise<void> {
 
   const args = JSON.parse(argsJson) as string[];
   const extraEnv = JSON.parse(envJson) as Record<string, string>;
-  const mergedEnv: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (typeof v === 'string') mergedEnv[k] = v;
-  }
-  for (const [k, v] of Object.entries(extraEnv)) {
-    mergedEnv[k] = v;
-  }
 
   const onLog = (msg: string): void => {
     if (!logFile) return;
@@ -54,7 +48,7 @@ async function main(): Promise<void> {
     command,
     args,
     cwd,
-    env: mergedEnv,
+    env: childEnv({ extra: extraEnv }),
   });
   const downstreamTransport = new StdioServerTransport();
 
