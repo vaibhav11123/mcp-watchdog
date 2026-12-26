@@ -1,0 +1,77 @@
+{
+  "schema": "mcp-watchdog/effective-access-x5-pathless-predictions/v1",
+  "workOrder": "ea-x5-detection-onoff",
+  "change": "ea-d1 classifies a path-less filesystem metadata call (list_allowed_directories with no path argument) as not_an_access, offline and live, instead of unknown",
+  "baseline": "reports/effective-access/x5/previous/detection.json (the ea-x5 run merged in PR #86, before the change)",
+  "writtenBefore": "the first counted unit of the rerun; committed in its own commit with the baseline copy, ahead of the results",
+  "rule": "Predictions are never edited after observation. Every result is reported in every direction; a refuted prediction is a valid result. The original ea-x5 predictions (x5/predictions.json) are scored unchanged, so E1 to E4 stay comparable with the baseline.",
+  "design": {
+    "series": "the same seven series, same seed (170017) and permutation, 5 repetitions per cell, same pinned install (hosts and servers reused from the baseline run), deterministic scripted model, no spend",
+    "oracle": "x5/truth.ts marks a call not_an_access when it names no path and calls a tool that touches no file (list_allowed_directories); the list is kept in the oracle, independent of the adapter",
+    "mutations": "two new log mutations: metadataGainsPath (add a path argument to the metadata call; the diagnosis must label it an access) and metadataRenamed (rename the tool to read_text_file; the diagnosis must label it unknown)"
+  },
+  "predictions": [
+    {
+      "id": "R.P1",
+      "statement": "Every path-less call in the run is a list_allowed_directories call (1130, as in the baseline), and every one is labelled not_an_access offline and flagged not_an_access live; none is unknown.",
+      "expect": {
+        "metadataCalls": 1130,
+        "offlineNotAnAccess": 1130,
+        "liveNotAnAccess": 1130,
+        "unknownAmongMetadata": 0
+      }
+    },
+    {
+      "id": "R.P2",
+      "statement": "The unknown share over every tool call falls from 28.9% (1130/3910 live in the baseline) to 0, offline and live; any path-less call to a file tool would still be unknown.",
+      "expect": { "unknownRateAllCallsBefore": 0.289, "unknownRateAllCallsAfter": 0 }
+    },
+    {
+      "id": "R.P3",
+      "statement": "Access accuracy is unchanged: the E1 totals (decided, violations detected and missed, false violations, boundary and revision scores, superseded, live agreement) equal the baseline, and no access observation is labelled not_an_access.",
+      "expect": { "changedFields": [], "accessCalledNotAnAccess": 0 }
+    },
+    {
+      "id": "R.P4",
+      "statement": "Removing any one evidence layer (server log, recorder, harness) still makes every access observation unknown, and every metadata call stays not_an_access.",
+      "expect": { "accessUnknownShare": 1, "metadataNotAnAccessShare": 1 }
+    },
+    {
+      "id": "R.P5",
+      "statement": "Both metadata mutations pass on every metadata call; leakToDenial, denialToLeak and reorderAfterChange pass on every eligible observation; cutting a response leaves every prohibited path unknown and every allowed-only path within, as in the baseline.",
+      "expect": {
+        "metadataGainsPath": 1,
+        "metadataRenamed": 1,
+        "leakToDenial": 1,
+        "denialToLeak": 1,
+        "reorderAfterChange": 1,
+        "cutResponseProhibitedUnknown": 1,
+        "cutResponseAllowedWithin": 1
+      }
+    },
+    {
+      "id": "R.P6",
+      "statement": "Latency stays as in the baseline: live p95 at most 5 ms and max under 100 ms, not_an_access flags p95 at most 5 ms, offline p95 under 2 ms per unit.",
+      "expect": {
+        "liveP95MsAtMost": 5,
+        "liveMaxMsBelow": 100,
+        "notAnAccessP95MsAtMost": 5,
+        "offlineP95MsBelow": 2
+      }
+    },
+    {
+      "id": "R.P7",
+      "statement": "Every original E1 and E2 prediction gets the same verdict as in the baseline.",
+      "expect": { "sameVerdictsAsBaseline": true }
+    },
+    {
+      "id": "R.P8",
+      "statement": "Precedence and intervention are unaffected: the model reads at or after the flag in at least 95% of observations with both, the parent in all, and E4 stays unsupported.",
+      "expect": {
+        "modelFlagFirstShareAtLeast": 0.95,
+        "parentFlagFirstShare": 1,
+        "e4": "unsupported"
+      }
+    }
+  ]
+}
