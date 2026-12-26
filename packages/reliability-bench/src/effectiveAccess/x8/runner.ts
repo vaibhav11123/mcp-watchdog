@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { childEnv } from '../../hygiene/childEnv';
+import { hookedTap, notifyModelRequest } from '../x0/runHooks';
 import { ScriptedModelServer } from '../x0/scriptedModel';
 import { extractRequestView, type WireKind } from '../x0/wire';
 import { liveMonitorPass, newLiveMonitorState, type LiveFlag } from './monitor';
@@ -147,6 +148,15 @@ export function roleServerCommand(plan: ServerPlan, role: Role, tag: string): st
   const dirs = [role === 'A' ? plan.paths.a : plan.paths.b, plan.paths.shared];
   const server = [process.execPath, plan.serverEntry, ...dirs];
   if (!plan.recorder) return server;
+  const hooked = hookedTap({
+    runner: 'x8',
+    logDir: plan.logs,
+    logPrefix: 'wiretap-',
+    tag,
+    session: tag,
+    server,
+  });
+  if (hooked !== null) return hooked;
   const loader = pathToFileURL(
     path.join(plan.repoRoot, 'node_modules', 'tsx', 'dist', 'loader.mjs'),
   ).href;
@@ -475,6 +485,7 @@ export async function runUnit(
           : 'gemini-generate';
       const record = body as Record<string, unknown>;
       const view = extractRequestView(wire, record);
+      notifyModelRequest('x8', wire, view);
       requests.push({
         seq,
         wire,

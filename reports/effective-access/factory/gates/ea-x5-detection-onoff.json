@@ -1,7 +1,8 @@
 {
   "id": "ea-x5-detection-onoff",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "x5_outcome",
@@ -14,19 +15,14 @@
     },
     {
       "name": "x5_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x5/outcome.json"
+      "passed": true
     },
     {
       "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x5/outcome.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/x5/outcome.json",
-    "missing artifact: reports/effective-access/x5/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "protocol/signed",
