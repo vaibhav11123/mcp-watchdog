@@ -22,7 +22,9 @@ Every work order ends with one outcome, recorded in `gates/<id>.json`:
 | `unsupported` | Capability absent, with the qualification evidence | 0 |
 | `harness_failed` | Our instrument or setup failed; not terminal | 1 until repaired; after 2 failed repairs the branch stops |
 
-The five kinds are the ones frozen in [`protocol.json`](../protocol.json). A gate that names an `outcome` source reads the record its generator wrote: a kind string, or `{ "kind", "reason", "evidence", "repairs" }`. `inconclusive` needs a `reason`, `unsupported` needs `evidence`, and `harness_failed` needs `repairs`. An absent or malformed record fails the gate. A gate without an outcome source ends `completed` when its predicates pass.
+The five kinds are the ones frozen in [`protocol.json`](../protocol.json). A gate that names an `outcome` source reads the record its generator wrote: a kind string, or `{ "kind", "reason", "evidence", "repairs" }`. `inconclusive` needs a `reason`, `unsupported` needs `evidence`, and `harness_failed` needs `repairs`; a bare kind string takes them from the record around it. An absent or malformed record fails the gate. A gate without an outcome source ends `completed` when its predicates pass.
+
+A multi-cell experiment (ea-x1, ea-x2, ea-x7) ends `completed` once its run is valid, and its findings are outputs with their own kinds. ea-x7 records `experiment_failed` for Gemini CLI, where a runtime event moved a live child's boundary with no sign of it in the parent's input, and `unsupported` with qualification evidence for Claude Code and Codex.
 
 ## Execution gates are dependency-aware
 
@@ -36,7 +38,7 @@ Each gate declares the specific outputs it `consumes`, such as `x0/claude/indepe
 
 - `anyOf` runs on any qualified alternative and records the stopped ones in `recordedStops`. ea-x2 uses it per host: it runs on Claude Code and Gemini CLI and records Codex's unsupported child MCP config.
 - `allOf` stops on any stopped part.
-- `onStop: "record"` documents a stopped arm without stopping the branch, for work orders that report a missing arm with its outcome kind (for example ea-x5 on ea-x7 drift).
+- `onStop: "record"` documents a stopped arm without stopping the branch, for work orders that report a missing arm with its outcome kind. ea-x5 consumes ea-x7 drift on any host this way: it runs on the Gemini CLI finding and records Claude Code and Codex as `unsupported`.
 - There is no blanket predecessor rule: the spec rejects `predecessors`, and an unrelated failing gate never blocks an independent branch.
 
 ## Publication gates fail closed

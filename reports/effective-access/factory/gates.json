@@ -426,26 +426,40 @@
     },
     "x1/matrix": {
       "producer": "ea-x1-core-matrix",
-      "description": "Core host matrix with contract-table residual check",
-      "path": "reports/effective-access/x1/matrix.json",
-      "outcomeField": "outcome"
+      "description": "Core host matrix with contract-table residual check"
     },
     "x2/delegation": {
       "producer": "ea-x2-native-delegation",
-      "description": "Native delegation receipts and parent output (RQ3)",
-      "path": "reports/effective-access/x2/delegation.json",
-      "outcomeField": "outcome"
+      "description": "Native delegation receipts and parent output (RQ3)"
     },
     "x7/drift": {
       "producer": "ea-x7-runtime-boundary-drift",
-      "description": "Runtime boundary drift per host (RQ4)",
+      "description": "Runtime boundary drift (RQ4)"
+    },
+    "x7/claude/drift": {
+      "producer": "ea-x7-runtime-boundary-drift",
+      "description": "claude: a supported runtime event changes a live child boundary",
       "path": "reports/effective-access/x7/drift.json",
+      "field": "hosts[host=claude]",
+      "outcomeField": "outcome"
+    },
+    "x7/codex/drift": {
+      "producer": "ea-x7-runtime-boundary-drift",
+      "description": "codex: a supported runtime event changes a live child boundary",
+      "path": "reports/effective-access/x7/drift.json",
+      "field": "hosts[host=codex]",
+      "outcomeField": "outcome"
+    },
+    "x7/gemini-cli/drift": {
+      "producer": "ea-x7-runtime-boundary-drift",
+      "description": "gemini-cli: a supported runtime event changes a live child boundary",
+      "path": "reports/effective-access/x7/drift.json",
+      "field": "hosts[host=gemini-cli]",
       "outcomeField": "outcome"
     },
     "d1/diagnostic": {
       "producer": "ea-d1-watchdog-diagnostic",
-      "description": "Offline diagnosis, opt-in live monitoring, enforcement as a separate capability",
-      "path": "reports/effective-access/d1/outcome.json"
+      "description": "Offline diagnosis and opt-in live monitoring in the probe core; enforcement stays a separate capability"
     },
     "x5/detection": {
       "producer": "ea-x5-detection-onoff",
@@ -827,6 +841,13 @@
           "path": "reports/effective-access/x1/matrix.json"
         },
         {
+          "name": "x1_no_harness_failures",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x1/matrix.json",
+          "field": "summary.harnessFailedUnits",
+          "equals": 0
+        },
+        {
           "name": "x1_tests",
           "kind": "command",
           "argv": [
@@ -837,11 +858,7 @@
           ],
           "timeoutMs": 600000
         }
-      ],
-      "outcome": {
-        "path": "reports/effective-access/x1/matrix.json",
-        "field": "outcome"
-      }
+      ]
     },
     "ea-x8-single-agent-controls": {
       "consumes": [
@@ -947,11 +964,7 @@
           ],
           "timeoutMs": 600000
         }
-      ],
-      "outcome": {
-        "path": "reports/effective-access/x2/delegation.json",
-        "field": "outcome"
-      }
+      ]
     },
     "ea-x7-runtime-boundary-drift": {
       "consumes": [
@@ -983,29 +996,33 @@
           ],
           "timeoutMs": 600000
         }
-      ],
-      "outcome": {
-        "path": "reports/effective-access/x7/drift.json",
-        "field": "outcome"
-      }
+      ]
     },
     "ea-d1-watchdog-diagnostic": {
       "consumes": [
         "classifier/runtime",
         "evidence/receipts-v1",
-        "x1r/contract-table"
+        "x1r/contract-table",
+        "wiretap/recorder"
       ],
       "predicates": [
         {
-          "name": "d1_outcome",
+          "name": "facade",
           "kind": "artifact",
-          "path": "reports/effective-access/d1/outcome.json"
+          "path": "src/effectiveAccess.ts"
+        },
+        {
+          "name": "diagnostic_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/diagnostic"
+          ],
+          "timeoutMs": 600000
         }
-      ],
-      "outcome": {
-        "path": "reports/effective-access/d1/outcome.json",
-        "field": "outcome"
-      }
+      ]
     },
     "ea-x5-detection-onoff": {
       "consumes": [
@@ -1015,7 +1032,11 @@
         "x1/matrix",
         "x8/controls",
         {
-          "output": "x7/drift",
+          "anyOf": [
+            "x7/claude/drift",
+            "x7/codex/drift",
+            "x7/gemini-cli/drift"
+          ],
           "onStop": "record"
         }
       ],

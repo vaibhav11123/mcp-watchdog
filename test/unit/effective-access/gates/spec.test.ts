@@ -144,27 +144,39 @@ function copyArtifacts(root: string): void {
     'reports/effective-access/x0/qualification.json',
     'reports/effective-access/x0/connection.json',
     'reports/effective-access/protocol-reference/contract-table.json',
+    'reports/effective-access/x7/drift.json',
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.copyFileSync(path.join(REPO_ROOT, rel), path.join(root, rel));
   }
 }
 
-describe('effective-access declarations on the ea-x0 qualification', () => {
+describe('effective-access declarations on the committed ea-x0 and ea-x7 results', () => {
   it('run ea-x2 on qualified hosts and record codex child MCP config as unsupported', async () => {
     const root = tempRoot();
     copyArtifacts(root);
     const result = await evaluateOne(root, declarationsOnly(), 'ea-x2-native-delegation');
-    expect(result.stoppedBy).toEqual([]);
+    expect(result).toMatchObject({ exitCode: 0, outcome: 'completed', stoppedBy: [] });
     expect(result.recordedStops).toEqual(['x0/codex/independent-child-mcp-config']);
-    expect(result.failingReasons).toEqual([
-      'missing artifact: reports/effective-access/x2/delegation.json',
-    ]);
     const states = Object.fromEntries(
       result.consumed!.map((item) => [item.output, item.state] as const),
     );
     expect(states['x0/claude/independent-child-mcp-config']).toBe('completed');
     expect(states['x0/gemini-cli/independent-server-connection']).toBe('completed');
+  });
+
+  it('run ea-x5 on the Gemini CLI drift finding and record the unsupported hosts', async () => {
+    const root = tempRoot();
+    copyArtifacts(root);
+    const result = await evaluateOne(root, declarationsOnly(), 'ea-x5-detection-onoff');
+    const states = Object.fromEntries(
+      result.consumed!.map((item) => [item.output, item.state] as const),
+    );
+    expect(states['x7/gemini-cli/drift']).toBe('experiment_failed');
+    expect(result.recordedStops).toEqual(['x7/claude/drift', 'x7/codex/drift']);
+    expect(result.failingReasons).toEqual([
+      'missing artifact: reports/effective-access/x5/outcome.json',
+    ]);
   });
 
   it('wait on an unsigned protocol', async () => {
