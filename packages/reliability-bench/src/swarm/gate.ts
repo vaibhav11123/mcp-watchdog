@@ -15,6 +15,12 @@
  * Every command predicate in the requested closure is started up front on a
  * CPU-token pool (scheduler.ts); gates then read their results in the same
  * order as a serial run. `--jobs 1` runs them one at a time in spec order.
+ *
+ * A spec that sets `freshOnly` never opens the cache at all.
+ *
+ * A spec that sets `dependencyAware` (outcomes.ts) replaces the blanket
+ * predecessor rule: each gate declares the outputs it `consumes`, ends with an
+ * outcome kind, and publication predicates fail closed.
  */
 
 import { createHash } from 'node:crypto';
@@ -26,6 +32,23 @@ import { scanPublicFile, summarizeLeaks } from '../hygiene/publicOutput';
 import { CACHE_DIR_REL, GateCommandCache, isCacheableArgv, type CommandInputs } from './gateCache';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
 import { TaskPool } from './scheduler';
+import {
+  BASELINE_OUTCOME,
+  consumedOutputIds,
+  DEFAULT_REPAIR_LIMIT,
+  evaluatePublication,
+  readOutcomeRecord,
+  resolveConsumes,
+  selectField,
+  type ConsumeEntry,
+  type ConsumptionResult,
+  type OutcomeSource,
+  type OutputContext,
+  type OutputDecl,
+  type PublicationGatePredicate,
+  type ResolvedOutput,
+  type WorkOrderOutcome,
+} from './outcomes';
 import { diffSnapshots, snapshotWorktree } from './worktree';
 
 export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
@@ -276,7 +299,8 @@ export type GatePredicate =
   | JsonArtifactFieldPredicate
   | SameMachinePredicate
   | PublicOutputScanPredicate
-  | NoMeasurementPacketsPredicate;
+  | NoMeasurementPacketsPredicate
+  | PublicationGatePredicate;
 
 export interface GateSpecEntry {
   predecessors: string[];
@@ -284,6 +308,10 @@ export interface GateSpecEntry {
   excludeFromAll?: boolean;
   /** Evaluating this gate, alone or as a predecessor, never reads the command cache. */
   freshOnly?: boolean;
+  /** Outputs this work order needs; see outcomes.ts. */
+  consumes?: ConsumeEntry[];
+  /** Where the work order records its outcome; without it a passing gate is `completed`. */
+  outcome?: OutcomeSource;
 }
 
 export interface GateSpec {
@@ -294,6 +322,13 @@ export interface GateSpec {
   scoreboardPath: string;
   gateDir: string;
   gates: Record<string, GateSpecEntry>;
+  /** Gates declare `consumes` instead of predecessors and end with an outcome kind. */
+  dependencyAware?: boolean;
+  /** No gate in this spec reads or writes the command cache. */
+  freshOnly?: boolean;
+  outputs?: Record<string, OutputDecl>;
+  /** Failed repairs after which a `harness_failed` branch stops. */
+  repairLimit?: number;
 }
 
 export interface PredicateResult {
@@ -310,6 +345,12 @@ export interface GateEvalResult {
   exitCode: GateExitCode;
   predicates: PredicateResult[];
   failingReasons: string[];
+  outcome?: WorkOrderOutcome;
+  outcomeReason?: string;
+  consumed?: ResolvedOutput[];
+  waitingOn?: string[];
+  stoppedBy?: string[];
+  recordedStops?: string[];
 }
 
 export interface SwarmGateOptions {
@@ -329,6 +370,8 @@ export interface SwarmGateOptions {
   jobs?: number;
   /** Results of commands already started by planCommands, keyed by predicate. */
   planned?: Map<GatePredicate, Promise<PredicateResult>>;
+  /** Starts the held commands of a gate whose consumed inputs resolved to run. */
+  release?: (gateId: string) => void;
 }
 
 type CommandLikePredicate = CommandPredicate | CommandJsonEqualsPredicate | VitestFilesPredicate;
@@ -471,6 +514,7 @@ export function loadGateSpec(repoRoot: string, specPath = DEFAULT_SPEC_REL): Gat
     throw new GateSpecError('gate spec gates must be an object');
   }
   const requiredIds = parsed.requiredIds as string[];
+  const dependencyAware = parsed.dependencyAware === true;
   const gates: Record<string, GateSpecEntry> = {};
   for (const [id, entry] of Object.entries(parsed.gates)) {
     if (!isRecord(entry) || !Array.isArray(entry.predicates)) {
@@ -479,12 +523,58 @@ export function loadGateSpec(repoRoot: string, specPath = DEFAULT_SPEC_REL): Gat
     const predecessors = Array.isArray(entry.predecessors)
       ? entry.predecessors.filter((item): item is string => typeof item === 'string')
       : [];
+    if (dependencyAware && predecessors.length > 0) {
+      throw new GateSpecError(`gate ${id} uses the blanket predecessor rule; declare consumes`);
+    }
+    if (entry.consumes !== undefined && !Array.isArray(entry.consumes)) {
+      throw new GateSpecError(`gate ${id} consumes must be a list`);
+    }
+    if (
+      entry.outcome !== undefined &&
+      !(isRecord(entry.outcome) && typeof entry.outcome.path === 'string')
+    ) {
+      throw new GateSpecError(`gate ${id} outcome must name a path`);
+    }
     gates[id] = {
       predecessors,
       predicates: entry.predicates as GatePredicate[],
       excludeFromAll: entry.excludeFromAll === true,
       freshOnly: entry.freshOnly === true,
+      ...(entry.consumes ? { consumes: entry.consumes as ConsumeEntry[] } : {}),
+      ...(entry.outcome ? { outcome: entry.outcome as unknown as OutcomeSource } : {}),
     };
+  }
+  const outputs: Record<string, OutputDecl> = {};
+  if (parsed.outputs !== undefined) {
+    if (!isRecord(parsed.outputs)) {
+      throw new GateSpecError('gate spec outputs must be an object');
+    }
+    for (const [name, decl] of Object.entries(parsed.outputs)) {
+      if (!isRecord(decl) || typeof decl.producer !== 'string' || !(decl.producer in gates)) {
+        throw new GateSpecError(`output ${name} names no declared producer gate`);
+      }
+      if (
+        Array.isArray(decl.availableWhen) &&
+        decl.availableWhen.some(
+          (item) => isRecord(item) && isCommandLike(item as unknown as GatePredicate),
+        )
+      ) {
+        throw new GateSpecError(`output ${name} availableWhen must be file predicates`);
+      }
+      outputs[name] = decl as unknown as OutputDecl;
+    }
+  }
+  for (const [id, entry] of Object.entries(gates)) {
+    let names: string[];
+    try {
+      names = consumedOutputIds(entry.consumes ?? []);
+    } catch (err) {
+      throw new GateSpecError(`gate ${id}: ${err instanceof Error ? err.message : 'bad consumes'}`);
+    }
+    const undeclared = names.filter((name) => !(name in outputs));
+    if (undeclared.length > 0) {
+      throw new GateSpecError(`gate ${id} consumes undeclared outputs: ${undeclared.join(', ')}`);
+    }
   }
   const excludeFromAll = Array.isArray(parsed.excludeFromAll)
     ? parsed.excludeFromAll.filter((id): id is string => typeof id === 'string')
@@ -501,7 +591,32 @@ export function loadGateSpec(repoRoot: string, specPath = DEFAULT_SPEC_REL): Gat
       typeof parsed.scoreboardPath === 'string' ? parsed.scoreboardPath : DEFAULT_SCOREBOARD_REL,
     gateDir: typeof parsed.gateDir === 'string' ? parsed.gateDir : DEFAULT_GATE_DIR_REL,
     gates,
+    ...(dependencyAware ? { dependencyAware } : {}),
+    ...(parsed.freshOnly === true ? { freshOnly: true } : {}),
+    ...(parsed.outputs !== undefined ? { outputs } : {}),
+    ...(typeof parsed.repairLimit === 'number' ? { repairLimit: parsed.repairLimit } : {}),
   };
+}
+
+/** Gates whose result this gate reads: predecessors, producers of consumed outputs, quality gates. */
+export function gateDependencies(spec: GateSpec, id: string): string[] {
+  const entry = spec.gates[id];
+  if (!entry) {
+    return [];
+  }
+  const deps = [...entry.predecessors];
+  for (const name of consumedOutputIds(entry.consumes ?? [])) {
+    const producer = spec.outputs?.[name]?.producer;
+    if (producer) {
+      deps.push(producer);
+    }
+  }
+  for (const predicate of entry.predicates) {
+    if (predicate.kind === 'publicationGate' && Array.isArray(predicate.qualityGates)) {
+      deps.push(...predicate.qualityGates);
+    }
+  }
+  return [...new Set(deps)];
 }
 
 function specUsableForAll(spec: GateSpec): string | undefined {
@@ -512,19 +627,24 @@ function specUsableForAll(spec: GateSpec): string | undefined {
   return undefined;
 }
 
-function detectCycle(spec: GateSpec, id: string, stack: string[]): boolean {
+function detectCycle(
+  spec: GateSpec,
+  id: string,
+  stack: string[],
+  acyclic: Set<string> = new Set(),
+): boolean {
   if (stack.includes(id)) {
     return true;
   }
-  const entry = spec.gates[id];
-  if (!entry) {
+  if (!spec.gates[id] || acyclic.has(id)) {
     return false;
   }
-  for (const pred of entry.predecessors) {
-    if (detectCycle(spec, pred, [...stack, id])) {
+  for (const pred of gateDependencies(spec, id)) {
+    if (detectCycle(spec, pred, [...stack, id], acyclic)) {
       return true;
     }
   }
+  acyclic.add(id);
   return false;
 }
 
@@ -1123,25 +1243,33 @@ interface CommandPlan {
   results: Map<GatePredicate, Promise<PredicateResult>>;
   readonly jobs: number;
   reportVerdicts: number;
+  /** Commands of gates whose consumed inputs never resolved to run. */
+  held(): number;
+  /** Queues the commands of a gate that `consumes` once its inputs resolve to run. */
+  release(gateId: string): void;
   /** Waits for every started command, then removes the temporary report. */
   finish(): Promise<void>;
 }
 
 /**
- * Starts every command-like predicate of `roots` and their predecessors on a
- * TaskPool, in the order a serial evaluation would reach them.
+ * Starts every command-like predicate of `roots` and the gates they depend on
+ * (predecessors, producers of consumed outputs, quality gates) on a TaskPool,
+ * in the order a serial evaluation would reach them. Commands of a gate that
+ * `consumes` outputs are held until evaluateGate releases them, so a gate that
+ * waits or stops on its inputs never runs its own commands.
  */
 function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions): CommandPlan {
   const order: Array<[string, CommandLikePredicate]> = [];
   const seen = new Set<string>();
+  const gatedOnInputs = (id: string): boolean => (spec.gates[id]?.consumes?.length ?? 0) > 0;
   const visit = (id: string): void => {
     const entry = spec.gates[id];
     if (seen.has(id) || !entry || detectCycle(spec, id, [])) {
       return;
     }
     seen.add(id);
-    for (const pred of entry.predecessors) {
-      visit(pred);
+    for (const dep of gateDependencies(spec, id)) {
+      visit(dep);
     }
     for (const predicate of entry.predicates) {
       if (isCommandLike(predicate)) {
@@ -1160,18 +1288,30 @@ function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions
     isCacheableArgv(commandArgv(predicate)) &&
     cache.lookup(cache.keyFor(commandKeyInput(predicate))) !== undefined;
   const producer = order.findIndex(
-    ([, predicate]) =>
-      predicate.kind === 'command' && predicate.vitestReport === true && !reusable(predicate),
+    ([gateId, predicate]) =>
+      predicate.kind === 'command' &&
+      predicate.vitestReport === true &&
+      !reusable(predicate) &&
+      !gatedOnInputs(gateId),
   );
   const reportDir =
     producer >= 0 ? fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-gate-vitest-')) : undefined;
   const reportFile = reportDir ? path.join(reportDir, 'report.json') : undefined;
 
   const pool = new TaskPool<PredicateResult>(options.jobs ?? defaultJobs());
+  const waiting = new Map<string, Array<[CommandLikePredicate, number]>>();
   const plan: CommandPlan = {
     results: new Map(),
     jobs: pool.size,
     reportVerdicts: 0,
+    held: () => [...waiting.values()].reduce((sum, list) => sum + list.length, 0),
+    release: (gateId) => {
+      const list = waiting.get(gateId);
+      waiting.delete(gateId);
+      for (const [predicate, index] of list ?? []) {
+        start(gateId, predicate, index);
+      }
+    },
     finish: async () => {
       await Promise.allSettled(plan.results.values());
       if (reportDir) {
@@ -1179,7 +1319,7 @@ function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions
       }
     },
   };
-  order.forEach(([gateId, predicate], index) => {
+  const start = (gateId: string, predicate: CommandLikePredicate, index: number): void => {
     const readsReport =
       reportFile !== undefined && predicate.kind === 'vitestFiles' && !reusable(predicate);
     const result = pool.add({
@@ -1201,6 +1341,13 @@ function planCommands(spec: GateSpec, roots: string[], options: SwarmGateOptions
     });
     result.catch(() => undefined);
     plan.results.set(predicate, result);
+  };
+  order.forEach(([gateId, predicate], index) => {
+    if (gatedOnInputs(gateId)) {
+      waiting.set(gateId, [...(waiting.get(gateId) ?? []), [predicate, index]]);
+    } else {
+      start(gateId, predicate, index);
+    }
   });
   return plan;
 }
@@ -1215,7 +1362,13 @@ function failResult(id: string, exitCode: GateExitCode, reason: string): GateEva
   };
 }
 
-export async function evaluateGate(
+const inFlight = new WeakMap<Map<string, GateEvalResult>, Map<string, Promise<GateEvalResult>>>();
+
+/**
+ * Concurrent evaluations sharing `cache` share one evaluation per gate, so a
+ * producer read by several consumers runs once.
+ */
+export function evaluateGate(
   id: string,
   options: SwarmGateOptions,
   spec?: GateSpec,
@@ -1224,8 +1377,32 @@ export async function evaluateGate(
 ): Promise<GateEvalResult> {
   const cached = cache.get(id);
   if (cached) {
-    return cached;
+    return Promise.resolve(cached);
   }
+  if (stack.includes(id)) {
+    return Promise.resolve(failResult(id, 2, `predecessor cycle involving ${id}`));
+  }
+  let running = inFlight.get(cache);
+  if (!running) {
+    running = new Map();
+    inFlight.set(cache, running);
+  }
+  const pending = running.get(id);
+  if (pending) {
+    return pending;
+  }
+  const evaluation = evaluateGateOnce(id, options, spec, cache, stack);
+  running.set(id, evaluation);
+  return evaluation;
+}
+
+async function evaluateGateOnce(
+  id: string,
+  options: SwarmGateOptions,
+  spec: GateSpec | undefined,
+  cache: Map<string, GateEvalResult>,
+  stack: string[],
+): Promise<GateEvalResult> {
   let loaded: GateSpec;
   try {
     loaded = spec ?? loadGateSpec(options.repoRoot, options.specPath);
@@ -1245,6 +1422,7 @@ export async function evaluateGate(
 
   const entry = loaded.gates[id]!;
   const predicates: PredicateResult[] = [];
+  const ctx = outputContext(loaded, options, cache, [...stack, id]);
 
   for (const predId of entry.predecessors) {
     const pred = await evaluateGate(predId, options, loaded, cache, [...stack, id]);
@@ -1256,7 +1434,53 @@ export async function evaluateGate(
     });
   }
 
+  let consumption: ConsumptionResult | undefined;
+  if (entry.consumes) {
+    try {
+      consumption = await resolveConsumes(entry.consumes, ctx);
+    } catch (err) {
+      return failResult(id, 2, err instanceof Error ? err.message : `consumes of ${id} unusable`);
+    }
+    const consumed = {
+      consumed: consumption.consumed,
+      waitingOn: consumption.waitingOn,
+      stoppedBy: consumption.stoppedBy,
+      recordedStops: consumption.recordedStops,
+    };
+    if (consumption.decision !== 'run') {
+      const stopped = consumption.decision === 'stop';
+      const why = (name: string) =>
+        consumption!.consumed.find((item) => item.output === name)?.reason ?? 'missing';
+      const reason = stopped
+        ? `input ${consumption.stoppedBy.join(', ')} ended ${consumption.stopKind}; branch stopped`
+        : `waiting on ${consumption.waitingOn.map((name) => `${name} (${why(name)})`).join('; ')}`;
+      const result: GateEvalResult = {
+        id,
+        passed: stopped,
+        exitCode: stopped ? 0 : 1,
+        predicates: [{ name: 'consumes', passed: stopped, reason: stopped ? undefined : reason }],
+        failingReasons: stopped ? [] : [reason],
+        ...(stopped ? { outcome: consumption.stopKind, outcomeReason: reason } : {}),
+        ...consumed,
+      };
+      cache.set(id, result);
+      return result;
+    }
+    if (entry.consumes.length > 0) {
+      predicates.push({ name: 'consumes', passed: true });
+      options.release?.(id);
+    }
+  }
+
   for (const predicate of entry.predicates) {
+    if (predicate.kind === 'publicationGate') {
+      try {
+        predicates.push(await evaluatePublication(predicate, ctx));
+      } catch (err) {
+        return failResult(id, 2, err instanceof Error ? err.message : `${id} publication unusable`);
+      }
+      continue;
+    }
     const planned = options.planned?.get(predicate);
     predicates.push(
       planned
@@ -1265,6 +1489,30 @@ export async function evaluateGate(
           ? await evaluateCommandPredicate(loaded, id, predicate, options)
           : await evaluatePredicate(loaded, predicate, options.repoRoot, options.signal),
     );
+  }
+
+  let outcome: WorkOrderOutcome | undefined;
+  let outcomeReason: string | undefined;
+  if (entry.outcome) {
+    const recorded = readRecordedOutcome(options.repoRoot, entry.outcome);
+    if (!recorded.kind) {
+      predicates.push({ name: 'outcome', passed: false, reason: recorded.error });
+    } else if (recorded.kind === 'harness_failed') {
+      const limit = loaded.repairLimit ?? DEFAULT_REPAIR_LIMIT;
+      const repairs = recorded.repairs ?? 0;
+      outcome = 'harness_failed';
+      outcomeReason =
+        repairs >= limit
+          ? `harness_failed after ${repairs} failed repairs; branch stopped`
+          : `harness_failed (${repairs} of ${limit} repairs used); repair and rerun`;
+      predicates.push({ name: 'outcome', passed: false, reason: outcomeReason });
+    } else {
+      outcome = recorded.kind;
+      outcomeReason = recorded.reason;
+      predicates.push({ name: 'outcome', passed: true });
+    }
+  } else if (loaded.dependencyAware || entry.consumes) {
+    outcome = BASELINE_OUTCOME;
   }
 
   const scoreboardAbs = resolveRepoPath(options.repoRoot, loaded.scoreboardPath);
@@ -1289,15 +1537,78 @@ export async function evaluateGate(
     (item) => !item.passed && (item.reason ?? '').includes('unusable'),
   );
   const exitCode: GateExitCode = failingReasons.length === 0 ? 0 : specFailure ? 2 : 1;
+  const keepOutcome = exitCode === 0 || outcome === 'harness_failed';
   const result: GateEvalResult = {
     id,
     passed: exitCode === 0,
     exitCode,
     predicates,
     failingReasons,
+    ...(outcome && keepOutcome ? { outcome } : {}),
+    ...(outcomeReason && keepOutcome ? { outcomeReason } : {}),
+    ...(consumption
+      ? {
+          consumed: consumption.consumed,
+          waitingOn: consumption.waitingOn,
+          stoppedBy: consumption.stoppedBy,
+          recordedStops: consumption.recordedStops,
+        }
+      : {}),
   };
   cache.set(id, result);
   return result;
+}
+
+function readRecordedOutcome(
+  repoRoot: string,
+  source: OutcomeSource,
+): ReturnType<typeof readOutcomeRecord> {
+  const abs = resolveRepoPath(repoRoot, source.path);
+  if (!fs.existsSync(abs)) {
+    return { error: `missing artifact: ${source.path}` };
+  }
+  try {
+    const value = selectField(readJsonFile(abs), source.field ?? 'outcome');
+    const parsed = readOutcomeRecord(value);
+    return parsed.error ? { error: `${source.path}: ${parsed.error}` } : parsed;
+  } catch {
+    return { error: `${source.path} is not valid JSON` };
+  }
+}
+
+const outputMemos = new WeakMap<Map<string, GateEvalResult>, OutputContext['memo']>();
+
+function outputContext(
+  spec: GateSpec,
+  options: SwarmGateOptions,
+  cache: Map<string, GateEvalResult>,
+  stack: string[],
+): OutputContext {
+  let memo = outputMemos.get(cache);
+  if (!memo) {
+    memo = new Map();
+    outputMemos.set(cache, memo);
+  }
+  return {
+    repoRoot: options.repoRoot,
+    outputs: spec.outputs ?? {},
+    memo,
+    evaluateGate: (gate) => evaluateGate(gate, options, spec, cache, stack),
+    checkPredicates: async (list) => {
+      for (const predicate of list) {
+        const result = await evaluatePredicate(
+          spec,
+          predicate as GatePredicate,
+          options.repoRoot,
+          options.signal,
+        );
+        if (!result.passed) {
+          return result;
+        }
+      }
+      return { passed: true };
+    },
+  };
 }
 
 export async function evaluateAll(
@@ -1322,8 +1633,13 @@ export async function evaluateAll(
   const cache = new Map<string, GateEvalResult>();
   const ids = spec.requiredIds.filter((id) => !spec.excludeFromAll.includes(id));
   const results: GateEvalResult[] = [];
-  for (const id of ids) {
-    results.push(await evaluateGate(id, options, spec, cache));
+  if (spec.dependencyAware) {
+    // Independent branches resolve their inputs and release their commands concurrently.
+    results.push(...(await Promise.all(ids.map((id) => evaluateGate(id, options, spec, cache)))));
+  } else {
+    for (const id of ids) {
+      results.push(await evaluateGate(id, options, spec, cache));
+    }
   }
   const failingReasons = results.flatMap((result) =>
     result.exitCode === 0 ? [] : [`${result.id}: ${result.failingReasons.join('; ')}`],
@@ -1344,9 +1660,19 @@ export function writeGateResult(repoRoot: string, spec: GateSpec, result: GateEv
     id: result.id,
     passed: result.passed,
     exitCode: result.exitCode,
+    ...(result.outcome ? { outcome: result.outcome } : {}),
+    ...(result.outcomeReason ? { outcomeReason: result.outcomeReason } : {}),
     predicates: result.predicates.map((item) => item.name),
     predicateResults: result.predicates,
     failingReasons: result.failingReasons,
+    ...(result.consumed
+      ? {
+          consumed: result.consumed,
+          waitingOn: result.waitingOn ?? [],
+          stoppedBy: result.stoppedBy ?? [],
+          recordedStops: result.recordedStops ?? [],
+        }
+      : {}),
   };
   fs.writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`);
   return outPath;
@@ -1357,7 +1683,7 @@ function ciEnvironment(): boolean {
   return value.length > 0 && value !== 'false' && value !== '0';
 }
 
-/** `roots` plus every transitive predecessor. */
+/** `roots` plus every gate they transitively depend on. */
 export function gateClosure(spec: GateSpec, roots: string[]): string[] {
   const seen = new Set<string>();
   const stack = [...roots];
@@ -1367,7 +1693,7 @@ export function gateClosure(spec: GateSpec, roots: string[]): string[] {
       continue;
     }
     seen.add(gate);
-    stack.push(...(spec.gates[gate]?.predecessors ?? []));
+    stack.push(...gateDependencies(spec, gate));
   }
   return [...seen];
 }
@@ -1382,12 +1708,15 @@ export async function runSwarmGate(
   let freshFlag = false;
   let audit = false;
   let jobs = options.jobs;
+  let specPath = options.specPath;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') {
       continue;
     }
-    if (arg === '--fresh') {
+    if (arg === '--spec' && argv[i + 1]) {
+      specPath = argv[++i];
+    } else if (arg === '--fresh') {
       freshFlag = true;
     } else if (arg === '--audit-cache') {
       audit = true;
@@ -1409,7 +1738,7 @@ export async function runSwarmGate(
 
   let spec: GateSpec;
   try {
-    spec = loadGateSpec(repoRoot, options.specPath);
+    spec = loadGateSpec(repoRoot, specPath);
   } catch {
     return 2;
   }
@@ -1440,11 +1769,13 @@ export async function runSwarmGate(
     : freshFlag || ciEnvironment() || freshOnly.length > 0
       ? 'fresh'
       : 'use';
-  const commandCache = GateCommandCache.open(repoRoot, spec.gateDir, SECRET_ENV_NAMES);
+  const commandCache = spec.freshOnly
+    ? undefined
+    : GateCommandCache.open(repoRoot, spec.gateDir, SECRET_ENV_NAMES);
   const auditMismatches: string[] = [];
   const evalOptions: SwarmGateOptions = {
     repoRoot,
-    specPath: options.specPath,
+    specPath,
     signal: options.signal,
     commandCache,
     cacheMode,
@@ -1453,14 +1784,19 @@ export async function runSwarmGate(
   };
   const plan = planCommands(spec, roots, evalOptions);
   evalOptions.planned = plan.results;
+  evalOptions.release = plan.release;
   const settle = async (): Promise<void> => {
     await plan.finish();
+    const held = plan.held();
     options.report?.(
-      `swarm:gate schedule: ${plan.jobs} jobs, ${plan.results.size} commands, ${plan.reportVerdicts} vitest verdicts read from the suite report`,
+      `swarm:gate schedule: ${plan.jobs} jobs, ${plan.results.size} commands, ${plan.reportVerdicts} vitest verdicts read from the suite report` +
+        (held > 0 ? `, ${held} held on unmet inputs` : ''),
     );
   };
   const cacheFailure = (): string | undefined => {
-    if (commandCache) {
+    if (spec.freshOnly) {
+      options.report?.('swarm:gate cache off (spec freshOnly): every command ran fresh');
+    } else if (commandCache) {
       const why =
         cacheMode === 'fresh' && freshOnly.length > 0
           ? ` (freshOnly: ${freshOnly.join(', ')})`

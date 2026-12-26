@@ -31,6 +31,8 @@ export const RUNNER_ONLY_PATHS = [
   'reports/swarm-study/factory/scoreboard.json',
   'reports/swarm-study/factory/CHECKPOINT.md',
   'reports/factory/',
+  'reports/effective-access/factory/gates.json',
+  'reports/effective-access/factory/gates/',
 ];
 
 /** Launchers that run repo code. Anything else (claude, codex, ...) is volatile. */
@@ -38,7 +40,14 @@ const CACHEABLE_LAUNCHERS = new Set(['npm', 'npx', 'node', 'bash', 'tsx', 'xvfb-
 
 const ENV_ALLOW_LIST = ['CI', 'VSCODE_VERSION', 'LANG', 'LC_ALL', 'TZ', 'NODE_OPTIONS', 'PATH'];
 
-const RUNNER_SOURCES = ['gate.ts', 'gateCache.ts', 'exec.ts', 'scheduler.ts', 'worktree.ts'];
+const RUNNER_SOURCES = [
+  'gate.ts',
+  'gateCache.ts',
+  'exec.ts',
+  'scheduler.ts',
+  'worktree.ts',
+  'outcomes.ts',
+];
 
 export interface CommandInputs {
   /** Repo-relative paths; a trailing `/` excludes a whole directory. */

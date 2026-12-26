@@ -444,6 +444,7 @@
     "test:unit": "vitest run",
     "reliability-bench": "tsx scripts/reliability-bench.ts",
     "swarm:gate": "tsx scripts/swarm-gate.ts",
+    "ea:gate": "tsx scripts/swarm-gate.ts --spec reports/effective-access/factory/gates.json",
     "swarm:verify": "tsx scripts/swarm-verify.ts",
     "swarm:preflight": "tsx scripts/swarm-preflight.ts",
     "swarm:bench": "tsx scripts/swarm-bench.ts",

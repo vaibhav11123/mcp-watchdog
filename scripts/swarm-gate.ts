@@ -4,6 +4,7 @@
  *
  *   npm run swarm:gate -- --id <work-order>
  *   npm run swarm:gate -- --all
+ *   npm run ea:gate -- --id <work-order>   (effective-access spec, always fresh)
  *
  * Exit codes:
  *   0 every predicate for that gate passed
@@ -23,11 +24,13 @@ const USAGE = `MCP Watchdog swarm factory gate
 
   npm run swarm:gate -- --id <work-order> [--fresh] [--jobs N]
   npm run swarm:gate -- --all [--fresh | --audit-cache] [--jobs N]
+  npm run ea:gate -- --id <work-order> | --all [--jobs N]
 
   Passing command predicates are reused when their input hash is unchanged.
   --fresh         run every command (CI and freshOnly gates always do)
   --audit-cache   run fresh and fail, clearing the cache, if a stored pass disagrees
   --jobs N        command slots (default: one per CPU; 1 runs commands one at a time)
+  --spec <path>   evaluate another gate spec; a spec marked freshOnly never uses the cache
 `;
 
 export async function main(

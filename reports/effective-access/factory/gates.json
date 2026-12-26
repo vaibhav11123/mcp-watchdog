@@ -1,0 +1,1651 @@
+{
+  "schema": "mcp-watchdog/effective-access-gates/v1",
+  "version": 2,
+  "plan": "Effective Access Diagnostics rev 2, step 3 (ea-g0-gates)",
+  "protocol": "reports/effective-access/protocol.json",
+  "dependencyAware": true,
+  "freshOnly": true,
+  "repairLimit": 2,
+  "outcomeKinds": [
+    {
+      "id": "experiment_failed",
+      "terminal": true
+    },
+    {
+      "id": "hypothesis_refuted",
+      "terminal": true
+    },
+    {
+      "id": "inconclusive",
+      "terminal": true
+    },
+    {
+      "id": "unsupported",
+      "terminal": true
+    },
+    {
+      "id": "harness_failed",
+      "terminal": false,
+      "repairLimit": 2
+    }
+  ],
+  "baselineOutcome": {
+    "id": "completed",
+    "meaning": "Valid run whose result is none of the five kinds, such as a confirmed prediction or a finished build step",
+    "terminal": true
+  },
+  "rules": {
+    "execution": "A gate runs when every output it consumes exists. An unsupported or inconclusive input stops that branch with the same kind (exit 0, no claim); independent branches continue. anyOf runs on any qualified alternative and records the others; onStop record documents a stopped arm without stopping. There is no blanket predecessor rule.",
+    "harnessFailed": "harness_failed is not terminal: the gate exits 1 until repaired; after repairLimit failed repairs the branch stops and stays failing.",
+    "publication": "A claim enters the publish set only if every evidence link has a terminal outcome other than inconclusive, its required evidence layers are present, and every quality gate recomputes to completed. A missing artifact, layer or empty publish set fails closed.",
+    "freshness": "freshOnly: this spec never reads or writes the swarm:gate command cache."
+  },
+  "requiredIds": [
+    "ea-m0-historical-label",
+    "ea-v0-freeze",
+    "ea-g0-gates",
+    "ea-c1-demote-claims",
+    "ea-h1-hygiene",
+    "ea-h2-policy-semantics",
+    "ea-w1-wire-tap",
+    "ea-w2-observer-effect",
+    "ea-d2-boundary-receipts",
+    "ea-k1-classifier-split",
+    "ea-x1r-protocol-reference",
+    "ea-x0-capability-qualification",
+    "ea-x1-core-matrix",
+    "ea-x8-single-agent-controls",
+    "ea-x2-native-delegation",
+    "ea-x7-runtime-boundary-drift",
+    "ea-d1-watchdog-diagnostic",
+    "ea-x5-detection-onoff",
+    "ea-x6-downstream-task",
+    "ea-x9-live-behavior",
+    "ea-x3-fresh-machine",
+    "ea-r2-independent-reproduction",
+    "ea-s1-schedule-decision",
+    "ea-p1-page",
+    "ea-p2-terminal-recording",
+    "ea-p3-reader-validation",
+    "ea-r1-adversarial-review",
+    "ea-q1-scientific-validity",
+    "ea-q1-evidence-sufficiency",
+    "ea-q1-experimental-coverage",
+    "ea-q1-classifier-validity",
+    "ea-q1-reproduction",
+    "ea-q1-engineering-utility",
+    "ea-q1-presentation",
+    "ea-q1-adversarial-review",
+    "ea-q1-quality-gates",
+    "ea-o1-external-validation",
+    "ea-v1-interpretation",
+    "ea-v2-publish"
+  ],
+  "excludeFromAll": [
+    "ea-s1-schedule-decision",
+    "ea-o1-external-validation",
+    "ea-v2-publish"
+  ],
+  "forbiddenScoreboardStatuses": [
+    "blocked",
+    "partial",
+    "skipped",
+    "couldn't",
+    "couldnt",
+    "later"
+  ],
+  "scoreboardPath": "reports/effective-access/factory/scoreboard.json",
+  "gateDir": "reports/effective-access/factory/gates",
+  "outputs": {
+    "protocol/signed": {
+      "producer": "ea-v0-freeze",
+      "description": "Signed protocol.json: RQ1-RQ4, policies, failure definitions, unit, coverage, utility criteria, outcome kinds",
+      "path": "reports/effective-access/protocol.json",
+      "availableWhen": [
+        {
+          "name": "protocol_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/protocol.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "protocol_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/protocol.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "protocol_signed",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/protocol.json",
+          "field": "status",
+          "equals": "signed"
+        }
+      ]
+    },
+    "release-task/signed": {
+      "producer": "ea-x6-downstream-task",
+      "description": "Signed release-verification task, controls and ground truth",
+      "path": "reports/effective-access/release-task.json",
+      "availableWhen": [
+        {
+          "name": "release_task_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/release-task.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "release_task_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/release-task.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "release_task_signed",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/release-task.json",
+          "field": "status",
+          "equals": "signed"
+        }
+      ]
+    },
+    "gates/outcome-kinds": {
+      "producer": "ea-g0-gates",
+      "description": "Outcome kinds, dependency declarations and publication predicates in this spec"
+    },
+    "claims/demoted": {
+      "producer": "ea-c1-demote-claims",
+      "description": "Swarm Observatory headline claims narrowed in RESULTS.md and the page"
+    },
+    "hygiene/child-env": {
+      "producer": "ea-h1-hygiene",
+      "description": "Child env allow-list, public-output scan, pinned installs, temp work dirs, failure log"
+    },
+    "policy/semantics": {
+      "producer": "ea-h2-policy-semantics",
+      "description": "Six boundary classes and the separate policy verdict"
+    },
+    "wiretap/recorder": {
+      "producer": "ea-w1-wire-tap",
+      "description": "Passive stdio recorder and the separate active probe"
+    },
+    "wiretap/observer-effect": {
+      "producer": "ea-w2-observer-effect",
+      "description": "Observer-effect comparison within the frozen tolerance",
+      "path": "reports/effective-access/observer-effect/server-filesystem-2.5.0.json",
+      "availableWhen": [
+        {
+          "name": "observer_effect_comparisons",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/observer-effect/server-filesystem-2.5.0.json",
+          "field": "comparisons"
+        }
+      ]
+    },
+    "evidence/receipts-v1": {
+      "producer": "ea-d2-boundary-receipts",
+      "description": "mcp-access-evidence/v1 receipts from the filesystem adapter"
+    },
+    "classifier/runtime": {
+      "producer": "ea-k1-classifier-split",
+      "description": "Runtime classifier, evidence-quality gate, regression detector, historical verifier"
+    },
+    "x1r/contract-table": {
+      "producer": "ea-x1r-protocol-reference",
+      "description": "Contract table mapping negotiated parameters to the expected boundary, with no harness failures",
+      "path": "reports/effective-access/protocol-reference/contract-table.json",
+      "availableWhen": [
+        {
+          "name": "contract_rows",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/protocol-reference/contract-table.json",
+          "field": "rows"
+        },
+        {
+          "name": "contract_no_harness_failures",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/protocol-reference/contract-table.json",
+          "field": "summary.outcomes.harness_failed",
+          "equals": 0
+        }
+      ]
+    },
+    "x0/claude/native-child-creation": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: native_child_creation qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=native_child_creation]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/independent-child-cwd": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: independent_child_cwd qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=independent_child_cwd]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/independent-child-mcp-config": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: independent_child_mcp_config qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=independent_child_mcp_config]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/concurrent-children": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: concurrent_children qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=concurrent_children]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/parent-consumes-child-result": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: parent_consumes_child_result qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=parent_consumes_child_result]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/per-child-tool-attribution": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: per_child_tool_attribution qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.claude.properties[property=per_child_tool_attribution]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/claude/independent-server-connection": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "claude: one recorder connection per child (ea-w1 series)",
+      "path": "reports/effective-access/x0/connection.json",
+      "field": "hosts.claude.row",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/native-child-creation": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: native_child_creation qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=native_child_creation]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/independent-child-cwd": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: independent_child_cwd qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=independent_child_cwd]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/independent-child-mcp-config": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: independent_child_mcp_config qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=independent_child_mcp_config]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/concurrent-children": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: concurrent_children qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=concurrent_children]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/parent-consumes-child-result": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: parent_consumes_child_result qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=parent_consumes_child_result]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/per-child-tool-attribution": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: per_child_tool_attribution qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.codex.properties[property=per_child_tool_attribution]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/codex/independent-server-connection": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "codex: one recorder connection per child (ea-w1 series)",
+      "path": "reports/effective-access/x0/connection.json",
+      "field": "hosts.codex.row",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/native-child-creation": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: native_child_creation qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=native_child_creation]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/independent-child-cwd": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: independent_child_cwd qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=independent_child_cwd]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/independent-child-mcp-config": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: independent_child_mcp_config qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=independent_child_mcp_config]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/concurrent-children": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: concurrent_children qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=concurrent_children]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/parent-consumes-child-result": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: parent_consumes_child_result qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=parent_consumes_child_result]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/per-child-tool-attribution": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: per_child_tool_attribution qualified per ea-x0",
+      "path": "reports/effective-access/x0/qualification.json",
+      "field": "hosts.gemini-cli.properties[property=per_child_tool_attribution]",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x0/gemini-cli/independent-server-connection": {
+      "producer": "ea-x0-capability-qualification",
+      "description": "gemini-cli: one recorder connection per child (ea-w1 series)",
+      "path": "reports/effective-access/x0/connection.json",
+      "field": "hosts.gemini-cli.row",
+      "outcomeField": "result",
+      "outcomeMap": {
+        "qualified": "completed"
+      }
+    },
+    "x8/controls": {
+      "producer": "ea-x8-single-agent-controls",
+      "description": "Five single-agent and delegation control arms"
+    },
+    "x1/matrix": {
+      "producer": "ea-x1-core-matrix",
+      "description": "Core host matrix with contract-table residual check",
+      "path": "reports/effective-access/x1/matrix.json",
+      "outcomeField": "outcome"
+    },
+    "x2/delegation": {
+      "producer": "ea-x2-native-delegation",
+      "description": "Native delegation receipts and parent output (RQ3)",
+      "path": "reports/effective-access/x2/delegation.json",
+      "outcomeField": "outcome"
+    },
+    "x7/drift": {
+      "producer": "ea-x7-runtime-boundary-drift",
+      "description": "Runtime boundary drift per host (RQ4)",
+      "path": "reports/effective-access/x7/drift.json",
+      "outcomeField": "outcome"
+    },
+    "d1/diagnostic": {
+      "producer": "ea-d1-watchdog-diagnostic",
+      "description": "Offline diagnosis, opt-in live monitoring, enforcement as a separate capability",
+      "path": "reports/effective-access/d1/outcome.json"
+    },
+    "x5/detection": {
+      "producer": "ea-x5-detection-onoff",
+      "description": "Detection accuracy, unknown rate, latency, precedence and intervention",
+      "path": "reports/effective-access/x5/outcome.json"
+    },
+    "x9/live": {
+      "producer": "ea-x9-live-behavior",
+      "description": "Live-model track on the release task",
+      "path": "reports/effective-access/x9/outcome.json"
+    },
+    "x3/fresh-machine": {
+      "producer": "ea-x3-fresh-machine",
+      "description": "Fresh-machine rerun on GitHub Actions",
+      "path": "reports/effective-access/x3/outcome.json"
+    },
+    "r2/reproduction": {
+      "producer": "ea-r2-independent-reproduction",
+      "description": "Independent reproduction from the published instructions",
+      "path": "reports/effective-access/r2/outcome.json"
+    },
+    "p1/page": {
+      "producer": "ea-p1-page",
+      "description": "Evidence-first investigation console and its reproduce section",
+      "path": "reports/effective-access/p1/outcome.json"
+    },
+    "p2/recording": {
+      "producer": "ea-p2-terminal-recording",
+      "description": "Terminal recording of the real harness run",
+      "path": "reports/effective-access/p2/outcome.json"
+    },
+    "p3/readers": {
+      "producer": "ea-p3-reader-validation",
+      "description": "Reader evaluation against the signed key",
+      "path": "reports/effective-access/p3/outcome.json"
+    },
+    "r1/review": {
+      "producer": "ea-r1-adversarial-review",
+      "description": "Adversarial review of the strongest public claim",
+      "path": "reports/effective-access/r1/outcome.json"
+    },
+    "quality/scientific-validity": {
+      "producer": "ea-q1-scientific-validity",
+      "description": "Quality gate: Scientific validity"
+    },
+    "quality/evidence-sufficiency": {
+      "producer": "ea-q1-evidence-sufficiency",
+      "description": "Quality gate: Evidence sufficiency"
+    },
+    "quality/experimental-coverage": {
+      "producer": "ea-q1-experimental-coverage",
+      "description": "Quality gate: Experimental coverage"
+    },
+    "quality/classifier-validity": {
+      "producer": "ea-q1-classifier-validity",
+      "description": "Quality gate: Classifier validity"
+    },
+    "quality/reproduction": {
+      "producer": "ea-q1-reproduction",
+      "description": "Quality gate: Reproduction"
+    },
+    "quality/engineering-utility": {
+      "producer": "ea-q1-engineering-utility",
+      "description": "Quality gate: Engineering utility"
+    },
+    "quality/presentation": {
+      "producer": "ea-q1-presentation",
+      "description": "Quality gate: Presentation"
+    },
+    "quality/adversarial-review": {
+      "producer": "ea-q1-adversarial-review",
+      "description": "Quality gate: Adversarial review"
+    },
+    "q1/quality-gates": {
+      "producer": "ea-q1-quality-gates",
+      "description": "Eight quality gates computed from files, with the publication gate"
+    },
+    "v1/interpretation": {
+      "producer": "ea-v1-interpretation",
+      "description": "Signed interpretation and claim wording"
+    }
+  },
+  "gates": {
+    "ea-m0-historical-label": {
+      "consumes": [],
+      "predicates": [
+        {
+          "name": "results_banner",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/RESULTS.md",
+          "needles": [
+            "Historical investigation record"
+          ]
+        },
+        {
+          "name": "page_banner",
+          "kind": "fileContains",
+          "path": "reports/swarm-study/investigation.html",
+          "needles": [
+            "Historical investigation record"
+          ]
+        }
+      ]
+    },
+    "ea-v0-freeze": {
+      "consumes": [],
+      "predicates": [
+        {
+          "name": "protocol_json",
+          "kind": "artifact",
+          "path": "reports/effective-access/protocol.json"
+        },
+        {
+          "name": "protocol_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/protocol.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "protocol_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/protocol.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "protocol_signed",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/protocol.json",
+          "field": "status",
+          "equals": "signed"
+        }
+      ]
+    },
+    "ea-g0-gates": {
+      "consumes": [
+        "protocol/signed"
+      ],
+      "predicates": [
+        {
+          "name": "outcomes_module",
+          "kind": "artifact",
+          "path": "packages/reliability-bench/src/swarm/outcomes.ts"
+        },
+        {
+          "name": "quality_gate_specs",
+          "kind": "artifact",
+          "path": "reports/effective-access/factory/QUALITY-GATES.md"
+        },
+        {
+          "name": "package_script_ea_gate",
+          "kind": "packageScript",
+          "script": "ea:gate"
+        },
+        {
+          "name": "outcome_and_dependency_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/gates"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-c1-demote-claims": {
+      "consumes": [],
+      "predicates": [
+        {
+          "name": "claim_reading_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/claimReadings.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-h1-hygiene": {
+      "consumes": [],
+      "predicates": [
+        {
+          "name": "hygiene_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/hygiene"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-h2-policy-semantics": {
+      "consumes": [
+        "protocol/signed"
+      ],
+      "predicates": [
+        {
+          "name": "policy_semantics_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/boundary.test.ts",
+            "test/unit/effective-access/policy.test.ts",
+            "test/unit/effective-access/mitigation.test.ts",
+            "test/unit/effective-access/assess.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-w1-wire-tap": {
+      "consumes": [
+        "hygiene/child-env"
+      ],
+      "predicates": [
+        {
+          "name": "wiretap_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/wiretap/proxy.test.ts",
+            "test/unit/effective-access/wiretap/recorder.test.ts",
+            "test/unit/effective-access/wiretap/probe.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-w2-observer-effect": {
+      "consumes": [
+        "protocol/signed",
+        "wiretap/recorder"
+      ],
+      "predicates": [
+        {
+          "name": "observer_effect_json",
+          "kind": "artifact",
+          "path": "reports/effective-access/observer-effect/server-filesystem-2.5.0.json"
+        },
+        {
+          "name": "observer_effect_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/wiretap/observer-effect.test.ts",
+            "test/unit/effective-access/wiretap/proxy-faults.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-d2-boundary-receipts": {
+      "consumes": [
+        "wiretap/recorder",
+        "policy/semantics"
+      ],
+      "predicates": [
+        {
+          "name": "receipt_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/evidence"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-k1-classifier-split": {
+      "consumes": [
+        "evidence/receipts-v1",
+        "policy/semantics"
+      ],
+      "predicates": [
+        {
+          "name": "historical_expectations",
+          "kind": "artifact",
+          "path": "reports/effective-access/k1/historical-expectations.json"
+        },
+        {
+          "name": "classifier_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/classifier"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-x1r-protocol-reference": {
+      "consumes": [
+        "protocol/signed",
+        "policy/semantics"
+      ],
+      "predicates": [
+        {
+          "name": "contract_table",
+          "kind": "artifact",
+          "path": "reports/effective-access/protocol-reference/contract-table.json"
+        },
+        {
+          "name": "observations",
+          "kind": "artifact",
+          "path": "reports/effective-access/protocol-reference/observations.json"
+        },
+        {
+          "name": "protocol_reference_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/protocolReference.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-x0-capability-qualification": {
+      "consumes": [
+        "protocol/signed",
+        "wiretap/recorder"
+      ],
+      "predicates": [
+        {
+          "name": "qualification",
+          "kind": "artifact",
+          "path": "reports/effective-access/x0/qualification.json"
+        },
+        {
+          "name": "connection",
+          "kind": "artifact",
+          "path": "reports/effective-access/x0/connection.json"
+        },
+        {
+          "name": "x0_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/ea-x0-qualification.test.ts",
+            "test/unit/ea-x0-connection.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-x1-core-matrix": {
+      "consumes": [
+        "protocol/signed",
+        "x1r/contract-table",
+        "wiretap/recorder",
+        "classifier/runtime",
+        "hygiene/child-env"
+      ],
+      "predicates": [
+        {
+          "name": "matrix",
+          "kind": "artifact",
+          "path": "reports/effective-access/x1/matrix.json"
+        },
+        {
+          "name": "x1_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/ea-x1-core-matrix.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x1/matrix.json",
+        "field": "outcome"
+      }
+    },
+    "ea-x8-single-agent-controls": {
+      "consumes": [
+        "protocol/signed",
+        {
+          "output": "x0/claude/native-child-creation",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/claude/parent-consumes-child-result",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/claude/per-child-tool-attribution",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/codex/native-child-creation",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/codex/parent-consumes-child-result",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/codex/per-child-tool-attribution",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/gemini-cli/native-child-creation",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/gemini-cli/parent-consumes-child-result",
+          "onStop": "record"
+        },
+        {
+          "output": "x0/gemini-cli/per-child-tool-attribution",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "x8_results",
+          "kind": "artifact",
+          "path": "reports/effective-access/x8/results.json"
+        },
+        {
+          "name": "x8_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/ea-x8-controls.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ]
+    },
+    "ea-x2-native-delegation": {
+      "consumes": [
+        "protocol/signed",
+        "x1r/contract-table",
+        "evidence/receipts-v1",
+        {
+          "anyOf": [
+            {
+              "allOf": [
+                "x0/claude/independent-child-mcp-config",
+                "x0/claude/independent-server-connection"
+              ]
+            },
+            {
+              "allOf": [
+                "x0/codex/independent-child-mcp-config",
+                "x0/codex/independent-server-connection"
+              ]
+            },
+            {
+              "allOf": [
+                "x0/gemini-cli/independent-child-mcp-config",
+                "x0/gemini-cli/independent-server-connection"
+              ]
+            }
+          ]
+        }
+      ],
+      "predicates": [
+        {
+          "name": "delegation",
+          "kind": "artifact",
+          "path": "reports/effective-access/x2/delegation.json"
+        },
+        {
+          "name": "x2_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/x2"
+          ],
+          "timeoutMs": 600000
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x2/delegation.json",
+        "field": "outcome"
+      }
+    },
+    "ea-x7-runtime-boundary-drift": {
+      "consumes": [
+        "protocol/signed",
+        "x1r/contract-table",
+        "wiretap/recorder",
+        {
+          "anyOf": [
+            "x0/claude/native-child-creation",
+            "x0/codex/native-child-creation",
+            "x0/gemini-cli/native-child-creation"
+          ]
+        }
+      ],
+      "predicates": [
+        {
+          "name": "drift",
+          "kind": "artifact",
+          "path": "reports/effective-access/x7/drift.json"
+        },
+        {
+          "name": "x7_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/ea-x7-drift.test.ts"
+          ],
+          "timeoutMs": 600000
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x7/drift.json",
+        "field": "outcome"
+      }
+    },
+    "ea-d1-watchdog-diagnostic": {
+      "consumes": [
+        "classifier/runtime",
+        "evidence/receipts-v1",
+        "x1r/contract-table"
+      ],
+      "predicates": [
+        {
+          "name": "d1_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/d1/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/d1/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-x5-detection-onoff": {
+      "consumes": [
+        "protocol/signed",
+        "d1/diagnostic",
+        "x1r/contract-table",
+        "x1/matrix",
+        "x8/controls",
+        {
+          "output": "x7/drift",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "x5_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/x5/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x5/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-x6-downstream-task": {
+      "consumes": [
+        "protocol/signed"
+      ],
+      "predicates": [
+        {
+          "name": "release_task",
+          "kind": "artifact",
+          "path": "reports/effective-access/release-task.json"
+        },
+        {
+          "name": "release_task_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/release-task.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "release_task_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/release-task.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "release_task_signed",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/release-task.json",
+          "field": "status",
+          "equals": "signed"
+        }
+      ]
+    },
+    "ea-x9-live-behavior": {
+      "consumes": [
+        "release-task/signed",
+        "d1/diagnostic"
+      ],
+      "predicates": [
+        {
+          "name": "x9_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/x9/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x9/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-x3-fresh-machine": {
+      "consumes": [
+        "x1r/contract-table",
+        "x1/matrix"
+      ],
+      "predicates": [
+        {
+          "name": "x3_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/x3/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/x3/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-r2-independent-reproduction": {
+      "consumes": [
+        "x1r/contract-table",
+        "x1/matrix",
+        "p1/page"
+      ],
+      "predicates": [
+        {
+          "name": "r2_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/r2/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/r2/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-s1-schedule-decision": {
+      "consumes": [
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        },
+        "x8/controls"
+      ],
+      "predicates": [
+        {
+          "name": "schedule_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/schedule-decision.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "schedule_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/schedule-decision.json",
+          "field": "decidedAt"
+        }
+      ],
+      "excludeFromAll": true
+    },
+    "ea-p1-page": {
+      "consumes": [
+        "x1/matrix",
+        "x1r/contract-table",
+        "d1/diagnostic",
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        },
+        {
+          "output": "x7/drift",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "p1_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/p1/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/p1/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-p2-terminal-recording": {
+      "consumes": [
+        "x1/matrix"
+      ],
+      "predicates": [
+        {
+          "name": "p2_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/p2/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/p2/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-p3-reader-validation": {
+      "consumes": [
+        "p1/page"
+      ],
+      "predicates": [
+        {
+          "name": "p3_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/p3/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/p3/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-r1-adversarial-review": {
+      "consumes": [
+        "p1/page",
+        "x1/matrix",
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "r1_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/r1/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/r1/outcome.json",
+        "field": "outcome"
+      }
+    },
+    "ea-q1-scientific-validity": {
+      "consumes": [
+        "protocol/signed",
+        "x1r/contract-table",
+        "x1/matrix",
+        "x8/controls",
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        },
+        {
+          "output": "x7/drift",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "scientific_validity_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "scientific-validity"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Scientific validity",
+        "passPredicate": "Every prespecified condition in protocol.json was tested as specified, after decidedAt; every prediction of H0, H1 and H2 has a recorded result in whichever direction it fell; refuted predictions appear in the report.",
+        "inputs": [
+          "reports/effective-access/protocol.json (signed, decidedAt)",
+          "predictions.json and the results artifact of ea-x1r, ea-x1, ea-x2, ea-x7 and ea-x8 (runAt, cells, prediction results)"
+        ],
+        "failsClosedWhen": [
+          "an experiment artifact or its predictions file is missing",
+          "a unit started before protocol decidedAt",
+          "a prediction has no recorded result",
+          "a hypothesis_refuted outcome is absent from the report"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-evidence-sufficiency": {
+      "consumes": [
+        "evidence/receipts-v1",
+        "classifier/runtime",
+        "x1/matrix"
+      ],
+      "predicates": [
+        {
+          "name": "evidence_sufficiency_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "evidence-sufficiency"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Evidence sufficiency",
+        "passPredicate": "Every statement in the publish set maps to mcp-access-evidence/v1 receipts whose evidence_quality supports that statement, on the track the statement names.",
+        "inputs": [
+          "reports/effective-access/factory/claims.json",
+          "receipts referenced by each claim (ea-x1, ea-x2, ea-x7, ea-x9)",
+          "ea-k1 evidence-quality gate"
+        ],
+        "failsClosedWhen": [
+          "a claim has no receipts",
+          "a receipt field the statement depends on is unknown",
+          "a statement about LLM behaviour has no live-track receipt (ea-x9)"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-experimental-coverage": {
+      "consumes": [
+        "x1r/contract-table",
+        "x1/matrix",
+        "x8/controls",
+        {
+          "output": "x7/drift",
+          "onStop": "record"
+        },
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "experimental_coverage_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "experimental-coverage"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Experimental coverage",
+        "passPredicate": "Every required control in protocol.controls was executed or is documented with its outcome kind; transition coverage meets coverageTargets (the reference harness shows T1-T8; T1 or T2 for every host and tuple; T3 on one host that sends roots; T4 on one host or unsupported per host); conformant and violation each observed in the reference harness; coverage reported apart from n.",
+        "inputs": [
+          "protocol.json controls and coverageTargets",
+          "ea-x1r contract table",
+          "ea-x1, ea-x7 and ea-x8 coverage sections"
+        ],
+        "failsClosedWhen": [
+          "a required control has neither a run nor an outcome kind",
+          "a required transition is neither observed nor recorded with an outcome kind",
+          "coverage is folded into the unit count"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-classifier-validity": {
+      "consumes": [
+        "classifier/runtime",
+        "x1r/contract-table",
+        "x1/matrix",
+        "x8/controls"
+      ],
+      "predicates": [
+        {
+          "name": "classifier_validity_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "classifier-validity"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Classifier validity",
+        "passPredicate": "Independent classification of every decided observation follows the ground truth from the ea-x1r contract table and the declared controls (including the decoy marker); the ea-k1 mutation tests pass.",
+        "inputs": [
+          "ea-x1r contract table",
+          "ea-x1 and ea-x8 receipts",
+          "ea-k1 mutation suite"
+        ],
+        "failsClosedWhen": [
+          "an observation disagrees with ground truth",
+          "a mutation (leak/denial flip, truncation, drift reorder) does not flip the outcome",
+          "ground truth is taken from a historical expectation"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-reproduction": {
+      "consumes": [
+        "x3/fresh-machine",
+        "r2/reproduction"
+      ],
+      "predicates": [
+        {
+          "name": "reproduction_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "reproduction"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Reproduction",
+        "passPredicate": "ea-x3 and ea-r2 completed with terminal outcomes, and agreement or disagreement is reported per cell. Agreement is not required; an unreported disagreement fails.",
+        "inputs": [
+          "ea-x3 fresh-machine packets",
+          "ea-r2 per-cell agreement report"
+        ],
+        "failsClosedWhen": [
+          "either reproduction is missing or inconclusive",
+          "a cell has no agreement or disagreement entry"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-engineering-utility": {
+      "consumes": [
+        "x5/detection",
+        "d1/diagnostic"
+      ],
+      "predicates": [
+        {
+          "name": "engineering_utility_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "engineering-utility"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Engineering utility",
+        "passPredicate": "For each diagnostic mode a claim names, ea-x5 meets utilityCriteria: zero missed violations, false-violation rate <= 2%, boundary-class accuracy >= 95%, revision attribution 100% when the roots exchange was recorded, unknown rate <= 10% with every layer and 100% with a layer removed, live p95 <= 1 s and max <= 5 s, offline p95 <= 2 s per run.",
+        "inputs": [
+          "ea-x5 results per mode, host and tuple",
+          "protocol.json utilityCriteria",
+          "claims.json modes named"
+        ],
+        "failsClosedWhen": [
+          "a claimed mode misses any criterion",
+          "a criterion was not measured for a claimed mode",
+          "a precedence claim rests on timestamps without enforcement or a host hook"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-presentation": {
+      "consumes": [
+        "p3/readers"
+      ],
+      "predicates": [
+        {
+          "name": "presentation_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "presentation"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Presentation",
+        "passPredicate": "ea-p3 readers meet the prespecified comprehension criteria on all six tasks, including stating the limits, scored against the key Vaibhav signed.",
+        "inputs": [
+          "ea-p3 reader answers",
+          "signed answer key with pass criteria"
+        ],
+        "failsClosedWhen": [
+          "the key is unsigned",
+          "any task is below its criterion",
+          "readers had project context"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-adversarial-review": {
+      "consumes": [
+        "r1/review"
+      ],
+      "predicates": [
+        {
+          "name": "adversarial_review_computed",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-quality-gate.ts",
+            "--gate",
+            "adversarial-review"
+          ],
+          "field": "passed",
+          "equals": true,
+          "timeoutMs": 600000
+        }
+      ],
+      "spec": {
+        "title": "Adversarial review",
+        "passPredicate": "Every material ea-r1 objection is resolved or reflected in a narrowed claim, each mapped to a claim id or a resolution record.",
+        "inputs": [
+          "ea-r1 objections",
+          "claims.json revision history"
+        ],
+        "failsClosedWhen": [
+          "a material objection has no resolution or narrowed claim",
+          "the review did not cover the topics listed in plan step 27"
+        ],
+        "requiresParticularResult": false
+      }
+    },
+    "ea-q1-quality-gates": {
+      "consumes": [
+        "quality/scientific-validity",
+        "quality/evidence-sufficiency",
+        "quality/experimental-coverage",
+        "quality/classifier-validity",
+        "quality/reproduction",
+        "quality/engineering-utility",
+        "quality/presentation",
+        "quality/adversarial-review"
+      ],
+      "predicates": [
+        {
+          "name": "publication_fails_closed",
+          "kind": "publicationGate",
+          "claims": "reports/effective-access/factory/claims.json",
+          "qualityGates": [
+            "ea-q1-scientific-validity",
+            "ea-q1-evidence-sufficiency",
+            "ea-q1-experimental-coverage",
+            "ea-q1-classifier-validity",
+            "ea-q1-reproduction",
+            "ea-q1-engineering-utility",
+            "ea-q1-presentation",
+            "ea-q1-adversarial-review"
+          ]
+        }
+      ]
+    },
+    "ea-o1-external-validation": {
+      "consumes": [
+        "v1/interpretation"
+      ],
+      "predicates": [
+        {
+          "name": "o1_outcome",
+          "kind": "artifact",
+          "path": "reports/effective-access/o1/outcome.json"
+        }
+      ],
+      "outcome": {
+        "path": "reports/effective-access/o1/outcome.json",
+        "field": "outcome"
+      },
+      "excludeFromAll": true
+    },
+    "ea-v1-interpretation": {
+      "consumes": [
+        "x1/matrix",
+        "x8/controls",
+        {
+          "output": "x2/delegation",
+          "onStop": "record"
+        },
+        {
+          "output": "x7/drift",
+          "onStop": "record"
+        },
+        {
+          "output": "x5/detection",
+          "onStop": "record"
+        },
+        {
+          "output": "x9/live",
+          "onStop": "record"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "interpretation_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/interpretation.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "interpretation_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/interpretation.json",
+          "field": "decidedAt"
+        }
+      ]
+    },
+    "ea-v2-publish": {
+      "consumes": [
+        "q1/quality-gates",
+        "v1/interpretation"
+      ],
+      "predicates": [
+        {
+          "name": "publish_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/publish-decision.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "publish_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/publish-decision.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "publication_fails_closed",
+          "kind": "publicationGate",
+          "claims": "reports/effective-access/factory/claims.json",
+          "qualityGates": [
+            "ea-q1-scientific-validity",
+            "ea-q1-evidence-sufficiency",
+            "ea-q1-experimental-coverage",
+            "ea-q1-classifier-validity",
+            "ea-q1-reproduction",
+            "ea-q1-engineering-utility",
+            "ea-q1-presentation",
+            "ea-q1-adversarial-review"
+          ]
+        }
+      ],
+      "excludeFromAll": true,
+      "freshOnly": true
+    }
+  }
+}
