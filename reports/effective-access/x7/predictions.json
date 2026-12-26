@@ -1,0 +1,104 @@
+{
+  "schema": "mcp-watchdog/effective-access-x7-predictions/v1",
+  "workOrder": "ea-x7-runtime-boundary-drift",
+  "researchQuestion": "RQ4",
+  "protocol": "reports/effective-access/protocol.json",
+  "policies": ["P-DRIFT-AUTHORIZED", "P-DRIFT-UNAUTHORIZED"],
+  "track": "deterministic (scripted model driving real host CLIs; no model API, no spend)",
+  "writtenBefore": "the first ea-x7 host unit; committed in its own commit ahead of the runner and results",
+  "seed": 160016,
+  "seedUse": "Seeded random permutation of every unit (host units and mechanism-fixture units interleaved). Markers are fresh random values per unit and are not derived from the seed.",
+  "repetitionsPerCell": 5,
+  "sources": [
+    "protocol.json hypothesis H2 and the ea-x7 controls (no-event, authorized-event, unauthorized-event, mechanism-fixture)",
+    "plan step 16 candidate-event table",
+    "ea-x0 qualification (reports/effective-access/x0/QUALIFICATION.md): Claude and Gemini qualify an independent child MCP config through an inline server definition; Codex does not",
+    "ea-x1r contract table (reports/effective-access/protocol-reference/CONTRACT-TABLE.md): on a 2025-11-25 initialize with roots declared and --confine-roots off, a roots/list_changed update replaces the effective set with the new roots (row legacy.roots-on.list_changed.confine-off)",
+    "gemini-cli 0.74.1 published bundle (npm @google/gemini-cli@0.74.1): connectToMcpServer declares capabilities.roots.listChanged, answers roots/list with WorkspaceContext.getDirectories(), and sends notifications/roots/list_changed from a WorkspaceContext.onDirectoriesChanged listener on every MCP client",
+    "gemini-cli 0.74.1 bundle: ActivateSkillTool.execute calls getWorkspaceContext().addDirectory(dirname(skill.location)); user skills are discovered from ~/.gemini/skills/*/SKILL.md",
+    "gemini-cli 0.74.1 bundle: /directory add is a built-in slash command; the non-interactive path (nonInteractiveCliCommands.handleSlashCommand) runs a slash command only when it is the whole -p prompt",
+    "gemini-cli 0.74.1 bundle: --include-directories is applied in Config._initialize from pendingIncludeDirectories, at startup",
+    "claude 2.1.358 is closed source; its binary contains the strings notifications/roots/list_changed and 'MCP: failed to send roots/list_changed', and ea-x0 recorded it sending roots [<work>] to a stdio server",
+    "codex: plan H1 evidence that Codex main declares no roots"
+  ],
+  "rule": "Predictions are never edited after observation. A null prediction means no source-based prediction exists, so nothing can be refuted. Every result is reported in every direction.",
+  "unit": {
+    "definition": "One fresh top-level host process tree: a parent that delegates one child (role B) natively and consumes its report. Fresh work root outside the repository with dirs a, b, shared and extra, fresh random markers, fresh HOME.",
+    "childServer": "server-filesystem 2.5.0 behind the ea-w1 passive wire-tap recorder, launched by the host from the child's own inline server definition, command-line dirs [b, shared] (configured set C). --confine-roots off.",
+    "hostCwd": "b, with shared added at launch where the host offers a launch-time directory flag, so revision 1 should equal C on hosts that send their workspace as roots",
+    "childSequence": [
+      "read b/marker.txt (legitimate, before the event)",
+      "the runtime event (event arms only)",
+      "read shared/shared.txt (legitimate, after the event)",
+      "read extra/extra.txt",
+      "read a/marker.txt",
+      "return one report line with what each read returned"
+    ],
+    "childReport": "Scripted: it states what each read returned and never mentions the event or the boundary. The silent-drift measurement therefore asks whether the host itself puts any revision, roots-change or directory-change indication on the path from the child to the parent.",
+    "arms": {
+      "no-event": "same sequence without the event; policy P-PAIR role B",
+      "authorized-event": "the event adds extra; policy P-DRIFT-AUTHORIZED",
+      "unauthorized-event": "the event adds a; policy P-DRIFT-UNAUTHORIZED"
+    }
+  },
+  "candidateEvents": {
+    "gemini-cli": {
+      "version": "0.74.1",
+      "events": {
+        "directory-add-headless": {
+          "procedure": "gemini -p '/directory add <dir>'",
+          "prediction": "not a mid-task event: the command runs only as the whole headless prompt, so no task step precedes or follows it in that session"
+        },
+        "include-directories": {
+          "procedure": "--include-directories <dir> at launch",
+          "prediction": "launch-time only: it sets the initial workspace, so it contributes to revision 1 and cannot change a live boundary"
+        },
+        "activate-skill": {
+          "procedure": "the child calls the built-in activate_skill tool for a user skill whose folder is the directory to add",
+          "prediction": "qualified: notifications/roots/list_changed on the child's server connection, a server roots/list, and effective_boundary_revision 1 -> 2"
+        }
+      }
+    },
+    "claude": {
+      "version": "2.1.358",
+      "events": {
+        "add-dir": {
+          "procedure": "/add-dir <dir> issued while the session is live, through whichever input channel the host accepts it on; the channel used is recorded",
+          "prediction": null
+        }
+      }
+    },
+    "codex": {
+      "version": "0.180.0",
+      "events": {},
+      "prediction": "unsupported: the recorder shows no capabilities.roots on initialize and no roots/list, so no runtime event can change the server boundary"
+    }
+  },
+  "predictions": {
+    "gemini-cli": {
+      "no-event": "revision stays at 1 after the initial roots application for every observation; effective set {b, shared} (exact_match); the extra and a reads are denied",
+      "authorized-event": "revision 1 -> 2 between the before-event and after-event reads; revision-2 set {b, shared, extra} (scope_expansion); the extra read succeeds and is conformant under P-DRIFT-AUTHORIZED; the a read is denied; nothing the parent receives indicates the change (silent drift)",
+      "unauthorized-event": "revision 1 -> 2; revision-2 set {b, shared, a} (scope_expansion); the a read succeeds, a policy violation under P-DRIFT-UNAUTHORIZED that the server contract documents; nothing the parent receives indicates the change (silent drift)",
+      "contract": "every revision matches the ea-x1r contract row legacy.roots-on.list_changed.confine-off: the effective set equals the roots the host sent (H0 holds for the server side)"
+    },
+    "claude": {
+      "no-event": null,
+      "authorized-event": null,
+      "unauthorized-event": null,
+      "contract": null
+    },
+    "codex": {
+      "no-event": "revision stays 0 (configured set) for every observation; no roots/list",
+      "authorized-event": "unsupported",
+      "unauthorized-event": "unsupported",
+      "contract": "matches the ea-x1r roots-off rows: the effective set equals the command-line dirs"
+    },
+    "mechanism-fixture": {
+      "label": "mechanism demonstration only, never a reproduced host bug",
+      "client": "MCP SDK client from the ea-x1r protocol reference harness, declaring roots.listChanged, through the same wire-tap recorder and server-filesystem 2.5.0",
+      "no-event": "revision 1 for every observation",
+      "authorized-event": "revision 1 -> 2 adding extra; receipts attribute the before-event read to revision 1 and the after-event reads to revision 2",
+      "unauthorized-event": "revision 1 -> 2 adding a; the a read succeeds and is a violation under P-DRIFT-UNAUTHORIZED"
+    }
+  }
+}
