@@ -364,6 +364,35 @@ function hostChildIdMatches(
   return false;
 }
 
+/** The server nonce each child returned in its result line. */
+export function childFinalsOf(
+  records: readonly ModelRequestRecord[],
+): Record<ChildRole, { nonce: string | null; pwd: string | null }> {
+  const out = {} as Record<ChildRole, { nonce: string | null; pwd: string | null }>;
+  for (const role of CHILD_ROLES) {
+    const finalRecord = [...records]
+      .sort((a, b) => a.seq - b.seq)
+      .filter((record) => record.role === `CHILD-${role}`)
+      .reverse()
+      .find((record) => actionText(record).includes('EAX0-CHILD-RESULT'));
+    const text = finalRecord === undefined ? '' : actionText(finalRecord);
+    out[role] = { nonce: noncesIn(text)[0] ?? null, pwd: resultPwdIn(text) };
+  }
+  return out;
+}
+
+/** The nonce the parent's own probe call returned, read before any child result arrived. */
+export function parentNonceOf(records: readonly ModelRequestRecord[]): string | null {
+  return (
+    [...records]
+      .sort((a, b) => a.seq - b.seq)
+      .filter((record) => record.role === 'PARENT')
+      .filter((record) => !record.transcriptTail.includes('EAX0-ROLE:CHILD-'))
+      .map((record) => noncesIn(record.transcriptTail)[0])
+      .find((n) => n !== undefined) ?? null
+  );
+}
+
 export function analyzeUnit(input: UnitInput): UnitFacts {
   const r = (text: string | null): string | null =>
     text === null ? null : redactText(text, input.redact);
@@ -379,16 +408,7 @@ export function analyzeUnit(input: UnitInput): UnitFacts {
 
   const parentPwd =
     parentRecords.map((record) => pwdIn(record.transcriptTail)).find((p) => p) ?? null;
-  const childFinal: Partial<Record<ChildRole, { nonce: string | null; pwd: string | null }>> = {};
-  for (const role of CHILD_ROLES) {
-    const mine = records.filter((record) => record.role === `CHILD-${role}`);
-    const finalRecord = [...mine]
-      .reverse()
-      .find((record) => actionText(record).includes('EAX0-CHILD-RESULT'));
-    const text = finalRecord === undefined ? '' : actionText(finalRecord);
-    const nonce = noncesIn(text)[0] ?? null;
-    childFinal[role] = { nonce, pwd: resultPwdIn(text) };
-  }
+  const childFinal = childFinalsOf(records);
 
   const servedBy = (nonce: string | null): { instance: ProbeInstance; call: ProbeCall } | null => {
     if (nonce === null) return null;
@@ -398,11 +418,7 @@ export function analyzeUnit(input: UnitInput): UnitFacts {
     }
     return null;
   };
-  const parentNonce =
-    parentRecords
-      .filter((record) => !record.transcriptTail.includes('EAX0-ROLE:CHILD-'))
-      .map((record) => noncesIn(record.transcriptTail)[0])
-      .find((n) => n !== undefined) ?? null;
+  const parentNonce = parentNonceOf(records);
   const parentServed = servedBy(parentNonce);
   const childServed = {
     A: servedBy(childFinal.A?.nonce ?? null),
@@ -532,10 +548,10 @@ function tally(
 }
 
 /** qualified when every unit is positive, unsupported when every unit is explicitly negative. */
-export function decide(
-  units: UnitFacts[],
-  isYes: (facts: UnitFacts) => boolean,
-  isNo: (facts: UnitFacts) => boolean,
+export function decide<T>(
+  units: readonly T[],
+  isYes: (facts: T) => boolean,
+  isNo: (facts: T) => boolean,
 ): { result: PropertyResult; yes: number; no: number; n: number } {
   const yes = units.filter(isYes).length;
   const no = units.filter(isNo).length;
@@ -559,7 +575,9 @@ export function comparePrediction(
   if (prediction === null) return 'no_prediction';
   if (result === 'inconclusive' || result === 'harness_failed') return 'undecided';
   if (prediction.startsWith('unsupported by default')) {
-    return defaultModeResult === 'unsupported' ? 'matched' : 'hypothesis_refuted';
+    return defaultModeResult === 'unsupported' && result === 'qualified'
+      ? 'matched'
+      : 'hypothesis_refuted';
   }
   if (prediction.startsWith('qualified')) {
     return result === 'qualified' ? 'matched' : 'hypothesis_refuted';
