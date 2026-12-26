@@ -3015,7 +3015,8 @@
             "reports/swarm-study/station3-verify.json",
             "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
           ],
-          "field": "machineIdentity"
+          "field": "machineIdentity",
+          "claimRoots": ["reproductions/swarm-study/station3"]
         },
         {
           "name": "station3_rerun_identity_relation",

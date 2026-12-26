@@ -705,7 +705,7 @@ function m024Runs(repoRoot: string): Station3Run[] {
 function rerunRun(repoRoot: string, rel: string): Station3Run {
   const rerun = readSource(repoRoot, rel);
   const seed = num(rerun.seed);
-  const recorded = isMachineIdentity(rerun.machineIdentity);
+  const identity = provenRerunIdentity(rerun);
   return run({
     runId: `station3-rerun-gemini-cli-${String(seed)}`,
     workOrder: 'Station3',
@@ -717,8 +717,8 @@ function rerunRun(repoRoot: string, rel: string): Station3Run {
     sourcePath: rel,
     verdict: rerun.verdict as RunVerdict,
     reason: String(rerun.outcome),
-    machineIdentity: recorded ? identityOf(rerun.machineIdentity) : UNPROVEN,
-    sameMachineClaimed: recorded,
+    machineIdentity: identity,
+    sameMachineClaimed: identity !== UNPROVEN,
     discoverySeed: num(rerun.discoverySeed),
     confirmationSeed: seed,
     seed,
@@ -1455,9 +1455,7 @@ function rerunSummary(rel: string, rerun: Json): Json {
     observedFingerprint: rerun.observedFingerprint,
     reproduced: rerun.reproduced,
     verdict: rerun.verdict,
-    machineIdentity: isMachineIdentity(rerun.machineIdentity)
-      ? identityOf(rerun.machineIdentity)
-      : UNPROVEN,
+    machineIdentity: provenRerunIdentity(rerun),
     readerStartId: rec(rec(rerun.execution).readerHostProcess).startId ?? null,
   };
 }
@@ -1695,7 +1693,7 @@ export async function rerunStation3(
     machineIdIsLabel: true,
     witnessMachineId: witness.machineId,
     machineIdentity,
-    witnessMachineIdentity: UNPROVEN,
+    witnessMachineIdentity: witnessIdentity(witness),
     bootCheck: bootCheck(machineIdentity, rec(execution.readerHostProcess)),
     generator: STATION3_GENERATOR,
     metricSource: 'generated',
@@ -1782,6 +1780,9 @@ function checkRerun(repoRoot: string, rel: string, priorSeeds: readonly number[]
     throw new Error('rerun used a live model');
   }
   same('rerun schedule', rerun.schedule, witness.schedule);
+  if ('witnessMachineIdentity' in rerun) {
+    same('rerun witness machine identity', rerun.witnessMachineIdentity, witnessIdentity(witness));
+  }
   same('rerun expected fingerprint', rerun.expectedFingerprint, witness.fingerprint);
   const execution = rec(rerun.execution);
   if (execution.seed !== seed || execution.host !== witness.host) {
@@ -1804,30 +1805,70 @@ function checkRerun(repoRoot: string, rel: string, priorSeeds: readonly number[]
   return rerun;
 }
 
-function checkSameMachineRerun(repoRoot: string, machineIdentity: unknown): void {
-  const rerun = checkRerun(repoRoot, SAME_MACHINE_RERUN_REL, STATION3_PRIOR_SEEDS);
-  if (rerun.sameMachineClaimed !== true) {
-    throw new Error('same-machine rerun does not claim the same machine');
-  }
+/**
+ * Why a rerun's machine identity is not measured, or null when it is: the
+ * identity must be tied to a recorded reader pid and startId whose implied
+ * boot matches the btime captured with that identity.
+ */
+function identityProofFailure(rerun: Json): string | null {
   if (!isMachineIdentity(rerun.machineIdentity)) {
-    throw new Error('same-machine rerun has an unproven machine identity');
-  }
-  if (compareIdentities(rerun.machineIdentity, machineIdentity) !== 'same') {
-    throw new Error('same-machine rerun identity differs from the Station 3 machine identity');
+    return 'has an unproven machine identity';
   }
   const execution = rec(rerun.execution);
   const reader = rec(execution.readerHostProcess);
   const writer = rec(execution.writerHostProcess);
   if (num(reader.pid) === undefined || !/^\d+:\d+$/.test(String(reader.startId))) {
-    throw new Error('same-machine rerun reader has no pid and startId');
+    return 'reader has no pid and startId';
   }
   if (num(writer.pid) === undefined || writer.pid === reader.pid) {
-    throw new Error('same-machine rerun writer and reader are not separate processes');
+    return 'writer and reader are not separate processes';
   }
   const check = bootCheck(rerun.machineIdentity, reader);
-  same('same-machine rerun boot check', rerun.bootCheck, check);
+  if (JSON.stringify(rerun.bootCheck) !== JSON.stringify(check)) {
+    return 'boot check does not recompute from the recorded reader process';
+  }
   if (!check.consistent) {
-    throw new Error('same-machine rerun reader startId does not place it on the recorded boot');
+    return 'reader startId does not place it on the recorded boot';
+  }
+  return null;
+}
+
+function provenRerunIdentity(rerun: Json): RecordedIdentity {
+  return identityProofFailure(rerun) === null ? identityOf(rerun.machineIdentity) : UNPROVEN;
+}
+
+function witnessIdentity(witness: Json): RecordedIdentity {
+  return isMachineIdentity(witness.machineIdentity)
+    ? identityOf(witness.machineIdentity)
+    : UNPROVEN;
+}
+
+/**
+ * Any rerun that carries an identity or claims the same machine must prove
+ * it; the same-machine rerun must always prove it.
+ */
+function checkRerunIdentity(
+  rerun: Json,
+  rel: string,
+  machineIdentity: unknown,
+  required: boolean,
+): void {
+  const claims =
+    required ||
+    rerun.sameMachineClaimed === true ||
+    (rerun.machineIdentity !== undefined && rerun.machineIdentity !== UNPROVEN);
+  if (!claims) {
+    return;
+  }
+  const failure = identityProofFailure(rerun);
+  if (failure !== null) {
+    throw new Error(`rerun ${rel} ${failure}`);
+  }
+  if (rerun.sameMachineClaimed !== true) {
+    throw new Error(`rerun ${rel} does not claim the same machine`);
+  }
+  if (compareIdentities(rerun.machineIdentity, machineIdentity) !== 'same') {
+    throw new Error(`rerun ${rel} identity differs from the Station 3 machine identity`);
   }
 }
 
@@ -1835,12 +1876,14 @@ export function checkStation3(
   repoRoot: string,
   loadVerifyInput: (repoRoot: string) => VerifyInput,
 ): void {
-  checkRerun(repoRoot, RERUN_REL, STATION3_PRIOR_SEEDS.slice(0, -1));
+  const firstRerun = checkRerun(repoRoot, RERUN_REL, STATION3_PRIOR_SEEDS.slice(0, -1));
+  const sameMachineRerun = checkRerun(repoRoot, SAME_MACHINE_RERUN_REL, STATION3_PRIOR_SEEDS);
   const packet = readSource(repoRoot, PACKET_REL);
   if (!isMachineIdentity(packet.machineIdentity)) {
     throw new Error('Station 3 packet has no machine identity');
   }
-  checkSameMachineRerun(repoRoot, packet.machineIdentity);
+  checkRerunIdentity(firstRerun, RERUN_REL, packet.machineIdentity, false);
+  checkRerunIdentity(sameMachineRerun, SAME_MACHINE_RERUN_REL, packet.machineIdentity, true);
   checkInvALadders(repoRoot);
   const runs = deriveStation3Runs(repoRoot);
   const claims = deriveStation3Claims(repoRoot, runs);

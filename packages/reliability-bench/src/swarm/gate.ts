@@ -165,12 +165,17 @@ export interface JsonArtifactFieldPredicate {
   field: string;
 }
 
-/** Each file's recorded machine identity must equal the machine running the gate. */
+/**
+ * Each file's recorded machine identity must equal the machine running the
+ * gate. Under `claimRoots`, every JSON file that sets `sameMachineClaimed`
+ * or records an identity at `field` must also equal it.
+ */
 export interface SameMachinePredicate {
   name: string;
   kind: 'sameMachine';
   paths: string[];
   field: string;
+  claimRoots?: string[];
 }
 
 export interface NoMeasurementPacketsPredicate {
@@ -732,7 +737,22 @@ function evaluatePredicate(
           return { name, passed: false, reason: 'sameMachine paths are empty' };
         }
         const live = readMachineIdentity();
-        for (const rel of predicate.paths) {
+        const targets = [...predicate.paths];
+        for (const root of predicate.claimRoots ?? []) {
+          const files: string[] = [];
+          walkFiles(resolveRepoPath(repoRoot, root), files);
+          for (const file of files.filter((item) => item.endsWith('.json')).sort()) {
+            const value = readJsonFile(file);
+            const recorded = getField(value, predicate.field);
+            if (
+              getField(value, 'sameMachineClaimed') === true ||
+              (recorded !== undefined && recorded !== 'unproven')
+            ) {
+              targets.push(posixRel(path.relative(repoRoot, file)));
+            }
+          }
+        }
+        for (const rel of targets) {
           const abs = resolveRepoPath(repoRoot, rel);
           if (!fs.existsSync(abs)) {
             return { name, passed: false, reason: `missing artifact: ${rel}` };

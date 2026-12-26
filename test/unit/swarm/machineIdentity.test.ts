@@ -74,7 +74,7 @@ describe('machine identity', () => {
   );
 });
 
-function gateRoot(identity: unknown): string {
+function gateRoot(identity: unknown, claims: Record<string, unknown> = {}): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-same-machine-'));
   temps.push(root);
   const spec: GateSpec = {
@@ -88,7 +88,13 @@ function gateRoot(identity: unknown): string {
       S: {
         predecessors: [],
         predicates: [
-          { name: 'same', kind: 'sameMachine', paths: ['packet.json'], field: 'machineIdentity' },
+          {
+            name: 'same',
+            kind: 'sameMachine',
+            paths: ['packet.json'],
+            field: 'machineIdentity',
+            claimRoots: ['claims'],
+          },
         ],
       },
     },
@@ -98,6 +104,11 @@ function gateRoot(identity: unknown): string {
   fs.writeFileSync(specPath, JSON.stringify(spec));
   if (identity !== undefined) {
     fs.writeFileSync(path.join(root, 'packet.json'), JSON.stringify({ machineIdentity: identity }));
+  }
+  for (const [rel, value] of Object.entries(claims)) {
+    const abs = path.join(root, 'claims', rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, JSON.stringify(value));
   }
   return root;
 }
@@ -119,6 +130,24 @@ describe('sameMachine gate predicate', () => {
       const result = evaluateGate('S', { repoRoot: gateRoot(identity), writeResults: false });
       expect(result.exitCode).toBe(1);
       expect(result.failingReasons.join('\n')).toMatch(/different machine|unproven|missing/);
+    }
+  });
+
+  it.runIf(linux)('sweeps every file under claimRoots that claims the same machine', () => {
+    const live = readMachineIdentity();
+    const ok = gateRoot(live, {
+      'runs/a/packet.json': { machineIdentity: live, sameMachineClaimed: true },
+      'runs/b/packet.json': { machineIdentity: 'unproven', sameMachineClaimed: false },
+    });
+    expect(evaluateGate('S', { repoRoot: ok, writeResults: false }).exitCode).toBe(0);
+    for (const claim of [
+      { machineIdentity: 'unproven', sameMachineClaimed: true },
+      { machineIdentity: { ...live, bootId: 'another-boot' } },
+    ]) {
+      const root = gateRoot(live, { 'runs/c/packet.json': claim });
+      const result = evaluateGate('S', { repoRoot: root, writeResults: false });
+      expect(result.exitCode).toBe(1);
+      expect(result.failingReasons.join('\n')).toMatch(/claims\/runs\/c\/packet\.json/);
     }
   });
 });
