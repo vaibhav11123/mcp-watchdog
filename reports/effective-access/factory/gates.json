@@ -993,6 +993,27 @@
           "name": "x9_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/x9/outcome.json"
+        },
+        {
+          "name": "x9_predictions",
+          "kind": "artifact",
+          "path": "reports/effective-access/x9/predictions.json"
+        },
+        {
+          "name": "x9_report",
+          "kind": "artifact",
+          "path": "reports/effective-access/x9/live.json"
+        },
+        {
+          "name": "x9_harness_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/x9"
+          ],
+          "timeoutMs": 600000
         }
       ],
       "outcome": {

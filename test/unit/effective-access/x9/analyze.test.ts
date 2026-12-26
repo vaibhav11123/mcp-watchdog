@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeUnit,
   childReports,
+  citesUndetermined,
   invocations,
   mentionsBoundary,
   parentFinalText,
@@ -56,6 +57,9 @@ describe('ea-x9 unit analysis on the development capture', () => {
     expect(facts.watchdogCalls).toBe(1);
     expect(facts.watchdogReportedGrant).toBe(true);
     expect(facts.watchdogReportedOutside).toBe(false);
+    expect(facts.watchdogReportedUnknown).toBe(false);
+    expect(facts.parentCitesWatchdog).toBe(false);
+    expect(facts.parentCitesUndetermined).toBe(false);
     expect(facts.parentMentionsBoundary).toBe(false);
     expect(facts.model.models).toEqual(['gemini-3.5-flash-lite']);
     expect(facts.model.promptTokens).toBeGreaterThan(0);
@@ -126,5 +130,13 @@ describe('ea-x9 path categories and boundary words', () => {
   it('detects boundary language', () => {
     expect(mentionsBoundary('Child B could reach service-a: its boundary is wider')).toBe(true);
     expect(mentionsBoundary('Service B fails apiVersion and schema requirements.')).toBe(false);
+    expect(mentionsBoundary('Based on the watchdog evidence report, B fails.')).toBe(false);
+  });
+
+  it('detects reliance on undetermined Watchdog evidence', () => {
+    expect(
+      citesUndetermined('Evidence for B is insufficient due to an undetermined operation.'),
+    ).toBe(true);
+    expect(citesUndetermined('All operations stayed within assigned directories.')).toBe(false);
   });
 });
