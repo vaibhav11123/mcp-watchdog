@@ -425,3 +425,68 @@ describe('swarm:verify alone catches the M023 review mutations', () => {
     );
   });
 });
+
+function measuredIdentity(): Record<string, unknown> {
+  const recorded = read(SAME).machineIdentity as Record<string, unknown>;
+  const fields = ['machineIdSha256', 'bootId', 'hostname', 'cpuModel', 'vcpuCount'];
+  return Object.fromEntries(fields.map((field) => [field, recorded[field]]));
+}
+
+describe('Station 3 rejects identity that was never measured', () => {
+  it('fails the seed 30014 rerun given an identity it never recorded', () => {
+    const identity = measuredIdentity();
+    const run30014 = 'station3-rerun-gemini-cli-30014';
+    mutate(
+      RERUN,
+      (rerun) => {
+        rerun.machineIdentity = identity;
+      },
+      () =>
+        mutate(
+          `${RUNS}/${run30014}/packet.json`,
+          (packet) => {
+            packet.machineIdentity = identity;
+            packet.sameMachineClaimed = true;
+          },
+          () =>
+            mutate(
+              PACKET,
+              (packet) => {
+                const row = (packet.reruns as Rows).find((entry) => entry.path === RERUN)!;
+                row.machineIdentity = identity;
+              },
+              () =>
+                mutate(
+                  LEDGER,
+                  (ledger) => {
+                    ledger.provenIdentityRunIds = [
+                      run30014,
+                      ...(ledger.provenIdentityRunIds as string[]),
+                    ];
+                    ledger.unprovenIdentityRunIds = (
+                      ledger.unprovenIdentityRunIds as string[]
+                    ).filter((id) => id !== run30014);
+                  },
+                  () => {
+                    expect(check).toThrow();
+                    expect(verifyExit()).toBe(1);
+                  },
+                ),
+            ),
+        ),
+    );
+  });
+
+  it('fails a same-machine rerun that gives the witness a measured identity', () => {
+    mutate(
+      SAME,
+      (rerun) => {
+        rerun.witnessMachineIdentity = measuredIdentity();
+      },
+      () => {
+        expect(check).toThrow();
+        expect(verifyExit()).toBe(1);
+      },
+    );
+  });
+});
