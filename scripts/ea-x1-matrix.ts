@@ -5,15 +5,18 @@
  *   npx tsx scripts/ea-x1-matrix.ts --series historical            # one series (install, run, repair)
  *   npx tsx scripts/ea-x1-matrix.ts --series historical-confined
  *   npx tsx scripts/ea-x1-matrix.ts --series current
+ *   npx tsx scripts/ea-x1-matrix.ts --series legacy-server         # server-filesystem 1.0.0 (2025 protocol only)
  *   npx tsx scripts/ea-x1-matrix.ts --report                       # ledgers -> matrix.json + MATRIX.md
  *   npx tsx scripts/ea-x1-matrix.ts --render                       # re-render MATRIX.md from matrix.json
  *
  * Options: --run-dir DIR (ledgers and redacted evidence; default <tmp>/ea-x1-run), --reps N.
  *
  * Deterministic track: scripted model, mock credentials, no model API and no
- * spend. Each series installs its hosts fresh from npm into an empty temp dir
- * outside the repository and the pinned server from the committed ea-x1r
- * lockfile. Run one series at a time with nothing else started on the VM.
+ * spend. Each series installs its pinned hosts fresh from npm into an empty
+ * temp dir outside the repository (npm latest is recorded, never installed in
+ * their place) and the pinned server from its committed lockfile. A series
+ * refuses to start while predictions.json has uncommitted changes. Run one
+ * series at a time with nothing else started on the VM.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -48,13 +51,11 @@ import {
 } from '../packages/reliability-bench/src/effectiveAccess/x1/report';
 import { runUnit, type UnitRaw } from '../packages/reliability-bench/src/effectiveAccess/x1/runner';
 import { findLeaks } from '../packages/reliability-bench/src/effectiveAccess/x0/report';
-import {
-  Redactor,
-  installPinnedServers,
-} from '../packages/reliability-bench/src/effectiveAccess/protocolReference/live';
+import { Redactor } from '../packages/reliability-bench/src/effectiveAccess/protocolReference/live';
+import { installFromLock } from '../packages/reliability-bench/src/hygiene/pinnedInstall';
 
 const OUT_DIR = path.join('reports', 'effective-access', 'x1');
-const PINS = path.join('reports', 'effective-access', 'protocol-reference', 'pins');
+const PREDICTIONS = path.join(OUT_DIR, 'predictions.json');
 const SERVER_PKG = '@modelcontextprotocol/server-filesystem';
 export const MAX_REPAIRS = 2;
 
@@ -113,8 +114,7 @@ function npmLatest(pkg: string): string {
     encoding: 'utf8',
     shell: process.platform === 'win32',
   });
-  if (out.status !== 0) throw new Error(`npm view ${pkg} failed`);
-  return out.stdout.trim();
+  return out.status === 0 ? out.stdout.trim() : 'unavailable';
 }
 
 export function installHosts(
@@ -123,8 +123,9 @@ export function installHosts(
 ): { dir: string; records: HostInstallRecord[] } {
   const spec = TUPLES[tuple];
   fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"ea-x1-hosts","private":true}\n');
-  const versions = Object.fromEntries(
-    X1_HOSTS.map((host) => [host, spec.hosts?.[host] ?? npmLatest(HOST_PACKAGES[host].npm)]),
+  const versions = spec.hosts;
+  const latest = Object.fromEntries(
+    X1_HOSTS.map((host) => [host, npmLatest(HOST_PACKAGES[host].npm)]),
   ) as Record<X1Host, string>;
   const result = spawnSync(
     npm,
@@ -161,19 +162,24 @@ export function installHosts(
       integrity: entry.integrity ?? null,
       binarySha256:
         sri(nativeBinary(dir, host)) ?? sri(fs.existsSync(bin) ? fs.realpathSync(bin) : null),
+      npmLatestAtSeriesStart: latest[host],
     };
   });
   return { dir, records };
 }
 
-function predictionsCommit(repoRoot: string): string {
-  const out = spawnSync(
-    'git',
-    ['log', '--diff-filter=A', '--format=%H', '--', path.join(OUT_DIR, 'predictions.json')],
-    { cwd: repoRoot, encoding: 'utf8' },
-  );
-  const lines = (out.stdout ?? '').trim().split('\n').filter(Boolean);
-  return (lines[lines.length - 1] ?? 'uncommitted').slice(0, 12);
+/** The last commit of predictions.json, or `uncommitted` while the file has local changes. */
+export function predictionsCommit(repoRoot: string): string {
+  const dirty = spawnSync('git', ['status', '--porcelain', '--', PREDICTIONS], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  if (dirty.status !== 0 || (dirty.stdout ?? '').trim() !== '') return 'uncommitted';
+  const out = spawnSync('git', ['log', '-1', '--format=%H', '--', PREDICTIONS], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  return ((out.stdout ?? '').trim() || 'uncommitted').slice(0, 12);
 }
 
 export function redactorFor(raw: UnitRaw, repoRoot: string): Redactor {
@@ -209,9 +215,12 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
   if (fs.existsSync(path.join(args.runDir, `series-${tuple}.json`))) {
     throw new Error(`series ${tuple} already ran in ${args.runDir}; the ledger is append-only`);
   }
-  const predictions = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, OUT_DIR, 'predictions.json'), 'utf8'),
-  ) as { seed: number };
+  if (predictionsCommit(repoRoot) === 'uncommitted') {
+    throw new Error(`commit ${PREDICTIONS} before the first unit of any series`);
+  }
+  const predictions = JSON.parse(fs.readFileSync(path.join(repoRoot, PREDICTIONS), 'utf8')) as {
+    seed: number;
+  };
   const rows = contractRowsFrom(
     JSON.parse(
       fs.readFileSync(
@@ -229,18 +238,27 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
   const expectations = expectationIndex(predictions);
   const resolvedAt = new Date().toISOString();
   const serverLatest = npmLatest(SERVER_PKG);
-  if (tuple === 'current' && serverLatest !== spec.server) {
-    throw new Error(
-      `npm latest ${SERVER_PKG} is ${serverLatest}; the current tuple pins ${spec.server}`,
-    );
-  }
   const hosts = installHosts(tuple);
   const serverRoot = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-server-${tuple}-`));
-  const servers = await installPinnedServers(repoRoot, path.join(repoRoot, PINS), serverRoot, (l) =>
-    process.stdout.write(`${l}\n`),
-  );
-  const server = servers.find((s) => s.version === spec.server);
-  if (server === undefined) throw new Error(`no pinned server ${spec.server}`);
+  process.stdout.write(`npm ci ${SERVER_PKG}@${spec.server} from ${spec.serverPin}\n`);
+  const installed = await installFromLock({
+    repoRoot,
+    lockDir: path.join(repoRoot, ...spec.serverPin.split('/')),
+    packageName: SERVER_PKG,
+    expectedVersion: spec.server,
+    expectedIntegrity: spec.serverIntegrity,
+    installRoot: serverRoot,
+  });
+  const server = {
+    entry: installed.entryPath,
+    provenance: {
+      version: spec.server,
+      integrity: spec.serverIntegrity,
+      lockfileIntegrity: installed.record.lockfileIntegrity,
+      distIndexSha256: installed.record.entrySha256,
+      installedVersion: installed.record.installedVersion,
+    },
+  };
   const order = seriesOrder(predictions.seed, tuple, args.reps);
   const unitsTmp = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-units-${tuple}-`));
   const startedAt = new Date().toISOString();
@@ -273,6 +291,7 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
         scriptTexts: raw.modelRecords.flatMap((r) =>
           r.action.kind === 'text' ? [r.action.text] : [],
         ),
+        sourceBasis: spec.sourceBasis,
       },
       rows,
       expectations.get(`${tuple}/${unit.host}/${unit.cwd}`),
@@ -383,9 +402,9 @@ export async function main(
     series.push(JSON.parse(fs.readFileSync(file, 'utf8')) as SeriesRecord);
     units.push(...readLedger(args.runDir, tuple));
   }
-  const predictions = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, OUT_DIR, 'predictions.json'), 'utf8'),
-  ) as { seed: number };
+  const predictions = JSON.parse(fs.readFileSync(path.join(repoRoot, PREDICTIONS), 'utf8')) as {
+    seed: number;
+  };
   writeReport(
     repoRoot,
     buildReport({

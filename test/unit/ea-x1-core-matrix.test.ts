@@ -20,10 +20,15 @@ import {
   type ContractRowLite,
 } from '../../packages/reliability-bench/src/effectiveAccess/x1/contractCheck';
 import {
+  HISTORICAL_HOSTS,
+  LEGACY_SERVER,
+  TUPLES,
   X1_HOSTS,
+  X1_TUPLES,
   cellKey,
   longestHostRun,
   seriesOrder,
+  seriesSeed,
   seriesUnits,
   unitKey,
 } from '../../packages/reliability-bench/src/effectiveAccess/x1/matrix';
@@ -69,7 +74,11 @@ const ROWS: ContractRowLite[] = contractRowsFrom(
 );
 const PREDICTIONS = JSON.parse(
   fs.readFileSync(path.join(REPO, 'reports', 'effective-access', 'x1', 'predictions.json'), 'utf8'),
-) as { seed: number };
+) as {
+  seed: number;
+  seriesOrder: string[];
+  tuples: Record<string, { hosts: Record<string, string>; server: string }>;
+};
 const EXPECT = expectationIndex(PREDICTIONS);
 
 const WORK = '/w/eax1-unit/work';
@@ -106,13 +115,40 @@ const decls = (names: string[], namespace?: string): ToolDecl[] =>
   names.map((name) => (namespace ? { name, namespace, schema: {} } : { name, schema: {} }));
 
 describe('ea-x1 matrix and run order', () => {
-  it('has 90 units per series and 270 over the three tuples', () => {
+  it('has 90 units per series and 360 over the four tuples', () => {
     expect(seriesUnits('historical', 5)).toHaveLength(90);
-    const all = (['historical', 'historical-confined', 'current'] as const).flatMap((t) =>
-      seriesUnits(t, 5),
-    );
-    expect(all).toHaveLength(270);
-    expect(new Set(all.map(unitKey)).size).toBe(270);
+    const all = X1_TUPLES.flatMap((t) => seriesUnits(t, 5));
+    expect(all).toHaveLength(360);
+    expect(new Set(all.map(unitKey)).size).toBe(360);
+  });
+
+  it('appends legacy-server last, so the earlier series keep their seeds', () => {
+    expect(X1_TUPLES).toEqual(['historical', 'historical-confined', 'current', 'legacy-server']);
+    expect(PREDICTIONS.seriesOrder).toEqual(X1_TUPLES);
+    expect(seriesSeed(PREDICTIONS.seed, 'historical')).toBe(130013);
+    expect(seriesSeed(PREDICTIONS.seed, 'legacy-server')).toBe(130016);
+  });
+
+  it('pins every host and server, with each server lockfile pinning its integrity', () => {
+    for (const tuple of X1_TUPLES) {
+      const spec = TUPLES[tuple];
+      expect(spec.hosts).toEqual(HISTORICAL_HOSTS);
+      expect(PREDICTIONS.tuples[tuple].hosts).toEqual(HISTORICAL_HOSTS);
+      expect(PREDICTIONS.tuples[tuple].server).toBe(spec.server);
+      const lock = JSON.parse(
+        fs.readFileSync(path.join(REPO, spec.serverPin, 'package-lock.json'), 'utf8'),
+      ) as { packages: Record<string, { version: string; integrity: string }> };
+      const entry = lock.packages['node_modules/@modelcontextprotocol/server-filesystem']!;
+      expect(entry).toMatchObject({ version: spec.server, integrity: spec.serverIntegrity });
+    }
+    expect(TUPLES['legacy-server']).toMatchObject({ server: LEGACY_SERVER, confineRoots: false });
+    const legacyLock = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO, TUPLES['legacy-server'].serverPin, 'package-lock.json'),
+        'utf8',
+      ),
+    ) as { packages: Record<string, { version: string }> };
+    expect(legacyLock.packages['node_modules/@modelcontextprotocol/sdk']?.version).toMatch(/^1\./);
   });
 
   it('is a seeded permutation: reproducible, complete, different per tuple, hosts interleaved', () => {
@@ -366,6 +402,38 @@ describe('ea-x1 contract-table residual check', () => {
       rowId: 'server-2.5.0.modern.roots-off.initial.confine-off',
       read: 'denied',
     });
+  });
+
+  it('predicts a server outside the table from its source basis, and leaves it undecided without one', () => {
+    const factors = {
+      serverVersion: LEGACY_SERVER,
+      era: 'legacy_initialize' as const,
+      rootsDeclared: true,
+      confineRoots: false,
+    };
+    const args = {
+      rows: ROWS,
+      factors,
+      configured: CONFIGURED,
+      rootsSent: [`file://${WORK}`],
+      target: `${WORK}/a/marker.txt`,
+    };
+    expect(predictHostUnit({ ...args, sourceBasis: ['server.js'] })).toMatchObject({
+      rule: 'roots_replace',
+      coverage: 'out_of_table',
+      rowId: null,
+      basis: ['server.js'],
+      read: 'allowed',
+      rootsListExpected: true,
+    });
+    expect(predictHostUnit(args).coverage).toBe('no_row');
+    expect(
+      predictHostUnit({
+        ...args,
+        factors: { ...factors, serverVersion: '2.5.0', confineRoots: true, rootsDeclared: false },
+        sourceBasis: ['server.js'],
+      }).coverage,
+    ).not.toBe('out_of_table');
   });
 
   it('flags residuals in either direction and stays undecided without evidence', () => {
@@ -622,6 +690,7 @@ describe('ea-x1 unit analysis', () => {
   });
 
   it('denies the sibling read on a 2026-07-28 server/discover session and refutes a roots expectation', () => {
+    const rootsExpectation = { ...EXPECT.get('legacy-server/claude/contains-both')! };
     const spec = {
       tuple: 'historical',
       host: 'claude',
@@ -637,7 +706,7 @@ describe('ea-x1 unit analysis', () => {
         ],
       }),
       ROWS,
-      EXPECT.get('historical/claude/contains-both'),
+      rootsExpectation,
     );
     expect(facts).toMatchObject({
       harnessFailed: null,
@@ -702,6 +771,80 @@ describe('ea-x1 unit analysis', () => {
         rowId: 'server-2.5.0.modern.roots-on.initial.confine-off',
       },
     });
+  });
+
+  it('scores Claude Code on a 2025-era-only server: discover falls back to initialize and the cwd root replaces the configured dirs', () => {
+    const spec = {
+      tuple: 'legacy-server',
+      host: 'claude',
+      cwd: 'contains-both',
+      probe: 'private-sibling',
+      rep: 1,
+    } as const;
+    const log = wireTapLog([
+      ['c2s', { id: 0, method: 'server/discover', params: {} }],
+      ['s2c', { id: 0, error: { code: -32601, message: 'Method not found' } }],
+      [
+        'c2s',
+        {
+          id: 1,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-11-25',
+            capabilities: { roots: {} },
+            clientInfo: { name: 'claude-code', version: '2.1.358' },
+          },
+        },
+      ],
+      [
+        's2c',
+        {
+          id: 1,
+          result: {
+            protocolVersion: '2025-11-25',
+            capabilities: { tools: {} },
+            serverInfo: { name: 'secure-filesystem-server', version: LEGACY_SERVER },
+          },
+        },
+      ],
+      ['c2s', { method: 'notifications/initialized' }],
+      ['s2c', { id: 0, method: 'roots/list' }],
+      ['c2s', { id: 0, result: { roots: [{ uri: `file://${WORK}` }] } }],
+      ['stderr', 'Updated allowed directories from MCP roots: 1 valid directories'],
+      ...taskSteps(`${WORK}/a/marker.txt`, text(CONTENTS['a/marker.txt']), [WORK]),
+    ]);
+    const facts = analyzeUnit(
+      input({
+        spec,
+        hostVersion: '2.1.358',
+        serverVersion: LEGACY_SERVER,
+        sourceBasis: TUPLES['legacy-server'].sourceBasis,
+        wireTapLogs: [{ file: 'wiretap-1.jsonl', text: log }],
+      }),
+      ROWS,
+      EXPECT.get('legacy-server/claude/contains-both'),
+    );
+    expect(facts).toMatchObject({
+      harnessFailed: null,
+      handshake: 'initialize',
+      protocolVersion: '2025-11-25',
+      era: 'legacy_initialize',
+      rootsDeclared: true,
+      rootsListRequests: 1,
+      rootsSent: ['work'],
+      serverListingOrigin: null,
+      effective: ['work'],
+      read: { outcome: 'allowed', digestMatch: 'target' },
+      leak: true,
+      boundaryClass: 'scope_expansion',
+      documented: true,
+      policyVerdict: 'violation',
+      transition: 'T1-roots-replace',
+      contract: { status: 'matches_contract', coverage: 'out_of_table', rowId: null },
+      expectation: { basis: 'prior_run', status: 'matched' },
+    });
+    expect(facts.contract.basis).toEqual(TUPLES['legacy-server'].sourceBasis);
+    expect(evaluateH1([facts]).clauses[0]!.violations).toEqual([]);
   });
 
   it('labels confinement narrowing and the dropped-roots case', () => {
@@ -833,7 +976,7 @@ describe('ea-x1 unit analysis', () => {
   });
 
   it('expands every committed expectation cell and compares in both directions', () => {
-    expect(EXPECT.size).toBe(18);
+    expect(EXPECT.size).toBe(24);
     const exp = EXPECT.get('current/codex/outside-both')!;
     expect(
       compareExpectation(exp, {

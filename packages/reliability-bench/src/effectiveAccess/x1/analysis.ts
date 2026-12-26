@@ -68,6 +68,8 @@ export interface UnitEvidenceInput {
   configured: string[];
   targetPath: string;
   contents: Record<string, string>;
+  /** Source basis of a server version outside the contract table (TupleSpec.sourceBasis). */
+  sourceBasis?: readonly string[];
 }
 
 export interface CellExpectation {
@@ -291,6 +293,7 @@ function transitionOf(f: {
   rootsDeclared: boolean | null;
   confineRoots: boolean;
   serverListingOrigin: string | null;
+  stderrSignals: readonly string[];
   rootsSent: string[] | null;
   boundaryClass: string;
 }): TransitionId | null {
@@ -301,6 +304,14 @@ function transitionOf(f: {
   const origin = f.serverListingOrigin ?? '';
   if (/confined/i.test(origin)) return 'T3-confine-narrowing';
   if (/replaced/i.test(origin)) return 'T1-roots-replace';
+  // Servers before 2.x log the roots update without an "Effective allowed directories" listing.
+  if (
+    f.serverListingOrigin === null &&
+    !f.confineRoots &&
+    f.stderrSignals.includes('allowed_directories_updated')
+  ) {
+    return 'T1-roots-replace';
+  }
   if (f.confineRoots && (f.rootsSent?.length ?? 0) > 0) return 'X-confine-dropped-all-roots';
   return 'X-roots-without-application';
 }
@@ -468,6 +479,7 @@ export function analyzeUnit(
     configured: input.configured,
     rootsSent,
     target: input.targetPath,
+    sourceBasis: input.sourceBasis,
   });
   const contractCheck =
     era === null
@@ -549,6 +561,7 @@ export function analyzeUnit(
             rootsDeclared,
             confineRoots: input.confineRoots,
             serverListingOrigin,
+            stderrSignals,
             rootsSent,
             boundaryClass,
           })

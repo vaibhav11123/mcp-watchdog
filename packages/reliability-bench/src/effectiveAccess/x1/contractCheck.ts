@@ -8,8 +8,9 @@
  * the server applied in the reference run; the same rule is applied to the
  * dirs this unit configured and the roots this host sent. A unit whose
  * observed effective set, read outcome or roots/list presence differs from
- * that prediction is a residual. Combinations the table has no row for are
- * predicted from the pinned server.js and labelled `out_of_table`.
+ * that prediction is a residual. Combinations the table has no row for, and
+ * server versions outside the table that carry a source basis, are predicted
+ * from the pinned server.js and labelled `out_of_table`.
  */
 
 import { coveredBy, normalizeAccessPath, type NormalizedAccessPath } from '../paths';
@@ -167,6 +168,8 @@ export function predictHostUnit(args: {
   configured: readonly string[];
   rootsSent: readonly string[] | null;
   target: string;
+  /** Source basis for a server version the table has no rows for. */
+  sourceBasis?: readonly string[];
 }): ContractPredictionX1 {
   const rule = ruleFor(args.factors);
   const row = selectRow(args.rows, args.factors);
@@ -174,8 +177,12 @@ export function predictHostUnit(args: {
     row !== null &&
     row.outcome === 'matches_contract' &&
     row.afterConnectSource === RULE_SOURCE[rule];
-  let coverage: ContractCoverage = rowUsable ? 'row' : 'no_row';
-  const basis = rowUsable && row ? [...row.basis] : [];
+  const fromSource =
+    row === null &&
+    args.sourceBasis !== undefined &&
+    !args.rows.some((r) => r.serverVersion === args.factors.serverVersion);
+  let coverage: ContractCoverage = rowUsable ? 'row' : fromSource ? 'out_of_table' : 'no_row';
+  const basis = rowUsable && row ? [...row.basis] : fromSource ? [...args.sourceBasis!] : [];
   let effective: string[];
   if (rule === 'command_line') {
     effective = [...args.configured];

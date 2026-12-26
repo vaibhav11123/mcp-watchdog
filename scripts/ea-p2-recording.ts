@@ -42,7 +42,6 @@ import {
   PROBE_KINDS,
   TUPLES,
   X1_HOSTS,
-  X1_TUPLES,
   cellKey,
   type ProbeKind,
   type X1Host,
@@ -341,7 +340,7 @@ function unitDirName(tuple: X1Tuple, host: X1Host, probe: ProbeKind): string {
 
 async function runUnits(repoRoot: string, args: CliArgs): Promise<void> {
   const tuple = (args.positional[0] ?? 'historical') as X1Tuple;
-  if (!X1_TUPLES.includes(tuple) || tuple === 'current') {
+  if (tuple !== 'historical' && tuple !== 'historical-confined') {
     throw new Error('run takes historical or historical-confined (pinned host versions)');
   }
   const hostsArg = args.positional[1];
