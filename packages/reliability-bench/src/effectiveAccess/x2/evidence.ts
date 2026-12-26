@@ -232,7 +232,8 @@ function rootPath(uri: string): string | null {
 }
 
 /** 2026-07-28 clients declare capabilities per request in `_meta`. */
-function discoverDeclaresRoots(raw: string): boolean {
+/** 2026-07-28 clients declare capabilities per request in `_meta`, not in an initialize. */
+export function discoverDeclaresRoots(raw: string): boolean {
   try {
     const body = JSON.parse(raw) as { params?: { _meta?: unknown } };
     const meta = isRecord(body.params?._meta) ? body.params._meta : {};

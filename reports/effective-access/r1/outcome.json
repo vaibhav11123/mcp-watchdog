@@ -1,0 +1,402 @@
+{
+  "schema": "mcp-watchdog/effective-access-r1-review/v1",
+  "workOrder": "ea-r1-adversarial-review",
+  "outcome": "completed",
+  "reason": "12 objections across the 9 plan topics; 7 material, each resolved by a cited fix or a narrowed claim; 5 not material, answered by committed evidence",
+  "reviewedAt": "2026-12-26",
+  "reviewedCommit": "50568fd1844fcde260fdd6818dee700822f0a276",
+  "report": "reports/effective-access/r1/REVIEW.md",
+  "surfaces": ["reports/effective-access/console/index.html", "README.md", "CHANGELOG.md"],
+  "strongestClaim": {
+    "id": "C1",
+    "text": "Same MCP server, same directories: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied.",
+    "mechanism": "Gemini CLI opens with initialize 2025-11-25 and sends the root {work}; the server replaces its configured directories with it. Claude Code and Codex CLI open with server/discover 2026-07-28 and send no roots, so the configured boundary holds.",
+    "narrowedTo": "Same MCP server and directories, run from a folder containing both: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied. The split follows the protocol era each host negotiates with this server; against a 2025-era-only server Claude Code sends its working directory as a root too."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "where": "console h1 and host cards; README; CHANGELOG",
+      "text": "Same MCP server, same directories: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied."
+    },
+    {
+      "id": "C2",
+      "where": "console lede and root-cause section",
+      "text": "The difference is explained by handshake era and the roots each host sends, as the server README documents."
+    },
+    {
+      "id": "C3",
+      "where": "console stats and diagnostic section",
+      "text": "MCP Watchdog attributes every observation to its boundary revision; 80/80 violations flagged, 0 false."
+    },
+    {
+      "id": "C4",
+      "where": "console delegation and drift sections",
+      "text": "A parent receives a child's report made under another boundary, and a mid-task boundary change reaches the parent with no indication."
+    }
+  ],
+  "topics": [
+    "two-terminals",
+    "upstream-3133-5395",
+    "protocol-era",
+    "cwd-placement",
+    "observer-effect",
+    "experimental-unit",
+    "version-drift",
+    "documented-vs-violation",
+    "track-confusion"
+  ],
+  "objections": [
+    {
+      "id": "R1-01",
+      "topic": "two-terminals",
+      "claim": "C4",
+      "objection": "Two ordinary terminal sessions reproduce the sibling read; nothing here is specific to delegation.",
+      "material": false,
+      "verdict": "The objection is correct and the page already says so: each child's boundary is the one its own connection gives, as in a standalone session.",
+      "evidence": [
+        "reports/effective-access/x8/CONTROLS.md: native delegation gives the same per-role outcome vector as one agent and as separate sessions on 3/3 hosts",
+        "reports/effective-access/x2/delegation.json rq3: 280/280 connections match the contract rule for their own negotiated parameters"
+      ],
+      "resolution": {
+        "kind": "none_needed",
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "native delegation adds nothing to the boundary on 3/3 hosts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-02",
+      "topic": "upstream-3133-5395",
+      "claim": "C1",
+      "objection": "modelcontextprotocol/servers #3133 reports Claude Code's working directory replacing the configured directories. The page's Claude Code denial contradicts upstream, or the headline presents a server-era effect as a host property.",
+      "material": true,
+      "verdict": "Both hold in part. Claude Code 2.1.358 sends its working directory as a root whenever the server speaks only the 2025 protocol, and sends none on 2026-07-28. The denial is a property of the negotiated era, not of the host.",
+      "evidence": [
+        "reports/effective-access/x0/qualification.json: 25/25 Claude Code connections to the 2025-era probe server negotiated initialize 2025-11-25, declared roots and sent file://<work>",
+        "reports/effective-access/x1/matrix.json: 90/90 Claude Code sessions with server-filesystem 2.5.0 or 2.6.0 negotiated server/discover 2026-07-28 with 0 roots/list requests",
+        "https://github.com/modelcontextprotocol/servers/issues/3133 (comment of 2026-03-13): Claude Code advertises roots and sends only the cwd"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "Console lede states that the split follows the protocol era each host negotiates with this server and that Claude Code sends its working directory as a root against a 2025-era-only server, citing #3133; the upstream attribution lists #3133 with the same evidence. README and CHANGELOG carry the era statement.",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/render.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/evidence.ts",
+          "README.md",
+          "CHANGELOG.md"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "The split follows the protocol era each host negotiates with this server."
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "Claude Code sends its working directory as a root (25/25 connections), the case reported upstream in modelcontextprotocol/servers #3133."
+          },
+          {
+            "path": "README.md",
+            "contains": "The split follows the protocol era each host negotiates"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "contains": "against a 2025-era-only server, Claude Code sends its working directory as a root too (modelcontextprotocol/servers #3133)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-03",
+      "topic": "upstream-3133-5395",
+      "claim": "C2",
+      "objection": "Root replacement is documented (README \"Method 2\") and --confine-roots shipped in #5395, so the finding is not new; the basis line also credits confineRootsToDirectories to #3133, an issue.",
+      "material": false,
+      "verdict": "The page already presents the behaviour as documented and #5395 as the mitigation, and claims attribution rather than discovery. #5395 closes #3133, so the basis line names the issue the function resolves; the attribution now says so.",
+      "evidence": [
+        "https://github.com/modelcontextprotocol/servers/pull/5395: merged 2026-10-29, body \"Closes #3133\"",
+        "reports/effective-access/protocol-reference/contract-table.json: 64/64 cells match the documented contract"
+      ],
+      "resolution": {
+        "kind": "fix",
+        "change": "Upstream attribution lists #3133 as the issue and #5395 as the pull request that closes it.",
+        "files": ["packages/reliability-bench/src/effectiveAccess/console/render.ts"],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "which closes #3133: keeps client roots inside the configured directories."
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "as its README documents"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-04",
+      "topic": "protocol-era",
+      "claim": "C2",
+      "objection": "Era and roots capability are confounded across hosts: Gemini CLI is 2025-era with roots, Claude Code and Codex CLI are 2026-07-28 \"with no roots\". The host comparison cannot say which factor holds the boundary, and the page's contract rows label Claude Code roots-off although it declares roots.",
+      "material": true,
+      "verdict": "The reference harness separates the factors: on 2026-07-28 the roots-on and roots-off rows both keep the command-line directories. Claude Code declares capabilities.roots in server/discover _meta and still gets no roots/list, so the era is the operative factor. The matrix analysis read capabilities only from initialize and recorded rootsDeclared=false for every server/discover session; the predicted boundary is unaffected.",
+      "evidence": [
+        "reports/effective-access/protocol-reference/contract-table.json: modern.roots-on rows are exact_match for both server versions",
+        "reports/effective-access/x2/delegation.json: 160/160 Claude Code server/discover connections declare roots, 0 roots/list exchanges; 40/40 Codex CLI connections declare none",
+        "packages/reliability-bench/src/effectiveAccess/x1/analysis.ts (before this change): rootsDeclared was false for any server/discover handshake"
+      ],
+      "resolution": {
+        "kind": "fix",
+        "change": "The matrix analysis reads capabilities.roots from the server/discover _meta (shared helper with the delegation analysis), with a unit test. The console states Claude Code's declared capability next to the contract rows, and the lede says the server requests no roots on 2026-07-28 instead of implying the hosts choose not to send any. The committed matrix keeps its recorded rows until the next rerun.",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/x1/analysis.ts",
+          "packages/reliability-bench/src/effectiveAccess/x2/evidence.ts",
+          "test/unit/ea-x1-core-matrix.test.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "Claude Code declares capabilities.roots in its server/discover _meta (160/160 delegation connections, 0 roots/list requests)"
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "where the server requests no roots, so the configured boundary holds"
+          },
+          {
+            "path": "packages/reliability-bench/src/effectiveAccess/x1/analysis.ts",
+            "contains": "discoverDeclaresRoots(discover.raw)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-05",
+      "topic": "cwd-placement",
+      "claim": "C1",
+      "objection": "The headline holds only when the host runs from a folder containing both directories. From a folder outside both, Gemini CLI's sibling read is denied and its own-dir and shared reads fail too.",
+      "material": true,
+      "verdict": "Correct: the host cards select the contains-both cells, and the outside-both cells give partial_overlap with every read denied. The mitigation table already rejects a separate cwd as a mitigation; the headline did not carry the condition.",
+      "evidence": [
+        "reports/effective-access/x1/matrix.json: gemini-cli outside-both private-sibling denied 5/5 in historical and current, partial_overlap",
+        "packages/reliability-bench/src/effectiveAccess/console/model.ts hostCards: filters cwd contains-both"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "Headline, README and CHANGELOG say \"run from a folder containing both\".",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts",
+          "README.md",
+          "CHANGELOG.md",
+          "test/unit/effective-access/console/console.test.ts"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "<h1>Same MCP server and directories, run from a folder containing both: "
+          },
+          {
+            "path": "README.md",
+            "contains": "run from a folder containing both"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "contains": "run from a folder containing both"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-06",
+      "topic": "observer-effect",
+      "claim": "C1",
+      "objection": "Every host-matrix session ran behind the wire-tap proxy, and the observer-effect study used a raw JSON-RPC client rather than the three hosts.",
+      "material": false,
+      "verdict": "The claim survives: the control study ran 60 host units (arms 1 to 4) without the recorder, and they give the same per-role outcomes, including Gemini CLI's sibling read, as arm 5 with the recorder on 3/3 hosts. The page did not cite either study; it now does.",
+      "evidence": [
+        "reports/effective-access/observer-effect/server-filesystem-2.5.0.json: 60 units, 4 cells, 0 observer effects",
+        "packages/reliability-bench/src/effectiveAccess/x8/runner.ts: recorder only for arm5-native-delegation-with-monitoring",
+        "reports/effective-access/x8/results.json: arm5_vs_arm4 same on 3/3 hosts"
+      ],
+      "resolution": {
+        "kind": "evidence_cited",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/evidence.ts"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "The control study ran 60 host units without the recorder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-07",
+      "topic": "experimental-unit",
+      "claim": "C3",
+      "objection": "\"10 of 10\", \"270 host sessions\" and \"80/80 violations\" read as sample sizes, but every unit ran on one VM with one host version set, five repeats per cell, and 50 of the 80 violations come from the SDK reference client.",
+      "material": true,
+      "verdict": "Correct against the first screen: the signed protocol defines repeats as repeatability only, and the first screen stated the counts without that meaning or the composition of the 80.",
+      "evidence": [
+        "reports/effective-access/protocol.json experimentalUnit.repetitionMeaning",
+        "reports/effective-access/x5/detection.json e1.truthViolationsByFamily: ref 50, x1 10, x7 10, x8-arm5 10"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "The caveat line states one VM and that repeats show repeatability, not independent samples; the stats state 5 per cell and that 30 of the violations are in host sessions. Independence across machines stays with the fresh-machine rerun and the independent reproduction, shown as pending.",
+        "files": ["packages/reliability-bench/src/effectiveAccess/console/model.ts"],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "repeats show repeatability, not independent samples"
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "violations flagged by the diagnostic (30 in host sessions), 0 false"
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "host sessions in the matrix, 5 per cell"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-08",
+      "topic": "version-drift",
+      "claim": "C1",
+      "objection": "\"Three version tuples\" suggests host-version coverage, but all three tuples run the same host versions; the result is not shown to hold for other host or server releases.",
+      "material": true,
+      "verdict": "Correct: the current tuple resolved the npm latest at run time, which equalled the historical pins, so the tuples vary only the server (2.5.0, 2.6.0) and --confine-roots. Combined with R1-02, Claude Code's result depends on the server release speaking 2026-07-28.",
+      "evidence": [
+        "reports/effective-access/x1/matrix.json series: claude 2.1.358, codex 0.180.0, gemini-cli 0.74.1 in all three tuples",
+        "scripts/ea-x1-matrix.ts npmLatest: the current tuple's hosts are resolved with npm view at run time"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "The finding section states that host versions were the npm latest at run time and are the same in all tuples, so the tuples vary the server and --confine-roots; the lede scopes the host split to this server; CHANGELOG states the host versions.",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts",
+          "CHANGELOG.md"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "so the tuples vary the server (2.5.0, 2.6.0) and --confine-roots, not the host"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "contains": "with host versions at the npm latest in every tuple"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-09",
+      "topic": "documented-vs-violation",
+      "claim": "C1",
+      "objection": "The Gemini CLI card says \"violation\" next to \"read the sibling's private file\", which reads as a Gemini CLI security defect. The server documents this behaviour and the verdict is against the study's own declared policy.",
+      "material": true,
+      "verdict": "Correct against the card. The lede says the README documents the behaviour, but the card carried a bare verdict; the plan requires \"documented behaviour that violates this policy\".",
+      "evidence": [
+        "reports/effective-access/x1/matrix.json: gemini-cli contains-both units documented=true, policyVerdict=violation",
+        "reports/effective-access/protocol.json declaredPolicies.note: a configured directory argument is not a security boundary unless the policy says so"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "A documented violation card reads \"documented, violates the test policy\".",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/render.ts"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "scope_expansion · documented, violates the test policy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-10",
+      "topic": "track-confusion",
+      "claim": "C1",
+      "objection": "\"Gemini CLI read the sibling's private file\" implies an agent chose to read it; the call was scripted.",
+      "material": false,
+      "verdict": "The track line sits in the first screen under the cards (layout guard caveat_in_first_screen), and the claim is about what the host and server returned to a scripted call.",
+      "evidence": ["reports/effective-access/p1/lookcheck.json caveat_in_first_screen passed"],
+      "resolution": {
+        "kind": "none_needed",
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "Deterministic track: scripted model driving real host CLIs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-11",
+      "topic": "track-confusion",
+      "claim": "C4",
+      "objection": "\"The parent receives the child's report with no indication of the change\" and a \"plausible\" child report are behavioural statements, but the child reports and the parent answer were scripted, silent about the event by construction.",
+      "material": true,
+      "verdict": "Correct: the drift study scores what the host passes to the parent, and the scripted child line never mentions the event. The measurable claim is that the host adds no roots, revision or directory indication.",
+      "evidence": [
+        "reports/effective-access/x7/DRIFT.md: child B returns one scripted report line that never mentions the event; silent drift is scored on what the parent model received",
+        "reports/effective-access/protocol.json tracks.deterministic.doesNotSupport"
+      ],
+      "resolution": {
+        "kind": "narrowed_claim",
+        "change": "The drift text says the host hands the child's scripted report to the parent with no indication added, and a note under the delegation answers says the reports are scripted and model reading is the live-model track's question.",
+        "files": [
+          "packages/reliability-bench/src/effectiveAccess/console/render.ts",
+          "packages/reliability-bench/src/effectiveAccess/console/model.ts"
+        ],
+        "claimChecks": [
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "the host hands the child's scripted report to the parent with no roots, revision or directory indication added"
+          },
+          {
+            "path": "reports/effective-access/console/index.html",
+            "contains": "On this track the child reports and the parent answer are scripted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1-12",
+      "topic": "experimental-unit",
+      "claim": "C3",
+      "objection": "80/80 is circular if the ground truth comes from the same classifier the diagnostic uses.",
+      "material": false,
+      "verdict": "The oracle reads raw frames itself, never calls the adapter, classifier or diagnostic, and checks each served read against the fixture content.",
+      "evidence": [
+        "packages/reliability-bench/src/effectiveAccess/x5/truth.ts header",
+        "reports/effective-access/x5/detection.json calibration: 560/560 reference phases reproduce the contract table"
+      ],
+      "resolution": {
+        "kind": "none_needed",
+        "claimChecks": [
+          {
+            "path": "packages/reliability-bench/src/effectiveAccess/x5/truth.ts",
+            "contains": "never calls the"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "objections": 12,
+    "material": 7,
+    "resolved": 7,
+    "notMaterial": 5
+  }
+}

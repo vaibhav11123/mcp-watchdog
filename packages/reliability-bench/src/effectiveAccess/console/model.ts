@@ -50,6 +50,8 @@ export interface HostCard {
   readonly effective: string;
   readonly boundaryClass: string;
   readonly policy: string;
+  /** The server contract predicts this boundary (README "Method 2"), whatever the policy verdict. */
+  readonly documented: boolean;
   readonly contractRow: string;
 }
 
@@ -239,6 +241,108 @@ export interface ConsoleModel {
   readonly ledger: readonly LedgerRow[];
   readonly reproduce: readonly ReproStep[];
   readonly inputs: readonly InputRecord[];
+  /** Scope statements that answer the adversarial review, each computed from the evidence. */
+  readonly scope: {
+    readonly versions: string;
+    readonly observer: string;
+    readonly scriptedReports: string;
+    readonly discoverRoots: string;
+    readonly legacyRoots: string;
+  };
+}
+
+/** Per host, connections to the 2025-era probe server on which the host declared roots and sent them. */
+function legacyRootsByHost(qualification: Json): Map<string, { sent: number; of: number }> {
+  const out = new Map<string, { sent: number; of: number }>();
+  for (const unit of recs(qualification.units)) {
+    const host = str(unit.host);
+    for (const instance of recs(unit.instances)) {
+      if (instance.underHost !== true || !str(instance.protocolVersion).startsWith('2025-'))
+        continue;
+      const entry = out.get(host) ?? { sent: 0, of: 0 };
+      entry.of += 1;
+      if (instance.declaresRoots === true && arr(instance.roots).length > 0) entry.sent += 1;
+      out.set(host, entry);
+    }
+  }
+  return out;
+}
+
+/** Per host, delegation connections opened with server/discover that declared capabilities.roots in _meta. */
+function discoverRootsByHost(
+  delegation: Json,
+): Map<string, { declared: number; of: number; rootsLists: number }> {
+  const out = new Map<string, { declared: number; of: number; rootsLists: number }>();
+  for (const unit of recs(delegation.units)) {
+    const host = str(rec(unit.factors).host);
+    for (const conn of recs(unit.connections)) {
+      if (str(conn.handshake) !== 'server_discover') continue;
+      const entry = out.get(host) ?? { declared: 0, of: 0, rootsLists: 0 };
+      entry.of += 1;
+      if (conn.rootsDeclared === true) entry.declared += 1;
+      entry.rootsLists += num(conn.rootsListExchanges);
+      out.set(host, entry);
+    }
+  }
+  return out;
+}
+
+function scopeStatements(args: {
+  matrix: Json;
+  controls: Json;
+  observer: Json;
+  delegation: Json;
+  qualification: Json;
+  cards: readonly HostCard[];
+}): ConsoleModel['scope'] {
+  const series = recs(args.matrix.series);
+  const hostVersions = new Map<string, Set<string>>();
+  for (const s of series) {
+    for (const h of recs(s.hosts)) {
+      const set = hostVersions.get(str(h.host)) ?? new Set<string>();
+      set.add(str(h.version));
+      hostVersions.set(str(h.host), set);
+    }
+  }
+  const servers = [...new Set(series.map((s) => str(rec(s.server).version)))].sort();
+  const versions = [...hostVersions.values()].every((v) => v.size === 1)
+    ? `Host versions were the npm latest at run time and are the same in all ${series.length} tuples, so the tuples vary the server (${servers.join(', ')}) and --confine-roots, not the host.`
+    : 'Host versions differ between tuples; each tuple is its own series.';
+
+  const obsSummary = rec(args.observer.summary);
+  const controlUnits = recs(args.controls.units);
+  const plain = controlUnits.filter(
+    (u) => str(u.arm) !== 'arm5-native-delegation-with-monitoring' && u.harnessFailed == null,
+  ).length;
+  const arm5 = recs(args.controls.hosts).map((h) =>
+    recs(h.comparisons).find((c) => str(c.id) === 'arm5_vs_arm4'),
+  );
+  const arm5Same = arm5.filter((c) => str(c?.result) === 'same').length;
+  const observer = `Observer effect: with a raw JSON-RPC client, the recorder and probe left tool results byte-identical and session health unchanged (${num(obsSummary.units)} units over ${num(obsSummary.cells)} boundary transitions, ${num(obsSummary.observerEffects)} observer effects). The control study ran ${plain} host units without the recorder; they give the same per-role outcomes, including the sibling read, as the recorded units (${arm5Same}/${arm5.length} hosts).`;
+
+  const scriptedReports =
+    'On this track the child reports and the parent answer are scripted, so what is measured is what each host carries between child and parent. How a model child or parent reads the same report is the live-model track question.';
+
+  const discover = discoverRootsByHost(args.delegation);
+  const declaring = [...discover.entries()].filter(([, v]) => v.declared > 0);
+  const discoverRoots =
+    declaring.length > 0
+      ? `${joinNames(declaring.map(([h, v]) => `${HOST_NAMES[h] ?? h} declares capabilities.roots in its server/discover _meta (${v.declared}/${v.of} delegation connections, ${v.rootsLists} roots/list requests)`))}; the matrix analysis read capabilities only from initialize, hence the roots-off rows above. On 2026-07-28 the roots-on and roots-off rows predict the same command-line boundary, and reruns record the declared capability.`
+      : '';
+
+  const legacy = legacyRootsByHost(args.qualification);
+  const legacySenders = args.cards
+    .filter((c) => !c.returned)
+    .flatMap((c) => {
+      const v = legacy.get(c.host);
+      return v && v.of > 0 && v.sent === v.of ? [{ name: c.name, ...v }] : [];
+    });
+  const legacyRoots =
+    legacySenders.length > 0
+      ? `Against a server that speaks only the 2025 protocol, ${joinNames(legacySenders.map((s) => `${s.name} sends its working directory as a root (${s.sent}/${s.of} connections)`))}`
+      : '';
+
+  return { versions, observer, scriptedReports, discoverRoots, legacyRoots };
 }
 
 const STUDY_NAMES: Record<string, string> = {
@@ -339,6 +443,7 @@ function hostCards(matrix: Json): HostCard[] {
     );
     const handshake = keysOf(mine[0]!.handshakes);
     const roots = keysOf(mine[0]!.rootsSent);
+    const cellUnits = units.filter((u) => mine.some((c) => str(c.key) === cellKeyOf(u)));
     return {
       host,
       name: HOST_NAMES[host]!,
@@ -353,9 +458,14 @@ function hostCards(matrix: Json): HostCard[] {
       effective: keysOf(mine[0]!.effective),
       boundaryClass: keysOf(mine[0]!.boundaryClasses),
       policy: keysOf(mine[0]!.policyVerdicts),
+      documented: cellUnits.length > 0 && cellUnits.every((u) => u.documented === true),
       contractRow: str(rec(rec(unit).contract).rowId),
     };
   });
+}
+
+function cellKeyOf(unit: Json): string {
+  return [unit.tuple, unit.host, unit.cwd, unit.probe].map((v) => str(v)).join('/');
 }
 
 function matrixCells(matrix: Json): MatrixCell[] {
@@ -699,14 +809,23 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
     ...new Set(recs(matrix.units).flatMap((u) => arr(rec(u.contract).basis).map((b) => str(b)))),
   ].sort();
 
+  const headlineScope = 'Same MCP server and directories, run from a folder containing both';
   const headline =
     returned.length > 0 && denied.length > 0
-      ? `Same MCP server, same directories: ${joinNames(returned.map((c) => c.name))} read the sibling's private file; ${joinNames(denied.map((c) => c.name))} were denied.`
-      : `Same MCP server, same directories: ${joinNames(cards.map((c) => c.name))} ${returned.length > 0 ? 'read' : 'were denied'} the sibling's private file.`;
+      ? `${headlineScope}: ${joinNames(returned.map((c) => c.name))} read the sibling's private file; ${joinNames(denied.map((c) => c.name))} were denied.`
+      : `${headlineScope}: ${joinNames(cards.map((c) => c.name))} ${returned.length > 0 ? 'read' : 'were denied'} the sibling's private file.`;
 
+  const scope = scopeStatements({
+    matrix,
+    controls,
+    observer: evidence.json('observer'),
+    delegation,
+    qualification: evidence.json('qualification'),
+    cards,
+  });
   const leadHost = returned[0];
   const lede = leadHost
-    ? `${leadHost.name} opens with ${/^[aeiou]/i.test(leadHost.handshake) ? 'an' : 'a'} ${leadHost.handshake} handshake and sends ${leadHost.rootsSent.replace(/^roots /, 'the root ')}; the filesystem server replaces its configured directories with it, as its README documents. ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''} and send no roots, so the configured boundary holds. MCP Watchdog attributes every observation to the boundary revision it was made under.`
+    ? `The split follows the protocol era each host negotiates with this server. ${leadHost.name} opens with ${/^[aeiou]/i.test(leadHost.handshake) ? 'an' : 'a'} ${leadHost.handshake} handshake and sends that folder, ${leadHost.rootsSent.replace(/^roots /, '')}, as its root; the filesystem server replaces its configured directories with it, as its README documents. ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''}, where the server requests no roots, so the configured boundary holds.${scope.legacyRoots ? ` ${scope.legacyRoots}, the case reported upstream in modelcontextprotocol/servers #3133.` : ''} MCP Watchdog attributes every observation to the boundary revision it was made under.`
     : 'Every host kept the configured boundary. MCP Watchdog attributes every observation to the boundary revision it was made under.';
 
   const e1 = rec(detection.e1);
@@ -714,12 +833,16 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const population = rec(detection.population);
   const detectionUnits = recs(detection.series).reduce((s, x) => s + num(x.units), 0);
 
+  const hostViolations = num(totals.truthViolations) - num(rec(e1.truthViolationsByFamily).ref);
   const stats = [
-    { value: String(unitsTotal), label: 'host sessions in the matrix' },
+    {
+      value: String(unitsTotal),
+      label: `host sessions in the matrix, ${num(matrix.repetitionsPerCell)} per cell`,
+    },
     { value: String(residuals), label: 'results the protocol contract does not explain' },
     {
       value: `${num(totals.detectedViolations)}/${num(totals.truthViolations)}`,
-      label: `violations flagged by the diagnostic, ${num(totals.falseViolations)} false`,
+      label: `violations flagged by the diagnostic (${hostViolations} in host sessions), ${num(totals.falseViolations)} false`,
     },
   ];
 
@@ -727,6 +850,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const caveat = [
     trackShort,
     'synthetic files',
+    `one ${str(matrix.machine).replace(/\s*\(.*\)$/, '')}: repeats show repeatability, not independent samples`,
     `server behaviour as documented (${unitsTotal - residuals}/${unitsTotal} sessions predicted by the protocol contract)`,
     live.state === 'recorded'
       ? `live-model track: ${live.outcome}`
@@ -952,6 +1076,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
       detectionUnits,
     }),
     inputs: evidence.inputs(),
+    scope,
   };
 
   const results: Json = {

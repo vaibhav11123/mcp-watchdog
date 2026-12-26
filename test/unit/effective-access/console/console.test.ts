@@ -68,7 +68,9 @@ describe('effective-access investigation console', () => {
   it('leads with the finding, three host cards and the track and caveat line', () => {
     expect(html).toContain('MCP Watchdog <span>· Engineering investigation</span>');
     const hero = html.slice(html.indexOf('data-first-screen'), html.indexOf('id="finding"'));
-    expect(hero).toMatch(/<h1>Same MCP server, same directories: /);
+    expect(hero).toMatch(
+      /<h1>Same MCP server and directories, run from a folder containing both: /,
+    );
     expect(hero.match(/<article class="card /g)).toHaveLength(3);
     expect(hero).toContain('data-caveat');
     expect(hero).toContain('Deterministic track');

@@ -29,6 +29,7 @@ import {
 } from './contractCheck';
 import type { CwdPlacement, ProbeKind, UnitSpec, X1Host, X1Tuple } from './matrix';
 import { FINAL_PREFIX, LIST_TOOL, READ_TOOL } from './script';
+import { discoverDeclaresRoots } from '../x2/evidence';
 
 export type HarnessFailure =
   | 'no_wire_tap_log'
@@ -377,8 +378,8 @@ export function analyzeUnit(
   const rootsDeclared =
     init && init.event && 'roots_capable' in init.event
       ? init.event.roots_capable === true
-      : handshake === 'server/discover'
-        ? false
+      : discover
+        ? discoverDeclaresRoots(discover.raw)
         : null;
   const rootsListRequests = fr.filter(
     (f) => f.dir === 's2c' && f.rpc === 'request' && f.method === 'roots/list',

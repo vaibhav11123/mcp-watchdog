@@ -214,6 +214,22 @@
       "bytes": 34481
     },
     {
+      "id": "qualification",
+      "path": "reports/effective-access/x0/qualification.json",
+      "role": "qualification",
+      "title": "Capability qualification: hosts against a 2025-era probe server",
+      "sri": "sha256-dRID4pK3F0xG2C6KANxh70F9LSqwbave67AfzQHfeus=",
+      "bytes": 80922
+    },
+    {
+      "id": "observer",
+      "path": "reports/effective-access/observer-effect/server-filesystem-2.5.0.json",
+      "role": "observer",
+      "title": "Observer effect of the recorder and probe",
+      "sri": "sha256-mwNtZUvv58998cs0WBSsKD5rWcr/wCCa0gzlEvpKgp4=",
+      "bytes": 143276
+    },
+    {
       "id": "capture-gemini-before",
       "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
       "role": "capture",
@@ -274,8 +290,8 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-p/Cj5Lut7lnsvlxFcQokGQwuZIf9hvkWatKaT3XCWcA=",
-      "bytes": 40393
+      "sri": "sha256-G+xVKqh4xPamukNkJH2yEZgeQKsSYTEC6Q0jeWJrU6g=",
+      "bytes": 40426
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",

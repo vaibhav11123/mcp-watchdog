@@ -2,7 +2,7 @@
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
   "outcome": "completed",
-  "reason": "console generated from 11 evidence files; every layout guard holds at 1280x720",
+  "reason": "console generated from 13 evidence files; every layout guard holds at 1280x720",
   "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
@@ -15,7 +15,7 @@
         "title": "h1 bottom edge at most 200 px",
         "passed": true,
         "measured": {
-          "h1Bottom": 133
+          "h1Bottom": 168
         }
       },
       {
@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 434
+          "lowestBottom": 532
         }
       },
       {
@@ -32,7 +32,7 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 506
+          "caveatBottom": 624
         }
       },
       {
@@ -118,6 +118,14 @@
       "sri": "sha256-l3SfXjdtEcTT5OnDHs3MOplIsakQ0vK3mXwbv3rPY8Y="
     },
     {
+      "path": "reports/effective-access/x0/qualification.json",
+      "sri": "sha256-dRID4pK3F0xG2C6KANxh70F9LSqwbave67AfzQHfeus="
+    },
+    {
+      "path": "reports/effective-access/observer-effect/server-filesystem-2.5.0.json",
+      "sri": "sha256-mwNtZUvv58998cs0WBSsKD5rWcr/wCCa0gzlEvpKgp4="
+    },
+    {
       "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
       "sri": "sha256-OA2GxDHQLOEu7xF8iYtzkufoKpXfEpt8/8MXSdZNBy4="
     },
@@ -137,7 +145,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-K1sj2NNakOCjQlQg64PyEqF9kMHzA7Ox2JbacUaVgBI="
+      "sri": "sha256-1uNfJlkKHn5CdKNCPtlOdjbqIcxYsVM6XbFDpAFB/xc="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
@@ -161,7 +169,7 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-p/Cj5Lut7lnsvlxFcQokGQwuZIf9hvkWatKaT3XCWcA="
+      "sri": "sha256-G+xVKqh4xPamukNkJH2yEZgeQKsSYTEC6Q0jeWJrU6g="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
@@ -169,7 +177,7 @@
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-fajvUVBdMOvdPtxnJNlA8CX14lWFRxLwCcuCwxjmAcM="
+      "sri": "sha256-lnkFKI8kRgp5f/m+uKiEsgFyFkX1RMvdj7/H66NMNno="
     }
   ]
 }
