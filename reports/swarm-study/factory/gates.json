@@ -34,8 +34,17 @@
     "M019",
     "M020"
   ],
-  "excludeFromAll": ["M020"],
-  "forbiddenScoreboardStatuses": ["blocked", "partial", "skipped", "couldn't", "couldnt", "later"],
+  "excludeFromAll": [
+    "M020"
+  ],
+  "forbiddenScoreboardStatuses": [
+    "blocked",
+    "partial",
+    "skipped",
+    "couldn't",
+    "couldnt",
+    "later"
+  ],
   "scoreboardPath": "reports/swarm-study/factory/scoreboard.json",
   "gateDir": "reports/swarm-study/factory/gates",
   "gates": {
@@ -75,7 +84,10 @@
           "name": "unit_tests_cover_passing_and_failing_fixtures",
           "kind": "fileContains",
           "path": "test/unit/swarm-gate.test.ts",
-          "needles": ["passes a complete fixture", "fails a missing artifact"]
+          "needles": [
+            "passes a complete fixture",
+            "fails a missing artifact"
+          ]
         },
         {
           "name": "reports_factory_unchanged",
@@ -98,7 +110,9 @@
       ]
     },
     "P000": {
-      "predecessors": ["G000"],
+      "predecessors": [
+        "G000"
+      ],
       "predicates": [
         {
           "name": "executability_json",
@@ -113,7 +127,9 @@
           "valueField": "executable",
           "equals": true,
           "keysFrom": "requiredIdsExcept",
-          "exceptIds": ["M020"]
+          "exceptIds": [
+            "M020"
+          ]
         },
         {
           "name": "claude_version_probe",
@@ -218,12 +234,16 @@
         {
           "name": "executability_secret_scan",
           "kind": "secretScan",
-          "paths": ["reports/swarm-study/factory/executability.json"]
+          "paths": [
+            "reports/swarm-study/factory/executability.json"
+          ]
         }
       ]
     },
     "M000": {
-      "predecessors": ["P000"],
+      "predecessors": [
+        "P000"
+      ],
       "predicates": [
         {
           "name": "vm_preflight_json",
@@ -235,13 +255,24 @@
           "kind": "pathNotPrefix",
           "path": "reports/swarm-study/factory/vm-preflight.json",
           "field": "cwd",
-          "prefixes": ["/Users/"]
+          "prefixes": [
+            "/Users/"
+          ]
         },
         {
           "name": "preflight_fields",
           "kind": "jsonPresent",
           "path": "reports/swarm-study/factory/vm-preflight.json",
-          "fields": ["hostname", "os", "arch", "cpu", "memory", "disk", "node", "gitSha"]
+          "fields": [
+            "hostname",
+            "os",
+            "arch",
+            "cpu",
+            "memory",
+            "disk",
+            "node",
+            "gitSha"
+          ]
         },
         {
           "name": "preflight_groq_boolean",
@@ -252,12 +283,16 @@
         {
           "name": "preflight_secret_scan",
           "kind": "secretScan",
-          "paths": ["reports/swarm-study/factory/vm-preflight.json"]
+          "paths": [
+            "reports/swarm-study/factory/vm-preflight.json"
+          ]
         }
       ]
     },
     "M021": {
-      "predecessors": ["M000"],
+      "predecessors": [
+        "M000"
+      ],
       "predicates": [
         {
           "name": "capability_manifest",
@@ -286,7 +321,9 @@
       ]
     },
     "M001": {
-      "predecessors": ["M021"],
+      "predecessors": [
+        "M021"
+      ],
       "predicates": [
         {
           "name": "swarm_scoreboard",
@@ -302,7 +339,9 @@
           "name": "next_single_action_nonempty",
           "kind": "fileContains",
           "path": "reports/swarm-study/factory/CHECKPOINT.md",
-          "needles": ["next_single_action"]
+          "needles": [
+            "next_single_action"
+          ]
         },
         {
           "name": "reports_factory_unchanged",
@@ -325,7 +364,9 @@
       ]
     },
     "M002": {
-      "predecessors": ["M001"],
+      "predecessors": [
+        "M001"
+      ],
       "predicates": [
         {
           "name": "protocol",
@@ -356,7 +397,11 @@
           "name": "protocol_names_three_problems",
           "kind": "fileContains",
           "path": "docs/engineering/swarm-study/PROTOCOL.md",
-          "needles": ["reliability", "efficiency", "isolation"]
+          "needles": [
+            "reliability",
+            "efficiency",
+            "isolation"
+          ]
         },
         {
           "name": "claims_unmeasured",
@@ -369,7 +414,9 @@
       ]
     },
     "T000": {
-      "predecessors": ["M002"],
+      "predecessors": [
+        "M002"
+      ],
       "predicates": [
         {
           "name": "invariants",
@@ -385,23 +432,35 @@
           "name": "invariants_name_inv_s_and_theorems",
           "kind": "fileContains",
           "path": "docs/engineering/swarm-study/INVARIANTS.md",
-          "needles": ["INV-S1", "INV-S16", "Theorem S1", "Theorem S16"]
+          "needles": [
+            "INV-S1",
+            "INV-S16",
+            "Theorem S1",
+            "Theorem S16"
+          ]
         },
         {
           "name": "test_matrix_names_required_tests",
           "kind": "fileContains",
           "path": "docs/engineering/swarm-study/TEST-MATRIX.md",
-          "needles": ["test/unit/swarm-gate.test.ts", "INV-S1"]
+          "needles": [
+            "test/unit/swarm-gate.test.ts",
+            "INV-S1"
+          ]
         },
         {
           "name": "no_measurement_packet_yet",
           "kind": "noMeasurementPackets",
-          "roots": ["reproductions/swarm-study/runs"]
+          "roots": [
+            "reproductions/swarm-study/runs"
+          ]
         }
       ]
     },
     "M003": {
-      "predecessors": ["T000"],
+      "predecessors": [
+        "T000"
+      ],
       "predicates": [
         {
           "name": "packet_schema_tests",
@@ -411,12 +470,19 @@
         {
           "name": "packet_schema_unit_tests",
           "kind": "command",
-          "argv": ["npx", "vitest", "run", "test/unit/swarm/packet.schema.test.ts"]
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/packet.schema.test.ts"
+          ]
         }
       ]
     },
     "M004": {
-      "predecessors": ["M003"],
+      "predecessors": [
+        "M003"
+      ],
       "predicates": [
         {
           "name": "process_identity_tests",
@@ -426,12 +492,19 @@
         {
           "name": "process_identity_unit_tests",
           "kind": "command",
-          "argv": ["npx", "vitest", "run", "test/unit/swarm/process.identity.test.ts"]
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/process.identity.test.ts"
+          ]
         }
       ]
     },
     "M005": {
-      "predecessors": ["M004"],
+      "predecessors": [
+        "M004"
+      ],
       "predicates": [
         {
           "name": "host_tools_tests",
@@ -441,12 +514,19 @@
         {
           "name": "host_tools_unit_tests",
           "kind": "command",
-          "argv": ["npx", "vitest", "run", "test/unit/swarm/host.tools.test.ts"]
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/host.tools.test.ts"
+          ]
         }
       ]
     },
     "M006": {
-      "predecessors": ["M005"],
+      "predecessors": [
+        "M005"
+      ],
       "predicates": [
         {
           "name": "contracts_baseline_tests",
@@ -503,7 +583,12 @@
           "name": "history_tests_require_reach_and_trigger",
           "kind": "fileContains",
           "path": "test/unit/swarm/history.checker.test.ts",
-          "needles": ["stale catalog", "leaked process", "sibling blast", "reach and trigger"]
+          "needles": [
+            "stale catalog",
+            "leaked process",
+            "sibling blast",
+            "reach and trigger"
+          ]
         },
         {
           "name": "mutation_and_history_unit_tests",
@@ -519,7 +604,9 @@
       ]
     },
     "M007": {
-      "predecessors": ["M006"],
+      "predecessors": [
+        "M006"
+      ],
       "predicates": [
         {
           "name": "package_script_swarm_verify",
@@ -534,12 +621,19 @@
         {
           "name": "verify_unit_tests",
           "kind": "command",
-          "argv": ["npx", "vitest", "run", "test/unit/swarm/verify.test.ts"]
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/verify.test.ts"
+          ]
         }
       ]
     },
     "M008": {
-      "predecessors": ["M007"],
+      "predecessors": [
+        "M007"
+      ],
       "predicates": [
         {
           "name": "script_preflight",
@@ -609,47 +703,83 @@
         {
           "name": "command_unit_tests_run",
           "kind": "command",
-          "argv": ["npx", "vitest", "run", "test/unit/swarm/commands.test.ts"]
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/commands.test.ts"
+          ]
         }
       ]
     },
     "M009": {
-      "predecessors": ["M008"],
+      "predecessors": [
+        "M008"
+      ],
       "predicates": [
         {
           "name": "lint",
           "kind": "command",
-          "argv": ["npm", "run", "lint"]
+          "argv": [
+            "npm",
+            "run",
+            "lint"
+          ]
         },
         {
           "name": "format_check",
           "kind": "command",
-          "argv": ["npm", "run", "format:check"]
+          "argv": [
+            "npm",
+            "run",
+            "format:check"
+          ]
         },
         {
           "name": "compile",
           "kind": "command",
-          "argv": ["npm", "run", "compile"]
+          "argv": [
+            "npm",
+            "run",
+            "compile"
+          ]
         },
         {
           "name": "test_unit",
           "kind": "command",
-          "argv": ["npm", "run", "test:unit"]
+          "argv": [
+            "npm",
+            "run",
+            "test:unit"
+          ]
         },
         {
           "name": "build",
           "kind": "command",
-          "argv": ["npm", "run", "build"]
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ]
         },
         {
           "name": "test_host",
           "kind": "command",
-          "argv": ["xvfb-run", "-a", "npm", "run", "test:host"]
+          "argv": [
+            "xvfb-run",
+            "-a",
+            "npm",
+            "run",
+            "test:host"
+          ]
         },
         {
           "name": "secret_scan",
           "kind": "command",
-          "argv": ["bash", "scripts/check-no-secrets.sh"]
+          "argv": [
+            "bash",
+            "scripts/check-no-secrets.sh"
+          ]
         },
         {
           "name": "bounded_exhaustive",
@@ -715,7 +845,12 @@
           "name": "induction_checks_init",
           "kind": "fileContains",
           "path": "test/unit/swarm/invariants.induction.test.ts",
-          "needles": ["holds at Init", "Init_G", "Init_V", "Init_P"]
+          "needles": [
+            "holds at Init",
+            "Init_G",
+            "Init_V",
+            "Init_P"
+          ]
         },
         {
           "name": "induction_checks_every_legal_next",
@@ -736,7 +871,10 @@
           "name": "induction_illegal_step_fail_closed",
           "kind": "fileContains",
           "path": "test/unit/swarm/invariants.induction.test.ts",
-          "needles": ["disabled", "fail closed"]
+          "needles": [
+            "disabled",
+            "fail closed"
+          ]
         },
         {
           "name": "proof_unit_tests",
@@ -755,12 +893,21 @@
         {
           "name": "reliability_bench_host_all",
           "kind": "command",
-          "argv": ["npm", "run", "reliability-bench", "--", "--host", "all"]
+          "argv": [
+            "npm",
+            "run",
+            "reliability-bench",
+            "--",
+            "--host",
+            "all"
+          ]
         }
       ]
     },
     "M016": {
-      "predecessors": ["M009"],
+      "predecessors": [
+        "M009"
+      ],
       "predicates": [
         {
           "name": "qualify_claude",
@@ -958,59 +1105,86 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/claude.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "codex_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/codex.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "gemini_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "acyclic_spawn_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
           "field": "observation.spawn",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "claude_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/claude.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "codex_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/codex.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "gemini_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "acyclic_no_fixture_kind",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
-          "needles": ["\"kind\": \"fixture\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "claude_cancel_status",
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/claude.json",
           "field": "observation.cancel",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "claude_cancel_evidence",
@@ -1033,7 +1207,11 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/claude.json",
           "field": "cancelEvidence.basis",
-          "allowed": ["none", "exercised", "tool-used"]
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
         },
         {
           "name": "claude_cancel_not_from_exit_alone",
@@ -1054,7 +1232,10 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/codex.json",
           "field": "observation.cancel",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "codex_cancel_evidence",
@@ -1077,7 +1258,11 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/codex.json",
           "field": "cancelEvidence.basis",
-          "allowed": ["none", "exercised", "tool-used"]
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
         },
         {
           "name": "codex_cancel_not_from_exit_alone",
@@ -1098,7 +1283,10 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
           "field": "observation.cancel",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "gemini_cancel_evidence",
@@ -1121,7 +1309,11 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/gemini-cli.json",
           "field": "cancelEvidence.basis",
-          "allowed": ["none", "exercised", "tool-used"]
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
         },
         {
           "name": "gemini_cancel_not_from_exit_alone",
@@ -1142,7 +1334,10 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
           "field": "observation.cancel",
-          "allowed": ["observed", "unsupported"]
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
         },
         {
           "name": "acyclic_cancel_evidence",
@@ -1165,7 +1360,11 @@
           "kind": "jsonIn",
           "path": "reproductions/swarm-study/qualification/acyclic.json",
           "field": "cancelEvidence.basis",
-          "allowed": ["none", "exercised", "tool-used"]
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
         },
         {
           "name": "acyclic_cancel_not_from_exit_alone",
@@ -1184,27 +1383,41 @@
         {
           "name": "claude_binary_present",
           "kind": "command",
-          "argv": ["claude", "--version"]
+          "argv": [
+            "claude",
+            "--version"
+          ]
         },
         {
           "name": "codex_binary_present",
           "kind": "command",
-          "argv": ["codex", "--version"]
+          "argv": [
+            "codex",
+            "--version"
+          ]
         },
         {
           "name": "gemini_binary_present",
           "kind": "command",
-          "argv": ["gemini", "--version"]
+          "argv": [
+            "gemini",
+            "--version"
+          ]
         },
         {
           "name": "acyclic_binary_present",
           "kind": "command",
-          "argv": ["acyclic", "--version"]
+          "argv": [
+            "acyclic",
+            "--version"
+          ]
         }
       ]
     },
     "M011": {
-      "predecessors": ["M016"],
+      "predecessors": [
+        "M016"
+      ],
       "predicates": [
         {
           "name": "calibration_amplification",
@@ -1317,12 +1530,21 @@
         {
           "name": "m011_recompute_from_samples",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-calibrate.ts", "--check", "--id", "M011"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M011"
+          ]
         }
       ]
     },
     "M012": {
-      "predecessors": ["M011"],
+      "predecessors": [
+        "M011"
+      ],
       "predicates": [
         {
           "name": "calibration_isolation",
@@ -1435,12 +1657,21 @@
         {
           "name": "m012_recompute_from_samples",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-calibrate.ts", "--check", "--id", "M012"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M012"
+          ]
         }
       ]
     },
     "M013": {
-      "predecessors": ["M012"],
+      "predecessors": [
+        "M012"
+      ],
       "predicates": [
         {
           "name": "calibration_fault",
@@ -1556,12 +1787,21 @@
         {
           "name": "m013_recompute_from_samples",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-calibrate.ts", "--check", "--id", "M013"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M013"
+          ]
         }
       ]
     },
     "InvA": {
-      "predecessors": ["M013"],
+      "predecessors": [
+        "M013"
+      ],
       "predicates": [
         {
           "name": "investigation_a",
@@ -1618,7 +1858,11 @@
           "name": "inva_summary_concurrency",
           "kind": "jsonPresent",
           "path": "reports/swarm-study/investigation-a.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative", "packets"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative",
+            "packets"
+          ]
         },
         {
           "name": "inva_fixture_machine",
@@ -1757,37 +2001,55 @@
           "name": "inva_fixture_concurrency",
           "kind": "jsonPresent",
           "path": "reproductions/swarm-study/investigation-a/fixture.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
         },
         {
           "name": "inva_claude_concurrency",
           "kind": "jsonPresent",
           "path": "reproductions/swarm-study/investigation-a/claude.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
         },
         {
           "name": "inva_codex_concurrency",
           "kind": "jsonPresent",
           "path": "reproductions/swarm-study/investigation-a/codex.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
         },
         {
           "name": "inva_gemini_concurrency",
           "kind": "jsonPresent",
           "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
         },
         {
           "name": "inva_acyclic_concurrency",
           "kind": "jsonPresent",
           "path": "reproductions/swarm-study/investigation-a/acyclic.json",
-          "fields": ["counterproductiveConcurrency", "counterproductiveNegative"]
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
         },
         {
           "name": "inva_no_hand_typed",
           "kind": "fileNotContains",
           "path": "reports/swarm-study/investigation-a.json",
-          "needles": ["\"metricSource\": \"hand_typed\"", "\"metricSource\": \"hand-typed\""]
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
         },
         {
           "name": "inva_fixture_rungs",
@@ -1827,12 +2089,19 @@
         {
           "name": "inva_recompute_from_runs",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-inva.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-inva.ts",
+            "--check"
+          ]
         }
       ]
     },
     "InvB": {
-      "predecessors": ["InvA"],
+      "predecessors": [
+        "InvA"
+      ],
       "predicates": [
         {
           "name": "investigation_b",
@@ -2030,12 +2299,19 @@
         {
           "name": "invb_recompute_from_runs",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-invb.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invb.ts",
+            "--check"
+          ]
         }
       ]
     },
     "InvC": {
-      "predecessors": ["InvB"],
+      "predecessors": [
+        "InvB"
+      ],
       "predicates": [
         {
           "name": "fault_packet",
@@ -2051,7 +2327,13 @@
           "name": "inv_c_fields",
           "kind": "jsonPresent",
           "path": "reports/swarm-study/investigation-c-fault.json",
-          "fields": ["machineId", "metricSource", "generator", "gracePeriodMs", "hosts"]
+          "fields": [
+            "machineId",
+            "metricSource",
+            "generator",
+            "gracePeriodMs",
+            "hosts"
+          ]
         },
         {
           "name": "invc_control_generated",
@@ -2167,23 +2449,38 @@
           "name": "invc_no_hand_typed",
           "kind": "fileNotContains",
           "path": "reports/swarm-study/investigation-c-fault.json",
-          "needles": ["\"metricSource\": \"hand_typed\"", "\"metricSource\": \"hand-typed\""]
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
         },
         {
           "name": "invc_no_fixture_runtime",
           "kind": "fileNotContains",
           "path": "reproductions/swarm-study/investigation-c/claude.json",
-          "needles": ["\"kind\": \"calibration\"", "\"fixture\": true"]
+          "needles": [
+            "\"kind\": \"calibration\"",
+            "\"fixture\": true"
+          ]
         },
         {
           "name": "invc_recompute_from_runs",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-invc.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invc.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M014": {
-      "predecessors": ["InvA", "InvB", "InvC"],
+      "predecessors": [
+        "InvA",
+        "InvB",
+        "InvC"
+      ],
       "predicates": [
         {
           "name": "discovery_packet",
@@ -2225,7 +2522,13 @@
           "name": "m014_seeds_present",
           "kind": "jsonPresent",
           "path": "reports/swarm-study/discovery.json",
-          "fields": ["discoverySeed", "confirmationSeed", "budget", "found", "negativeResult"]
+          "fields": [
+            "discoverySeed",
+            "confirmationSeed",
+            "budget",
+            "found",
+            "negativeResult"
+          ]
         },
         {
           "name": "m014_calibration_packet",
@@ -2277,17 +2580,27 @@
           "name": "m014_no_simulation_runtime",
           "kind": "fileNotContains",
           "path": "reports/swarm-study/discovery.json",
-          "needles": ["\"source\": \"simulateProtocolTrace\"", "\"label\": \"runtime\""]
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\"",
+            "\"label\": \"runtime\""
+          ]
         },
         {
           "name": "m014_recompute_from_runs",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-m014.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m014.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M015": {
-      "predecessors": ["M014"],
+      "predecessors": [
+        "M014"
+      ],
       "predicates": [
         {
           "name": "intervention_or_negative",
@@ -2341,17 +2654,26 @@
           "name": "m015_no_simulation_runtime",
           "kind": "fileNotContains",
           "path": "reports/swarm-study/intervention.json",
-          "needles": ["\"source\": \"simulateProtocolTrace\""]
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\""
+          ]
         },
         {
           "name": "m015_recompute_from_runs",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-m015.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m015.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M022": {
-      "predecessors": ["M015"],
+      "predecessors": [
+        "M015"
+      ],
       "predicates": [
         {
           "name": "compare_output",
@@ -2397,12 +2719,19 @@
         {
           "name": "m022_recompute_from_packets",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-m022.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m022.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M010": {
-      "predecessors": ["M022"],
+      "predecessors": [
+        "M022"
+      ],
       "predicates": [
         {
           "name": "field_study_split",
@@ -2440,12 +2769,19 @@
         {
           "name": "m010_recompute_from_rows",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-m010.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m010.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M017": {
-      "predecessors": ["M010"],
+      "predecessors": [
+        "M010"
+      ],
       "predicates": [
         {
           "name": "pilot_packet",
@@ -2497,12 +2833,23 @@
         {
           "name": "m017_recompute_from_rows",
           "kind": "command",
-          "argv": ["npx", "tsx", "scripts/swarm-m017.ts", "--check"]
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m017.ts",
+            "--check"
+          ]
         }
       ]
     },
     "M024": {
-      "predecessors": ["M015", "M016", "M017", "M022", "M010"],
+      "predecessors": [
+        "M015",
+        "M016",
+        "M017",
+        "M022",
+        "M010"
+      ],
       "predicates": [
         {
           "name": "live_routes",
@@ -2513,27 +2860,42 @@
           "name": "live_route_names",
           "kind": "jsonPresent",
           "path": "reports/swarm-study/factory/live-routes.json",
-          "fields": ["groq", "openrouter", "geminiApi", "ollama"]
+          "fields": [
+            "groq",
+            "openrouter",
+            "geminiApi",
+            "ollama"
+          ]
         },
         {
           "name": "live_routes_secret_scan",
           "kind": "secretScan",
-          "paths": ["reports/swarm-study/factory/live-routes.json"]
+          "paths": [
+            "reports/swarm-study/factory/live-routes.json"
+          ]
         }
       ]
     },
     "Station3": {
-      "predecessors": ["M024"],
+      "predecessors": [
+        "M024"
+      ],
       "predicates": [
         {
           "name": "swarm_verify",
           "kind": "command",
-          "argv": ["npm", "run", "swarm:verify"]
+          "argv": [
+            "npm",
+            "run",
+            "swarm:verify"
+          ]
         }
       ]
     },
     "M023": {
-      "predecessors": ["M024"],
+      "predecessors": [
+        "M024"
+      ],
       "predicates": [
         {
           "name": "adversarial_review",
@@ -2544,12 +2906,19 @@
           "name": "review_names_required_topics",
           "kind": "fileContains",
           "path": "reports/swarm-study/factory/adversarial-review.md",
-          "needles": ["competing explanations", "confirmation seed", "machine"]
+          "needles": [
+            "competing explanations",
+            "confirmation seed",
+            "machine"
+          ]
         }
       ]
     },
     "M018": {
-      "predecessors": ["Station3", "M023"],
+      "predecessors": [
+        "Station3",
+        "M023"
+      ],
       "predicates": [
         {
           "name": "report",
@@ -2569,7 +2938,9 @@
       ]
     },
     "M019": {
-      "predecessors": ["M018"],
+      "predecessors": [
+        "M018"
+      ],
       "predicates": [
         {
           "name": "html_investigation",
@@ -2579,7 +2950,9 @@
       ]
     },
     "M020": {
-      "predecessors": ["M019"],
+      "predecessors": [
+        "M019"
+      ],
       "excludeFromAll": true,
       "predicates": [
         {
