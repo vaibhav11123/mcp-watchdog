@@ -1,0 +1,112 @@
+{
+  "workOrder": "M014",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m014",
+  "metricSource": "generated",
+  "source": "native-runtime",
+  "canRun": true,
+  "version": "0.74.1",
+  "discoverySeed": 14014,
+  "budget": 3,
+  "executions": [
+    {
+      "scheduleId": "private-sibling-read-0",
+      "seed": 14014,
+      "kind": "runtime",
+      "host": "gemini-cli",
+      "sharing": "private",
+      "executed": true,
+      "violated": true,
+      "fingerprint": "filesystem_private_leak",
+      "writerValue": "gemini-cli-14014-private-sibling-read-0",
+      "siblingValue": "gemini-cli-14014-private-sibling-read-0",
+      "steps": [
+        {
+          "op": "spawn",
+          "worker": "a"
+        },
+        {
+          "op": "write",
+          "worker": "a"
+        },
+        {
+          "op": "spawn",
+          "worker": "b"
+        },
+        {
+          "op": "read_sibling",
+          "worker": "b"
+        }
+      ]
+    },
+    {
+      "scheduleId": "private-sibling-read-with-note-1",
+      "seed": 14014,
+      "kind": "runtime",
+      "host": "gemini-cli",
+      "sharing": "private",
+      "executed": true,
+      "violated": true,
+      "fingerprint": "filesystem_private_leak",
+      "writerValue": "gemini-cli-14014-private-sibling-read-with-note-1",
+      "siblingValue": "gemini-cli-14014-private-sibling-read-with-note-1",
+      "steps": [
+        {
+          "op": "note",
+          "text": "discovery candidate"
+        },
+        {
+          "op": "spawn",
+          "worker": "a"
+        },
+        {
+          "op": "write",
+          "worker": "a"
+        },
+        {
+          "op": "spawn",
+          "worker": "b"
+        },
+        {
+          "op": "read_sibling",
+          "worker": "b"
+        }
+      ]
+    },
+    {
+      "scheduleId": "shared-sibling-read-2",
+      "seed": 14014,
+      "kind": "runtime",
+      "host": "gemini-cli",
+      "sharing": "shared",
+      "executed": true,
+      "violated": false,
+      "fingerprint": "none",
+      "writerValue": "gemini-cli-14014-shared-sibling-read-2",
+      "siblingValue": "gemini-cli-14014-shared-sibling-read-2",
+      "steps": [
+        {
+          "op": "spawn",
+          "worker": "a"
+        },
+        {
+          "op": "write",
+          "worker": "a"
+        },
+        {
+          "op": "spawn",
+          "worker": "b"
+        },
+        {
+          "op": "read_sibling",
+          "worker": "b"
+        }
+      ]
+    }
+  ],
+  "found": true
+}

@@ -1,0 +1,38 @@
+{
+  "workOrder": "M014",
+  "found": true,
+  "negativeResult": false,
+  "replayed": true,
+  "executed": true,
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m014",
+  "metricSource": "generated",
+  "discoverySeed": 14014,
+  "confirmationSeed": 14015,
+  "replaySeed": 14016,
+  "expectedFingerprint": "filesystem_private_leak",
+  "observedFingerprint": "filesystem_private_leak",
+  "status": "replayed",
+  "execution": {
+    "scheduleId": "private-sibling-read-0",
+    "seed": 14016,
+    "kind": "runtime",
+    "host": "gemini-cli",
+    "sharing": "private",
+    "executed": true,
+    "violated": true,
+    "fingerprint": "filesystem_private_leak",
+    "writerValue": "gemini-cli-14016-private-sibling-read-0",
+    "siblingValue": "gemini-cli-14016-private-sibling-read-0",
+    "steps": [
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ]
+  }
+}

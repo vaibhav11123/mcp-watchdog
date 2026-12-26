@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M014 discovery and confirmation",
+  "next_single_action": "M015 intervention",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -108,7 +108,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/InvC.json"
     },
-    "M014": { "status": "pending" },
+    "M014": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M014.json"
+    },
     "M015": { "status": "pending" },
     "M022": { "status": "pending" },
     "M010": { "status": "pending" },

@@ -1,0 +1,83 @@
+{
+  "workOrder": "M014",
+  "found": true,
+  "negativeResult": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m014",
+  "metricSource": "generated",
+  "kind": "runtime",
+  "host": "gemini-cli",
+  "label": "gemini-cli",
+  "fixture": false,
+  "source": "native-runtime",
+  "discoverySeed": 14014,
+  "confirmationSeed": 14015,
+  "originalSchedule": {
+    "id": "private-sibling-read-0",
+    "sharing": "private",
+    "steps": [
+      {
+        "op": "spawn",
+        "worker": "a"
+      },
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "spawn",
+        "worker": "b"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ]
+  },
+  "schedule": {
+    "id": "private-sibling-read-0",
+    "sharing": "private",
+    "steps": [
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ]
+  },
+  "originalLength": 4,
+  "minimizedLength": 2,
+  "fingerprint": "filesystem_private_leak",
+  "minimizeGate": "preserved",
+  "fingerprintPreserved": true,
+  "confirmation": {
+    "seed": 14015,
+    "fingerprint": "filesystem_private_leak",
+    "reproduced": true,
+    "execution": {
+      "scheduleId": "private-sibling-read-0",
+      "seed": 14015,
+      "kind": "runtime",
+      "host": "gemini-cli",
+      "sharing": "private",
+      "executed": true,
+      "violated": true,
+      "fingerprint": "filesystem_private_leak",
+      "writerValue": "gemini-cli-14015-private-sibling-read-0",
+      "siblingValue": "gemini-cli-14015-private-sibling-read-0",
+      "steps": [
+        {
+          "op": "write",
+          "worker": "a"
+        },
+        {
+          "op": "read_sibling",
+          "worker": "b"
+        }
+      ]
+    }
+  }
+}

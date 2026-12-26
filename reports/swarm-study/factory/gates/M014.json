@@ -1,0 +1,115 @@
+{
+  "id": "M014",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:InvA",
+    "predecessor:InvB",
+    "predecessor:InvC",
+    "discovery_packet",
+    "minimized_schedule",
+    "replay_packet",
+    "m014_machine",
+    "m014_generated",
+    "m014_generator",
+    "m014_seeds_present",
+    "m014_calibration_packet",
+    "m014_claude_packet",
+    "m014_codex_packet",
+    "m014_gemini_packet",
+    "m014_acyclic_packet",
+    "m014_claude_runtime",
+    "m014_gemini_runtime",
+    "m014_calibration_not_runtime",
+    "m014_no_simulation_runtime",
+    "m014_recompute_from_runs",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:InvA",
+      "passed": true
+    },
+    {
+      "name": "predecessor:InvB",
+      "passed": true
+    },
+    {
+      "name": "predecessor:InvC",
+      "passed": true
+    },
+    {
+      "name": "discovery_packet",
+      "passed": true
+    },
+    {
+      "name": "minimized_schedule",
+      "passed": true
+    },
+    {
+      "name": "replay_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_machine",
+      "passed": true
+    },
+    {
+      "name": "m014_generated",
+      "passed": true
+    },
+    {
+      "name": "m014_generator",
+      "passed": true
+    },
+    {
+      "name": "m014_seeds_present",
+      "passed": true
+    },
+    {
+      "name": "m014_calibration_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_claude_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_codex_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_gemini_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_acyclic_packet",
+      "passed": true
+    },
+    {
+      "name": "m014_claude_runtime",
+      "passed": true
+    },
+    {
+      "name": "m014_gemini_runtime",
+      "passed": true
+    },
+    {
+      "name": "m014_calibration_not_runtime",
+      "passed": true
+    },
+    {
+      "name": "m014_no_simulation_runtime",
+      "passed": true
+    },
+    {
+      "name": "m014_recompute_from_runs",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

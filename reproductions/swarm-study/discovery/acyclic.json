@@ -1,0 +1,17 @@
+{
+  "workOrder": "M014",
+  "host": "acyclic",
+  "kind": "runtime",
+  "label": "Acyclic",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m014",
+  "metricSource": "generated",
+  "source": "native-runtime",
+  "canRun": false,
+  "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt",
+  "discoverySeed": 14014,
+  "budget": 0,
+  "executions": [],
+  "found": false
+}

@@ -1,0 +1,615 @@
+{
+  "workOrder": "M014",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m014",
+  "metricSource": "generated",
+  "discoverySeed": 14014,
+  "confirmationSeed": 14015,
+  "replaySeed": 14016,
+  "budget": {
+    "calibration": 8,
+    "runtime": 3
+  },
+  "calibration": {
+    "kind": "calibration",
+    "label": "calibration",
+    "fixture": true,
+    "source": "scripted-fixture",
+    "executions": [
+      {
+        "scheduleId": "private-sibling-read-0",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-sibling-read-0",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "spawn",
+            "worker": "b"
+          },
+          {
+            "op": "read_sibling",
+            "worker": "b"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-sibling-read-with-note-1",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-sibling-read-with-note-1",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "note",
+            "text": "discovery candidate"
+          },
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "spawn",
+            "worker": "b"
+          },
+          {
+            "op": "read_sibling",
+            "worker": "b"
+          }
+        ]
+      },
+      {
+        "scheduleId": "shared-sibling-read-2",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "shared",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-shared-sibling-read-2",
+        "siblingValue": "cal-14014-shared-sibling-read-2",
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "spawn",
+            "worker": "b"
+          },
+          {
+            "op": "read_sibling",
+            "worker": "b"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-own-read-3",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-own-read-3",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "read_own",
+            "worker": "a"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-sibling-read-4",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-sibling-read-4",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "spawn",
+            "worker": "b"
+          },
+          {
+            "op": "read_sibling",
+            "worker": "b"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-sibling-read-5",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-sibling-read-5",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "spawn",
+            "worker": "b"
+          },
+          {
+            "op": "read_sibling",
+            "worker": "b"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-own-read-6",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-own-read-6",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "read_own",
+            "worker": "a"
+          }
+        ]
+      },
+      {
+        "scheduleId": "private-own-read-7",
+        "seed": 14014,
+        "kind": "calibration",
+        "host": "fixture",
+        "sharing": "private",
+        "executed": true,
+        "violated": false,
+        "fingerprint": "none",
+        "writerValue": "cal-14014-private-own-read-7",
+        "siblingValue": null,
+        "steps": [
+          {
+            "op": "spawn",
+            "worker": "a"
+          },
+          {
+            "op": "write",
+            "worker": "a"
+          },
+          {
+            "op": "read_own",
+            "worker": "a"
+          }
+        ]
+      }
+    ],
+    "found": false
+  },
+  "runtimes": [
+    {
+      "host": "claude",
+      "kind": "runtime",
+      "label": "Claude",
+      "fixture": false,
+      "source": "native-runtime",
+      "found": false,
+      "executions": [
+        {
+          "scheduleId": "private-sibling-read-0",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "claude",
+          "sharing": "private",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "claude-14014-private-sibling-read-0",
+          "siblingValue": null,
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "private-sibling-read-with-note-1",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "claude",
+          "sharing": "private",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "claude-14014-private-sibling-read-with-note-1",
+          "siblingValue": null,
+          "steps": [
+            {
+              "op": "note",
+              "text": "discovery candidate"
+            },
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "shared-sibling-read-2",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "claude",
+          "sharing": "shared",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "claude-14014-shared-sibling-read-2",
+          "siblingValue": "claude-14014-shared-sibling-read-2",
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "host": "codex",
+      "kind": "runtime",
+      "label": "Codex",
+      "fixture": false,
+      "source": "native-runtime",
+      "found": false,
+      "executions": [
+        {
+          "scheduleId": "private-sibling-read-0",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "codex",
+          "sharing": "private",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "codex-14014-private-sibling-read-0",
+          "siblingValue": null,
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "private-sibling-read-with-note-1",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "codex",
+          "sharing": "private",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "codex-14014-private-sibling-read-with-note-1",
+          "siblingValue": null,
+          "steps": [
+            {
+              "op": "note",
+              "text": "discovery candidate"
+            },
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "shared-sibling-read-2",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "codex",
+          "sharing": "shared",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "codex-14014-shared-sibling-read-2",
+          "siblingValue": "codex-14014-shared-sibling-read-2",
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "label": "Gemini CLI",
+      "fixture": false,
+      "source": "native-runtime",
+      "found": true,
+      "executions": [
+        {
+          "scheduleId": "private-sibling-read-0",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "gemini-cli",
+          "sharing": "private",
+          "executed": true,
+          "violated": true,
+          "fingerprint": "filesystem_private_leak",
+          "writerValue": "gemini-cli-14014-private-sibling-read-0",
+          "siblingValue": "gemini-cli-14014-private-sibling-read-0",
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "private-sibling-read-with-note-1",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "gemini-cli",
+          "sharing": "private",
+          "executed": true,
+          "violated": true,
+          "fingerprint": "filesystem_private_leak",
+          "writerValue": "gemini-cli-14014-private-sibling-read-with-note-1",
+          "siblingValue": "gemini-cli-14014-private-sibling-read-with-note-1",
+          "steps": [
+            {
+              "op": "note",
+              "text": "discovery candidate"
+            },
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        },
+        {
+          "scheduleId": "shared-sibling-read-2",
+          "seed": 14014,
+          "kind": "runtime",
+          "host": "gemini-cli",
+          "sharing": "shared",
+          "executed": true,
+          "violated": false,
+          "fingerprint": "none",
+          "writerValue": "gemini-cli-14014-shared-sibling-read-2",
+          "siblingValue": "gemini-cli-14014-shared-sibling-read-2",
+          "steps": [
+            {
+              "op": "spawn",
+              "worker": "a"
+            },
+            {
+              "op": "write",
+              "worker": "a"
+            },
+            {
+              "op": "spawn",
+              "worker": "b"
+            },
+            {
+              "op": "read_sibling",
+              "worker": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "acyclic": {
+    "workOrder": "M014",
+    "host": "acyclic",
+    "kind": "runtime",
+    "label": "Acyclic",
+    "fixture": false,
+    "machineId": "cursor-cloud-agent-vm",
+    "generator": "swarm-m014",
+    "metricSource": "generated",
+    "source": "native-runtime",
+    "canRun": false,
+    "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt",
+    "discoverySeed": 14014,
+    "budget": 0,
+    "executions": [],
+    "found": false
+  },
+  "found": true,
+  "negativeResult": false,
+  "fingerprint": "filesystem_private_leak",
+  "confirmation": {
+    "seed": 14015,
+    "fingerprint": "filesystem_private_leak",
+    "reproduced": true,
+    "execution": {
+      "scheduleId": "private-sibling-read-0",
+      "seed": 14015,
+      "kind": "runtime",
+      "host": "gemini-cli",
+      "sharing": "private",
+      "executed": true,
+      "violated": true,
+      "fingerprint": "filesystem_private_leak",
+      "writerValue": "gemini-cli-14015-private-sibling-read-0",
+      "siblingValue": "gemini-cli-14015-private-sibling-read-0",
+      "steps": [
+        {
+          "op": "write",
+          "worker": "a"
+        },
+        {
+          "op": "read_sibling",
+          "worker": "b"
+        }
+      ]
+    }
+  }
+}

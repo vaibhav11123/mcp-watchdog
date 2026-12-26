@@ -2496,6 +2496,104 @@
           "name": "replay_packet",
           "kind": "artifact",
           "path": "reports/swarm-study/replay.json"
+        },
+        {
+          "name": "m014_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m014_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m014_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "generator",
+          "equals": "swarm-m014"
+        },
+        {
+          "name": "m014_seeds_present",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/discovery.json",
+          "fields": [
+            "discoverySeed",
+            "confirmationSeed",
+            "budget",
+            "found",
+            "negativeResult"
+          ]
+        },
+        {
+          "name": "m014_calibration_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/calibration.json"
+        },
+        {
+          "name": "m014_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/claude.json"
+        },
+        {
+          "name": "m014_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/codex.json"
+        },
+        {
+          "name": "m014_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/gemini-cli.json"
+        },
+        {
+          "name": "m014_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/acyclic.json"
+        },
+        {
+          "name": "m014_claude_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m014_gemini_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m014_calibration_not_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/calibration.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "m014_no_simulation_runtime",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/discovery.json",
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\"",
+            "\"label\": \"runtime\""
+          ]
+        },
+        {
+          "name": "m014_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m014.ts",
+            "--check"
+          ]
         }
       ]
     },
