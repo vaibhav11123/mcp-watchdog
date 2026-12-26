@@ -11,10 +11,12 @@ done: >
   on discovery seed 14014. Calibration found no private leak. Claude
   and Codex private filesystem sibling reads stayed denied, and shared
   reads saw the writer marker. Gemini CLI private sibling reads saw the
-  writer marker. The failure fingerprint filesystem_private_leak was
-  minimized with ddmin from 4 steps to write plus sibling read,
-  confirmed on seed 14015, and replayed on seed 14016. Acyclic cannot
-  run. Packets record machineId cursor-cloud-agent-vm. A fixture is not
+  writer marker. Discovery, confirmation, and replay packets store the
+  capture turns that show those reads. The failure fingerprint
+  filesystem_private_leak was minimized with ddmin from 4 steps to write
+  plus sibling read, confirmed on seed 14015, and replayed on seed 14016.
+  Acyclic cannot run, and the packet stores this run's doctor JSON.
+  Packets record machineId cursor-cloud-agent-vm. A fixture is not
   labelled as a runtime. A simulation is not labelled as a runtime.
   M015 has not started. Issue A board under reports/factory/ was not
   edited.

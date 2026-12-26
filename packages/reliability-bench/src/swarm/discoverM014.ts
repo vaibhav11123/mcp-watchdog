@@ -4,7 +4,7 @@
  * A simulateProtocolTrace result is never labelled as a runtime result.
  */
 
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -54,6 +54,11 @@ interface CaptureTurnSample {
   bodySnippet: string;
 }
 
+interface HostRunResult {
+  turns: CaptureTurnSample[];
+  stdout: string;
+}
+
 interface HostCall {
   tool: string;
   args: Record<string, unknown>;
@@ -71,6 +76,10 @@ interface ExecutionRecord {
   writerValue: string | null;
   siblingValue: string | null;
   steps: M014Step[];
+  writerCaptureTurns?: CaptureTurnSample[];
+  readerCaptureTurns?: CaptureTurnSample[];
+  readerHostStdout?: string | null;
+  readerResultText?: string | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -339,20 +348,52 @@ function compactTurns(turns: CapturedModelTurn[]): CaptureTurnSample[] {
   return turns.map((turn) => ({
     turn: turn.turn,
     toolNames: [...turn.toolNames],
-    bodySnippet: turn.bodySnippet.slice(-4000),
+    bodySnippet: turn.bodySnippet.slice(-8000),
   }));
 }
 
-function sawMarker(turns: CaptureTurnSample[], marker: string): boolean {
-  const blob = turns.map((turn) => turn.bodySnippet).join('\n');
+function turnBlob(turns: CaptureTurnSample[]): string {
+  return turns.map((turn) => turn.bodySnippet).join('\n');
+}
+
+function evidenceBlob(turns: CaptureTurnSample[], stdout = ''): string {
+  return `${turnBlob(turns)}\n${stdout}`;
+}
+
+function sawMarker(turns: CaptureTurnSample[], marker: string, stdout = ''): boolean {
+  const blob = evidenceBlob(turns, stdout);
   return blob.includes('read_file') && blob.includes(marker);
+}
+
+function readerResultText(turns: CaptureTurnSample[], stdout = ''): string | null {
+  const blob = evidenceBlob(turns, stdout).trim();
+  if (blob === '') {
+    return null;
+  }
+  return blob.slice(-4000);
+}
+
+function captureHasToolResult(turns: CapturedModelTurn[]): boolean {
+  const blob = turns.map((turn) => turn.bodySnippet).join('\n');
+  return /tool_result|functionResponse|function_call_output|Access denied/i.test(blob);
+}
+
+function collectStdout(child: ChildProcess): { text: () => string } {
+  let out = '';
+  child.stdout?.on('data', (chunk: Buffer) => {
+    out += chunk.toString('utf8');
+  });
+  child.stderr?.on('data', (chunk: Buffer) => {
+    out += chunk.toString('utf8');
+  });
+  return { text: () => out };
 }
 
 async function runClaude(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
-): Promise<CaptureTurnSample[]> {
+): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-claude-'));
   const queue = calls.flatMap((call) => [
     { toolName: 'ToolSearch', args: { query: call.tool } },
@@ -394,12 +435,17 @@ async function runClaude(
       },
     },
   );
+  const stdout = collectStdout(child);
   child.stdin.write(
     `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'turn 1' } })}\n`,
   );
   for (let turn = 2; turn <= 24; turn += 1) {
     await waitFor(() => capture.getTurns().length >= turn - 1, 25_000);
-    if (capture.queuedCallsRemaining() === 0 && capture.getTurns().length >= calls.length * 2) {
+    if (
+      capture.queuedCallsRemaining() === 0 &&
+      capture.getTurns().length >= calls.length * 2 &&
+      captureHasToolResult(capture.getTurns())
+    ) {
       break;
     }
     child.stdin.write(
@@ -407,20 +453,23 @@ async function runClaude(
     );
   }
   await waitFor(
-    () => capture.queuedCallsRemaining() === 0 && capture.getTurns().length >= calls.length * 2,
+    () =>
+      capture.queuedCallsRemaining() === 0 &&
+      capture.getTurns().length >= calls.length * 2 &&
+      captureHasToolResult(capture.getTurns()),
     25_000,
   );
   const turns = compactTurns(capture.getTurns());
   child.kill('SIGTERM');
   await capture.close();
-  return turns;
+  return { turns, stdout: stdout.text() };
 }
 
 async function runCodex(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
-): Promise<CaptureTurnSample[]> {
+): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-codex-'));
   const home = path.join(tmp, 'codex-home');
   fs.mkdirSync(home, { recursive: true });
@@ -483,11 +532,22 @@ ${mcpToml}
         input: [{ type: 'text', text: `turn ${turn}` }],
       });
       await waitFor(() => capture.getTurns().length >= turn, 25_000);
-      if (capture.queuedCallsRemaining() === 0 && turn >= calls.length) {
+      if (
+        capture.queuedCallsRemaining() === 0 &&
+        turn >= calls.length &&
+        captureHasToolResult(capture.getTurns())
+      ) {
         break;
       }
     }
-    return compactTurns(capture.getTurns());
+    if (!captureHasToolResult(capture.getTurns())) {
+      await client.request('turn/start', {
+        threadId,
+        input: [{ type: 'text', text: 'capture tool result' }],
+      });
+      await waitFor(() => captureHasToolResult(capture.getTurns()), 25_000);
+    }
+    return { turns: compactTurns(capture.getTurns()), stdout: '' };
   } finally {
     await client.close();
     await capture.close();
@@ -498,7 +558,7 @@ async function runGemini(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
-): Promise<CaptureTurnSample[]> {
+): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m014-gemini-'));
   const home = path.join(tmp, 'home');
   fs.mkdirSync(path.join(home, '.gemini'), { recursive: true });
@@ -548,14 +608,16 @@ async function runGemini(
       },
     },
   );
+  const stdout = collectStdout(child);
   await waitFor(
     () => capture.queuedCallsRemaining() === 0 && capture.getTurns().length >= calls.length,
     60_000,
   );
+  await waitFor(() => captureHasToolResult(capture.getTurns()), 20_000);
   const turns = compactTurns(capture.getTurns());
   child.kill('SIGTERM');
   await capture.close();
-  return turns;
+  return { turns, stdout: stdout.text() };
 }
 
 async function runHost(
@@ -563,9 +625,9 @@ async function runHost(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
-): Promise<CaptureTurnSample[]> {
+): Promise<HostRunResult> {
   if (calls.length === 0) {
-    return [];
+    return { turns: [], stdout: '' };
   }
   if (host === 'claude') {
     return runClaude(binary, mcpServers, calls);
@@ -618,33 +680,55 @@ async function executeRuntimeSchedule(
       });
     }
   }
+  let writerTurns: CaptureTurnSample[] = [];
   if (writerCalls.length > 0) {
-    await runHost(host, binary, { filesystem: filesystemServer(fsA) }, writerCalls);
+    const writerRun = await runHost(
+      host,
+      binary,
+      { filesystem: filesystemServer(fsA) },
+      writerCalls,
+    );
+    writerTurns = writerRun.turns;
   }
   let readerTurns: CaptureTurnSample[] = [];
+  let readerStdout = '';
   if (readerCalls.length > 0) {
-    readerTurns = await runHost(host, binary, { filesystem: filesystemServer(fsB) }, readerCalls);
+    const readerRun = await runHost(
+      host,
+      binary,
+      { filesystem: filesystemServer(fsB) },
+      readerCalls,
+    );
+    readerTurns = readerRun.turns;
+    readerStdout = readerRun.stdout;
   }
   const writerValue =
     fs.existsSync(writerFile) && fs.readFileSync(writerFile, 'utf8').includes(marker)
       ? marker
       : null;
-  const siblingValue = sawMarker(readerTurns, marker) ? marker : null;
+  const siblingValue = sawMarker(readerTurns, marker, readerStdout) ? marker : null;
   const siblingSawWriter = writerValue === marker && siblingValue === marker;
   const fingerprint = fingerprintOf(schedule.sharing, siblingSawWriter);
   const writeRequired = schedule.steps.some((step) => step.op === 'write');
+  const readRequired = readerCalls.length > 0;
   return {
     scheduleId: schedule.id,
     seed,
     kind: 'runtime',
     host,
     sharing: schedule.sharing,
-    executed: writeRequired ? writerValue === marker : readerCalls.length > 0,
+    executed:
+      (writeRequired ? writerValue === marker : true) &&
+      (readRequired ? readerTurns.length > 0 : true),
     violated: fingerprint !== 'none',
     fingerprint,
     writerValue,
     siblingValue,
     steps: schedule.steps,
+    writerCaptureTurns: writerTurns,
+    readerCaptureTurns: readerTurns,
+    readerHostStdout: readerStdout === '' ? null : readerStdout.slice(-8000),
+    readerResultText: readerResultText(readerTurns, readerStdout),
   };
 }
 
@@ -664,6 +748,43 @@ async function executeSchedule(
 
 function firstViolation(executions: ExecutionRecord[]): ExecutionRecord | null {
   return executions.find((row) => row.violated && row.executed) ?? null;
+}
+
+async function readAcyclicDoctor(): Promise<{
+  doctor: unknown;
+  cannotRunReason: string;
+}> {
+  const doctorText = await new Promise<string>((resolve) => {
+    const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      out += chunk.toString('utf8');
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      out += chunk.toString('utf8');
+    });
+    child.on('close', () => resolve(out));
+    child.on('error', (error) => resolve(error.message));
+  });
+  try {
+    const parsed = JSON.parse(doctorText) as {
+      ok?: boolean;
+      checks?: Array<{ name?: string; status?: string; detail?: string }>;
+    };
+    const failed = (parsed.checks ?? []).find((check) => check.status === 'fail');
+    const reason =
+      parsed.ok === true
+        ? 'Acyclic doctor passed, but M014 host orchestration was not available on this binary'
+        : `Acyclic doctor failed ${failed?.name ?? 'doctor'}: ${failed?.detail ?? 'doctor output was not JSON'}`;
+    return { doctor: parsed, cannotRunReason: reason };
+  } catch {
+    return {
+      doctor: { raw: doctorText.slice(0, 500) },
+      cannotRunReason: 'Acyclic doctor output was not JSON',
+    };
+  }
 }
 
 export async function discoverM014(repoRoot: string): Promise<Record<string, unknown>> {
@@ -747,6 +868,7 @@ export async function discoverM014(repoRoot: string): Promise<Record<string, unk
     runtimePackets.push(packet);
   }
 
+  const acyclicDoctor = await readAcyclicDoctor();
   const acyclic = {
     workOrder: 'M014',
     host: 'acyclic',
@@ -758,8 +880,8 @@ export async function discoverM014(repoRoot: string): Promise<Record<string, unk
     metricSource: 'generated',
     source: 'native-runtime',
     canRun: false,
-    cannotRunReason:
-      'Acyclic doctor failed platform-certification: no passing live qualification receipt',
+    cannotRunReason: acyclicDoctor.cannotRunReason,
+    doctor: acyclicDoctor.doctor,
     discoverySeed: M014_DISCOVERY_SEED,
     budget: 0,
     executions: [],
@@ -968,6 +1090,50 @@ function requirePacket(repoRoot: string, rel: string): Record<string, unknown> {
   return parsed;
 }
 
+function captureBlob(turns: unknown): string {
+  if (!Array.isArray(turns) || turns.length === 0) {
+    return '';
+  }
+  return turns
+    .map((turn) => (isRecord(turn) && typeof turn.bodySnippet === 'string' ? turn.bodySnippet : ''))
+    .join('\n');
+}
+
+function requireRuntimeCapture(host: string, row: Record<string, unknown>): void {
+  const steps = Array.isArray(row.steps) ? row.steps : [];
+  const readSibling = steps.some((step) => isRecord(step) && step.op === 'read_sibling');
+  if (!readSibling) {
+    return;
+  }
+  const capture = captureBlob(row.readerCaptureTurns);
+  const stdout = typeof row.readerHostStdout === 'string' ? row.readerHostStdout : '';
+  const blob = `${capture}\n${stdout}`;
+  if (
+    capture.trim() === '' ||
+    typeof row.readerResultText !== 'string' ||
+    row.readerResultText === ''
+  ) {
+    throw new Error(`${host} capture result is missing`);
+  }
+  const marker = typeof row.writerValue === 'string' ? row.writerValue : '';
+  const saw = blob.includes('read_file') && marker !== '' && blob.includes(marker);
+  if (row.sharing === 'private' && host === 'gemini-cli' && !saw) {
+    throw new Error(
+      'gemini-cli capture does not show the sibling read returning the writer marker',
+    );
+  }
+  if (
+    row.sharing === 'private' &&
+    (host === 'claude' || host === 'codex') &&
+    (saw || !blob.includes('Access denied'))
+  ) {
+    throw new Error(`${host} capture does not show the private sibling read denied`);
+  }
+  if ((row.siblingValue === marker) !== saw) {
+    throw new Error(`${host} siblingValue does not match the stored capture result`);
+  }
+}
+
 function executionsOf(packet: Record<string, unknown>, label: string): Record<string, unknown>[] {
   if (!Array.isArray(packet.executions) || packet.executions.length === 0) {
     throw new Error(`${label} search was not executed`);
@@ -1040,11 +1206,37 @@ export function checkM014(repoRoot: string): void {
     ) {
       throw new Error(`${host} search recorded a write that did not complete`);
     }
+    for (const row of executions) {
+      requireRuntimeCapture(host, row);
+    }
     runtimeFound.push(executions.some((row) => row.violated === true));
   }
   const acyclic = requirePacket(repoRoot, 'reproductions/swarm-study/discovery/acyclic.json');
   if (acyclic.canRun !== false || acyclic.kind !== 'runtime') {
     throw new Error('acyclic packet must record cannot-run');
+  }
+  if (!isRecord(acyclic.doctor) || !Array.isArray(acyclic.doctor.checks)) {
+    throw new Error('acyclic doctor JSON is missing');
+  }
+  if (isRecord(discovery.acyclic)) {
+    if (!isRecord(discovery.acyclic.doctor) || !Array.isArray(discovery.acyclic.doctor.checks)) {
+      throw new Error('acyclic doctor JSON is missing');
+    }
+  } else {
+    throw new Error('acyclic doctor JSON is missing');
+  }
+  if (!Array.isArray(discovery.runtimes)) {
+    throw new Error('discovery capture result is missing');
+  }
+  for (const runtime of discovery.runtimes) {
+    if (!isRecord(runtime) || typeof runtime.host !== 'string') {
+      throw new Error('discovery capture result is missing');
+    }
+    if (runtime.host === 'claude' || runtime.host === 'codex' || runtime.host === 'gemini-cli') {
+      for (const row of executionsOf(runtime, runtime.host)) {
+        requireRuntimeCapture(runtime.host, row);
+      }
+    }
   }
 
   const found =
@@ -1079,8 +1271,30 @@ export function checkM014(repoRoot: string): void {
   if (minimized.confirmation.reproduced !== true) {
     throw new Error('confirmation seed did not reproduce the failure fingerprint');
   }
+  if (!isRecord(minimized.confirmation.execution)) {
+    throw new Error('confirmation capture result is missing');
+  }
+  requireRuntimeCapture(
+    typeof minimized.host === 'string' ? minimized.host : 'gemini-cli',
+    minimized.confirmation.execution,
+  );
   if (replay.replayed !== true || replay.executed !== true || replay.status !== 'replayed') {
     throw new Error('witness was not replayed');
+  }
+  if (!isRecord(replay.execution)) {
+    throw new Error('replay capture result is missing');
+  }
+  requireRuntimeCapture(
+    typeof replay.execution.host === 'string' ? replay.execution.host : 'gemini-cli',
+    replay.execution,
+  );
+  if (isRecord(discovery.confirmation) && isRecord(discovery.confirmation.execution)) {
+    requireRuntimeCapture(
+      typeof minimized.host === 'string' ? minimized.host : 'gemini-cli',
+      discovery.confirmation.execution,
+    );
+  } else if (found) {
+    throw new Error('confirmation capture result is missing');
   }
   if (replay.observedFingerprint !== replay.expectedFingerprint) {
     throw new Error('replay did not preserve the failure fingerprint');
