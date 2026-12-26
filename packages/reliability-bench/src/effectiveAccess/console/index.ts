@@ -32,7 +32,7 @@ import {
   type InputRecord,
   type Json,
 } from './evidence';
-import { buildModel, type ConsoleModel } from './model';
+import { WORK_DIR_COMMAND, buildModel, type ConsoleModel } from './model';
 import { renderHtml, type DownloadEntry } from './render';
 import { LANES } from './trace';
 
@@ -62,7 +62,23 @@ function shQuote(text: string): string {
   return /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replace(/'/g, `'\\''`)}'`;
 }
 
+/**
+ * `set -e` ignores a failure on the left of `&&` or `||`, so a chained step
+ * command could fail and still let the script exit 0. Every step command
+ * must be a single command.
+ */
+export function assertSingleCommands(steps: ConsoleModel['reproduce']): void {
+  for (const step of steps) {
+    for (const command of step.commands) {
+      if (/&&|\|\||;/.test(command)) {
+        throw new Error(`reproduce step ${step.id} chains commands: ${command}`);
+      }
+    }
+  }
+}
+
 function reproduceScript(model: ConsoleModel): string {
+  assertSingleCommands(model.reproduce);
   const lines = [
     '#!/usr/bin/env bash',
     '# MCP Watchdog effective-access investigation: reproduction steps.',
@@ -71,13 +87,19 @@ function reproduceScript(model: ConsoleModel): string {
     '# Usage: bash reproduce.sh [step ...]   (default: every step, in order)',
     `# Steps: ${model.reproduce.map((s) => s.id).join(' ')}`,
     '# Run from an empty directory. No API keys are needed and nothing is spent.',
-    'set -euo pipefail',
+    '# Temp files go to a new directory under ${TMPDIR:-/tmp} that this script creates;',
+    '# folders from earlier runs are never reused. Any failed command stops the script.',
+    'set -Eeuo pipefail',
+    `trap 'status=$?; echo "reproduce.sh: step \${step:-start} failed (exit \${status}): \${BASH_COMMAND}" >&2' ERR`,
+    WORK_DIR_COMMAND,
+    'echo "work dir: ${EA_WORK}"',
     '',
   ];
   for (const step of model.reproduce) {
     lines.push(`# ${step.title}`, `# Needs: ${step.needs}`, `# Expect: ${step.expect}`);
     lines.push(`step_${step.id.replace(/-/g, '_')}() {`);
     for (const command of step.commands) {
+      if (command === WORK_DIR_COMMAND) continue;
       if (
         step.id === 'setup' &&
         command === 'git clone https://github.com/vaibhav11123/mcp-watchdog.git'

@@ -114,14 +114,15 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d/reports/effective-access",
+  "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/316345c2c40d42b70f63005c38009a47697f5483/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
       {
         "id": "setup",
         "commands": [
+          "EA_WORK=\"$(mktemp -d \"${TMPDIR:-/tmp}/ea-reproduce.XXXXXX\")\"",
           "git clone https://github.com/vaibhav11123/mcp-watchdog.git",
           "cd mcp-watchdog",
           "npm ci"
@@ -138,25 +139,28 @@
       {
         "id": "protocol-reference",
         "commands": [
-          "npx tsx scripts/effective-access-protocol-reference.ts --live --out /tmp/ea-protocol-reference"
+          "npx tsx scripts/effective-access-protocol-reference.ts --live --out \"$EA_WORK/protocol-reference\""
         ]
       },
       {
         "id": "matrix",
         "commands": [
-          "npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run",
-          "npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run",
-          "npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run",
-          "npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir /tmp/ea-x1-run",
-          "npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run"
+          "npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir \"$EA_WORK/x1-run\"",
+          "npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir \"$EA_WORK/x1-run\"",
+          "npx tsx scripts/ea-x1-matrix.ts --series current --run-dir \"$EA_WORK/x1-run\"",
+          "npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir \"$EA_WORK/x1-run\"",
+          "npx tsx scripts/ea-x1-matrix.ts --report --run-dir \"$EA_WORK/x1-run\""
         ]
       },
       {
         "id": "delegation-drift-controls",
         "commands": [
-          "npx tsx scripts/ea-x2-delegate.ts --install && npx tsx scripts/ea-x2-delegate.ts",
-          "npx tsx scripts/ea-x7-drift.ts --install && npx tsx scripts/ea-x7-drift.ts",
-          "npx tsx scripts/ea-x8-controls.ts --install && npx tsx scripts/ea-x8-controls.ts"
+          "npx tsx scripts/ea-x2-delegate.ts --install --hosts-dir \"$EA_WORK/x2-hosts\"",
+          "npx tsx scripts/ea-x2-delegate.ts --hosts-dir \"$EA_WORK/x2-hosts\"",
+          "npx tsx scripts/ea-x7-drift.ts --install --hosts-dir \"$EA_WORK/x7-hosts\"",
+          "npx tsx scripts/ea-x7-drift.ts --hosts-dir \"$EA_WORK/x7-hosts\" --servers-dir \"$EA_WORK/x7-servers\"",
+          "npx tsx scripts/ea-x8-controls.ts --install --hosts-dir \"$EA_WORK/x8-hosts\" --server-dir \"$EA_WORK/x8-server\"",
+          "npx tsx scripts/ea-x8-controls.ts --hosts-dir \"$EA_WORK/x8-hosts\" --server-dir \"$EA_WORK/x8-server\""
         ]
       },
       {
@@ -301,7 +305,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-rUDC03w9c+Wtn/INjYr9hIk6n9iOWoFstWvdEm57qDQ=",
+      "sri": "sha256-GOQWEwaPZ2OejnUcPf8N7aQkohIwAqtIXzdzRtuIuY0=",
       "bytes": 285353
     },
     {
@@ -326,13 +330,13 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-HIIgdqfwCClEtXwQV2EnJArpFePHPXKXF1vH4gNlVbY=",
+      "sri": "sha256-IVodxPD2SMMI6Hl0BXoFZy8CBOK5BnqMIDztIWQaFms=",
       "bytes": 46313
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-JvcypXXJFKCT8/Odd7K7OswV8F177nMJLLbRWco8VcA=",
-      "bytes": 3344
+      "sri": "sha256-2DIEWOPhk4xpQFpQbNvBOtUbZFdWY2NmqISV7TsRySM=",
+      "bytes": 4196
     }
   ]
 }

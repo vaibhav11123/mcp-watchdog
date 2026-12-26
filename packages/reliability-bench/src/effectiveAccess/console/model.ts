@@ -765,6 +765,13 @@ export const VERIFY_COMMANDS = [
   'npx vitest run test/unit/effective-access test/unit/ea-x1-core-matrix.test.ts test/unit/ea-x7-drift.test.ts test/unit/ea-x8-controls.test.ts',
 ];
 
+/**
+ * Every later step writes its temp files under this directory, so folders an
+ * earlier run left in the temp dir (ea-x2-hosts and the like) are never reused.
+ * A plain assignment, not `export`, so a failed mktemp still trips `set -e`.
+ */
+export const WORK_DIR_COMMAND = 'EA_WORK="$(mktemp -d "${TMPDIR:-/tmp}/ea-reproduce.XXXXXX")"';
+
 function reproduce(model: {
   matrixUnits: number;
   seriesSeconds: number[];
@@ -782,11 +789,13 @@ function reproduce(model: {
       title: 'Check out and install',
       needs: 'Linux x64, Node 22, npm, git. No API keys and no spend on any step.',
       commands: [
+        WORK_DIR_COMMAND,
         'git clone https://github.com/vaibhav11123/mcp-watchdog.git',
         'cd mcp-watchdog',
         'npm ci',
       ],
-      expect: 'npm ci exits 0.',
+      expect:
+        'npm ci exits 0. $EA_WORK is a new, empty directory; every later step writes its temp files there.',
     },
     {
       id: 'verify',
@@ -800,20 +809,20 @@ function reproduce(model: {
       title: 'Rerun the protocol reference (SDK client, no host)',
       needs: 'Network access to the npm registry for the pinned servers.',
       commands: [
-        'npx tsx scripts/effective-access-protocol-reference.ts --live --out /tmp/ea-protocol-reference',
+        'npx tsx scripts/effective-access-protocol-reference.ts --live --out "$EA_WORK/protocol-reference"',
       ],
-      expect: `${model.contractCells}/${model.contractCells} cells report matches_contract in /tmp/ea-protocol-reference/contract-table.json.`,
+      expect: `${model.contractCells}/${model.contractCells} cells report matches_contract in $EA_WORK/protocol-reference/contract-table.json.`,
     },
     {
       id: 'matrix',
       title: 'Rerun the host matrix',
       needs: `Network access to npm for the pinned hosts and server. Each series ran in about ${longest} s on a 4 vCPU Cloud VM; run them one at a time with nothing else on the machine.`,
       commands: [
-        'npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run',
-        'npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run',
-        'npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run',
-        'npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir /tmp/ea-x1-run',
-        'npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run',
+        'npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir "$EA_WORK/x1-run"',
+        'npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir "$EA_WORK/x1-run"',
+        'npx tsx scripts/ea-x1-matrix.ts --series current --run-dir "$EA_WORK/x1-run"',
+        'npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir "$EA_WORK/x1-run"',
+        'npx tsx scripts/ea-x1-matrix.ts --report --run-dir "$EA_WORK/x1-run"',
       ],
       expect: `${model.matrixUnits} units; reports/effective-access/x1/matrix.json is rewritten from your run.`,
     },
@@ -821,11 +830,14 @@ function reproduce(model: {
       id: 'delegation-drift-controls',
       title: 'Rerun delegation, drift and the controls',
       needs:
-        'Network access to npm. Each command installs pinned hosts into an empty temp dir first.',
+        'Network access to npm. Each install fills an empty folder under $EA_WORK and refuses a folder that already holds an install; a refused install or any other failure stops the script.',
       commands: [
-        'npx tsx scripts/ea-x2-delegate.ts --install && npx tsx scripts/ea-x2-delegate.ts',
-        'npx tsx scripts/ea-x7-drift.ts --install && npx tsx scripts/ea-x7-drift.ts',
-        'npx tsx scripts/ea-x8-controls.ts --install && npx tsx scripts/ea-x8-controls.ts',
+        'npx tsx scripts/ea-x2-delegate.ts --install --hosts-dir "$EA_WORK/x2-hosts"',
+        'npx tsx scripts/ea-x2-delegate.ts --hosts-dir "$EA_WORK/x2-hosts"',
+        'npx tsx scripts/ea-x7-drift.ts --install --hosts-dir "$EA_WORK/x7-hosts"',
+        'npx tsx scripts/ea-x7-drift.ts --hosts-dir "$EA_WORK/x7-hosts" --servers-dir "$EA_WORK/x7-servers"',
+        'npx tsx scripts/ea-x8-controls.ts --install --hosts-dir "$EA_WORK/x8-hosts" --server-dir "$EA_WORK/x8-server"',
+        'npx tsx scripts/ea-x8-controls.ts --hosts-dir "$EA_WORK/x8-hosts" --server-dir "$EA_WORK/x8-server"',
       ],
       expect: `${model.delegationUnits} delegation, ${model.driftUnits} drift and ${model.controlUnits} control units; each command rewrites its report under reports/effective-access/.`,
     },
