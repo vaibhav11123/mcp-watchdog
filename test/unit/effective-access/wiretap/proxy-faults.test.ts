@@ -9,7 +9,10 @@ import {
   type FrameRecord,
   type WireTapRecord,
 } from '../../../../packages/reliability-bench/src/wiretap/format';
-import { startWireTapProxy } from '../../../../packages/reliability-bench/src/wiretap/proxy';
+import {
+  startWireTapProxy,
+  type WireTapExit,
+} from '../../../../packages/reliability-bench/src/wiretap/proxy';
 import {
   createFileSink,
   type WireTapSink,
@@ -145,11 +148,42 @@ function startFault(options: { sink: WireTapSink | null; clientOut?: Writable; e
     clientErr: io.clientErr,
     closeGraceMs: 2_000,
   });
+  /** Each hop's byte count and tail: host writes, server reads and writes (its trace), host reads. */
+  const whereBytesStopped = (): string => {
+    const hop = (name: string, b: Buffer) =>
+      `${name} ${b.length} B ${JSON.stringify(b.subarray(-60).toString('utf8'))}`;
+    return [
+      hop('host wrote', io.written()),
+      hop('server read', readTrace(tracePath, 'in')),
+      hop('server wrote', readTrace(tracePath, 'out')),
+      hop('host read', io.out()),
+    ].join('; ');
+  };
+  let exit: WireTapExit | null = null;
+  void handle.done.then((e) => {
+    exit = e;
+  });
   return {
     ...io,
     handle,
     tracePath,
     end: () => io.clientIn.end(),
+    /**
+     * Waits for `check`, or for the server to exit (its output drained), whichever comes first,
+     * so a dead server fails the wait at once with its exit and stderr.
+     */
+    async waitFor(check: () => boolean, what: string, timeoutMs?: number): Promise<void> {
+      try {
+        await waitFor(() => check() || exit !== null, what, timeoutMs);
+      } catch (err) {
+        throw new Error(`${(err as Error).message}; ${whereBytesStopped()}`);
+      }
+      if (!check()) {
+        throw new Error(
+          `server exited before ${what}: ${JSON.stringify(exit)}; stderr: ${io.errText()}`,
+        );
+      }
+    },
     /** Byte identity in both directions against the server's own trace. */
     expectByteIdentity(): void {
       expect(io.out().equals(readTrace(tracePath, 'out'))).toBe(true);
@@ -190,7 +224,7 @@ describe('wire-tap proxy faults: framing', () => {
     const fake = startFault({ sink: createFileSink(logPath) });
     const init = Buffer.from(initialize);
     for (let i = 0; i < init.length; i++) fake.send(init.subarray(i, i + 1));
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
 
     // The chunks exactly as the recorder observes them, per direction.
     const seen = { c2s: [] as Buffer[], s2c: [] as Buffer[] };
@@ -203,9 +237,9 @@ describe('wire-tap proxy faults: framing', () => {
       fake.send(req.subarray(i, i + 1));
       if (i % 16 === 0) await new Promise((r) => setImmediate(r));
     }
-    await waitFor(() => fake.response(1) !== undefined, 'bytewise echo');
+    await fake.waitFor(() => fake.response(1) !== undefined, 'bytewise echo');
     fake.send(call(2, 'echo', { text, fragment: true }));
-    await waitFor(() => fake.response(2) !== undefined, 'fragmented echo');
+    await fake.waitFor(() => fake.response(2) !== undefined, 'fragmented echo');
 
     // Deterministic split inside every multibyte character host to server, and inside one
     // character server to host (two writes 100 ms apart).
@@ -219,7 +253,7 @@ describe('wire-tap proxy faults: framing', () => {
       }
     }
     fake.send(req3.subarray(from));
-    await waitFor(() => fake.response(3) !== undefined, 'split-in-character echo');
+    await fake.waitFor(() => fake.response(3) !== undefined, 'split-in-character echo');
     fake.end();
     const exit = await fake.handle.done;
 
@@ -258,7 +292,7 @@ describe('wire-tap proxy faults: framing', () => {
         call(2, 'batch', { n: 4 }) +
         call(3, 'echo', { text: 'three' }),
     );
-    await waitFor(() => [1, 2, 3].every((id) => fake.response(id)), 'three responses');
+    await fake.waitFor(() => [1, 2, 3].every((id) => fake.response(id)), 'three responses');
     fake.end();
     await fake.handle.done;
 
@@ -291,13 +325,13 @@ describe('wire-tap proxy faults: request ids', () => {
     const logPath = path.join(tmp, 'collide.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'ask_roots'));
-    await waitFor(() => fake.outText().includes('"method":"roots/list"'), 'roots/list id 1');
+    await fake.waitFor(() => fake.outText().includes('"method":"roots/list"'), 'roots/list id 1');
     const rootsReq = parseLines(fake.outText()).find((m) => m.method === 'roots/list');
     expect(rootsReq?.id).toBe(1);
     fake.send(json({ jsonrpc: '2.0', id: 1, result: { roots: [{ uri: 'file:///w/a' }] } }));
-    await waitFor(() => fake.response(1) !== undefined, 'tools/call id 1');
+    await fake.waitFor(() => fake.response(1) !== undefined, 'tools/call id 1');
     expect(fake.response(1)).toMatchObject({ result: { content: [{ text: 'roots 1' }] } });
     fake.end();
     await fake.handle.done;
@@ -338,10 +372,10 @@ describe('wire-tap proxy faults: backpressure', () => {
     }, 1);
     try {
       fake.send(initialize);
-      await waitFor(() => fake.response(0) !== undefined, 'initialize');
+      await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
       const burst = 4 * 1024 * 1024;
       fake.send(call(1, 'burst', { bytes: burst }));
-      await waitFor(() => fake.response(1) !== undefined, 'burst response', 60_000);
+      await fake.waitFor(() => fake.response(1) !== undefined, 'burst response', 60_000);
       fake.end();
       await fake.handle.done;
     } finally {
@@ -365,13 +399,13 @@ describe('wire-tap proxy faults: backpressure', () => {
     const logPath = path.join(tmp, 'slow-server.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'stall', { ms: 500 }));
     const pad = 'p'.repeat(1024);
     let batch = '';
     for (let id = 2; id < 1502; id++) batch += call(id, 'echo', { text: `${id}:${pad}` });
     fake.send(batch);
-    await waitFor(() => fake.response(1501) !== undefined, 'last echo', 60_000);
+    await fake.waitFor(() => fake.response(1501) !== undefined, 'last echo', 60_000);
     fake.end();
     await fake.handle.done;
 
@@ -389,7 +423,7 @@ describe('wire-tap proxy faults: cancellation', () => {
     const logPath = path.join(tmp, 'cancel.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(7, 'slow', { ms: 300 }));
     fake.send(
       json({
@@ -398,10 +432,10 @@ describe('wire-tap proxy faults: cancellation', () => {
         params: { requestId: 7, reason: 'user' },
       }),
     );
-    await waitFor(() => fake.errText().includes('cancelled 7'), 'server saw cancel');
+    await fake.waitFor(() => fake.errText().includes('cancelled 7'), 'server saw cancel');
     await new Promise((r) => setTimeout(r, 500));
     fake.send(call(8, 'echo', { text: 'after cancel' }));
-    await waitFor(() => fake.response(8) !== undefined, 'echo after cancel');
+    await fake.waitFor(() => fake.response(8) !== undefined, 'echo after cancel');
     fake.end();
     const exit = await fake.handle.done;
 
@@ -420,12 +454,12 @@ describe('wire-tap proxy faults: cancellation', () => {
     const logPath = path.join(tmp, 'late.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(9, 'slow', { ms: 200, ignoreCancel: true }));
     fake.send(
       json({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 9 } }),
     );
-    await waitFor(() => fake.response(9) !== undefined, 'late response');
+    await fake.waitFor(() => fake.response(9) !== undefined, 'late response');
     fake.end();
     await fake.handle.done;
 
@@ -446,9 +480,9 @@ describe('wire-tap proxy faults: cancellation', () => {
     const logPath = path.join(tmp, 'server-cancel.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'server_cancel'));
-    await waitFor(() => fake.response(1) !== undefined, 'server_cancel reply');
+    await fake.waitFor(() => fake.response(1) !== undefined, 'server_cancel reply');
     fake.end();
     await fake.handle.done;
 
@@ -470,7 +504,7 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     const logPath = path.join(tmp, 'partial.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'crash_partial', { code: 4 }));
     const exit = await fake.handle.done;
 
@@ -499,7 +533,7 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     const logPath = path.join(tmp, 'server-exit.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'exit_now', { code: 5 }));
     for (let id = 2; id < 50; id++) {
       fake.send(call(id, 'echo', { text: 'into the void' }));
@@ -517,7 +551,7 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     const logPath = path.join(tmp, 'host-exit.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send('{"jsonrpc":"2.0","id":1,"method":"tools/ca');
     fake.end();
     const exit = await fake.handle.done;
@@ -538,7 +572,7 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     const logPath = path.join(tmp, 'host-gone.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     fake.send(call(1, 'burst', { bytes: 4 * 1024 * 1024 }));
     fake.clientOut.destroy(Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }));
     const exit = await fake.handle.done;
@@ -619,10 +653,10 @@ describe('wire-tap proxy faults: log-write failure', () => {
     };
     const fake = startFault({ sink: flaky });
     fake.send(initialize);
-    await waitFor(() => fake.response(0) !== undefined, 'initialize');
+    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
     for (let id = 1; id <= 6; id++) {
       fake.send(call(id, 'echo', { text: `e${id}` }));
-      await waitFor(() => fake.response(id) !== undefined, `echo ${id}`);
+      await fake.waitFor(() => fake.response(id) !== undefined, `echo ${id}`);
     }
     fake.end();
     const exit = await fake.handle.done;

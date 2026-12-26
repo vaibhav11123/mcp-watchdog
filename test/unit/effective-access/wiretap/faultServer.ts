@@ -28,6 +28,9 @@
 import fs from 'node:fs';
 
 const trace = process.env.FAULT_SERVER_TRACE;
+// One descriptor for the whole run: reopening the file per chunk can fail on Windows while
+// another process (antivirus, indexer) holds it, and a throw here kills the server mid-session.
+const traceFd = trace ? fs.openSync(trace, 'a') : null;
 let nextServerId = 1;
 let buffer = Buffer.alloc(0);
 let sawBackpressure = false;
@@ -35,9 +38,10 @@ const cancelled = new Set<string>();
 const awaitingRoots = new Map<string, (roots: unknown) => void>();
 
 function traceChunk(tag: 'in' | 'out', data: Buffer | string): void {
-  if (!trace) return;
+  if (traceFd === null) return;
   const b = typeof data === 'string' ? Buffer.from(data, 'utf8') : data;
-  fs.appendFileSync(trace, `${tag} ${b.toString('base64')}\n`);
+  const line = `${tag} ${b.toString('base64')}\n`;
+  fs.writeSync(traceFd, line);
 }
 
 function writeRaw(data: string): void {
