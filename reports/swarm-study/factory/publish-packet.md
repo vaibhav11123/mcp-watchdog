@@ -40,7 +40,7 @@ The publish set is pinned by sha256 in `publish-decision.json` (`publishSet`). I
 |---|---|---|
 | Pages | `investigation.html` served as the site index | Pages enabled (GitHub Actions source) and a Pages workflow on `main` |
 | README | One section linking the Pages investigation and `RESULTS.md` | Pages URL live |
-| Video | `investigation/recording/reproduction.webm`, the 33 s generated evidence replay rendered from the packets | The publish decision |
+| Video | `investigation/recording/evidence-replay.webm`, the 33 s generated evidence replay rendered from the packets | The publish decision |
 | Upstream | A Gemini CLI issue citing the portable witness | A separate decision |
 
 ## After the decision

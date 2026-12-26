@@ -151,11 +151,11 @@
     },
     {
       "path": "reports/swarm-study/investigation.html",
-      "sha256": "40d5f290174e90e123d3e1cf7003337d90c3f0fab36974e505c396edf46d895b"
+      "sha256": "7590eaec73c12490de46c1d43719341ea9feddf15fe394980e647c34d6b1f443"
     },
     {
       "path": "reports/swarm-study/investigation/manifest.json",
-      "sha256": "8e66aaf101bd090d5e3d1c825d732d6090639fc3ba89ed4e3a24b6383bfa1117"
+      "sha256": "58bbd326dc3edc9565d1499b75828ff99b4d1fd81782f209f1e840786c0ae78f"
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-01.svg",
@@ -199,14 +199,14 @@
     },
     {
       "path": "reports/swarm-study/investigation/recording/recording.json",
-      "sha256": "5a427963e1357d40930582332902473c6a03c76990af8be9365c1f0efb22d264"
+      "sha256": "87e7ca181f8a258c50cd657db8ee71f79fe1f3c6fe70743397bd9cf5ae83fd9c"
     },
     {
       "path": "reports/swarm-study/investigation/recording/render.json",
-      "sha256": "a45606da57518f86e6cc85ddea89e409daaaeba7c2b282547a98c3ff7b95bd7b"
+      "sha256": "a1d9e74e6d190c07de286f4f7d6297945cc03c93a3ae20e73726f5052980d2d9"
     },
     {
-      "path": "reports/swarm-study/investigation/recording/reproduction.webm",
+      "path": "reports/swarm-study/investigation/recording/evidence-replay.webm",
       "sha256": "5d7a7895fdd1b98a119b3444df2092b942cd91460a7bf06669b40be432c17eed"
     },
     {
@@ -267,7 +267,7 @@
     },
     {
       "surface": "video",
-      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s generated evidence replay rendered from the packets",
+      "what": "reports/swarm-study/investigation/recording/evidence-replay.webm, the 33 s generated evidence replay rendered from the packets",
       "needs": "publish decision only"
     },
     {

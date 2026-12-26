@@ -2,8 +2,9 @@
   "workOrder": "M019",
   "generator": "swarm-m019",
   "metricSource": "generated",
+  "label": "generated evidence replay",
   "runId": "station3-rerun-gemini-cli-30015",
-  "recording": "reports/swarm-study/investigation/recording/reproduction.webm",
+  "recording": "reports/swarm-study/investigation/recording/evidence-replay.webm",
   "size": {
     "width": 1280,
     "height": 720
@@ -104,7 +105,7 @@
       "+bitexact",
       "-map_metadata",
       "-1",
-      "reproduction.webm"
+      "evidence-replay.webm"
     ]
   },
   "sources": [

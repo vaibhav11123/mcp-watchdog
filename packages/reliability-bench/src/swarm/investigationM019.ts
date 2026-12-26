@@ -47,7 +47,7 @@ export const MANIFEST_REL = `${INVESTIGATION_DIR_REL}/manifest.json`;
 export const TRACES_REL = `${INVESTIGATION_DIR_REL}/traces`;
 export const RECORDING_DIR_REL = `${INVESTIGATION_DIR_REL}/recording`;
 export const FRAMES_REL = `${RECORDING_DIR_REL}/frames`;
-export const RECORDING_REL = `${RECORDING_DIR_REL}/reproduction.webm`;
+export const RECORDING_REL = `${RECORDING_DIR_REL}/evidence-replay.webm`;
 export const RECORDING_SPEC_REL = `${RECORDING_DIR_REL}/recording.json`;
 export const RECORDING_RENDER_REL = `${RECORDING_DIR_REL}/render.json`;
 export const LOOKCHECK_DIR_REL = 'reports/swarm-study/factory/m019-lookcheck';
@@ -1573,7 +1573,7 @@ const ENCODER_ARGS = [
   '+bitexact',
   '-map_metadata',
   '-1',
-  'reproduction.webm',
+  'evidence-replay.webm',
 ];
 
 function recordingSpec(model: InvestigationModel, frames: Frame[]): Json {
@@ -1581,6 +1581,7 @@ function recordingSpec(model: InvestigationModel, frames: Frame[]): Json {
     workOrder: 'M019',
     generator: M019_GENERATOR,
     metricSource: 'generated',
+    label: 'generated evidence replay',
     runId: model.replay.runId,
     recording: RECORDING_REL,
     size: { width: FRAME_W, height: FRAME_H },
@@ -1720,7 +1721,7 @@ function encodeRecording(frames: Frame[]): Buffer {
       const why = result.error ? result.error.message : String(result.stderr || 'no output');
       throw new Error(`ffmpeg could not encode the recording: ${why}`);
     }
-    return fs.readFileSync(path.join(dir, 'reproduction.webm'));
+    return fs.readFileSync(path.join(dir, 'evidence-replay.webm'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -2597,8 +2598,8 @@ function footer(traces: TraceFile[]): string {
     '<div><h3>Traces</h3><ul>',
     ...traces.map((file) => link(file.rel, path.posix.basename(file.rel))),
     '</ul></div>',
-    '<div><h3>Recording</h3><ul>',
-    link(RECORDING_REL, 'reproduction.webm'),
+    '<div><h3>Generated evidence replay</h3><ul>',
+    link(RECORDING_REL, 'evidence-replay.webm (generated)'),
     link(RECORDING_SPEC_REL, 'recording.json'),
     link(MANIFEST_REL, 'manifest.json'),
     '</ul></div>',
