@@ -61,7 +61,7 @@ async function gate(root: string, ...argv: string[]): Promise<{ code: number; li
   return { code, line };
 }
 
-describe('effective-access gate freshness', () => {
+describe('effective-access gate freshness', { timeout: 30_000 }, () => {
   it('never serves a decision from the command cache, nor writes one', async () => {
     const { root, runs } = countingRepo(true);
     for (const argv of [

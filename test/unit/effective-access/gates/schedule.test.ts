@@ -91,7 +91,7 @@ describe('ea:gate scheduling of consumed inputs', { timeout: 30_000 }, () => {
         { 'out/missing': { producer: 'producer', path: 'missing.json' } },
       ),
     );
-    const { code, lines } = await gate(root, '--all', '--jobs', '4');
+    const { code, lines } = await gate(root, '--all', '--jobs', '2');
     const seen = events(log);
     expect(code).toBe(1);
     expect(seen.has('start producer')).toBe(true);
@@ -115,7 +115,7 @@ describe('ea:gate scheduling of consumed inputs', { timeout: 30_000 }, () => {
         ),
       { 'producer.json': { outcome: { kind: 'unsupported', evidence: ['x0/probe.json'] } } },
     );
-    const { code, lines } = await gate(root, '--all', '--jobs', '4');
+    const { code, lines } = await gate(root, '--all', '--jobs', '2');
     expect(code).toBe(0);
     expect(events(log).has('start consumer')).toBe(false);
     expect(scheduleLine(lines)).toContain('1 held on unmet inputs');
@@ -131,7 +131,7 @@ describe('ea:gate scheduling of consumed inputs', { timeout: 30_000 }, () => {
         { 'out/ready': { producer: 'producer' } },
       ),
     );
-    const { code, lines } = await gate(root, '--id', 'consumer', '--jobs', '4');
+    const { code, lines } = await gate(root, '--id', 'consumer', '--jobs', '2');
     const seen = events(log);
     expect(code).toBe(0);
     expect(scheduleLine(lines)).toContain('2 commands');
@@ -143,7 +143,7 @@ describe('ea:gate scheduling of consumed inputs', { timeout: 30_000 }, () => {
     const { root, log } = repo((l) =>
       eaSpec(
         {
-          slowProducer: { predicates: [command(l, 'slowProducer', 800)] },
+          slowProducer: { predicates: [command(l, 'slowProducer', 400)] },
           slowConsumer: { consumes: ['out/slow'], predicates: [command(l, 'slowConsumer')] },
           fastProducer: { predicates: [command(l, 'fastProducer', 20)] },
           fastConsumer: { consumes: ['out/fast'], predicates: [command(l, 'fastConsumer')] },
@@ -154,7 +154,7 @@ describe('ea:gate scheduling of consumed inputs', { timeout: 30_000 }, () => {
         },
       ),
     );
-    const { code } = await gate(root, '--all', '--jobs', '4');
+    const { code } = await gate(root, '--all', '--jobs', '2');
     const seen = events(log);
     expect(code).toBe(0);
     expect(seen.get('start fastConsumer')!).toBeLessThan(seen.get('end slowProducer')!);

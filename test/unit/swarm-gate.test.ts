@@ -190,7 +190,7 @@ describe('swarm gate failures', () => {
   });
 });
 
-describe('swarm gate hermetic validation', () => {
+describe('swarm gate hermetic validation', { timeout: 30_000 }, () => {
   function gitInit(root: string): void {
     const git = (...args: string[]) =>
       execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {

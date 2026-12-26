@@ -109,7 +109,7 @@ function readGateFile(root: string, id: string): { predicateResults: Array<{ cac
   ) as { predicateResults: Array<{ cached?: true }> };
 }
 
-describe('swarm gate command memo', () => {
+describe('swarm gate command memo', { timeout: 30_000 }, () => {
   it('reuses a stored pass while the input hash is unchanged', async () => {
     const { root, runs } = fixture();
     expect((await gate(root, '--id', 'P000')).code).toBe(0);

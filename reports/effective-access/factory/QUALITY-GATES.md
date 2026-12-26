@@ -41,6 +41,8 @@ Each gate declares the specific outputs it `consumes`, such as `x0/claude/indepe
 - `onStop: "record"` documents a stopped arm without stopping the branch, for work orders that report a missing arm with its outcome kind. ea-x5 consumes ea-x7 drift on any host this way: it runs on the Gemini CLI finding and records Claude Code and Codex as `unsupported`.
 - There is no blanket predecessor rule: the spec rejects `predecessors`, and an unrelated failing gate never blocks an independent branch.
 
+On the parallel runner (`--jobs N`), commands of gates without inputs start up front. A gate that consumes outputs holds its commands until those inputs resolve to run, so a waiting or stopped gate never starts one. Branches resolve concurrently, each releasing its commands as soon as its own producers finish. `--id` also schedules the producers of the consumed outputs and the quality gates a publication gate reads. The schedule summary counts held commands. An output's `availableWhen` takes file predicates only.
+
 ## Publication gates fail closed
 
 `ea-q1-quality-gates` and `ea-v2-publish` carry a `publicationGate` predicate over the publish set `claims.json`:
