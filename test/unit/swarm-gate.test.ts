@@ -143,4 +143,44 @@ describe('swarm gate failures', () => {
     const evaluated = evaluateAll({ repoRoot: root, writeResults: false });
     expect(evaluated.exitCode).not.toBe(0);
   });
+
+  it('requires a command result field to hold the exact required value', () => {
+    const root = makeRoot();
+    writeCompleteFixture(root);
+    const spec = completeFixtureSpec();
+    const printing = (script: string): GateSpec => ({
+      ...spec,
+      gates: {
+        ...spec.gates,
+        G000: {
+          predecessors: [],
+          predicates: [
+            {
+              name: 'reencoded',
+              kind: 'commandJsonEquals',
+              argv: [process.execPath, '-e', script],
+              field: 'recordingReencoded',
+              equals: true,
+            },
+          ],
+        },
+      },
+    });
+    const evaluate = (script: string) =>
+      evaluateGate('G000', { repoRoot: root, writeResults: false }, printing(script));
+    expect(
+      evaluate('console.log("log line"); console.log(JSON.stringify({ recordingReencoded: true }))')
+        .passed,
+    ).toBe(true);
+    const hashOnly = evaluate('console.log(JSON.stringify({ recordingReencoded: false }))');
+    expect(hashOnly.passed).toBe(false);
+    expect(hashOnly.failingReasons.some((reason) => reason.includes('recordingReencoded'))).toBe(
+      true,
+    );
+    expect(evaluate('console.log("{}")').passed).toBe(false);
+    expect(evaluate('console.log("not json")').passed).toBe(false);
+    expect(
+      evaluate('console.log(JSON.stringify({ recordingReencoded: true })); process.exit(1)').passed,
+    ).toBe(false);
+  });
 });

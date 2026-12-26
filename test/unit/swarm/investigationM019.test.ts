@@ -16,9 +16,14 @@ import {
   MANIFEST_REL,
   RECORDING_REL,
   RECORDING_RENDER_REL,
+  RECORDING_TOOLCHAIN,
+  recordingToolchain,
   renderedRunIds,
+  requiredToolchainText,
+  toolchainDifferences,
   TRACES_REL,
   visibleText,
+  type FoundToolchain,
 } from '../../../packages/reliability-bench/src/swarm/investigationM019';
 import { main as swarmInvestigateMain } from '../../../scripts/swarm-investigate';
 import { loadDefaultInput } from '../../../scripts/swarm-verify';
@@ -69,9 +74,20 @@ const FACTS: FindingFacts = {
   denialVerdict: 'held',
   leakedHosts: ['gemini-cli'],
   deniedHosts: ['claude', 'codex'],
+  denialClaimStatus: 'supported',
+  denialRunsCited: true,
   reproduced: 7,
   provenRunIds: [PROVEN],
 };
+
+const PINNED_FOUND: FoundToolchain = {
+  ffmpeg: RECORDING_TOOLCHAIN.ffmpeg,
+  librsvgDecoder: true,
+  librsvg: RECORDING_TOOLCHAIN.librsvg,
+  fonts: RECORDING_TOOLCHAIN.fonts.map((font) => ({ ...font })),
+};
+
+const TOOLCHAIN_READY = toolchainDifferences(recordingToolchain()).length === 0;
 
 beforeAll(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'm019-'));
@@ -88,7 +104,7 @@ describe('M019 investigation generator', () => {
   it(
     'regenerates the stored page, traces, frames, and recording byte for byte',
     () => {
-      expect(swarmInvestigateMain([], root)).toBe(0);
+      expect(swarmInvestigateMain([], root)).toBe(TOOLCHAIN_READY ? 0 : 1);
       const files = check();
       expect(files).toContain(HTML_REL);
       expect(files).toContain(MANIFEST_REL);
@@ -126,6 +142,9 @@ describe('M019 investigation generator', () => {
       { leakedHosts: ['gemini-cli', 'claude'] },
       { leakedHosts: [] },
       { deniedHosts: ['claude'] },
+      { denialClaimStatus: 'inconclusive' },
+      { denialClaimStatus: null },
+      { denialRunsCited: false },
       { reproduced: 0 },
       { provenRunIds: [] },
     ];
@@ -246,6 +265,81 @@ describe('M019 investigation generator', () => {
         expect(() => check()).toThrow(/not rendered from the current frames/);
       },
     );
+  });
+
+  it('accepts only the pinned recording toolchain and names it when another is present', () => {
+    expect(toolchainDifferences(PINNED_FOUND)).toEqual([]);
+    expect(toolchainDifferences({ ...PINNED_FOUND, ffmpeg: null })).toEqual(['ffmpeg not found']);
+    expect(toolchainDifferences({ ...PINNED_FOUND, ffmpeg: '7.0' })).toEqual(['ffmpeg 7.0']);
+    expect(toolchainDifferences({ ...PINNED_FOUND, librsvgDecoder: false })).toEqual([
+      `ffmpeg ${RECORDING_TOOLCHAIN.ffmpeg} without the librsvg decoder`,
+    ]);
+    expect(toolchainDifferences({ ...PINNED_FOUND, librsvg: '2.59.0' })).toEqual([
+      'librsvg2-2 2.59.0',
+    ]);
+    const [first, ...rest] = PINNED_FOUND.fonts;
+    expect(
+      toolchainDifferences({ ...PINNED_FOUND, fonts: [{ ...first!, sha256: 'ab' }, ...rest] }),
+    ).toEqual([`font ${first!.family} sha256 ab`]);
+    expect(toolchainDifferences({ ...PINNED_FOUND, fonts: rest })).toEqual([
+      `font ${first!.family} not found`,
+    ]);
+    const required = requiredToolchainText();
+    expect(required).toContain(`ffmpeg ${RECORDING_TOOLCHAIN.ffmpeg} with the librsvg decoder`);
+    expect(required).toContain(`librsvg2-2 ${RECORDING_TOOLCHAIN.librsvg}`);
+    for (const font of RECORDING_TOOLCHAIN.fonts) {
+      expect(required).toContain(`font ${font.family} sha256 ${font.sha256}`);
+    }
+    expect(readJson(RECORDING_RENDER_REL).toolchain).toEqual(RECORDING_TOOLCHAIN);
+  });
+
+  it('rejects a render record that does not pin the toolchain', () => {
+    withText(
+      RECORDING_RENDER_REL,
+      (text) => {
+        const render = JSON.parse(text) as Record<string, unknown>;
+        render.toolchain = { ...RECORDING_TOOLCHAIN, ffmpeg: '7.0' };
+        return `${JSON.stringify(render, null, 2)}\n`;
+      },
+      () => {
+        expect(() => check()).toThrow(/does not record the pinned toolchain: ffmpeg 6\.1\.1/);
+      },
+    );
+  });
+
+  it('fails closed instead of passing on a stored hash when re-encoding is unavailable', () => {
+    const savedPath = process.env.PATH;
+    const errors: string[] = [];
+    const write = process.stderr.write.bind(process.stderr);
+    process.env.PATH = fs.mkdtempSync(path.join(os.tmpdir(), 'm019-empty-path-'));
+    process.stderr.write = ((chunk: string | Uint8Array) => {
+      errors.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write;
+    try {
+      expect(() => checkM019(root, loadDefaultInput)).toThrow(
+        /checking the recording needs the pinned recording toolchain: ffmpeg 6\.1\.1-3ubuntu5 with the librsvg decoder, librsvg2-2 2\.58\.0\+dfsg-1ubuntu0\.1, font DejaVu Sans sha256 [0-9a-f]{64}.*; this machine has ffmpeg not found/,
+      );
+      expect(swarmInvestigateMain([], root)).toBe(1);
+      expect(swarmInvestigateMain(['--write'], root)).toBe(1);
+    } finally {
+      fs.rmSync(process.env.PATH, { recursive: true, force: true });
+      process.env.PATH = savedPath;
+      process.stderr.write = write;
+    }
+    expect(errors.join('')).toContain(requiredToolchainText());
+    expect(checkM019(root, loadDefaultInput, { reencode: false }).recordingReencoded).toBe(false);
+  });
+
+  it('gives each worker its own filesystem MCP server in the intro and the replay alike', () => {
+    const page = html();
+    const own = 'its own filesystem MCP server rooted at its private directory';
+    const intro = page.slice(0, page.indexOf('id="replay"'));
+    const replay = page.slice(page.indexOf('id="replay"'), page.indexOf('id="compare"'));
+    expect(intro).toContain(own);
+    expect(replay).toContain(own);
+    expect(page).not.toContain('shared by both workers');
+    expect(visibleText(page)).not.toContain('`');
   });
 
   it('rejects a stray file and a missing file', () => {

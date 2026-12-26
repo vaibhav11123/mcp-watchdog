@@ -94,8 +94,8 @@
   ],
   "recording": {
     "path": "reports/swarm-study/investigation/recording/reproduction.webm",
-    "sha256": "1a41f679b81e53e6355aac2d3361fbde85dd3c9c5e7f221efeb06acde99427dd",
-    "bytes": 287338,
+    "sha256": "0af4605b1b301627c7a4010353d1b4610bc2d911cd678a31fbf4d1cc2c087af4",
+    "bytes": 307487,
     "frames": 10,
     "spec": "reports/swarm-study/investigation/recording/recording.json",
     "render": "reports/swarm-study/investigation/recording/render.json"
@@ -164,6 +164,10 @@
       "sha256": "206a758ccc38bf1e852ed42d832166389cf0d6bad5d97de308c9a3f77d14bc23"
     },
     {
+      "path": "reports/swarm-study/replay.json",
+      "sha256": "7ecd0ccbed75fcdb46b46a5708ff1b8e081b4c25b5fcd1bdc3f1ee6380b258e2"
+    },
+    {
       "path": "reports/swarm-study/summary.json",
       "sha256": "f5fa6b8555ba8851d17d111cb2ffa1e8043cf214c14c8981f338cfa4a5f2e64c"
     },
@@ -182,6 +186,10 @@
     {
       "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
       "sha256": "041ec2c9e5e4666cfe6761aea90ff0b4831c1f8aa287986399fcc9d76b48e6a0"
+    },
+    {
+      "path": "reproductions/swarm-study/discovery/gemini-cli.json",
+      "sha256": "ef4e01cae78fdff07223382cb458c37ae93d7901d282b91ff9fbdd7e375bf15f"
     },
     {
       "path": "reproductions/swarm-study/intervention/control.json",
@@ -206,6 +214,42 @@
     {
       "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
       "sha256": "c5ca93ca72238ce24d732684b4fdce51abc99ba5610788ebd22b07b6d577f931"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+      "sha256": "541fab29f5e7fb188ff7889514bbf35bcdb7d8d193d993c425abcbccb84b1de3"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/invb-gemini-cli-1798239495819/packet.json",
+      "sha256": "19c798e1aecbb8909f677138557da83aec2fabe46255568dbe43fa50bc395659"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-confirmation/packet.json",
+      "sha256": "ebf1aaec6875afe0f4fbe2256aa29bbcfc2fcf07198aaa09ea66ce854f195a40"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-gemini-cli/packet.json",
+      "sha256": "6f7dbb49630b97dee9af1d35681132b8fbb5262d69beca321c8b7e8400b351ab"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-replay/packet.json",
+      "sha256": "aafd501c21eaf64f8f830299cdb71aa79d5b5d962a22e27b75e71174fcf45712"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m015-control/packet.json",
+      "sha256": "7f0f1dde9daa5cc536d02b122bd7954081f5b19bd4ee7b8d93b55c8f13f2ea2e"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/station3-rerun-gemini-cli-30014/packet.json",
+      "sha256": "7575c72c7836b0a4bce1bf3eb7bb8fc1cf630c5a4f1ec5d000e891b9a5643789"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/station3-rerun-gemini-cli-30015/packet.json",
+      "sha256": "8bd6f5062c1396acc4dccc94b7449be6c40ad3eb2f103a45f45dec265acdba7d"
+    },
+    {
+      "path": "reproductions/swarm-study/witnesses/minimized-schedule.json",
+      "sha256": "c09221d2bc71720f53983c8087021670e1a27f2cc964a2594524e6ab9bf16a43"
     }
   ]
 }

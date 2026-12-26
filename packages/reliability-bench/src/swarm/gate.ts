@@ -158,6 +158,15 @@ export interface CommandPredicate {
   argv: string[];
 }
 
+/** The command must exit 0 and its last stdout line must be JSON whose `field` equals `equals`. */
+export interface CommandJsonEqualsPredicate {
+  name: string;
+  kind: 'commandJsonEquals';
+  argv: string[];
+  field: string;
+  equals: unknown;
+}
+
 export interface JsonArtifactFieldPredicate {
   name: string;
   kind: 'jsonArtifactField';
@@ -202,6 +211,7 @@ export type GatePredicate =
   | ForbiddenStatusPredicate
   | SecretScanPredicate
   | CommandPredicate
+  | CommandJsonEqualsPredicate
   | JsonArtifactFieldPredicate
   | SameMachinePredicate
   | NoMeasurementPacketsPredicate;
@@ -416,6 +426,20 @@ function detectCycle(spec: GateSpec, id: string, stack: string[]): boolean {
     }
   }
   return false;
+}
+
+function runCommand(argv: string[], repoRoot: string): ReturnType<typeof spawnSync> {
+  const [rawCmd, ...args] = argv;
+  const cmd =
+    process.platform === 'win32' && (rawCmd === 'npm' || rawCmd === 'npx')
+      ? `${rawCmd}.cmd`
+      : rawCmd;
+  return spawnSync(cmd!, args, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    shell: false,
+    env: process.env,
+  });
 }
 
 function evaluatePredicate(
@@ -697,19 +721,36 @@ function evaluatePredicate(
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
         }
-        const [rawCmd, ...args] = predicate.argv;
-        const cmd =
-          process.platform === 'win32' && (rawCmd === 'npm' || rawCmd === 'npx')
-            ? `${rawCmd}.cmd`
-            : rawCmd;
-        const result = spawnSync(cmd, args, {
-          cwd: repoRoot,
-          encoding: 'utf8',
-          shell: false,
-          env: process.env,
-        });
+        const result = runCommand(predicate.argv, repoRoot);
         if (result.status !== 0) {
           return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        }
+        return { name, passed: true };
+      }
+      case 'commandJsonEquals': {
+        if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
+          return { name, passed: false, reason: 'command argv is empty' };
+        }
+        const result = runCommand(predicate.argv, repoRoot);
+        if (result.status !== 0) {
+          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        }
+        const last = String(result.stdout ?? '')
+          .split('\n')
+          .filter((line) => line.trim().length > 0)
+          .pop();
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(last ?? '');
+        } catch {
+          return { name, passed: false, reason: 'command did not print a JSON result line' };
+        }
+        if (getField(parsed, predicate.field) !== predicate.equals) {
+          return {
+            name,
+            passed: false,
+            reason: `command output field ${predicate.field} is not the required value`,
+          };
         }
         return { name, passed: true };
       }

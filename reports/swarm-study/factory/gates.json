@@ -3337,13 +3337,15 @@
           "equals": true
         },
         {
-          "name": "investigation_regenerates_from_verified_packets",
-          "kind": "command",
+          "name": "recording_reencoded_byte_for_byte",
+          "kind": "commandJsonEquals",
           "argv": [
             "npx",
             "tsx",
             "scripts/swarm-investigate.ts"
-          ]
+          ],
+          "field": "recordingReencoded",
+          "equals": true
         },
         {
           "name": "lookcheck_matches_current_html",
@@ -3362,7 +3364,8 @@
             "npx",
             "vitest",
             "run",
-            "test/unit/swarm/investigationM019.test.ts"
+            "test/unit/swarm/investigationM019.test.ts",
+            "test/unit/swarm/investigationM019.firstScreen.test.ts"
           ]
         },
         {

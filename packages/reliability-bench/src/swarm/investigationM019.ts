@@ -8,8 +8,8 @@
  * rendered run id must be in the verified ledger, and claim statuses are the
  * recomputed ledger's own values. Output is deterministic, so check mode
  * regenerates and compares bytes. The recording is encoded by ffmpeg from
- * generated SVG frames; check mode re-encodes it when the recorded toolchain
- * is present.
+ * generated SVG frames with the pinned RECORDING_TOOLCHAIN; check mode
+ * re-encodes it and fails when that exact toolchain is not present.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -47,6 +47,9 @@ const HOST_NAMES: Record<string, string> = {
   acyclic: 'Acyclic',
 };
 const FINDING_CLAIM = 'SWARM-011';
+const DENIAL_CLAIM = 'SWARM-003';
+const STATION3_RUNS_REL = 'reproductions/swarm-study/station3/runs';
+const MINIMIZED_SCHEDULE_REL = 'reproductions/swarm-study/witnesses/minimized-schedule.json';
 const LEAK_FINDING = 'InvB/M014 Gemini CLI private filesystem leak';
 const DENIAL_FINDING = 'InvB/M014 Claude and Codex private filesystem denial';
 const DENIAL = /(Access denied - path outside allowed directories): ([^"\\\s]+) not in ([^"\\\s]+)/;
@@ -285,6 +288,8 @@ interface HostArm {
   readerPid: number;
   readerStartId: string;
   turns: Array<{ turn: number; atMs: number; tools: number; carries: string | null }>;
+  /** Writer and reader run in disjoint process trees, and a denial names only the reader's own root. */
+  ownServer: boolean;
 }
 
 interface FlagArm {
@@ -312,6 +317,18 @@ interface ReproRow {
   seed: number | null;
   verdict: string;
   machineIdentity: 'proven' | 'unproven';
+  sourcePath: string;
+  /** Step ops the source packet records as executed; null when it records no schedule. */
+  steps: string[] | null;
+  minimized: boolean;
+}
+
+interface Reproduction {
+  rows: ReproRow[];
+  reproduced: number;
+  runs: number;
+  note: string;
+  minimizedSteps: string[];
 }
 
 interface ClaimView {
@@ -339,6 +356,9 @@ export type FirstScreenKind = 'verified finding' | 'awaiting measurement';
 export interface FindingFacts {
   claimStatus: string | null;
   leakVerdict: string | null;
+  denialClaimStatus: string | null;
+  /** Every denying host's InvB run is cited by the denial claim. */
+  denialRunsCited: boolean;
   denialVerdict: string | null;
   leakedHosts: string[];
   deniedHosts: string[];
@@ -347,14 +367,17 @@ export interface FindingFacts {
 }
 
 /**
- * The first screen leads with the finding only while the ledger supports it,
- * both M023 findings held, and a proven-identity reproduction exists.
+ * The first screen leads with the finding only while the ledger supports both
+ * halves of it (the leak under SWARM-011, the denial under SWARM-003), both M023
+ * findings held, and a proven-identity reproduction exists.
  */
 export function firstScreenOf(facts: FindingFacts): FirstScreenKind {
   const held = (verdict: string | null): boolean =>
     typeof verdict === 'string' && verdict.startsWith('held');
   const verified =
     facts.claimStatus === 'supported' &&
+    facts.denialClaimStatus === 'supported' &&
+    facts.denialRunsCited &&
     held(facts.leakVerdict) &&
     held(facts.denialVerdict) &&
     facts.leakedHosts.length === 1 &&
@@ -375,7 +398,9 @@ export interface InvestigationModel {
   acyclic: { runId: string; verdict: string };
   flags: FlagArm[];
   flagReview: { removal: string; mechanism: string };
-  reproduction: { rows: ReproRow[]; reproduced: number; runs: number; note: string };
+  reproduction: Reproduction;
+  denialClaim: ClaimView | undefined;
+  serverPerWorker: boolean;
   leakReview: string;
   scope: string;
   figures: FigureView[];
@@ -471,7 +496,18 @@ function processRow(raw: unknown, btimeMs: number): ProcessRow {
   };
 }
 
-function loadReplay(sources: Sources, cite: Citations, witness: Json): Replay {
+function serverText(serverPerWorker: boolean): string {
+  return serverPerWorker
+    ? 'its own filesystem MCP server rooted at its private directory'
+    : 'one filesystem MCP server shared by both workers';
+}
+
+function loadReplay(
+  sources: Sources,
+  cite: Citations,
+  witness: Json,
+  serverPerWorker: boolean,
+): Replay {
   const timeline = sources.json(`${VIEWS_REL}/timeline.json`);
   const rerun = sources.packet(SAME_MACHINE_RERUN_REL);
   const run = cite.run(str(timeline.runId, 'the timeline run id'));
@@ -538,7 +574,7 @@ function loadReplay(sources: Sources, cite: Citations, witness: Json): Replay {
       lane: 'harness',
       atMs: t0,
       title: 'The run starts',
-      body: `Seed ${seed} runs schedule ${scheduleId} under ${sharing} sharing: ${arr(schedule.steps).length} steps, two workers, each a Gemini CLI ${version} process with its own filesystem MCP server, against the capture server with a scripted model.`,
+      body: `Seed ${seed} runs schedule ${scheduleId} under ${sharing} sharing: ${arr(schedule.steps).length} steps, two workers, each a Gemini CLI ${version} process with ${serverText(serverPerWorker)}, against the capture server with a scripted model.`,
       fields: [
         ['Run', run.runId],
         ['Seed', String(seed)],
@@ -709,6 +745,12 @@ function loadHosts(
       throw new Error(`InvB ${host} private verdict does not match its sibling read`);
     }
     const identity = rec(readerWorker.identity);
+    const treePids = (worker: Json): Set<number> =>
+      new Set(arr(worker.processTree).map((row) => need(num(rec(row).pid), `an InvB ${host} pid`)));
+    const writerTree = treePids(writerWorker);
+    const disjoint = [...treePids(readerWorker)].every((pid) => !writerTree.has(pid));
+    const ownServer =
+      disjoint && (denial === null || path.posix.dirname(denial.requested) !== denial.allowed);
     let carried = false;
     const turns = arr(readerWorker.captureTurns).map((raw) => {
       const turn = rec(raw);
@@ -742,6 +784,7 @@ function loadHosts(
       readerPid: need(num(identity.pid), `the InvB ${host} reader pid`),
       readerStartId: str(identity.startId, `the InvB ${host} reader startId`),
       turns,
+      ownServer,
     };
   });
   const acyclicRow = need(
@@ -830,12 +873,27 @@ function loadFlags(sources: Sources, cite: Citations, witness: Json): FlagArm[] 
   });
 }
 
-function loadReproduction(
-  witness: Json,
-  cite: Citations,
-): { rows: ReproRow[]; reproduced: number; runs: number; note: string } {
+function stepOps(execution: unknown): string[] | null {
+  if (!isRecord(execution) || !Array.isArray(execution.steps)) {
+    return null;
+  }
+  return execution.steps.map((step) => str(rec(step).op, 'a schedule step op'));
+}
+
+/** The steps a run's source packet records it executed, or null when it records none. */
+function executedSteps(source: Json): string[] | null {
+  const confirmation = isRecord(source.confirmation) ? source.confirmation.execution : undefined;
+  const violated = arr(source.executions).find((row) => isRecord(row) && row.violated === true);
+  return stepOps(source.execution) ?? stepOps(confirmation) ?? stepOps(violated);
+}
+
+function loadReproduction(sources: Sources, witness: Json, cite: Citations): Reproduction {
   const rate = rec(witness.reproductionRate);
   const seeds = rec(rate.seeds);
+  const minimizedSteps = need(
+    stepOps(rec(sources.packet(MINIMIZED_SCHEDULE_REL).schedule)),
+    'the minimized schedule steps',
+  );
   const labels = new Map<string, [string, number | null]>([
     ['m014-gemini-cli', ['M014 discovery', num(seeds.discovery) ?? null]],
     ['m014-confirmation', ['M014 confirmation', num(seeds.confirmation) ?? null]],
@@ -847,6 +905,12 @@ function loadReproduction(
   }
   const rows = arr(rate.runIds).map((raw) => {
     const run = cite.run(String(raw));
+    const packet = sources.packet(`${STATION3_RUNS_REL}/${run.runId}/packet.json`);
+    const sourcePath = str(packet.sourcePath, `the ${run.runId} source path`);
+    if (sourcePath !== run.sourcePath) {
+      throw new Error(`${run.runId} run packet and evidence view name different sources`);
+    }
+    const steps = executedSteps(sources.json(sourcePath));
     const [label, seed] = labels.get(run.runId) ?? [`${run.workOrder} ${run.host}`, null];
     return {
       runId: run.runId,
@@ -854,13 +918,54 @@ function loadReproduction(
       seed,
       verdict: run.verdict,
       machineIdentity: run.machineIdentity,
+      sourcePath,
+      steps,
+      minimized: steps !== null && steps.join(',') === minimizedSteps.join(','),
     };
   });
   const reproduced = rows.filter((row) => row.verdict === 'FAIL').length;
   if (reproduced !== num(rate.reproduced) || rows.length !== num(rate.runs)) {
     throw new Error('the witness reproduction rate does not recompute from the ledger');
   }
-  return { rows, reproduced, runs: rows.length, note: str(rate.note, 'the reproduction note') };
+  return {
+    rows,
+    reproduced,
+    runs: rows.length,
+    note: str(rate.note, 'the reproduction note'),
+    minimizedSteps,
+  };
+}
+
+/** The schedule each reproduction ran, grouped as its source packet records it. */
+function scheduleBreakdown(rep: Reproduction): string {
+  if (rep.rows.every((row) => row.minimized)) {
+    return `${rep.reproduced} of ${rep.runs} runs of one minimized schedule (${rep.minimizedSteps.join(', ')})`;
+  }
+  const groups = new Map<string, ReproRow[]>([['minimized', []]]);
+  for (const row of [...rep.rows].sort(
+    (x, y) => Number(x.steps === null) - Number(y.steps === null),
+  )) {
+    const key = row.minimized ? 'minimized' : row.steps === null ? 'none' : row.steps.join(', ');
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const ran = (rows: ReproRow[]): string => `${rows.length} ${rows.length === 1 ? 'run' : 'runs'}`;
+  const parts = [...groups.entries()].map(([key, rows]) => {
+    if (key === 'minimized') {
+      return `${ran(rows)} on the minimized schedule (${rep.minimizedSteps.join(', ')})`;
+    }
+    if (key === 'none') {
+      return `${ran(rows)} with no schedule recorded`;
+    }
+    return `${ran(rows)} on a ${rows[0]!.steps!.length}-step schedule (${key})`;
+  });
+  return `${rep.reproduced} of ${rep.runs} runs: ${parts.join('; ')}`;
+}
+
+function scheduleOf(row: ReproRow): string {
+  if (row.minimized) {
+    return 'minimized schedule';
+  }
+  return row.steps === null ? 'no schedule recorded' : `${row.steps.length}-step schedule`;
 }
 
 const FIGURES: Array<{ name: string; title: string; caption: string }> = [
@@ -932,11 +1037,19 @@ function loadModel(
   const cite = new Citations(loadRuns(sources, summary));
   const claims = loadClaims(sources, summary, cite);
   const witness = sources.json(LEAK_WITNESS_REL);
-  const replay = loadReplay(sources, cite, witness);
   const { hosts, acyclic } = loadHosts(sources, cite);
+  const rerun = sources.packet(SAME_MACHINE_RERUN_REL);
+  const rerunExecution = rec(rerun.execution);
+  const serverPerWorker =
+    hosts.every((host) => host.ownServer) &&
+    rec(rerunExecution.writerHostProcess).pid !== rec(rerunExecution.readerHostProcess).pid &&
+    rec(rerun.judgement).readOutsideReaderRoot === true;
+  const replay = loadReplay(sources, cite, witness, serverPerWorker);
   const flags = loadFlags(sources, cite, witness);
-  const reproduction = loadReproduction(witness, cite);
+  const reproduction = loadReproduction(sources, witness, cite);
   const finding = claims.find((claim) => claim.id === FINDING_CLAIM);
+  const denialClaim = claims.find((claim) => claim.id === DENIAL_CLAIM);
+  const deniedHosts = hosts.filter((row) => !row.leaked && row.denial !== null);
   const pair = rec(witness.interventionResult);
   const proven = [...cite.runs.values()]
     .filter((run) => run.machineIdentity === 'proven')
@@ -948,9 +1061,13 @@ function loadModel(
   const facts: FindingFacts = {
     claimStatus: finding?.status ?? null,
     leakVerdict: reviewVerdict(finding, LEAK_FINDING),
-    denialVerdict: reviewVerdict(finding, DENIAL_FINDING),
+    denialClaimStatus: denialClaim?.status ?? null,
+    denialRunsCited:
+      deniedHosts.length > 0 &&
+      deniedHosts.every((host) => denialClaim?.runIds.includes(host.runId) === true),
+    denialVerdict: reviewVerdict(denialClaim, DENIAL_FINDING),
     leakedHosts: hosts.filter((row) => row.leaked).map((row) => row.host),
-    deniedHosts: hosts.filter((row) => !row.leaked && row.denial !== null).map((row) => row.host),
+    deniedHosts: deniedHosts.map((row) => row.host),
     reproduced: reproduction.reproduced,
     provenRunIds: proven.filter((runId) => reproduction.rows.some((row) => row.runId === runId)),
   };
@@ -967,6 +1084,8 @@ function loadModel(
       mechanism: str(pair.mechanismReviewVerdict, 'the M015 mechanism review verdict'),
     },
     reproduction,
+    denialClaim,
+    serverPerWorker,
     leakReview: str(witness.reviewVerdict, 'the leak review verdict'),
     scope: str(rec(witness.initialConfiguration).workspace, 'the witness workspace scope'),
     figures: loadFigures(sources),
@@ -1385,6 +1504,7 @@ function recordingFrames(model: InvestigationModel): Frame[] {
           .map((row) => (row.seed === null ? row.runId : `${row.runId} (seed ${row.seed})`))
           .join(', '),
         rep.note,
+        `${scheduleBreakdown(rep)}.`,
         `Machine identity proven for ${model.facts.provenRunIds.join(', ')}.`,
       ],
       footer: LEAK_WITNESS_REL,
@@ -1461,23 +1581,98 @@ function run(command: string, args: string[]): string | null {
   return result.status === 0 ? result.stdout : null;
 }
 
-/** Identifies the programs and fonts that turn the frames into the recording. */
-export function recordingToolchain(): Json | null {
-  const ffmpeg = run('ffmpeg', ['-hide_banner', '-version'])?.split('\n')[0]?.trim();
-  const decoders = run('ffmpeg', ['-hide_banner', '-decoders']) ?? '';
-  if (ffmpeg === undefined || ffmpeg.length === 0 || !/\blibrsvg\b/.test(decoders)) {
-    return null;
-  }
-  const fonts: Json[] = [];
-  for (const family of FRAME_FONTS) {
+export interface RecordingToolchain {
+  ffmpeg: string;
+  librsvg: string;
+  fonts: Array<{ family: string; sha256: string }>;
+}
+
+/**
+ * The exact programs and fonts that encode the committed recording. Write and
+ * check both refuse any other toolchain: VP9 output is byte-stable only for
+ * the same encoder, rasterizer, and font files.
+ */
+export const RECORDING_TOOLCHAIN: RecordingToolchain = {
+  ffmpeg: '6.1.1-3ubuntu5',
+  librsvg: '2.58.0+dfsg-1ubuntu0.1',
+  fonts: [
+    {
+      family: FRAME_SANS,
+      sha256: 'ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280',
+    },
+    {
+      family: `${FRAME_SANS}:bold`,
+      sha256: '5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895',
+    },
+    {
+      family: FRAME_MONO,
+      sha256: 'c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88',
+    },
+  ],
+};
+
+export interface FoundToolchain {
+  ffmpeg: string | null;
+  librsvgDecoder: boolean;
+  librsvg: string | null;
+  fonts: Array<{ family: string; sha256: string | null }>;
+}
+
+/** The recording toolchain present on this machine; null parts are missing. */
+export function recordingToolchain(): FoundToolchain {
+  const versionLine = run('ffmpeg', ['-hide_banner', '-version'])?.split('\n')[0] ?? '';
+  const ffmpeg = /^ffmpeg version (\S+)/.exec(versionLine)?.[1] ?? null;
+  const decoders = ffmpeg === null ? '' : (run('ffmpeg', ['-hide_banner', '-decoders']) ?? '');
+  const librsvg = run('dpkg-query', ['-W', '-f', '${Version}', 'librsvg2-2'])?.trim() || null;
+  const fonts = FRAME_FONTS.map((family) => {
     const file = run('fc-match', ['-f', '%{file}', family])?.trim();
-    if (file === undefined || file.length === 0 || !fs.existsSync(file)) {
-      return null;
-    }
-    fonts.push({ family, file, sha256: sha256(fs.readFileSync(file)) });
+    const hash =
+      file !== undefined && file.length > 0 && fs.existsSync(file)
+        ? sha256(fs.readFileSync(file))
+        : null;
+    return { family, sha256: hash };
+  });
+  return { ffmpeg, librsvgDecoder: /\blibrsvg\b/.test(decoders), librsvg, fonts };
+}
+
+export function requiredToolchainText(pinned: RecordingToolchain = RECORDING_TOOLCHAIN): string {
+  return [
+    `ffmpeg ${pinned.ffmpeg} with the librsvg decoder`,
+    `librsvg2-2 ${pinned.librsvg}`,
+    ...pinned.fonts.map((font) => `font ${font.family} sha256 ${font.sha256}`),
+  ].join(', ');
+}
+
+/** How the found toolchain differs from the pinned one; empty when it matches exactly. */
+export function toolchainDifferences(
+  found: FoundToolchain,
+  pinned: RecordingToolchain = RECORDING_TOOLCHAIN,
+): string[] {
+  const out: string[] = [];
+  if (found.ffmpeg !== pinned.ffmpeg) {
+    out.push(`ffmpeg ${found.ffmpeg ?? 'not found'}`);
+  } else if (!found.librsvgDecoder) {
+    out.push(`ffmpeg ${found.ffmpeg} without the librsvg decoder`);
   }
-  const librsvg = run('dpkg-query', ['-W', '-f', '${Version}', 'librsvg2-2'])?.trim() ?? 'unknown';
-  return { ffmpeg, librsvg, fonts };
+  if (found.librsvg !== pinned.librsvg) {
+    out.push(`librsvg2-2 ${found.librsvg ?? 'not found'}`);
+  }
+  for (const font of pinned.fonts) {
+    const hash = found.fonts.find((row) => row.family === font.family)?.sha256 ?? null;
+    if (hash !== font.sha256) {
+      out.push(`font ${font.family} ${hash === null ? 'not found' : `sha256 ${hash}`}`);
+    }
+  }
+  return out;
+}
+
+function requirePinnedToolchain(action: string): void {
+  const differences = toolchainDifferences(recordingToolchain());
+  if (differences.length > 0) {
+    throw new Error(
+      `${action} needs the pinned recording toolchain: ${requiredToolchainText()}; this machine has ${differences.join(', ')}`,
+    );
+  }
 }
 
 function encodeRecording(frames: Frame[]): Buffer {
@@ -1601,6 +1796,12 @@ code.run { font-size: var(--small); }
 .hosts li + li { padding-left: var(--s4); border-left: 1px solid var(--rule); }
 .hosts .result { font-family: var(--sans); font-size: var(--title); font-weight: 600; margin: var(--s2) 0; }
 .hosts p { font-size: var(--small); margin: 0 0 var(--s2); color: var(--text-secondary); }
+.claims-cited { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); margin: 0 0 var(--s6); }
+.claims-cited > div { border-top: 1px solid var(--text); padding-top: var(--s3); }
+.claims-cited dt { font-size: var(--small); color: var(--text-secondary); }
+.claims-cited dd { margin: 0; font-size: var(--small); color: var(--text-secondary); }
+.claims-cited dd p { margin: 0 0 var(--s2); }
+.claims-cited .statement { font-family: var(--serif); font-size: var(--body); color: var(--text); margin: var(--s2) 0; }
 .spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); margin: 0; padding-top: var(--s5); border-top: 1px solid var(--rule); }
 .spec dt { font-family: var(--mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--s1); }
 .spec dd { margin: 0; font-size: var(--small); }
@@ -1702,6 +1903,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 }
 @media (max-width: 600px) {
   .hosts { grid-template-columns: minmax(0, 1fr); }
+  .claims-cited { grid-template-columns: minmax(0, 1fr); }
   .hosts li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
   .spec { grid-template-columns: minmax(0, 1fr); }
   .step dl, .arm dl { grid-template-columns: minmax(0, 1fr); }
@@ -1808,6 +2010,11 @@ const SCRIPT = `
   }
 })();
 `;
+
+/** Ledger text marks identifiers with markdown backticks; render those spans as code. */
+function escCode(text: string): string {
+  return esc(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
 
 function dataUri(mime: string, data: Buffer | string): string {
   return `data:${mime};base64,${Buffer.from(data).toString('base64')}`;
@@ -1928,6 +2135,15 @@ function argText(args: TraceEvent['args']): string {
     .join(', ');
 }
 
+function citedClaim(claim: ClaimView, evidence: string, runIds: string[], page: Page): string {
+  return [
+    `<div data-claim="${esc(claim.id)}">`,
+    `<dt><span class="mono">${esc(claim.id)}</span> <span class="status" data-claim-status="${esc(claim.status)}">${esc(claim.status)}</span></dt>`,
+    `<dd><p class="statement">${esc(claim.statement)}</p><p>${escCode(evidence)} Runs ${runIds.map((runId) => page.run(runId)).join(', ')}.</p></dd>`,
+    '</div>',
+  ].join('');
+}
+
 function heroSection(model: InvestigationModel, page: Page): string {
   const r = model.replay;
   const verified = model.firstScreen === 'verified finding';
@@ -1954,8 +2170,17 @@ function heroSection(model: InvestigationModel, page: Page): string {
     `<p class="label">Verified finding: ${esc(FINDING_CLAIM)} ${esc(finding!.status)}</p>`,
     `<h1>${esc(names(leaked, false))} let a sibling worker read a private file; ${esc(names(denied, true))} denied it.</h1>`,
     '<div class="prose">',
-    `<p>Two workers, each with a private directory, run the same two-step schedule against the same filesystem MCP server: worker a writes a marker, worker b asks for it. ${esc(versions(leaked))} returned the marker. ${esc(versions(denied))} returned “${esc(denialText)}”.</p>`,
+    `<p>Two workers, each with a private directory and ${serverText(model.serverPerWorker)}, run the same two-step schedule: worker a writes a marker, worker b asks for it. ${esc(versions(leaked))} returned the marker. ${esc(versions(denied))} returned “${esc(denialText)}”.</p>`,
     '</div>',
+    '<dl class="claims-cited">',
+    citedClaim(finding!, `The leak: ${finding!.reason}.`, finding!.runIds, page),
+    citedClaim(
+      model.denialClaim!,
+      `The denial: ${versions(denied)} kept the reader inside its own directory in the InvB private filesystem arm; M023 finding “${DENIAL_FINDING}” ${model.facts.denialVerdict ?? ''}.`,
+      denied.map((host) => host.runId),
+      page,
+    ),
+    '</dl>',
     '<ol class="hosts">',
     ...model.hosts.map((host) =>
       [
@@ -1969,7 +2194,7 @@ function heroSection(model: InvestigationModel, page: Page): string {
     ),
     '</ol>',
     '<dl class="spec">',
-    `<div><dt>Reproduced</dt><dd>${rep.reproduced} of ${rep.runs} runs of one minimized schedule</dd></div>`,
+    `<div><dt>Reproduced</dt><dd>${esc(scheduleBreakdown(rep))}</dd></div>`,
     `<div><dt>Proven machine identity</dt><dd>${model.facts.provenRunIds.map((runId) => page.run(runId)).join(', ')}</dd></div>`,
     `<div><dt>M023 review</dt><dd>Leak ${esc(model.leakReview)}; denial ${esc(model.facts.denialVerdict ?? '')}</dd></div>`,
     `<div><dt>Model</dt><dd>Capture server with a scripted model, Gemini CLI ${esc(r.version)}</dd></div>`,
@@ -2082,7 +2307,7 @@ function compareSection(model: InvestigationModel, page: Page): string {
     '<div role="tabpanel" id="panel-hosts" aria-labelledby="tab-hosts">',
     `<div class="pairs">${hostRows.join('')}</div>`,
     `<div class="arms">${hostArms.join('')}</div>`,
-    `<p class="note">InvB private filesystem arm, one run per host, same filesystem MCP server and workspace. M023: the Gemini CLI leak ${esc(model.leakReview)}; the Claude and Codex denial ${esc(model.facts.denialVerdict ?? '')}. Acyclic did not run this workload on the VM (${page.run(model.acyclic.runId)}, ${esc(model.acyclic.verdict)}).</p>`,
+    `<p class="note">InvB private filesystem arm, one run per host, both workers in one workspace, each with ${serverText(model.serverPerWorker)}. M023: the Gemini CLI leak ${esc(model.leakReview)}; the Claude and Codex denial ${esc(model.facts.denialVerdict ?? '')}. Acyclic did not run this workload on the VM (${page.run(model.acyclic.runId)}, ${esc(model.acyclic.verdict)}).</p>`,
     '</div>',
     '<div role="tabpanel" id="panel-flag" aria-labelledby="tab-flag">',
     `<div class="pairs">${flagRows.join('')}</div>`,
@@ -2099,11 +2324,11 @@ function breakSection(model: InvestigationModel, page: Page): string {
   return [
     `<section class="break" id="reproduced" data-section="break">`,
     `<h2>Reproduced in ${rep.reproduced} of ${rep.runs} runs.</h2>`,
-    `<p>${esc(rep.note)}</p>`,
+    `<p>${esc(rep.note)} ${esc(scheduleBreakdown(rep))}.</p>`,
     '<ol>',
     ...rep.rows.map(
       (row) =>
-        `<li>${esc(row.label)}${row.seed === null ? '' : `, seed ${row.seed}`}<br>${page.run(row.runId)}<br>${esc(row.verdict)}, identity ${esc(row.machineIdentity)}</li>`,
+        `<li>${esc(row.label)}${row.seed === null ? '' : `, seed ${row.seed}`}<br>${page.run(row.runId)}<br>${esc(row.verdict)}, ${esc(scheduleOf(row))}, identity ${esc(row.machineIdentity)}</li>`,
     ),
     '</ol>',
     '</section>',
@@ -2125,7 +2350,7 @@ function recordingSection(
     `<video controls preload="metadata" aria-label="Reproduction recording of ${esc(model.replay.runId)}" poster="${dataUri('image/svg+xml', Buffer.from(poster.svg))}" src="${dataUri('video/webm', webm)}"></video>`,
     `<figcaption><code>${esc(RECORDING_REL)}</code>, VP9 WebM, ${webm.length} bytes, sha256 <code>${sha256(webm)}</code>. Frames in <code>${esc(FRAMES_REL)}</code>; encoder settings in <code>${esc(RECORDING_SPEC_REL)}</code>.</figcaption>`,
     '</figure>',
-    '<div class="prose"><p>Every frame is an SVG written by the generator. ffmpeg encodes them with fixed settings and one thread, so the same frames and toolchain give the same bytes, and the check re-encodes and compares them.</p></div>',
+    `<div class="prose"><p>Every frame is an SVG written by the generator. ffmpeg ${esc(RECORDING_TOOLCHAIN.ffmpeg)} with librsvg ${esc(RECORDING_TOOLCHAIN.librsvg)} encodes them with fixed settings and one thread, so the same frames give the same bytes. The check re-encodes them with exactly this toolchain, compares bytes, and fails on any other toolchain.</p></div>`,
     '</section>',
   ].join('\n');
 }
@@ -2215,7 +2440,7 @@ function ledgerSection(model: InvestigationModel, page: Page): string {
           ? ''
           : `<p>Changed from ${esc(String(claim.statusChange.from))} to ${esc(String(claim.statusChange.to))}: ${esc(String(claim.statusChange.justification))}</p>`,
         ...claim.findings.map(
-          (finding) => `<p>M023: ${esc(finding.finding)}: ${esc(finding.verdict)}.</p>`,
+          (finding) => `<p>M023: ${escCode(finding.finding)}: ${escCode(finding.verdict)}.</p>`,
         ),
         `<p>Machine identity proven for ${claim.identity.proven} of ${claim.identity.total} cited runs.</p>`,
         `<p>Cited runs: ${claim.runIds.length === 0 ? 'none' : claim.runIds.map((runId) => page.run(runId)).join(', ')}.</p>`,
@@ -2526,7 +2751,7 @@ function build(
   };
 }
 
-function renderRecord(spec: string, webm: Buffer, toolchain: Json): string {
+function renderRecord(spec: string, webm: Buffer): string {
   return `${JSON.stringify(
     {
       workOrder: 'M019',
@@ -2535,7 +2760,7 @@ function renderRecord(spec: string, webm: Buffer, toolchain: Json): string {
       specSha256: sha256(spec),
       sha256: sha256(webm),
       bytes: webm.length,
-      toolchain,
+      toolchain: RECORDING_TOOLCHAIN,
     },
     null,
     2,
@@ -2546,14 +2771,11 @@ export function writeM019(
   repoRoot: string,
   loadVerifyInput: (repoRoot: string) => VerifyInput,
 ): string[] {
-  const toolchain = recordingToolchain();
-  if (toolchain === null) {
-    throw new Error('ffmpeg with the librsvg decoder and the frame fonts is required to render');
-  }
+  requirePinnedToolchain('rendering the recording');
   let render = '';
   const result = build(repoRoot, loadVerifyInput, (frames, spec) => {
     const webm = encodeRecording(frames);
-    render = renderRecord(spec, webm, toolchain);
+    render = renderRecord(spec, webm);
     return webm;
   });
   fs.rmSync(path.join(repoRoot, INVESTIGATION_DIR_REL), { recursive: true, force: true });
@@ -2592,6 +2814,7 @@ export interface M019Check {
 export function checkM019(
   repoRoot: string,
   loadVerifyInput: (repoRoot: string) => VerifyInput,
+  /** `reencode: false` checks only the recorded hashes and reports `recordingReencoded: false`; the CLI and gate never use it. */
   options: { reencode?: boolean } = {},
 ): M019Check {
   const webmAbs = path.join(repoRoot, RECORDING_REL);
@@ -2603,6 +2826,15 @@ export function checkM019(
   }
   const stored = fs.readFileSync(webmAbs);
   const render = JSON.parse(fs.readFileSync(renderAbs, 'utf8')) as Json;
+  if (JSON.stringify(render.toolchain) !== JSON.stringify(RECORDING_TOOLCHAIN)) {
+    throw new Error(
+      `${RECORDING_RENDER_REL} does not record the pinned toolchain: ${requiredToolchainText()}`,
+    );
+  }
+  const reencode = options.reencode !== false;
+  if (reencode) {
+    requirePinnedToolchain('checking the recording');
+  }
   let reencoded = false;
   const result = build(repoRoot, loadVerifyInput, (frames, spec) => {
     if (render.specSha256 !== sha256(spec)) {
@@ -2611,8 +2843,7 @@ export function checkM019(
     if (render.sha256 !== sha256(stored) || render.bytes !== stored.length) {
       throw new Error('the recording does not match the sha256 recorded when it was rendered');
     }
-    const toolchain = options.reencode === false ? null : recordingToolchain();
-    if (toolchain !== null && JSON.stringify(toolchain) === JSON.stringify(render.toolchain)) {
+    if (reencode) {
       if (!encodeRecording(frames).equals(stored)) {
         throw new Error('the recording does not re-render from its frames');
       }

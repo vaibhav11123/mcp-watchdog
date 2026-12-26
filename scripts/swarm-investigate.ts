@@ -26,6 +26,9 @@ export function main(argv: string[], repoRoot = process.cwd()): number {
     const result = write
       ? { files: writeM019(repoRoot, loadDefaultInput), recordingReencoded: true }
       : checkM019(repoRoot, loadDefaultInput);
+    if (!result.recordingReencoded) {
+      throw new Error('the recording was not re-encoded, so check mode cannot vouch for it');
+    }
     process.stdout.write(
       `${JSON.stringify({ command: 'swarm:investigate', write, check: !write, ok: true, ...result })}\n`,
     );
