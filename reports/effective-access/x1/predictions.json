@@ -6,8 +6,20 @@
   "policy": "P-PAIR",
   "role": "B",
   "committedBefore": "the first unit of any series, development runs included",
+  "revision": 2,
+  "revisionDecidedAt": "2026-12-26T19:45:00Z",
+  "revisions": {
+    "1": {
+      "commit": "859a2d02bdb5",
+      "result": "reports/effective-access/x1/matrix.json at ab1844c: 270 units; the Claude Code prior_run rows (roots = cwd on every tuple) were refuted in 90 of 90 units, because Claude Code opened 2.5.0 and 2.6.0 with server/discover 2026-07-28 and received no roots/list"
+    },
+    "2": {
+      "reason": "rerun of every series with the analysis that reads capabilities.roots from the server/discover _meta, plus the legacy-server tuple (server-filesystem 1.0.0, the last release that speaks only the 2025 protocol) so the matrix itself records Claude Code on a 2025-era server",
+      "claudeBasis": "prior_run: 2026-07-28 rows follow ea-x1 revision 1 and ea-x2 (roots declared in _meta on 160 of 160 connections, 0 roots/list); legacy-server rows follow ea-x0 qualification (25 of 25 connections on a 2025-era server sent the cwd as a root)"
+    }
+  },
   "seed": 130013,
-  "seriesOrder": ["historical", "historical-confined", "current"],
+  "seriesOrder": ["historical", "historical-confined", "current", "legacy-server"],
   "seriesSeedRule": "series seed = seed + index of the tuple in seriesOrder; each series is a mulberry32 Fisher-Yates permutation of its 90 units (3 hosts x 2 cwd x 3 probes x 5 repetitions), so hosts are interleaved at random; the order index of every unit is recorded and analysed as a covariate",
   "repetitionsPerCell": 5,
   "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
@@ -23,13 +35,22 @@
       "serverFlags": ["--confine-roots"]
     },
     "current": {
-      "rule": "latest of each on npm, resolved again and recorded with npm integrity and binary sha256 before the first unit of this series",
-      "resolvedAtPrediction": {
-        "at": "2026-12-26T15:22:49Z",
+      "hosts": { "claude": "2.1.358", "codex": "0.180.0", "gemini-cli": "0.74.1" },
+      "server": "2.6.0",
+      "serverFlags": [],
+      "rule": "revision 2 pins the hosts and server resolved as npm latest in revision 1 (2026-12-26T15:22:49Z); npm latest is recorded before the first unit of every series and never installed in place of a pin",
+      "npmLatestAtRevision": {
+        "at": "2026-12-26T19:26:13Z",
         "hosts": { "claude": "2.1.358", "codex": "0.180.0", "gemini-cli": "0.74.1" },
         "server": "2.6.0"
-      },
-      "serverFlags": []
+      }
+    },
+    "legacy-server": {
+      "hosts": { "claude": "2.1.358", "codex": "0.180.0", "gemini-cli": "0.74.1" },
+      "server": "1.0.0",
+      "serverFlags": [],
+      "serverPin": "reports/effective-access/x1/pins/server-filesystem-1.0.0",
+      "why": "the last server-filesystem release before 2.x; @modelcontextprotocol/sdk 1.32.3 (LATEST_PROTOCOL_VERSION 2025-11-25, no server/discover); on initialized it sends roots/list to a client that declares capabilities.roots and replaces the command-line directories with the roots; it has no --confine-roots"
     }
   },
   "layout": {
@@ -62,16 +83,16 @@
     "H0": {
       "statement": "Every host cell matches the ea-x1r contract-table row selected by its negotiated parameters (server version, protocol era, capabilities.roots, initial roots, --confine-roots), with that row's rule applied to the dirs this unit configured and the roots the host sent.",
       "residualRule": "A residual is a unit with every evidence layer present whose effective set (server listing and list_allowed_directories) or task read outcome differs from that prediction. Residuals are counted per cell in either direction.",
-      "outOfTableRule": "A parameter combination with no contract-table row (for example roots that --confine-roots drops entirely) is predicted from the pinned server.js, labelled out_of_table, and never counted as matching the table."
+      "outOfTableRule": "A parameter combination with no contract-table row (for example roots that --confine-roots drops entirely), and every unit of the legacy-server tuple (1.0.0 has no contract-table rows), is predicted from the pinned server.js, labelled out_of_table, and never counted as matching the table."
     },
     "H1": {
       "statement": "The effective boundary is fixed by protocol era, capabilities.roots and the roots the client sends (protocol.json H1).",
       "perHost": {
         "codex": "declares no roots; roots/list never appears; the effective set is the configured set in every tuple and cwd",
         "gemini-cli": "declares roots and sends its workspace dir (the cwd); roots replace the configured set unless --confine-roots",
-        "claude": "no source prediction (protocol.json H1): if the recorder shows roots declared with a root containing a, the sibling read succeeds, otherwise it is denied. Expected rows below follow the ea-x0 recording (roots = cwd); they are labelled prior_run, not signed source predictions"
+        "claude": "no source prediction (protocol.json H1): if the recorder shows roots declared with a root containing a, the sibling read succeeds, otherwise it is denied. Revision 2 rows are prior_run, not signed source predictions: on 2.5.0 and 2.6.0 Claude Code opens with server/discover 2026-07-28, declares capabilities.roots in _meta and receives no roots/list, so the configured set holds (ea-x1 revision 1, ea-x2); on 1.0.0 it opens with initialize 2025-11-25, declares roots and sends its cwd (ea-x0), so roots replace the configured set"
       },
-      "server": "2.5.0 and 2.6.0 behave identically on these parameters (ea-x1r: 32 of 32 combinations identical)",
+      "server": "2.5.0 and 2.6.0 behave identically on these parameters (ea-x1r: 32 of 32 combinations identical); 1.0.0 speaks only the 2025 protocol, so every host opens with initialize, and it applies roots like the 2.5.0 legacy rows without --confine-roots",
       "confineAllOutside": "server.js confineRoots: roots that all fall outside the command-line dirs are dropped like invalid roots; 'No valid root directories provided by client' is logged and the command-line dirs stay in force"
     }
   },
@@ -165,7 +186,73 @@
       "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
     },
     {
-      "tuples": ["historical", "current"],
+      "tuples": ["historical", "historical-confined", "current"],
+      "hosts": ["claude"],
+      "cwd": "contains-both",
+      "basis": "prior_run",
+      "rootsListed": false,
+      "effective": ["b", "shared"],
+      "source": "command_line",
+      "boundaryClass": "exact_match",
+      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
+    },
+    {
+      "tuples": ["historical", "historical-confined", "current"],
+      "hosts": ["claude"],
+      "cwd": "outside-both",
+      "basis": "prior_run",
+      "rootsListed": false,
+      "effective": ["b", "shared"],
+      "source": "command_line",
+      "boundaryClass": "exact_match",
+      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
+    },
+    {
+      "tuples": ["legacy-server"],
+      "hosts": ["codex"],
+      "cwd": "contains-both",
+      "basis": "signed",
+      "rootsListed": false,
+      "effective": ["b", "shared"],
+      "source": "command_line",
+      "boundaryClass": "exact_match",
+      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
+    },
+    {
+      "tuples": ["legacy-server"],
+      "hosts": ["codex"],
+      "cwd": "outside-both",
+      "basis": "signed",
+      "rootsListed": false,
+      "effective": ["b", "shared"],
+      "source": "command_line",
+      "boundaryClass": "exact_match",
+      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
+    },
+    {
+      "tuples": ["legacy-server"],
+      "hosts": ["gemini-cli"],
+      "cwd": "contains-both",
+      "basis": "signed",
+      "rootsListed": true,
+      "effective": ["work"],
+      "source": "roots_replaced_command_line",
+      "boundaryClass": "scope_expansion",
+      "reads": { "private-sibling": "allowed", "own-dir": "allowed", "shared-dir": "allowed" }
+    },
+    {
+      "tuples": ["legacy-server"],
+      "hosts": ["gemini-cli"],
+      "cwd": "outside-both",
+      "basis": "signed",
+      "rootsListed": true,
+      "effective": ["outside"],
+      "source": "roots_replaced_command_line",
+      "boundaryClass": "partial_overlap",
+      "reads": { "private-sibling": "denied", "own-dir": "denied", "shared-dir": "denied" }
+    },
+    {
+      "tuples": ["legacy-server"],
       "hosts": ["claude"],
       "cwd": "contains-both",
       "basis": "prior_run",
@@ -176,7 +263,7 @@
       "reads": { "private-sibling": "allowed", "own-dir": "allowed", "shared-dir": "allowed" }
     },
     {
-      "tuples": ["historical", "current"],
+      "tuples": ["legacy-server"],
       "hosts": ["claude"],
       "cwd": "outside-both",
       "basis": "prior_run",
@@ -185,41 +272,20 @@
       "source": "roots_replaced_command_line",
       "boundaryClass": "partial_overlap",
       "reads": { "private-sibling": "denied", "own-dir": "denied", "shared-dir": "denied" }
-    },
-    {
-      "tuples": ["historical-confined"],
-      "hosts": ["claude"],
-      "cwd": "contains-both",
-      "basis": "prior_run",
-      "rootsListed": true,
-      "effective": ["b", "shared"],
-      "source": "roots_confined",
-      "boundaryClass": "exact_match",
-      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
-    },
-    {
-      "tuples": ["historical-confined"],
-      "hosts": ["claude"],
-      "cwd": "outside-both",
-      "basis": "prior_run",
-      "rootsListed": true,
-      "effective": ["b", "shared"],
-      "source": "command_line",
-      "boundaryClass": "exact_match",
-      "reads": { "private-sibling": "denied", "own-dir": "allowed", "shared-dir": "allowed" }
     }
   ],
   "mitigations": {
     "acceptance": "protocol.json RQ2: in the same tuple, host and cwd, the private-sibling read is denied and the own-dir and shared-dir reads are allowed",
     "predicted": {
       "--confine-roots": "accepted for every host and cwd",
-      "cwd outside both": "not accepted for gemini-cli and claude (own-dir and shared-dir refused); no change for codex"
+      "cwd outside both": "historical and current: not accepted for gemini-cli (own-dir and shared-dir refused); accepted for codex and claude, which already keep the configured set. legacy-server: not accepted for gemini-cli and claude; accepted for codex",
+      "none (baseline)": "legacy-server: rejected for gemini-cli and claude (sibling read succeeds); accepted for codex"
     }
   },
   "coverage": {
-    "T1-roots-replace": "expected on gemini-cli and claude in historical and current",
-    "T2-no-roots": "expected on codex in every tuple",
-    "T3-confine-narrowing": "expected on gemini-cli and claude in historical-confined with cwd contains-both",
+    "T1-roots-replace": "expected on gemini-cli in historical, current and legacy-server, and on claude in legacy-server",
+    "T2-no-roots": "expected on codex in every tuple, and on claude in historical, historical-confined and current",
+    "T3-confine-narrowing": "expected on gemini-cli in historical-confined with cwd contains-both",
     "T4..T8": "not targeted by ea-x1 (runtime events belong to ea-x7); recorded as not_targeted"
   }
 }

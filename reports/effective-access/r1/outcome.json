@@ -97,7 +97,7 @@
           },
           {
             "path": "reports/effective-access/console/index.html",
-            "contains": "Claude Code sends its working directory as a root (25/25 connections), the case reported upstream in modelcontextprotocol/servers #3133."
+            "contains": "Claude Code opens with initialize 2025-11-25, sends its working directory as a root and reads the sibling&#39;s private file (5/5 sessions), the case reported upstream in modelcontextprotocol/servers #3133."
           },
           {
             "path": "README.md",
@@ -105,7 +105,7 @@
           },
           {
             "path": "CHANGELOG.md",
-            "contains": "against a 2025-era-only server, Claude Code sends its working directory as a root too (modelcontextprotocol/servers #3133)"
+            "contains": "against server-filesystem 1.0.0, which speaks only the 2025 protocol, Claude Code sends its working directory as a root and reads the sibling's private file too (modelcontextprotocol/servers #3133)"
           }
         ]
       }
@@ -161,7 +161,7 @@
         "claimChecks": [
           {
             "path": "reports/effective-access/console/index.html",
-            "contains": "Claude Code declares capabilities.roots in its server/discover _meta (160/160 delegation connections, 0 roots/list requests)"
+            "contains": "Claude Code declares capabilities.roots in its server/discover _meta (90/90 matrix sessions, 160/160 delegation connections) and receives 0 roots/list requests"
           },
           {
             "path": "reports/effective-access/console/index.html",
@@ -288,11 +288,11 @@
         "claimChecks": [
           {
             "path": "reports/effective-access/console/index.html",
-            "contains": "so the tuples vary the server (2.5.0, 2.6.0) and --confine-roots, not the host"
+            "contains": "so the tuples vary the server (1.0.0, 2.5.0, 2.6.0) and --confine-roots, not the host"
           },
           {
             "path": "CHANGELOG.md",
-            "contains": "with host versions at the npm latest in every tuple"
+            "contains": "with the same pinned host versions in every tuple"
           }
         ]
       }

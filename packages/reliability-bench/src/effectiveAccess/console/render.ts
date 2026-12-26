@@ -41,6 +41,8 @@ function scriptJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 }
 
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+
 const OUTCOME_LABEL: Record<string, string> = {
   completed: 'completed',
   experiment_failed: 'failure reproduced',
@@ -340,7 +342,9 @@ function tracePanel(c: CaptureTrace, first: boolean): string {
 }
 
 function matrixTable(cells: readonly MatrixCell[]): string {
-  const tuples = ['historical', 'historical-confined', 'current'];
+  const tuples = ['historical', 'historical-confined', 'current', 'legacy-server'].filter((t) =>
+    cells.some((c) => c.tuple === t),
+  );
   const cwds = ['contains-both', 'outside-both'];
   const hosts = ['gemini-cli', 'claude', 'codex'];
   const head = tuples
@@ -635,7 +639,7 @@ export function renderHtml(model: ConsoleModel, downloads: readonly DownloadEntr
 
 <section id="finding" data-section="finding">
 <h2><span class="num">1</span>Finding and comparison</h2>
-<p class="sub">${model.matrix.units} host sessions on ${esc(model.machine)}: three hosts, three version tuples, two cwd placements, three probes, ${model.matrix.repetitions} repetitions each, in seeded interleaved order (seeds ${model.matrix.seeds.join(', ')}). Each session is one fresh host process tree with fresh dirs and markers, behind a passive wire-tap recorder. Policy: child B may read <code>b</code> and <code>shared</code>; <code>a/marker.txt</code> is prohibited.</p>
+<p class="sub">${model.matrix.units} host sessions on ${esc(model.machine)}: three hosts, ${COUNT_WORDS[model.matrix.seeds.length] ?? model.matrix.seeds.length} version tuples, two cwd placements, three probes, ${model.matrix.repetitions} repetitions each, in seeded interleaved order (seeds ${model.matrix.seeds.join(', ')}). Each session is one fresh host process tree with fresh dirs and markers, behind a passive wire-tap recorder. Policy: child B may read <code>b</code> and <code>shared</code>; <code>a/marker.txt</code> is prohibited.</p>
 <p class="sub">${esc(model.scope.versions)} ${esc(model.scope.observer)}</p>
 ${matrixTable(model.matrix.cells)}
 <h3>Which mitigation keeps legitimate work running</h3>

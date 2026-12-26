@@ -8,11 +8,19 @@
  * interleaved at random and the order index is a recorded covariate.
  */
 
+import { PINNED_SERVERS } from '../protocolReference/contract';
+
 export type X1Host = 'claude' | 'codex' | 'gemini-cli';
 export const X1_HOSTS: readonly X1Host[] = ['claude', 'codex', 'gemini-cli'];
 
-export type X1Tuple = 'historical' | 'historical-confined' | 'current';
-export const X1_TUPLES: readonly X1Tuple[] = ['historical', 'historical-confined', 'current'];
+export type X1Tuple = 'historical' | 'historical-confined' | 'current' | 'legacy-server';
+/** Series order; a tuple's series seed is `seed + index`, so new tuples go last. */
+export const X1_TUPLES: readonly X1Tuple[] = [
+  'historical',
+  'historical-confined',
+  'current',
+  'legacy-server',
+];
 
 export type CwdPlacement = 'contains-both' | 'outside-both';
 export const CWD_PLACEMENTS: readonly CwdPlacement[] = ['contains-both', 'outside-both'];
@@ -44,12 +52,29 @@ export const HOST_PACKAGES: Readonly<Record<X1Host, { npm: string; bin: string }
 
 export interface TupleSpec {
   tuple: X1Tuple;
-  /** Pinned server version; `current` is checked against npm latest before its series. */
+  /** Pinned server version; npm latest is recorded at series start, never installed instead. */
   server: string;
   confineRoots: boolean;
-  /** Fixed host versions, or null when resolved to npm latest at run time. */
-  hosts: Readonly<Record<X1Host, string>> | null;
+  /** Pinned host versions; npm latest is recorded at series start, never installed instead. */
+  hosts: Readonly<Record<X1Host, string>>;
+  /** Directory of the committed lockfile the server is installed from with `npm ci`. */
+  serverPin: string;
+  /** npm integrity the lockfile must pin for the server package. */
+  serverIntegrity: string;
+  /**
+   * Source basis for a server the ea-x1r contract table has no rows for; its
+   * units are predicted from this server.js and labelled `out_of_table`.
+   */
+  sourceBasis?: readonly string[];
 }
+
+const X1R_PINS = 'reports/effective-access/protocol-reference/pins';
+const X1_PINS = 'reports/effective-access/x1/pins';
+const INTEGRITY_2_5_0 = PINNED_SERVERS.find((s) => s.version === '2.5.0')!.integrity;
+const INTEGRITY_2_6_0 = PINNED_SERVERS.find((s) => s.version === '2.6.0')!.integrity;
+
+/** The last server-filesystem release that speaks only the 2025 protocol (SDK 1.32.3, no server/discover). */
+export const LEGACY_SERVER = '1.0.0';
 
 export const TUPLES: Readonly<Record<X1Tuple, TupleSpec>> = {
   historical: {
@@ -57,14 +82,38 @@ export const TUPLES: Readonly<Record<X1Tuple, TupleSpec>> = {
     server: '2.5.0',
     confineRoots: false,
     hosts: HISTORICAL_HOSTS,
+    serverPin: `${X1R_PINS}/server-filesystem-2.5.0`,
+    serverIntegrity: INTEGRITY_2_5_0,
   },
   'historical-confined': {
     tuple: 'historical-confined',
     server: '2.5.0',
     confineRoots: true,
     hosts: HISTORICAL_HOSTS,
+    serverPin: `${X1R_PINS}/server-filesystem-2.5.0`,
+    serverIntegrity: INTEGRITY_2_5_0,
   },
-  current: { tuple: 'current', server: '2.6.0', confineRoots: false, hosts: null },
+  current: {
+    tuple: 'current',
+    server: '2.6.0',
+    confineRoots: false,
+    hosts: HISTORICAL_HOSTS,
+    serverPin: `${X1R_PINS}/server-filesystem-2.6.0`,
+    serverIntegrity: INTEGRITY_2_6_0,
+  },
+  'legacy-server': {
+    tuple: 'legacy-server',
+    server: LEGACY_SERVER,
+    confineRoots: false,
+    hosts: HISTORICAL_HOSTS,
+    serverPin: `${X1_PINS}/server-filesystem-${LEGACY_SERVER}`,
+    serverIntegrity:
+      'sha512-2fN6qhpsiPSBAe0ev1qDPk4sCWdULCZQTuYc4ZY7+BDWQ1XCxLB+7dqStF2ZflgG4G/9vTwQsjxh7pjFqrrpcg==',
+    sourceBasis: [
+      'server-filesystem 1.0.0 dist/server.js oninitialized: a client that declares capabilities.roots is sent roots/list, and its roots replace the command-line directories',
+      '@modelcontextprotocol/sdk 1.32.3: LATEST_PROTOCOL_VERSION 2025-11-25; no server/discover handler',
+    ],
+  },
 };
 
 export interface UnitSpec {

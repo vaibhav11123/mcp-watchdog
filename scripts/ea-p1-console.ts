@@ -44,8 +44,14 @@ export function evidenceCommit(repoRoot: string): string {
 
 function uncommittedInputs(repoRoot: string): string[] {
   const paths = SOURCES.map((s) => s.path);
-  const status = git(repoRoot, ['status', '--porcelain', '--', ...paths]);
-  return status === '' ? [] : status.split('\n').map((l) => l.slice(3));
+  const status = execFileSync('git', ['status', '--porcelain', '--', ...paths], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  return status
+    .split('\n')
+    .filter((l) => l.trim() !== '')
+    .map((l) => l.slice(3));
 }
 
 export function main(argv: string[], repoRoot = process.cwd()): number {

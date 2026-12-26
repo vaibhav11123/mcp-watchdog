@@ -96,12 +96,13 @@ function obs(cellId: string, repeat: number, listed: string[], harnessError: str
 
 describe('ea-x3 plan', () => {
   it('selects exactly the signed ea-x1 cells, with every probe', () => {
-    const subset = signedSubset(predictions);
+    const subset = signedSubset(predictions).filter((c) => plan.x1.tuples.includes(c.tuple));
     const fromPlan = plan.x1.tuples.flatMap((tuple) =>
       plan.x1.hosts.flatMap((host) => plan.x1.cwd.map((cwd) => `${tuple}/${host}/${cwd}`)),
     );
     expect(subset.map((c) => `${c.tuple}/${c.host}/${c.cwd}`).sort()).toEqual(fromPlan.sort());
-    expect(plan.x1.tuples).toEqual([...X1_TUPLES]);
+    // The plan predates ea-x1 revision 2, which appended the legacy-server tuple.
+    expect(plan.x1.tuples).toEqual(X1_TUPLES.filter((t) => t !== 'legacy-server'));
     expect(plan.x1.cwd).toEqual([...CWD_PLACEMENTS]);
     expect(plan.x1.probes).toEqual([...PROBE_KINDS]);
     expect(plan.x1.hosts).not.toContain('claude');
@@ -312,7 +313,9 @@ describe('ea-x3 registered run', () => {
       [...new Set(committedX1r.observations.map((o) => o.cellId))].sort(),
     );
     expect(Object.keys(outcome.cells.x1).sort()).toEqual(
-      subsetCellKeys(signedSubset(predictions)).sort(),
+      subsetCellKeys(
+        signedSubset(predictions).filter((c) => plan.x1.tuples.includes(c.tuple)),
+      ).sort(),
     );
     for (const part of ['x1r', 'x1'] as const) {
       const statuses = Object.values(outcome.cells[part]);

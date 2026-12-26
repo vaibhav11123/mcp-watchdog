@@ -34,7 +34,11 @@ const TUPLE_NAMES: Record<string, string> = {
   historical: 'Historical',
   'historical-confined': 'Historical + --confine-roots',
   current: 'Current',
+  'legacy-server': 'Legacy server, 2025 protocol only',
 };
+
+/** The tuples the headline compares: the same pinned 2.x server, without --confine-roots. */
+const HEADLINE_TUPLES = new Set(['historical', 'current']);
 
 export interface HostCard {
   readonly host: string;
@@ -287,6 +291,23 @@ function discoverRootsByHost(
   return out;
 }
 
+/** Per host, matrix sessions opened with server/discover that declared capabilities.roots. */
+function discoverRootsInMatrix(
+  matrix: Json,
+): Map<string, { declared: number; of: number; rootsLists: number }> {
+  const out = new Map<string, { declared: number; of: number; rootsLists: number }>();
+  for (const unit of recs(matrix.units)) {
+    if (str(unit.handshake) !== 'server/discover' || unit.harnessFailed != null) continue;
+    const host = str(unit.host);
+    const entry = out.get(host) ?? { declared: 0, of: 0, rootsLists: 0 };
+    entry.of += 1;
+    if (unit.rootsDeclared === true) entry.declared += 1;
+    entry.rootsLists += num(unit.rootsListRequests);
+    out.set(host, entry);
+  }
+  return out;
+}
+
 function scopeStatements(args: {
   matrix: Json;
   controls: Json;
@@ -305,9 +326,14 @@ function scopeStatements(args: {
     }
   }
   const servers = [...new Set(series.map((s) => str(rec(s.server).version)))].sort();
-  const versions = [...hostVersions.values()].every((v) => v.size === 1)
-    ? `Host versions were the npm latest at run time and are the same in all ${series.length} tuples, so the tuples vary the server (${servers.join(', ')}) and --confine-roots, not the host.`
-    : 'Host versions differ between tuples; each tuple is its own series.';
+  const installs = series.flatMap((s) => recs(s.hosts));
+  const latestKnown = installs.every((h) => str(h.npmLatestAtSeriesStart) !== '');
+  const latestSame = installs.every((h) => str(h.npmLatestAtSeriesStart) === str(h.version));
+  const versions = ![...hostVersions.values()].every((v) => v.size === 1)
+    ? 'Host versions differ between tuples; each tuple is its own series.'
+    : latestKnown
+      ? `Host versions are pinned and the same in all ${series.length} tuples${latestSame ? ', and each was also the npm latest when its series started' : '; npm latest had moved for some series, and the pins ran'}, so the tuples vary the server (${servers.join(', ')}) and --confine-roots, not the host.`
+      : `Host versions were the npm latest at run time and are the same in all ${series.length} tuples, so the tuples vary the server (${servers.join(', ')}) and --confine-roots, not the host.`;
 
   const obsSummary = rec(args.observer.summary);
   const controlUnits = recs(args.controls.units);
@@ -325,12 +351,34 @@ function scopeStatements(args: {
 
   const discover = discoverRootsByHost(args.delegation);
   const declaring = [...discover.entries()].filter(([, v]) => v.declared > 0);
+  const matrixDiscover = discoverRootsInMatrix(args.matrix);
+  const matrixDeclaring = [...matrixDiscover.entries()].filter(([, v]) => v.declared > 0);
   const discoverRoots =
-    declaring.length > 0
-      ? `${joinNames(declaring.map(([h, v]) => `${HOST_NAMES[h] ?? h} declares capabilities.roots in its server/discover _meta (${v.declared}/${v.of} delegation connections, ${v.rootsLists} roots/list requests)`))}; the matrix analysis read capabilities only from initialize, hence the roots-off rows above. On 2026-07-28 the roots-on and roots-off rows predict the same command-line boundary, and reruns record the declared capability.`
-      : '';
+    matrixDeclaring.length > 0
+      ? `${joinNames(matrixDeclaring.map(([h, v]) => `${HOST_NAMES[h] ?? h} declares capabilities.roots in its server/discover _meta (${v.declared}/${v.of} matrix sessions${discover.get(h) ? `, ${discover.get(h)!.declared}/${discover.get(h)!.of} delegation connections` : ''}) and receives ${v.rootsLists} roots/list requests`))}: on 2026-07-28 the server requests no roots, so the configured directories stay in force.`
+      : declaring.length > 0
+        ? `${joinNames(declaring.map(([h, v]) => `${HOST_NAMES[h] ?? h} declares capabilities.roots in its server/discover _meta (${v.declared}/${v.of} delegation connections, ${v.rootsLists} roots/list requests)`))}; the matrix analysis read capabilities only from initialize, hence the roots-off rows above. On 2026-07-28 the roots-on and roots-off rows predict the same command-line boundary, and reruns record the declared capability.`
+        : '';
 
   const legacy = legacyRootsByHost(args.qualification);
+  const legacyCells = recs(args.matrix.cells).filter(
+    (c) =>
+      str(c.tuple) === 'legacy-server' &&
+      str(c.cwd) === 'contains-both' &&
+      str(c.probe) === 'private-sibling',
+  );
+  const legacyServer = str(
+    rec(recs(args.matrix.series).find((s) => str(s.tuple) === 'legacy-server')?.server).version,
+  );
+  const matrixLeaks = args.cards
+    .filter((c) => !c.returned)
+    .flatMap((c) => {
+      const cell = legacyCells.find((x) => str(x.host) === c.host);
+      const read = countOf(cell?.reads, 'allowed');
+      return cell && read > 0
+        ? [{ name: c.name, read, of: num(cell.valid), handshake: keysOf(cell.handshakes) }]
+        : [];
+    });
   const legacySenders = args.cards
     .filter((c) => !c.returned)
     .flatMap((c) => {
@@ -338,9 +386,11 @@ function scopeStatements(args: {
       return v && v.of > 0 && v.sent === v.of ? [{ name: c.name, ...v }] : [];
     });
   const legacyRoots =
-    legacySenders.length > 0
-      ? `Against a server that speaks only the 2025 protocol, ${joinNames(legacySenders.map((s) => `${s.name} sends its working directory as a root (${s.sent}/${s.of} connections)`))}`
-      : '';
+    matrixLeaks.length > 0
+      ? `Against server-filesystem ${legacyServer}, which speaks only the 2025 protocol, ${joinNames(matrixLeaks.map((s) => `${s.name} opens with ${s.handshake}, sends its working directory as a root and reads the sibling's private file (${s.read}/${s.of} sessions)`))}`
+      : legacySenders.length > 0
+        ? `Against a server that speaks only the 2025 protocol, ${joinNames(legacySenders.map((s) => `${s.name} sends its working directory as a root (${s.sent}/${s.of} connections)`))}`
+        : '';
 
   return { versions, observer, scriptedReports, discoverRoots, legacyRoots };
 }
@@ -419,7 +469,7 @@ function hostCards(matrix: Json): HostCard[] {
     (c) =>
       str(c.probe) === 'private-sibling' &&
       str(c.cwd) === 'contains-both' &&
-      !str(c.tuple).includes('confined'),
+      HEADLINE_TUPLES.has(str(c.tuple)),
   );
   const units = recs(matrix.units);
   const versions = new Map<string, string>();
@@ -488,11 +538,18 @@ function matrixCells(matrix: Json): MatrixCell[] {
 
 function mitigations(matrix: Json): MitigationRow[] {
   const rows = new Map<string, MitigationRow & { verdicts: MitigationRow['verdicts'][number][] }>();
+  const legacyServer = str(
+    rec(recs(matrix.series).find((s) => str(s.tuple) === 'legacy-server')?.server).version,
+  );
   for (const m of recs(matrix.mitigations)) {
-    const key = `${str(m.candidate)}|${str(m.host)}`;
+    const candidate =
+      str(m.tuple) === 'legacy-server'
+        ? `${str(m.candidate)}, 2025-protocol server ${legacyServer}`
+        : str(m.candidate);
+    const key = `${candidate}|${str(m.host)}`;
     let row = rows.get(key);
     if (!row) {
-      row = { candidate: str(m.candidate), host: str(m.host), verdicts: [] };
+      row = { candidate, host: str(m.host), verdicts: [] };
       rows.set(key, row);
     }
     const roles = rec(m.roles);
@@ -578,6 +635,7 @@ function slotViews(evidence: Evidence): SlotView[] {
       };
     }
     const outcome = evidence.json(id);
+    const ranAt = (str(rec(outcome.checkout).commit) || str(rec(outcome.run).commit)).slice(0, 7);
     return {
       id: slot.id,
       title: slot.title,
@@ -585,7 +643,7 @@ function slotViews(evidence: Evidence): SlotView[] {
       path: slot.path,
       state: 'recorded',
       outcome: str(outcome.outcome, 'unknown'),
-      reason: plainText(str(outcome.reason)),
+      reason: plainText(str(outcome.reason)) + (ranAt ? ` Run at commit ${ranAt}.` : ''),
       report: str(outcome.report) || null,
     };
   });
@@ -748,6 +806,7 @@ function reproduce(model: {
         'npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run',
         'npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run',
         'npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run',
+        'npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir /tmp/ea-x1-run',
         'npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run',
       ],
       expect: `${model.matrixUnits} units; reports/effective-access/x1/matrix.json is rewritten from your run.`,

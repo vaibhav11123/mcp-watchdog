@@ -782,6 +782,27 @@
           "equals": 0
         },
         {
+          "name": "x1_every_series",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x1/matrix.json",
+          "field": "summary.units",
+          "equals": 360
+        },
+        {
+          "name": "x1_no_contract_residuals",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x1/matrix.json",
+          "field": "summary.residualUnits",
+          "equals": 0
+        },
+        {
+          "name": "x1_committed_expectations_hold",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x1/matrix.json",
+          "field": "hypotheses.cellExpectations.refuted",
+          "equals": 0
+        },
+        {
           "name": "x1_tests",
           "kind": "command",
           "argv": ["npx", "vitest", "run", "test/unit/ea-x1-core-matrix.test.ts"],

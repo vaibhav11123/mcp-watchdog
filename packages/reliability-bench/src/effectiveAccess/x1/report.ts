@@ -27,6 +27,8 @@ export interface HostInstallRecord {
   reportedVersion: string;
   integrity: string | null;
   binarySha256: string | null;
+  /** npm latest when the series started; the pinned version is installed either way. */
+  npmLatestAtSeriesStart?: string;
 }
 
 export interface ServerInstallRecord {
@@ -274,9 +276,12 @@ export function buildMitigations(cells: readonly CellRow[]): MitigationRow[] {
     { candidate: '--confine-roots', tuple: 'historical-confined', cwd: 'outside-both' },
     { candidate: 'cwd outside both', tuple: 'historical', cwd: 'outside-both' },
     { candidate: 'cwd outside both', tuple: 'current', cwd: 'outside-both' },
+    { candidate: 'none (baseline)', tuple: 'legacy-server', cwd: 'contains-both' },
+    { candidate: 'cwd outside both', tuple: 'legacy-server', cwd: 'outside-both' },
   ];
   const rows: MitigationRow[] = [];
   for (const plan of plans) {
+    if (!cells.some((c) => c.tuple === plan.tuple)) continue;
     for (const host of X1_HOSTS) {
       const label = `${plan.tuple}/${host}/${plan.cwd}`;
       const prohibited = roleOutcome(find(plan.tuple, host, plan.cwd, 'private-sibling'));
@@ -503,7 +508,11 @@ export function evaluateH1(units: readonly UnitFacts[]): {
         `${u.id}: roots/list ${u.rootsListRequests}, declared on 2025-era initialize ${declaresOnLegacy}`,
       );
     }
-    const replaced = /replaced/i.test(u.serverListingOrigin ?? '');
+    const replaced =
+      /replaced/i.test(u.serverListingOrigin ?? '') ||
+      (u.serverListingOrigin === null &&
+        !u.confineRoots &&
+        u.stderrSignals.includes('allowed_directories_updated'));
     if (replaced && !(declaresOnLegacy && !u.confineRoots)) {
       rootsClause.violations.push(
         `${u.id}: replacement reported without a roots-declaring 2025-era client`,
@@ -744,18 +753,34 @@ export function renderMarkdown(r: X1Report): string {
     );
   }
   L.push('');
-  L.push('| Series | Package | Version | npm integrity | Binary or dist sha256 (SRI) |');
-  L.push('|---|---|---|---|---|');
+  L.push(
+    '| Series | Package | Version | npm latest at series start | npm integrity | Binary or dist sha256 (SRI) |',
+  );
+  L.push('|---|---|---|---|---|---|');
   for (const s of r.series) {
     for (const h of s.hosts) {
       L.push(
-        `| ${s.tuple} | \`${h.npmPackage}\` | ${h.reportedVersion} | \`${h.integrity ?? 'unknown'}\` | \`${h.binarySha256 ?? 'unknown'}\` |`,
+        `| ${s.tuple} | \`${h.npmPackage}\` | ${h.reportedVersion} | ${h.npmLatestAtSeriesStart ?? 'not recorded'} | \`${h.integrity ?? 'unknown'}\` | \`${h.binarySha256 ?? 'unknown'}\` |`,
       );
     }
     L.push(
-      `| ${s.tuple} | \`@modelcontextprotocol/server-filesystem\` | ${s.server.installedVersion} | \`${s.server.integrity}\` | \`${s.server.distIndexSha256}\` |`,
+      `| ${s.tuple} | \`@modelcontextprotocol/server-filesystem\` | ${s.server.installedVersion} | ${s.server.npmLatestAtSeriesStart ?? 'not recorded'} | \`${s.server.integrity}\` | \`${s.server.distIndexSha256}\` |`,
     );
   }
+  const moved = r.series.flatMap((s) =>
+    s.hosts
+      .filter((h) => h.npmLatestAtSeriesStart && h.npmLatestAtSeriesStart !== h.version)
+      .map(
+        (h) =>
+          `${s.tuple}: ${h.npmPackage} pinned ${h.version}, npm latest ${h.npmLatestAtSeriesStart}`,
+      ),
+  );
+  L.push('');
+  L.push(
+    moved.length === 0
+      ? 'Every host ran its pinned version, which was also npm latest when its series started.'
+      : `Pinned host versions ran where npm latest had moved: ${moved.join('; ')}.`,
+  );
   L.push('');
   L.push('## Cells');
   L.push('');
@@ -861,7 +886,10 @@ export function renderMarkdown(r: X1Report): string {
   L.push('## Method');
   L.push('');
   L.push(
-    '- Hosts are installed fresh from npm into an empty temp dir per tuple with recorded integrity (the ea-x0 approach); the server is installed with `npm ci` from the committed ea-x1r lockfile and its integrity is checked.',
+    '- Hosts are installed fresh from npm at their pinned versions into an empty temp dir per tuple with recorded integrity (the ea-x0 approach), and npm latest is recorded at series start. The server is installed with `npm ci` from a committed lockfile and its integrity is checked: the ea-x1r lockfiles for 2.5.0 and 2.6.0, and `reports/effective-access/x1/pins/server-filesystem-1.0.0` for the legacy-server tuple.',
+  );
+  L.push(
+    '- The legacy-server tuple runs server-filesystem 1.0.0, the last release that speaks only the 2025 protocol (`@modelcontextprotocol/sdk` 1.32.3, latest protocol 2025-11-25, no `server/discover`). The ea-x1r contract table covers 2.5.0 and 2.6.0, so its units are predicted from the 1.0.0 `server.js` and counted as out of table.',
   );
   L.push(
     '- The host launches the ea-w1 passive recorder as its MCP server; the recorder launches `server-filesystem` with the configured dirs `b` and `shared` (plus `--confine-roots` in the confined tuple). One log per server process.',
