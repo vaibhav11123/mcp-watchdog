@@ -50,10 +50,7 @@ jobs:
 
       - name: Install
         if: steps.gate.outputs.skip != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ripgrep
-          npm ci
+        run: npm ci
 
       - name: Cadence release
         if: steps.gate.outputs.skip != 'true'
