@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Factory validation no longer rewrites committed files. `npm run reliability-bench -- --host all --check` writes the MCP-001 pack, gold files and keep-kill ledger under a temp directory (the M009 gate uses it), and `npm run test:host` runs VS Code against a temp copy of `mcp-watchdog-test`. `swarm:gate` now fails closed, naming the files, when a gate run modifies the working tree outside its gate result directory.
+- `swarm:gate` runs every command predicate with a timeout (10 min, or the predicate's `timeoutMs`) and kills the whole process tree on expiry or on SIGINT/SIGTERM; the gate fails closed with `command timed out` or `command cancelled`. The M019 recording encode and toolchain probes and the Station 3 `dmesg` probe are bounded too.
 
 ## [0.6.1] - 2026-12-07
 
