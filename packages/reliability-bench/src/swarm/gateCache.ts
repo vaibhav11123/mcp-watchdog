@@ -65,6 +65,12 @@ function sha256(value: string | Buffer): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
+/** The native realpath expands Windows 8.3 short names (RUNNER~1) that git never prints. */
+function samePath(a: string, b: string): boolean {
+  const [ra, rb] = [fs.realpathSync.native(a), fs.realpathSync.native(b)];
+  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
+}
+
 function posix(rel: string): string {
   return rel.split(path.sep).join('/');
 }
@@ -174,7 +180,7 @@ export class GateCommandCache {
     } catch {
       return undefined;
     }
-    if (fs.realpathSync(top) !== fs.realpathSync(repoRoot)) {
+    if (!samePath(top, repoRoot)) {
       return undefined;
     }
     const raw = execFileSync('git', ['ls-files', '-s', '-z'], {
