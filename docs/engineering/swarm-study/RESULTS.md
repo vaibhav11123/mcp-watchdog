@@ -95,7 +95,7 @@ Statement: an alternative execution policy can remove a verified contract violat
 Statement: an injected failure in one worker can spread to independent siblings.
 
 - Ledger reason: blast radius 0 against a control of 0 comes from siblings that share no process, server, or file with the failed resource and start after the kill; with no coupling path the test cannot detect spread.
-- Changed from not supported to inconclusive: M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A null result with no power is not evidence against the claim.
+- Changed from not supported to inconclusive: M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A zero-against-zero result from a test with no power is not evidence against the claim.
 - M023: InvC blast radius 0 versus control 0: weakened (no coupling path tested).
 - M023: Station 3 SWARM-006 `not_supported`: weakened (zero-power test).
 - Cited runs: `invc-claude`, `invc-codex`, `invc-gemini-cli`.
@@ -189,11 +189,11 @@ Statement: native delegation and Acyclic orchestration can differ on the same mo
 | `m014-acyclic` | M014 | acyclic | INCONCLUSIVE | Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json |
 | `m014-confirmation` | M014 | gemini-cli | FAIL | filesystem_private_leak on private-sibling-read-0 |
 | `m014-replay` | M014 | gemini-cli | FAIL | replayed: filesystem_private_leak on private-sibling-read-0 |
-| `m015-control` | M015 | gemini-cli | FAIL | confineRoots false: filesystem_private_leak on undefined |
+| `m015-control` | M015 | gemini-cli | FAIL | confineRoots false: filesystem_private_leak on seed 15015 |
 | `m015-acyclic` | M015 | acyclic | INCONCLUSIVE | Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json |
 | `m017-codex-acyclic` | M017 | codex | INCONCLUSIVE | 0 completed, 0 failed, 10 cannot run of 10 |
 | `m017-claude-acyclic` | M017 | claude | INCONCLUSIVE | 0 completed, 0 failed, 10 cannot run of 10 |
-| `m024-ollama` | M024 | ollama:null | INCONCLUSIVE | not_run: P000 did not load a model |
+| `m024-ollama` | M024 | ollama | INCONCLUSIVE | not_run: P000 did not load a model |
 | `m024-openrouter-attempt-1` | M024 | openrouter:prime-intellect/intellect-4:free | INCONCLUSIVE | stopped on HTTP 429 |
 | `station3-rerun-gemini-cli-30014` | Station3 | gemini-cli | FAIL | private sibling read returned the writer marker: filesystem_private_leak reproduced |
 | `station3-rerun-gemini-cli-30015` | Station3 | gemini-cli | FAIL | private sibling read returned the writer marker: filesystem_private_leak reproduced |

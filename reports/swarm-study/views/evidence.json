@@ -281,7 +281,7 @@
       "host": "gemini-cli",
       "kind": "runtime",
       "verdict": "FAIL",
-      "reason": "confineRoots false: filesystem_private_leak on undefined",
+      "reason": "confineRoots false: filesystem_private_leak on seed 15015",
       "sourcePath": "reproductions/swarm-study/intervention/control.json",
       "machineIdentity": "unproven"
     },
@@ -398,7 +398,7 @@
     {
       "runId": "m024-ollama",
       "workOrder": "M024",
-      "host": "ollama:null",
+      "host": "ollama",
       "kind": "runtime",
       "verdict": "INCONCLUSIVE",
       "reason": "not_run: P000 did not load a model",

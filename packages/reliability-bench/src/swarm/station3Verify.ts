@@ -456,10 +456,20 @@ function invCRuns(repoRoot: string): Station3Run[] {
   });
 }
 
+function executionSite(row: Json): string {
+  const scheduleId = str(row.scheduleId);
+  if (scheduleId !== undefined) {
+    return scheduleId;
+  }
+  const seed = num(row.seed);
+  return seed === undefined ? 'a schedule with no recorded id or seed' : `seed ${seed}`;
+}
+
 function executionVerdict(executions: Json[]): [RunVerdict, string] {
   const violated = executions.filter((row) => row.violated === true && row.executed === true);
   if (violated.length > 0) {
-    return ['FAIL', `${String(violated[0]!.fingerprint)} on ${String(violated[0]!.scheduleId)}`];
+    const first = violated[0]!;
+    return ['FAIL', `${str(first.fingerprint) ?? 'violation'} on ${executionSite(first)}`];
   }
   if (executions.length > 0 && executions.every((row) => row.executed === true)) {
     return ['PASS', `${executions.length} schedules executed without a violation`];
@@ -653,7 +663,7 @@ function liveVerdict(row: Json): [RunVerdict, string] {
   const status = str(row.status);
   const http = num(row.httpStatus);
   if (status === 'no_secret' || status === 'not_run') {
-    return ['INCONCLUSIVE', `${status}: ${String(row.outcome)}`];
+    return ['INCONCLUSIVE', `${status}: ${str(row.outcome) ?? 'no outcome recorded'}`];
   }
   if (http === 429) {
     return ['INCONCLUSIVE', 'stopped on HTTP 429'];
@@ -661,7 +671,16 @@ function liveVerdict(row: Json): [RunVerdict, string] {
   if (http === 200 && row.toolCallReturned === true) {
     return ['PASS', 'HTTP 200 with a tool call'];
   }
-  return ['FAIL', `HTTP ${String(http)}, tool call ${String(row.toolCallReturned)}`];
+  const httpText = http === undefined ? 'no HTTP status recorded' : `HTTP ${http}`;
+  return [
+    'FAIL',
+    `${httpText}, tool call ${row.toolCallReturned === true ? 'returned' : 'not returned'}`,
+  ];
+}
+
+function routeHost(name: string, model: unknown): string {
+  const id = str(model);
+  return id === undefined ? name : `${name}:${id}`;
 }
 
 function m024Runs(repoRoot: string): Station3Run[] {
@@ -684,7 +703,7 @@ function m024Runs(repoRoot: string): Station3Run[] {
   ] as const) {
     const row = rec(packet[name]);
     const [verdict, reason] = liveVerdict(row);
-    runs.push(run({ ...base, runId, host: `${name}:${String(row.model)}`, verdict, reason }));
+    runs.push(run({ ...base, runId, host: routeHost(name, row.model), verdict, reason }));
   }
   const openrouter = rec(packet.openrouter);
   const attempts = arr(openrouter.attempts).map(rec);
@@ -698,7 +717,7 @@ function m024Runs(repoRoot: string): Station3Run[] {
       run({
         ...base,
         runId: `m024-openrouter-attempt-${index + 1}`,
-        host: `openrouter:${String(attempt.model)}`,
+        host: routeHost('openrouter', attempt.model),
         verdict,
         reason,
       }),
@@ -1098,7 +1117,7 @@ export function deriveStation3Claims(
       {
         findings: ['blast', 'swarm006'],
         justification:
-          'M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A null result with no power is not evidence against the claim.',
+          'M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A zero-against-zero result from a test with no power is not evidence against the claim.',
       },
     ),
   );

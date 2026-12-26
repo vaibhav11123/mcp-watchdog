@@ -3195,6 +3195,16 @@
           ]
         },
         {
+          "name": "ledger_text_has_no_placeholders",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/station3.reasons.test.ts"
+          ]
+        },
+        {
           "name": "report_states_ledger_as_is",
           "kind": "fileContains",
           "path": "docs/engineering/swarm-study/RESULTS.md",

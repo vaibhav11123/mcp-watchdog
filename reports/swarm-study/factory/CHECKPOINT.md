@@ -18,7 +18,9 @@ done: >
   report carries the M023 rejections and weakenings and marks machine
   identity proven only for station3-rerun-gemini-cli-30015. swarm:report
   regenerates every output in memory and fails on any byte difference,
-  stray file, or unverified run id. Nothing was promoted. No live model
+  stray file, or unverified run id. Ledger reasons, hosts, labels, and
+  RESULTS.md carry no undefined or null placeholder text; a run without a
+  schedule id is named by its seed. Nothing was promoted. No live model
   request was sent. Interpretation and publication wait for Vaibhav. M019
   has not started. Issue A board under reports/factory/ was not edited.
 evidence: >

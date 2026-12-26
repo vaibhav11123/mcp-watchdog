@@ -239,7 +239,7 @@
       "statusChange": {
         "from": "not_supported",
         "to": "inconclusive",
-        "justification": "M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A null result with no power is not evidence against the claim."
+        "justification": "M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A zero-against-zero result from a test with no power is not evidence against the claim."
       },
       "statement": "an injected failure in one worker can spread to independent siblings.",
       "runIds": [

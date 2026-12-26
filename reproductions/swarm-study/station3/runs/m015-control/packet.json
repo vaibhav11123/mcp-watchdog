@@ -8,7 +8,7 @@
   "source": "native-runtime",
   "sourcePath": "reproductions/swarm-study/intervention/control.json",
   "verdict": "FAIL",
-  "reason": "confineRoots false: filesystem_private_leak on undefined",
+  "reason": "confineRoots false: filesystem_private_leak on seed 15015",
   "seed": 15015,
   "machineIdentity": "unproven",
   "sameMachineClaimed": false,
