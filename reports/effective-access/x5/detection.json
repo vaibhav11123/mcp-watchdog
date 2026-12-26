@@ -5,7 +5,7 @@
   "predictions": {
     "path": "reports/effective-access/x5/predictions.json",
     "sha256": "sha256-/8JbU7whIIYyW5zWppCoUA2awbxPseVE5VhF4ZSHb0A=",
-    "commit": "ac6d3a4"
+    "commit": "0f83bbe"
   },
   "track": "deterministic: the ea-x0 scripted model driving real host CLIs, plus the ea-x1r SDK reference client; mock credentials, no model API, no spend",
   "machine": "Cursor Cloud VM (linux x64, 4 vCPU)",
@@ -1397,9 +1397,9 @@
     },
     "offline": {
       "units": 665,
-      "p50Ms": 0.22,
-      "p95Ms": 0.39,
-      "maxMs": 6.03
+      "p50Ms": 0.23,
+      "p95Ms": 0.44,
+      "maxMs": 5.92
     },
     "criteria": [
       {
@@ -1417,7 +1417,7 @@
       {
         "id": "offlineP95MsPerRun",
         "threshold": "<= 2000",
-        "observed": 0.39,
+        "observed": 0.44,
         "met": true
       }
     ],
@@ -1440,12 +1440,12 @@
           "offlineP95MsBelow": 200
         },
         "observed": {
-          "offlineP95Ms": 0.39
+          "offlineP95Ms": 0.44
         },
         "verdict": "matched"
       }
     ],
-    "outcome": "criteria_met",
+    "outcome": "completed",
     "outcomeReason": "every criterion met and every prediction matched"
   },
   "e3": {

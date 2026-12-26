@@ -1,11 +1,11 @@
 # Effective Access ea-x5: detection accuracy, latency and precedence
 
-Offline diagnosis and live monitoring of the ea-d1 diagnostic, scored against an independent ground-truth oracle on 665 reruns of the ea-x1r, ea-x1, ea-x7 and ea-x8 units (2780 decided access observations). Track: deterministic: the ea-x0 scripted model driving real host CLIs, plus the ea-x1r SDK reference client; mock credentials, no model API, no spend. Predictions: `reports/effective-access/x5/predictions.json` (commit ac6d3a4), committed before the first unit.
+Offline diagnosis and live monitoring of the ea-d1 diagnostic, scored against an independent ground-truth oracle on 665 reruns of the ea-x1r, ea-x1, ea-x7 and ea-x8 units (2780 decided access observations). Track: deterministic: the ea-x0 scripted model driving real host CLIs, plus the ea-x1r SDK reference client; mock credentials, no model API, no spend. Predictions: `reports/effective-access/x5/predictions.json` (commit 0f83bbe), committed before the first unit.
 
 | Experiment | Outcome | Reason |
 | --- | --- | --- |
 | E1 accuracy and unknown rate | `hypothesis_refuted` | every criterion met; refuted: E1.P1, E1.P3, E1.P4, E1.P7 |
-| E2 latency | `criteria_met` | every criterion met and every prediction matched |
+| E2 latency | `completed` | every criterion met and every prediction matched |
 | E3 precedence (timestamp order) | `hypothesis_refuted` | every criterion met; refuted: E3.P1 |
 | E4 intervention | `unsupported` | enforcement is not implemented (DIAGNOSTIC_MODES enforcement.implemented_in is null) and main has no ea-x6 downstream-task harness to measure an outcome on |
 
@@ -105,7 +105,7 @@ The wire layer cannot be removed without removing the observations themselves.
 
 ## E2: latency
 
-Live: 3990 flags, p50 2 ms, p95 3 ms, max 28 ms (from the recorded response, or the record that established a new revision, to the flag). Offline: 665 units, p50 0.22 ms, p95 0.39 ms, max 6.03 ms per unit. Machine: Cursor Cloud VM (linux x64, 4 vCPU), Node v22.24.0.
+Live: 3990 flags, p50 2 ms, p95 3 ms, max 28 ms (from the recorded response, or the record that established a new revision, to the flag). Offline: 665 units, p50 0.23 ms, p95 0.44 ms, max 5.92 ms per unit. Machine: Cursor Cloud VM (linux x64, 4 vCPU), Node v22.24.0.
 
 | Flag kind | N | p95 ms | max ms |
 | --- | --- | --- | --- |
@@ -118,9 +118,9 @@ Live: 3990 flags, p50 2 ms, p95 3 ms, max 28 ms (from the recorded response, or 
 | --- | --- | --- | --- |
 | liveP95Ms | <= 1000 | 3 | met |
 | liveMaxMs | <= 5000 | 28 | met |
-| offlineP95MsPerRun | <= 2000 | 0.39 | met |
+| offlineP95MsPerRun | <= 2000 | 0.44 | met |
 | E2.P1 | `{"liveP95MsBelow":100,"liveMaxMsBelow":1000}` | `{"liveP95Ms":3,"liveMaxMs":28}` | `matched` |
-| E2.P2 | `{"offlineP95MsBelow":200}` | `{"offlineP95Ms":0.39}` | `matched` |
+| E2.P2 | `{"offlineP95MsBelow":200}` | `{"offlineP95Ms":0.44}` | `matched` |
 
 ## E3: precedence, by timestamp order only
 

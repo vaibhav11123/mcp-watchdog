@@ -23,6 +23,7 @@ import {
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x5/mutate';
 import {
   buildDetectionReport,
+  detectionOutcome,
   finalAttempts,
   percentile,
   renderDetectionMarkdown,
@@ -50,6 +51,7 @@ import {
   within,
   type TruthInput,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x5/truth';
+import { readOutcomeRecord } from '../../../../packages/reliability-bench/src/swarm/outcomes';
 import type { WireTapRecord } from '../../../../packages/reliability-bench/src/wiretap/format';
 import { SessionLog } from '../evidence/sessionLog';
 
@@ -437,6 +439,13 @@ describe('ea-x5 report', () => {
     expect(report.e4.outcome).toBe('unsupported');
     expect(report.e4.qualification.enforcementImplementedIn).toBeNull();
     expect(renderDetectionMarkdown(report)).toMatch(/E4 intervention \| `unsupported`/);
+    const record = detectionOutcome(report);
+    expect(record.outcome).toBe('completed');
+    expect(record.experiments.E4.evidence?.length).toBeGreaterThan(0);
+    expect(readOutcomeRecord(record.outcome).kind).toBe('completed');
+    expect(readOutcomeRecord({ kind: 'unsupported', ...record.experiments.E4 }).kind).toBe(
+      'unsupported',
+    );
   });
 });
 

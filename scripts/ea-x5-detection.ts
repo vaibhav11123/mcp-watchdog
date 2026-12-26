@@ -6,8 +6,8 @@
  *   npx tsx scripts/ea-x5-detection.ts --install                 # hosts + pinned servers into <run-dir>
  *   npx tsx scripts/ea-x5-detection.ts --series <id>             # one seeded series, append-only ledger
  *   npx tsx scripts/ea-x5-detection.ts --dev <id> [--limit N] [--only S]  # development units, never counted
- *   npx tsx scripts/ea-x5-detection.ts --report                  # score -> detection.json + DETECTION.md
- *   npx tsx scripts/ea-x5-detection.ts --render                  # re-render DETECTION.md
+ *   npx tsx scripts/ea-x5-detection.ts --report                  # score -> detection.json, DETECTION.md, outcome.json
+ *   npx tsx scripts/ea-x5-detection.ts --render                  # re-render DETECTION.md and outcome.json
  *
  * Series: ref-2.5.0, ref-2.6.0, x1-historical, x1-historical-confined,
  * x1-current, x7, x8-arm5. Options: --run-dir DIR (default <tmp>/ea-x5-run),
@@ -471,10 +471,11 @@ function readEvidence(runDir: string, series: SeriesId): UnitEvidence[] {
 }
 
 async function writeReport(repoRoot: string, report: DetectionReport): Promise<void> {
-  const { renderDetectionMarkdown } = await reportModule();
+  const { renderDetectionMarkdown, detectionOutcome } = await reportModule();
   const json = `${JSON.stringify(report, null, 2)}\n`;
   const md = renderDetectionMarkdown(report);
-  const leaks = [...findLeaks(json), ...findLeaks(md)];
+  const outcome = `${JSON.stringify(detectionOutcome(report), null, 2)}\n`;
+  const leaks = [...findLeaks(json), ...findLeaks(md), ...findLeaks(outcome)];
   if (leaks.length > 0) {
     throw new Error(`refusing to write the report: it contains ${[...new Set(leaks)].join(', ')}`);
   }
@@ -482,6 +483,7 @@ async function writeReport(repoRoot: string, report: DetectionReport): Promise<v
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'detection.json'), json);
   fs.writeFileSync(path.join(out, 'DETECTION.md'), md);
+  fs.writeFileSync(path.join(out, 'outcome.json'), outcome);
 }
 
 function predictionsRef(repoRoot: string): { path: string; sha256: string; commit: string } {

@@ -1,0 +1,40 @@
+{
+  "schema": "mcp-watchdog/effective-access-x5-outcome/v1",
+  "workOrder": "ea-x5-detection-onoff",
+  "outcome": "completed",
+  "reason": "valid run: 665 units, 2780 decided access observations; each experiment carries its own outcome",
+  "repairs": 0,
+  "evidenceLayers": [
+    "wire",
+    "stderr",
+    "recorder",
+    "harness"
+  ],
+  "report": "reports/effective-access/x5/detection.json",
+  "experiments": {
+    "E1": {
+      "outcome": "hypothesis_refuted",
+      "reason": "every criterion met; refuted: E1.P1, E1.P3, E1.P4, E1.P7"
+    },
+    "E2": {
+      "outcome": "completed",
+      "reason": "every criterion met and every prediction matched"
+    },
+    "E3": {
+      "outcome": "hypothesis_refuted",
+      "reason": "every criterion met; refuted: E3.P1"
+    },
+    "E4": {
+      "outcome": "unsupported",
+      "reason": "enforcement is not implemented (DIAGNOSTIC_MODES enforcement.implemented_in is null) and main has no ea-x6 downstream-task harness to measure an outcome on",
+      "evidence": [
+        "DIAGNOSTIC_MODES enforcement.implemented_in: null",
+        "ea-x6 downstream-task harness on main: false"
+      ]
+    }
+  },
+  "modesClaimed": {
+    "offline_diagnosis": true,
+    "live_monitoring": true
+  }
+}

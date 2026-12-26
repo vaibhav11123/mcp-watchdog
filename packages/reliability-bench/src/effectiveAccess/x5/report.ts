@@ -21,7 +21,7 @@ import { SERIES, type SeriesId, type SeriesRun, type UnitEvidence } from './seri
 export const DETECTION_SCHEMA = 'mcp-watchdog/effective-access-x5-detection/v1' as const;
 
 export type ExperimentOutcome =
-  | 'criteria_met'
+  | 'completed'
   | 'experiment_failed'
   | 'hypothesis_refuted'
   | 'inconclusive'
@@ -344,7 +344,7 @@ function outcomeOf(
       reason: `every criterion met; refuted: ${refuted.map((p) => p.id).join(', ')}`,
     };
   }
-  return { outcome: 'criteria_met', reason: 'every criterion met and every prediction matched' };
+  return { outcome: 'completed', reason: 'every criterion met and every prediction matched' };
 }
 
 export function buildDetectionReport(input: BuildInput): DetectionReport {
@@ -846,6 +846,66 @@ function table(head: string[], rows: Array<Array<string | number | null>>): stri
     `| ${head.map(() => '---').join(' | ')} |`,
     ...rows.map((r) => `| ${r.map((c) => (c === null ? 'n/a' : String(c))).join(' | ')} |`),
   ];
+}
+
+export const OUTCOME_SCHEMA = 'mcp-watchdog/effective-access-x5-outcome/v1' as const;
+
+export interface DetectionOutcome {
+  schema: typeof OUTCOME_SCHEMA;
+  workOrder: 'ea-x5-detection-onoff';
+  /** The work order's outcome for the ea-g0 gate: `completed` once the run is valid. */
+  outcome: 'completed' | 'harness_failed';
+  reason: string;
+  repairs: number;
+  evidenceLayers: string[];
+  report: string;
+  experiments: Record<
+    'E1' | 'E2' | 'E3' | 'E4',
+    { outcome: ExperimentOutcome; reason: string; evidence?: string[] }
+  >;
+  modesClaimed: DetectionReport['modesClaimed'];
+}
+
+/**
+ * The gate record: like the other multi-cell experiments, the run ends
+ * `completed` once it is valid, and each experiment's finding carries its own
+ * kind. A harness failure in any experiment is the work order's outcome.
+ */
+export function detectionOutcome(r: DetectionReport): DetectionOutcome {
+  const experiments: DetectionOutcome['experiments'] = {
+    E1: { outcome: r.e1.outcome, reason: r.e1.outcomeReason },
+    E2: { outcome: r.e2.outcome, reason: r.e2.outcomeReason },
+    E3: { outcome: r.e3.outcome, reason: r.e3.outcomeReason },
+    E4: {
+      outcome: r.e4.outcome,
+      reason: r.e4.outcomeReason,
+      ...(r.e4.outcome === 'unsupported'
+        ? {
+            evidence: [
+              `DIAGNOSTIC_MODES enforcement.implemented_in: ${r.e4.qualification.enforcementImplementedIn ?? 'null'}`,
+              `ea-x6 downstream-task harness on main: ${r.e4.qualification.x6HarnessOnMain}`,
+            ],
+          }
+        : {}),
+    },
+  };
+  const failed = Object.entries(experiments).filter(([, e]) => e.outcome === 'harness_failed');
+  const units = r.series.reduce((n, s) => n + s.units, 0);
+  const repairs = r.series.reduce((n, s) => n + s.repairs, 0);
+  return {
+    schema: OUTCOME_SCHEMA,
+    workOrder: 'ea-x5-detection-onoff',
+    outcome: failed.length > 0 ? 'harness_failed' : 'completed',
+    reason:
+      failed.length > 0
+        ? failed.map(([id, e]) => `${id}: ${e.reason}`).join('; ')
+        : `valid run: ${units} units, ${r.population.decided} decided access observations; each experiment carries its own outcome`,
+    repairs,
+    evidenceLayers: ['wire', 'stderr', 'recorder', 'harness'],
+    report: 'reports/effective-access/x5/detection.json',
+    experiments,
+    modesClaimed: r.modesClaimed,
+  };
 }
 
 export function renderDetectionMarkdown(r: DetectionReport): string {
