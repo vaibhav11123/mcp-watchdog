@@ -314,6 +314,10 @@ Run offline pack: `bash reproductions/MCP-003/reproduce.sh`. Run live multi-clie
 
 **Effective access investigation.** [`reports/effective-access/console/index.html`](./reports/effective-access/console/index.html) is a standalone page, generated from the committed evidence, showing that the same filesystem server and directories gave Gemini CLI the sibling's private file while Claude Code and Codex CLI were denied. It covers the comparison, a trace replay of recorded sessions before and after `--confine-roots`, the protocol contract behind it, Watchdog's effective-access diagnostic, and exact Reproduce steps with downloads. Regenerate with `npx tsx scripts/ea-p1-console.ts --write`; check with `npx tsx scripts/ea-p1-console.ts`.
 
+[![Terminal recording: three hosts on one filesystem server, Gemini CLI reads the sibling's file, Watchdog flags it, --confine-roots closes it](./reports/effective-access/p2/terminal-recording.gif)](./reports/effective-access/p2/terminal-recording.webm)
+
+_60 s live run: Claude Code and Codex CLI are denied the sibling's private file, Gemini CLI reads it, Watchdog's diagnosis flags the read from the wire trace, and a `--confine-roots` rerun closes it. [Full-quality WebM](./reports/effective-access/p2/terminal-recording.webm) · [tape](./reports/effective-access/p2/terminal-recording.tape) · re-run each step with `npm run ea:p2`._
+
 ## Detection harness: full output
 
 [`packages/detection-harness`](./packages/detection-harness/) runs Watchdog's own probes over a labelled corpus of MCP servers and prints a detection rate and a false-positive rate with the counts behind them. The corpus ships with the repo, the run needs no credentials and no other client installed, and the two upstream reproductions are its catalog seeds.
