@@ -50,10 +50,6 @@ function readJson<T>(root: string, rel: string): T {
   return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) as T;
 }
 
-function isSigned(doc: SignedDoc): boolean {
-  return Boolean(doc.decidedBy) && Boolean(doc.decidedAt) && doc.status === 'frozen';
-}
-
 function signOffSpec(predicates: GatePredicate[]): GateSpec {
   return {
     version: 1,
@@ -74,7 +70,7 @@ afterEach(() => {
   }
 });
 
-function copyDrafts(): string {
+function copySigned(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ea-protocol-'));
   temps.push(dir);
   fs.mkdirSync(path.join(dir, 'reports', 'effective-access'), { recursive: true });
@@ -84,11 +80,16 @@ function copyDrafts(): string {
   return dir;
 }
 
-function sign(root: string, rel: string): void {
-  const doc = readJson<Record<string, unknown>>(root, rel);
-  doc.decidedBy = 'reviewer';
-  doc.decidedAt = '2027-01-01T10:00:00+05:30';
-  doc.status = 'frozen';
+const UNSIGNINGS: { label: string; apply: (doc: SignedDoc) => void; reason: string }[] = [
+  { label: 'decidedBy null', apply: (doc) => (doc.decidedBy = null), reason: 'decidedBy' },
+  { label: 'decidedBy empty', apply: (doc) => (doc.decidedBy = ''), reason: 'decidedBy' },
+  { label: 'decidedAt null', apply: (doc) => (doc.decidedAt = null), reason: 'decidedAt' },
+  { label: 'status draft', apply: (doc) => (doc.status = 'draft'), reason: 'status' },
+];
+
+function unsign(root: string, rel: string, apply: (doc: SignedDoc) => void): void {
+  const doc = readJson<SignedDoc>(root, rel);
+  apply(doc);
   fs.writeFileSync(path.join(root, rel), `${JSON.stringify(doc, null, 2)}\n`);
 }
 
@@ -187,28 +188,48 @@ describe('release verification task (ea-x6)', () => {
 describe('sign-off gates', () => {
   const predicates = [...protocol.signOff.gatePredicates, ...releaseTask.signOff.gatePredicates];
 
-  it('match the committed sign-off state', () => {
+  it('are carried by both files and check decidedBy, decidedAt and status', () => {
+    for (const doc of [protocol, releaseTask]) {
+      expect(doc.signOff.gatePredicates.map((pred) => pred.kind)).toEqual([
+        'jsonNonEmpty',
+        'jsonNonEmpty',
+        'jsonEquals',
+      ]);
+    }
+  });
+
+  it('record the sign-off in both committed files', () => {
+    for (const doc of [protocol, releaseTask]) {
+      expect(doc.decidedBy).toBe('Vaibhav Singh');
+      expect(doc.decidedAt).toBe('2026-12-26T14:30:00Z');
+      expect(Number.isNaN(Date.parse(doc.decidedAt ?? ''))).toBe(false);
+      expect(doc.status).toBe('signed');
+    }
+  });
+
+  it('pass on the committed signed files', () => {
     const result = evaluateGate('ea-signoff', { repoRoot: REPO_ROOT }, signOffSpec(predicates));
-    expect(result.passed).toBe(isSigned(protocol) && isSigned(releaseTask));
+    expect(result.failingReasons).toEqual([]);
+    expect(result.passed).toBe(true);
+    expect(result.exitCode).toBe(0);
   });
 
-  it('fail while either draft is unsigned and pass once both are signed', () => {
-    const root = copyDrafts();
-    const draft = readJson<SignedDoc>(root, PROTOCOL_REL);
-    draft.decidedBy = null;
-    draft.decidedAt = null;
-    draft.status = 'draft';
-    fs.writeFileSync(path.join(root, PROTOCOL_REL), `${JSON.stringify(draft, null, 2)}\n`);
-    sign(root, RELEASE_TASK_REL);
+  for (const rel of [PROTOCOL_REL, RELEASE_TASK_REL]) {
+    for (const { label, apply, reason } of UNSIGNINGS) {
+      it(`fail on a copy of ${path.basename(rel)} with ${label}`, () => {
+        const root = copySigned();
+        expect(evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates)).passed).toBe(
+          true,
+        );
 
-    const unsigned = evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates));
-    expect(unsigned.passed).toBe(false);
-    expect(unsigned.exitCode).toBe(1);
-    expect(unsigned.failingReasons.join('\n')).toContain('decidedBy');
-
-    sign(root, PROTOCOL_REL);
-    const signed = evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates));
-    expect(signed.passed).toBe(true);
-    expect(signed.exitCode).toBe(0);
-  });
+        unsign(root, rel, apply);
+        const result = evaluateGate('ea-signoff', { repoRoot: root }, signOffSpec(predicates));
+        expect(result.passed).toBe(false);
+        expect(result.exitCode).toBe(1);
+        expect(result.failingReasons).toHaveLength(1);
+        expect(result.failingReasons[0]).toContain(rel);
+        expect(result.failingReasons[0]).toContain(reason);
+      });
+    }
+  }
 });

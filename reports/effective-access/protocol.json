@@ -2,12 +2,12 @@
   "schema": "mcp-watchdog/effective-access-protocol/v1",
   "workOrder": "ea-v0-freeze",
   "title": "Effective Access Diagnostics: frozen protocol",
-  "status": "draft",
+  "status": "signed",
   "preparedOnSha": "b20eb1e05ed53ba122f545a39734e2af5de1a30f",
-  "decidedBy": null,
-  "decidedAt": null,
+  "decidedBy": "Vaibhav Singh",
+  "decidedAt": "2026-12-26T14:30:00Z",
   "signOff": {
-    "rule": "The protocol is frozen only when decidedBy and decidedAt are both set and status is \"frozen\". No measurement under ea-x1r, ea-x1, ea-x2, ea-x5, ea-x6, ea-x7, ea-x8 or ea-x9 counts toward a claim if it started before decidedAt.",
+    "rule": "The protocol is frozen only when decidedBy and decidedAt are both set and status is \"signed\". No measurement under ea-x1r, ea-x1, ea-x2, ea-x5, ea-x6, ea-x7, ea-x8 or ea-x9 counts toward a claim if it started before decidedAt.",
     "gatePredicates": [
       {
         "name": "protocol_decided_by",
@@ -22,15 +22,15 @@
         "field": "decidedAt"
       },
       {
-        "name": "protocol_frozen",
+        "name": "protocol_signed",
         "kind": "jsonEquals",
         "path": "reports/effective-access/protocol.json",
         "field": "status",
-        "equals": "frozen"
+        "equals": "signed"
       }
     ],
     "onDecision": [
-      "Edit any value below, then set decidedBy, decidedAt (ISO 8601 with offset) and status \"frozen\" in one commit.",
+      "Edit any value below, then set decidedBy, decidedAt (ISO 8601 with offset) and status \"signed\" in one commit.",
       "A later change to researchQuestions, declaredPolicies, failureDefinitions, experimentalUnit, coverageTargets, utilityCriteria or hypotheses needs a new protocol revision with its own decidedBy and decidedAt; results already collected stay under the revision they ran on."
     ]
   },

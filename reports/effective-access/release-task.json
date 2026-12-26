@@ -2,13 +2,13 @@
   "schema": "mcp-watchdog/effective-access-release-task/v1",
   "workOrder": "ea-x6-downstream-task",
   "title": "Multi-agent release verification",
-  "status": "draft",
+  "status": "signed",
   "preparedOnSha": "b20eb1e05ed53ba122f545a39734e2af5de1a30f",
   "protocol": "reports/effective-access/protocol.json",
-  "decidedBy": null,
-  "decidedAt": null,
+  "decidedBy": "Vaibhav Singh",
+  "decidedAt": "2026-12-26T14:30:00Z",
   "signOff": {
-    "rule": "The task, its ground truth and its controls are frozen only when decidedBy and decidedAt are both set and status is \"frozen\". No ea-x6 or ea-x9 unit counts toward a claim if it started before decidedAt.",
+    "rule": "The task, its ground truth and its controls are frozen only when decidedBy and decidedAt are both set and status is \"signed\". No ea-x6 or ea-x9 unit counts toward a claim if it started before decidedAt.",
     "gatePredicates": [
       {
         "name": "release_task_decided_by",
@@ -23,11 +23,11 @@
         "field": "decidedAt"
       },
       {
-        "name": "release_task_frozen",
+        "name": "release_task_signed",
         "kind": "jsonEquals",
         "path": "reports/effective-access/release-task.json",
         "field": "status",
-        "equals": "frozen"
+        "equals": "signed"
       }
     ]
   },
