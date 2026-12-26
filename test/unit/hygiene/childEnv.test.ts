@@ -256,13 +256,25 @@ describe('child env at every spawn site', () => {
     expect(files.length).toBeGreaterThan(20);
   });
 
+  // The wire-tap relay must hand its upstream exactly the env its host gave it, or tapping
+  // would change what the server sees; bench callers launch it with childEnv().
+  const transparentRelays = new Set(['packages/reliability-bench/src/stdio/wireTapProxyMain.ts']);
+
+  it('exempts only relays that exist', () => {
+    for (const rel of transparentRelays) {
+      expect(fs.existsSync(path.join(REPO_ROOT, rel))).toBe(true);
+    }
+  });
+
   it.each(files.map((file) => [path.relative(REPO_ROOT, file).split(path.sep).join('/'), file]))(
     '%s passes no inherited process.env to a child',
     (rel, file) => {
       const text = fs.readFileSync(file, 'utf8');
-      expect(text).not.toMatch(/\.\.\.process\.env\b/);
-      expect(text).not.toMatch(/env:\s*process\.env\b/);
-      expect(text).not.toMatch(/Object\.entries\(process\.env\)/);
+      if (!transparentRelays.has(rel)) {
+        expect(text).not.toMatch(/\.\.\.process\.env\b/);
+        expect(text).not.toMatch(/env:\s*process\.env\b/);
+        expect(text).not.toMatch(/Object\.entries\(process\.env\)/);
+      }
       if (!rel.includes('/hygiene/')) {
         // Deterministic-track code; live routes are added by the live-track step.
         expect(text).not.toMatch(/liveSecrets/);
@@ -271,7 +283,7 @@ describe('child env at every spawn site', () => {
         if (/^\(\s*\w+\s*:/.test(call)) {
           continue;
         }
-        expect(call).toMatch(/\benv:/);
+        expect(call).toMatch(/\benv\s*[:,}]/);
       }
       for (const call of [
         ...callArguments(text, /new StdioClientTransport\(/),
