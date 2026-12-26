@@ -117,9 +117,11 @@ function npmLatest(pkg: string): string {
   return out.stdout.trim();
 }
 
-function installHosts(tuple: X1Tuple): { dir: string; records: HostInstallRecord[] } {
+export function installHosts(
+  tuple: X1Tuple,
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-hosts-${tuple}-`)),
+): { dir: string; records: HostInstallRecord[] } {
   const spec = TUPLES[tuple];
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-hosts-${tuple}-`));
   fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"ea-x1-hosts","private":true}\n');
   const versions = Object.fromEntries(
     X1_HOSTS.map((host) => [host, spec.hosts?.[host] ?? npmLatest(HOST_PACKAGES[host].npm)]),
@@ -174,7 +176,7 @@ function predictionsCommit(repoRoot: string): string {
   return (lines[lines.length - 1] ?? 'uncommitted').slice(0, 12);
 }
 
-function redactorFor(raw: UnitRaw, repoRoot: string): Redactor {
+export function redactorFor(raw: UnitRaw, repoRoot: string): Redactor {
   const r = new Redactor();
   r.add(raw.paths.work, '<work>');
   r.add(raw.paths.outside, '<outside>');
@@ -234,7 +236,7 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
   }
   const hosts = installHosts(tuple);
   const serverRoot = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-server-${tuple}-`));
-  const servers = installPinnedServers(path.join(repoRoot, PINS), serverRoot, (l) =>
+  const servers = await installPinnedServers(repoRoot, path.join(repoRoot, PINS), serverRoot, (l) =>
     process.stdout.write(`${l}\n`),
   );
   const server = servers.find((s) => s.version === spec.server);

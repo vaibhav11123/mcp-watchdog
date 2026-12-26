@@ -1,0 +1,67 @@
+{
+  "schema": "mcp-watchdog/effective-access-p2/v1",
+  "workOrder": "ea-p2-terminal-recording",
+  "outcome": "completed",
+  "kind": "terminal recording of a live harness run",
+  "harnessCommit": "ecf1141226f3",
+  "tape": "reports/effective-access/p2/terminal-recording.tape",
+  "recording": {
+    "path": "reports/effective-access/p2/terminal-recording.webm",
+    "bytes": 543971,
+    "sha256": "sha256-h2FFugyXMrjEpmCDerGjopU5EqqzSinhA5WlpvhFZsU=",
+    "seconds": 60.4
+  },
+  "screenText": "reports/effective-access/p2/terminal-recording.txt",
+  "run": "reports/effective-access/p2/run.json",
+  "generatedReplay": {
+    "path": "reports/swarm-study/investigation/recording/evidence-replay.webm",
+    "label": "generated evidence replay (SVG frames encoded by ffmpeg), kept separate from this recording"
+  },
+  "toolchain": {
+    "vhs": "vhs version v2.0.1 (7952ba1)",
+    "ttyd": "ttyd version 1.7.7-40e79c7",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "browser": "Google Chrome 156.0.8078.47"
+  },
+  "script": [
+    {
+      "from": 0,
+      "to": 5,
+      "segment": "three real outcomes",
+      "command": "npm run -s ea:p2 -- outcomes"
+    },
+    {
+      "from": 5,
+      "to": 12,
+      "segment": "environment and pinned versions",
+      "command": "npm run -s ea:p2 -- env"
+    },
+    {
+      "from": 12,
+      "to": 25,
+      "segment": "live terminal execution",
+      "command": "npm run -s ea:p2 -- run historical"
+    },
+    {
+      "from": 25,
+      "to": 40,
+      "segment": "Watchdog protocol trace",
+      "command": "npm run -s ea:p2 -- trace gemini-cli"
+    },
+    {
+      "from": 40,
+      "to": 50,
+      "segment": "verified intervention and rerun",
+      "command": "npm run -s ea:p2 -- run historical-confined gemini-cli --probes all"
+    },
+    {
+      "from": 50,
+      "to": 60,
+      "segment": "repo and exact command",
+      "command": "npm run -s ea:p2 -- reproduce"
+    }
+  ],
+  "units": 6,
+  "harnessFailures": 0,
+  "screenLeaks": []
+}

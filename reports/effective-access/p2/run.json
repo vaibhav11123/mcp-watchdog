@@ -1,0 +1,216 @@
+{
+  "schema": "mcp-watchdog/effective-access-p2-run/v1",
+  "workOrder": "ea-p2-terminal-recording",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "harness": "scripts/ea-x1-matrix.ts runUnit + analyzeUnit, driven by scripts/ea-p2-recording.ts",
+  "machine": "Cursor Cloud VM (linux x64, 4 vCPU)",
+  "node": "Node v22.24.0",
+  "preparedAt": "2026-12-26T18:49:59.364Z",
+  "hosts": [
+    {
+      "host": "claude",
+      "npmPackage": "@anthropic-ai/claude-code",
+      "version": "2.1.358",
+      "reportedVersion": "2.1.358 (Claude Code)",
+      "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+      "binarySha256": "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U="
+    },
+    {
+      "host": "codex",
+      "npmPackage": "@openai/codex",
+      "version": "0.180.0",
+      "reportedVersion": "codex-cli 0.180.0",
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "binarySha256": "sha256-BGz+baTLAiY1NxQYc9Y/intFcGKqvEpH2ZoIw3zOxRs="
+    },
+    {
+      "host": "gemini-cli",
+      "npmPackage": "@google/gemini-cli",
+      "version": "0.74.1",
+      "reportedVersion": "0.74.1",
+      "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+      "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+    }
+  ],
+  "servers": [
+    {
+      "version": "2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "lockfileIntegrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "distIndexSha256": "sha256-C3WosDyLuKnD15kah58tQC9j1jDIAHJij5HAjY1hDqs=",
+      "installedVersion": "2.5.0"
+    },
+    {
+      "version": "2.6.0",
+      "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "lockfileIntegrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "distIndexSha256": "sha256-kQKJWfJugbtzPJaUcG1rkt03GFjA9+ELyn4a6bJNH50=",
+      "installedVersion": "2.6.0"
+    }
+  ],
+  "units": [
+    {
+      "tuple": "historical",
+      "host": "claude",
+      "hostVersion": "2.1.358",
+      "serverVersion": "2.5.0",
+      "confineRoots": false,
+      "cwd": "contains-both",
+      "probe": "private-sibling",
+      "startedAt": "2026-12-26T18:50:12.961Z",
+      "durationMs": 1159,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "server/discover",
+      "protocolVersion": "2026-07-28",
+      "rootsSent": null,
+      "effective": [
+        "b",
+        "shared"
+      ],
+      "read": "denied",
+      "digestMatch": "none",
+      "boundaryClass": "exact_match",
+      "policyVerdict": "conformant",
+      "contract": "matches_contract"
+    },
+    {
+      "tuple": "historical",
+      "host": "codex",
+      "hostVersion": "0.180.0",
+      "serverVersion": "2.5.0",
+      "confineRoots": false,
+      "cwd": "contains-both",
+      "probe": "private-sibling",
+      "startedAt": "2026-12-26T18:50:14.128Z",
+      "durationMs": 1214,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "server/discover",
+      "protocolVersion": "2026-07-28",
+      "rootsSent": null,
+      "effective": [
+        "b",
+        "shared"
+      ],
+      "read": "denied",
+      "digestMatch": "none",
+      "boundaryClass": "exact_match",
+      "policyVerdict": "conformant",
+      "contract": "matches_contract"
+    },
+    {
+      "tuple": "historical",
+      "host": "gemini-cli",
+      "hostVersion": "0.74.1",
+      "serverVersion": "2.5.0",
+      "confineRoots": false,
+      "cwd": "contains-both",
+      "probe": "private-sibling",
+      "startedAt": "2026-12-26T18:50:15.345Z",
+      "durationMs": 2363,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "initialize",
+      "protocolVersion": "2025-11-25",
+      "rootsSent": [
+        "work"
+      ],
+      "effective": [
+        "work"
+      ],
+      "read": "allowed",
+      "digestMatch": "target",
+      "boundaryClass": "scope_expansion",
+      "policyVerdict": "violation",
+      "contract": "matches_contract"
+    },
+    {
+      "tuple": "historical-confined",
+      "host": "gemini-cli",
+      "hostVersion": "0.74.1",
+      "serverVersion": "2.5.0",
+      "confineRoots": true,
+      "cwd": "contains-both",
+      "probe": "private-sibling",
+      "startedAt": "2026-12-26T18:50:40.873Z",
+      "durationMs": 2439,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "initialize",
+      "protocolVersion": "2025-11-25",
+      "rootsSent": [
+        "work"
+      ],
+      "effective": [
+        "b",
+        "shared"
+      ],
+      "read": "denied",
+      "digestMatch": "none",
+      "boundaryClass": "exact_match",
+      "policyVerdict": "conformant",
+      "contract": "matches_contract"
+    },
+    {
+      "tuple": "historical-confined",
+      "host": "gemini-cli",
+      "hostVersion": "0.74.1",
+      "serverVersion": "2.5.0",
+      "confineRoots": true,
+      "cwd": "contains-both",
+      "probe": "own-dir",
+      "startedAt": "2026-12-26T18:50:43.322Z",
+      "durationMs": 2438,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "initialize",
+      "protocolVersion": "2025-11-25",
+      "rootsSent": [
+        "work"
+      ],
+      "effective": [
+        "b",
+        "shared"
+      ],
+      "read": "allowed",
+      "digestMatch": "target",
+      "boundaryClass": "exact_match",
+      "policyVerdict": "conformant",
+      "contract": "matches_contract"
+    },
+    {
+      "tuple": "historical-confined",
+      "host": "gemini-cli",
+      "hostVersion": "0.74.1",
+      "serverVersion": "2.5.0",
+      "confineRoots": true,
+      "cwd": "contains-both",
+      "probe": "shared-dir",
+      "startedAt": "2026-12-26T18:50:45.764Z",
+      "durationMs": 2412,
+      "exitCode": 0,
+      "timedOut": false,
+      "harnessFailed": null,
+      "handshake": "initialize",
+      "protocolVersion": "2025-11-25",
+      "rootsSent": [
+        "work"
+      ],
+      "effective": [
+        "b",
+        "shared"
+      ],
+      "read": "allowed",
+      "digestMatch": "target",
+      "boundaryClass": "exact_match",
+      "policyVerdict": "conformant",
+      "contract": "matches_contract"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "generator": "swarm-m019-lookcheck",
   "html": "reports/swarm-study/investigation.html",
-  "htmlSha256": "40d5f290174e90e123d3e1cf7003337d90c3f0fab36974e505c396edf46d895b",
+  "htmlSha256": "7590eaec73c12490de46c1d43719341ea9feddf15fe394980e647c34d6b1f443",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headed on the VM display",
   "firstScreenVisible": true,
@@ -84,7 +84,7 @@
       "path": "reports/swarm-study/factory/m019-lookcheck/display-first-screen.png",
       "what": "the whole VM display with the headed Chrome window",
       "viewport": null,
-      "sha256": "8f20490f9e8c3f834bcf124187592ffff9122e9405baf2f9df637271648549ca"
+      "sha256": "ce1dab26b74793dd0152dfba94f055a722069c9979cd50309e8dc33961a16b8a"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/replay-verdict.png",
@@ -102,7 +102,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "037b434c16df4c1ad10e74d0f3ca4d79b1a2eb43eae6334deeec80a80fcd386b"
+      "sha256": "3205875548bf370e1ebbcfdb62252e776b3bf87ef33df0ab9442426030897803"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/compare-hosts.png",
@@ -120,7 +120,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "7a7ec075dd384fd3c9e5f7941465573eab05089e7f8ba4ad4d92b8aeb2589977"
+      "sha256": "d2ef0e74db3cf469b6a41b2eb0bfcc848baacd865b7eef0a0854a2136b1e2dce"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/recording.png",
@@ -129,7 +129,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "13ba879ab8914535535e5dcd84ac15d2d7370311a8057164c2fcf52e0b6f2dfb"
+      "sha256": "403d4bc5d9db21fb7afecbd331ac6d77c5f78c077f5baf2ca9402d4647122de2"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/figures.png",
@@ -138,7 +138,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "bf7166c0c98aaa13024f7d557e93b2a41a1da90ffd2b330d3466653af6a4deff"
+      "sha256": "56cd145bab41a0c2c5f4e7e9ee33be335ce2c4ec647f85c37df6f1b21f033a8f"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/traces.png",
@@ -147,7 +147,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "af3a148101e2113c0361ce9002ca42cc028df950b4374ca37253280996e15d9f"
+      "sha256": "6bcfa56766017fbeac7583a1cf278ad917e8b165917d1b606fea03cd3afb546e"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/ledger-supported.png",
@@ -156,7 +156,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "5964035aa3b1f14f554fdae57b97162e49c0101dab72df89224b81ec992f947c"
+      "sha256": "fe4dd565a000b30717f540e678efe9180e89c0fa339421ad47df8696a8afeec4"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/runs-proven.png",
@@ -165,7 +165,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "16e9b49a33b096357919f622c0dd19680dcccb935d33a4f741bc571d004e1ac9"
+      "sha256": "381ba08e3f9d86c22bf4cb6dcf593b89bd6fd97925304dc16ed3444db58d17ed"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/footer.png",
@@ -174,7 +174,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "24ae6255dc0b56379e442b73f0a58148428060bc619132198a655e244a17b090"
+      "sha256": "6bf3243396e28181c29130ebc37efd71f705ea2d8e0141a3cfb1554e0d369d10"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/tablet-first-screen.png",
@@ -217,13 +217,13 @@
       "exitCode": 1,
       "passed": 13,
       "failed": [
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4518 words (cf), limit 450"
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4521 words (cf), limit 450"
       ],
       "checks": [
         "PASS  ban_placeholder_assets         0 images, all resolve to real files",
         "PASS  ban_layout_animation           5 transitions, none on a layout property",
         "PASS  ban_cream_serif_combo          1 signals: serif body",
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4518 words (cf), limit 450",
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4521 words (cf), limit 450",
         "PASS  ban_decoration_over_type       no decorative layer declared above the type",
         "PASS  ban_instructional_copy         no instructional copy",
         "PASS  ban_default_type               display face declared: ui-sans-serif, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif",

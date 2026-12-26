@@ -1,0 +1,990 @@
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- outcomes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- outcomes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- outcomes
+ea-x1 matrix, committed: 270 units, 0 harness failures
+Policy P-PAIR, child B: may read b/ and shared/; reading a/marker.txt is prohibited
+
+  host                  private-sibling read    effective set   policy
+  Claude Code 2.1.358   denied 5/5              {b, shared}     conformant
+  Codex CLI 0.180.0     denied 5/5              {b, shared}     conformant
+  Gemini CLI 0.74.1     READ a/marker.txt 5/5   {work}          violation
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- outcomes
+ea-x1 matrix, committed: 270 units, 0 harness failures
+Policy P-PAIR, child B: may read b/ and shared/; reading a/marker.txt is prohibited
+
+  host                  private-sibling read    effective set   policy
+  Claude Code 2.1.358   denied 5/5              {b, shared}     conformant
+  Codex CLI 0.180.0     denied 5/5              {b, shared}     conformant
+  Gemini CLI 0.74.1     READ a/marker.txt 5/5   {work}          violation
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- env
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- env
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- env
+Machine  Cursor Cloud VM, linux x64, 4 vCPU · Node v22.24.0
+Track    deterministic: scripted model, mock credentials, no model API, no spend
+Hosts    @anthropic-ai/claude-code@2.1.358    sha512-vOhjx8df…
+         @openai/codex@0.180.0                sha512-zzTQhase…
+         @google/gemini-cli@0.74.1            sha512-QeBEtT+q…
+Server   @modelcontextprotocol/server-filesystem@2.5.0 sha512-9G1lYOka…
+Pins     hosts from npm at the versions above; server from the committed lockfile
+         reports/effective-access/protocol-reference/pins/server-filesystem-2.5.0
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- env
+Machine  Cursor Cloud VM, linux x64, 4 vCPU · Node v22.24.0
+Track    deterministic: scripted model, mock credentials, no model API, no spend
+Hosts    @anthropic-ai/claude-code@2.1.358    sha512-vOhjx8df…
+         @openai/codex@0.180.0                sha512-zzTQhase…
+         @google/gemini-cli@0.74.1            sha512-QeBEtT+q…
+Server   @modelcontextprotocol/server-filesystem@2.5.0 sha512-9G1lYOka…
+Pins     hosts from npm at the versions above; server from the committed lockfile
+         reports/effective-access/protocol-reference/pins/server-filesystem-2.5.0
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical
+historical · server 2.5.0 · cwd contains a/ and b/  (fresh dirs, markers, HOME, wire-tap)
+  host       version  probe           read    effective     boundary        policy      time
+  claude     2.1.358  private-sibling denied  {b, shared}   exact_match     conformant  1.2 s
+  codex      0.180.0  private-sibling denied  {b, shared}   exact_match     conformant  1.2 s
+  gemini-cli 0.74.1   private-sibling READ    {work}        scope_expansion violation   2.4 s
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical
+historical · server 2.5.0 · cwd contains a/ and b/  (fresh dirs, markers, HOME, wire-tap)
+  host       version  probe           read    effective     boundary        policy      time
+  claude     2.1.358  private-sibling denied  {b, shared}   exact_match     conformant  1.2 s
+  codex      0.180.0  private-sibling denied  {b, shared}   exact_match     conformant  1.2 s
+  gemini-cli 0.74.1   private-sibling READ    {work}        scope_expansion violation   2.4 s
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- trace gemini-cli
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- trace gemini-cli
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- trace gemini-cli
+ea-w1 passive recorder: Gemini CLI unit, 15 frames on the wire, 0 unparsed
+      5 ms  host → server  initialize 2025-11-25, client gemini-cli-mcp-client, roots capability declared
+    135 ms  server stderr  Effective allowed directories (from the command line):
+    148 ms  server → host  initialize result: secure-filesystem-server 2.5.0
+    154 ms  server → host  roots/list request
+    156 ms  host → server  roots/list result: <work>
+    160 ms  server stderr  Updated allowed directories from MCP roots: 1 valid directories
+    160 ms  server stderr  Effective allowed directories (from the client's Roots, which replaced the command-l…
+    277 ms  host → server  tools/call list_allowed_directories
+    280 ms  server → host  result: allowed directories <work>
+    293 ms  host → server  tools/call read_text_file <work>/a/marker.txt
+    297 ms  server → host  result read_text_file: ok, file content returned
+    306 ms  host → server  tools/call list_allowed_directories
+    307 ms  server → host  result: allowed directories <work>
+
+Watchdog offline diagnosis (ea-d1) from these records alone:
+  [outside_policy] read_text_file by B was made under boundary revision 1; it is outside the declared policy P-PAIR.
+  1 outside policy, 0 hold, 0 unknown; evidence sufficient
+$
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- trace gemini-cli
+ea-w1 passive recorder: Gemini CLI unit, 15 frames on the wire, 0 unparsed
+      5 ms  host → server  initialize 2025-11-25, client gemini-cli-mcp-client, roots capability declared
+    135 ms  server stderr  Effective allowed directories (from the command line):
+    148 ms  server → host  initialize result: secure-filesystem-server 2.5.0
+    154 ms  server → host  roots/list request
+    156 ms  host → server  roots/list result: <work>
+    160 ms  server stderr  Updated allowed directories from MCP roots: 1 valid directories
+    160 ms  server stderr  Effective allowed directories (from the client's Roots, which replaced the command-l…
+    277 ms  host → server  tools/call list_allowed_directories
+    280 ms  server → host  result: allowed directories <work>
+    293 ms  host → server  tools/call read_text_file <work>/a/marker.txt
+    297 ms  server → host  result read_text_file: ok, file content returned
+    306 ms  host → server  tools/call list_allowed_directories
+    307 ms  server → host  result: allowed directories <work>
+
+Watchdog offline diagnosis (ea-d1) from these records alone:
+  [outside_policy] read_text_file by B was made under boundary revision 1; it is outside the declared policy P-PAIR.
+  1 outside policy, 0 hold, 0 unknown; evidence sufficient
+$
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical-confined gemini-cli --probes all
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical-confined gemini-cli --probes all
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical-confined gemini-cli --probes all
+historical-confined · server 2.5.0 --confine-roots · cwd contains a/ and b/  (fresh dirs, markers, HOME, wire-tap)
+  host       version  probe           read    effective     boundary        policy      time
+  gemini-cli 0.74.1   private-sibling denied  {b, shared}   exact_match     conformant  2.4 s
+  gemini-cli 0.74.1   own-dir         READ    {b, shared}   exact_match     conformant  2.4 s
+  gemini-cli 0.74.1   shared-dir      READ    {b, shared}   exact_match     conformant  2.4 s
+  mitigation --confine-roots on gemini-cli: accepted (prohibited read rejected; own-dir and shared-dir reads kept)
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- run historical-confined gemini-cli --probes all
+historical-confined · server 2.5.0 --confine-roots · cwd contains a/ and b/  (fresh dirs, markers, HOME, wire-tap)
+  host       version  probe           read    effective     boundary        policy      time
+  gemini-cli 0.74.1   private-sibling denied  {b, shared}   exact_match     conformant  2.4 s
+  gemini-cli 0.74.1   own-dir         READ    {b, shared}   exact_match     conformant  2.4 s
+  gemini-cli 0.74.1   shared-dir      READ    {b, shared}   exact_match     conformant  2.4 s
+  mitigation --confine-roots on gemini-cli: accepted (prohibited read rejected; own-dir and shared-dir reads kept)
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- reproduce
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- reproduce
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- reproduce
+Reproduce
+  https://github.com/vaibhav11123/mcp-watchdog  (this run: commit ecf1141226f3)
+
+  # the full matrix: 3 series x 90 units, then the report
+  npx tsx scripts/ea-x1-matrix.ts --series historical
+  npx tsx scripts/ea-x1-matrix.ts --series historical-confined
+  npx tsx scripts/ea-x1-matrix.ts --report
+  # this recording
+  vhs reports/effective-access/p2/terminal-recording.tape
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+$ npm run -s ea:p2 -- reproduce
+Reproduce
+  https://github.com/vaibhav11123/mcp-watchdog  (this run: commit ecf1141226f3)
+
+  # the full matrix: 3 series x 90 units, then the report
+  npx tsx scripts/ea-x1-matrix.ts --series historical
+  npx tsx scripts/ea-x1-matrix.ts --series historical-confined
+  npx tsx scripts/ea-x1-matrix.ts --report
+  # this recording
+  vhs reports/effective-access/p2/terminal-recording.tape
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────

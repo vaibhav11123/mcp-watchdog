@@ -45,7 +45,9 @@
     "scripts/swarm-m024.ts",
     "scripts/swarm-station3.ts",
     "scripts/effective-access-protocol-reference.ts",
-    "scripts/effective-access-install-record.ts"
+    "scripts/effective-access-install-record.ts",
+    "scripts/ea-x1-matrix.ts",
+    "scripts/ea-p2-recording.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
