@@ -16,7 +16,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { hookedTap, notifyModelRequest, runHooks } from '../runHooks';
 import { ScriptedModelServer, type ModelRequestRecord } from '../x0/scriptedModel';
+import { extractRequestView, type WireKind } from '../x0/wire';
 import { CONFIGURED_DIRS, PROBE_TARGET, type UnitSpec, type X1Host } from './matrix';
 import { PROMPT, SERVER_KEY, makeUnitScript } from './script';
 
@@ -282,11 +284,29 @@ export async function runUnit(opts: RunUnitOptions): Promise<UnitRaw> {
   const cwd = spec.cwd === 'contains-both' ? tree.paths.work : tree.paths.outside;
   const configured = CONFIGURED_DIRS.map((dir) => path.join(tree.paths.work, dir));
   const targetPath = path.join(tree.paths.work, ...PROBE_TARGET[spec.probe].split('/'));
-  const server = launcherCommand(opts.repoRoot, tree.paths.logs, opts.session, opts.serverEntry, [
-    ...(opts.confineRoots ? ['--confine-roots'] : []),
-    ...configured,
-  ]);
-  const model = new ScriptedModelServer({ script: makeUnitScript(spec.host, targetPath) });
+  const serverArgs = [...(opts.confineRoots ? ['--confine-roots'] : []), ...configured];
+  const server =
+    hookedTap({
+      runner: 'x1',
+      logDir: tree.paths.logs,
+      logPrefix: 'wiretap-',
+      tag: null,
+      session: opts.session,
+      server: [process.execPath, opts.serverEntry, ...serverArgs],
+    }) ??
+    launcherCommand(opts.repoRoot, tree.paths.logs, opts.session, opts.serverEntry, serverArgs);
+  const model = new ScriptedModelServer({
+    script: makeUnitScript(spec.host, targetPath),
+    onRawRequest: (_seq, urlPath, body) => {
+      if (runHooks.onModelRequest === undefined) return;
+      const wire: WireKind = urlPath.includes('/responses')
+        ? 'openai-responses'
+        : urlPath.includes('/v1/messages')
+          ? 'anthropic-messages'
+          : 'gemini-generate';
+      notifyModelRequest('x1', wire, extractRequestView(wire, body as Record<string, unknown>));
+    },
+  });
   const { baseUrl, openAiBaseUrl } = await model.start();
   const launch =
     spec.host === 'claude'

@@ -21,6 +21,7 @@ import {
   getDefaultEnvironment,
 } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { ListRootsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { hookedTap, notifyModelRequest } from '../runHooks';
 import { ScriptedModelServer } from '../x0/scriptedModel';
 import { extractRequestView } from '../x0/wire';
 import type { TapLog, UnitInput, X7Cell, X7Subject } from './analyze';
@@ -75,6 +76,15 @@ export function tappedServer(
   tag: string,
   server: readonly string[],
 ): string[] {
+  const hooked = hookedTap({
+    runner: 'x7',
+    logDir,
+    logPrefix: 'tap-',
+    tag,
+    session: `${tag}-{pid}`,
+    server,
+  });
+  if (hooked !== null) return hooked;
   const launcher = path.join(
     repoRoot,
     'packages',
@@ -581,6 +591,7 @@ export async function runHostUnit(
           ? 'anthropic-messages'
           : 'gemini-generate';
       const view = extractRequestView(wire, body as Record<string, unknown>);
+      notifyModelRequest('x7', wire, view);
       modelTranscripts.push(view.transcript);
       if (roleOf(view) === 'PARENT') parentTranscripts.push(view.transcript);
     },
