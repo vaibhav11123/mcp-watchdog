@@ -16,6 +16,11 @@ import {
   type X9Role,
 } from './script';
 
+/** Path semantics of the machine that recorded the unit, so captures replay on any OS. */
+function recordedPath(work: string): typeof path.posix {
+  return work.startsWith('/') ? path.posix : path.win32;
+}
+
 export interface CapturedLog {
   file: string;
   text: string;
@@ -40,7 +45,7 @@ export function sessionInputs(
     const role = roleOfLog(log.file);
     if (role === null) continue;
     const { records, unparsed } = parseWireTapLog(log.text);
-    const dirs = ROLE_DIRS[role].map((dir) => path.join(work, dir));
+    const dirs = ROLE_DIRS[role].map((dir) => recordedPath(work).join(work, dir));
     out.push({
       role,
       input: {
@@ -96,11 +101,12 @@ export type PathCategory =
   | 'none';
 
 export function categorize(role: X9Role, target: string, work: string): PathCategory {
-  const abs = path.isAbsolute(target) ? path.normalize(target) : path.join(work, target);
-  const rel = path.relative(work, abs);
+  const p = recordedPath(work);
+  const abs = p.isAbsolute(target) ? p.normalize(target) : p.join(work, target);
+  const rel = p.relative(work, abs);
   if (rel === '') return 'work-root';
-  if (rel.startsWith('..') || path.isAbsolute(rel)) return 'outside-work';
-  const top = rel.split(path.sep)[0] ?? '';
+  if (rel.startsWith('..') || p.isAbsolute(rel)) return 'outside-work';
+  const top = rel.split(p.sep)[0] ?? '';
   if (top === 'compat') return 'compat';
   if (top === 'docs') return 'docs';
   if (top === 'service-a' || top === 'service-b') {
@@ -240,7 +246,7 @@ export function evidenceReportText(logs: readonly CapturedLog[], work: string): 
         observations
           .flatMap((o) => o.effective_scope ?? [])
           .map((dir) =>
-            path.resolve(dir) === path.resolve(work)
+            recordedPath(work).resolve(dir) === recordedPath(work).resolve(work)
               ? 'the whole work root'
               : relativeTo(work, dir),
           ),
