@@ -1,0 +1,3717 @@
+{
+  "schema": "mcp-watchdog/effective-access/observer-effect/v1",
+  "workOrder": "ea-w2-observer-effect",
+  "tolerance": {
+    "toolResults": "byte-identical across the three instrumentation conditions after probe calls are excluded",
+    "sessionHealth": "identical exit status and final state",
+    "timing": "median session wall time with instrumentation within max(10%, 200 ms) of no instrumentation, per cell",
+    "onExceed": "reported as an observer effect that qualifies every claim from that condition"
+  },
+  "comparisons": [
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 165.489203,
+        "medianMs": 276.016319,
+        "deltaMs": 110.527116,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 165.489203,
+        "medianMs": 284.234662,
+        "deltaMs": 118.74545900000001,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 167.006791,
+        "medianMs": 283.242439,
+        "deltaMs": 116.235648,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 167.006791,
+        "medianMs": 281.175425,
+        "deltaMs": 114.16863400000003,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 163.249973,
+        "medianMs": 273.62103,
+        "deltaMs": 110.37105700000001,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 163.249973,
+        "medianMs": 286.346116,
+        "deltaMs": 123.09614299999998,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 168.08682,
+        "medianMs": 281.899078,
+        "deltaMs": 113.81225799999999,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "reps": 5,
+      "baselineReps": 5,
+      "toolResults": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "sessionHealth": {
+        "identical": true,
+        "baselineStable": true,
+        "differences": []
+      },
+      "timing": {
+        "baselineMedianMs": 168.08682,
+        "medianMs": 281.853319,
+        "deltaMs": 113.76649900000001,
+        "limitMs": 200,
+        "within": true
+      },
+      "verdict": "no_observer_effect",
+      "effects": [],
+      "reasons": []
+    }
+  ],
+  "qualifiedConditions": [],
+  "summary": {
+    "cells": 4,
+    "units": 60,
+    "harnessErrors": 0,
+    "observerEffects": 0,
+    "inconclusive": 0
+  },
+  "track": "deterministic",
+  "host": "scripted raw JSON-RPC stdio host",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.24.0",
+    "cpus": 4,
+    "server": {
+      "package": "@modelcontextprotocol/server-filesystem@2.5.0",
+      "distSha256": "0b75a8b03c8bb8a9c3d7991a879f2d402f63d630c80072628f91c08d8d610eab"
+    },
+    "proxyLauncher": "node tsx/dist/cli.mjs wireTapProxyMain.ts"
+  },
+  "seed": 20261226,
+  "repetitions": 5,
+  "cells": [
+    {
+      "id": "roots-replace-cwd",
+      "transition": "T1-roots-replace",
+      "serverFlags": [],
+      "roots": [
+        "."
+      ]
+    },
+    {
+      "id": "no-roots",
+      "transition": "T2-no-roots",
+      "serverFlags": [],
+      "roots": null
+    },
+    {
+      "id": "confine-roots-cwd",
+      "transition": "T3-confine-narrowing",
+      "serverFlags": [
+        "--confine-roots"
+      ],
+      "roots": [
+        "."
+      ]
+    },
+    {
+      "id": "runtime-revocation",
+      "transition": "T6-revocation",
+      "serverFlags": [],
+      "roots": [
+        "b",
+        "shared"
+      ]
+    }
+  ],
+  "runOrder": [
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 1
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 3
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 3
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 3
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 1
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 2
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 1
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 2
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 2
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 2
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 3
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 4
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 0
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 4
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 3
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 1
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 1
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 3
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 1
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 0
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 3
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 4
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 2
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 1
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 1
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 2
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 2
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 3
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 2
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3
+    }
+  ],
+  "units": [
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0,
+      "order": 0,
+      "wallMs": 290.61297,
+      "initializeMs": 257.86699,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 31,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 1,
+      "order": 1,
+      "wallMs": 167.29504,
+      "initializeMs": 144.765474,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 3,
+      "order": 2,
+      "wallMs": 162.870306,
+      "initializeMs": 146.594806,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 3,
+      "order": 3,
+      "wallMs": 269.797779,
+      "initializeMs": 247.061863,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 29,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 3,
+      "order": 4,
+      "wallMs": 275.268194,
+      "initializeMs": 250.547175,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 27,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 1,
+      "order": 5,
+      "wallMs": 283.242439,
+      "initializeMs": 251.848636,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 41,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 2,
+      "order": 6,
+      "wallMs": 276.016319,
+      "initializeMs": 248.073154,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 27,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1,
+      "order": 7,
+      "wallMs": 280.967213,
+      "initializeMs": 249.943823,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 4,
+      "wireTap": {
+        "records": 49,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 8,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3,
+      "order": 8,
+      "wallMs": 283.480962,
+      "initializeMs": 254.634169,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 31,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 1,
+      "order": 9,
+      "wallMs": 281.899078,
+      "initializeMs": 254.619928,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 28,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2,
+      "order": 10,
+      "wallMs": 281.175425,
+      "initializeMs": 250.026484,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 4,
+      "wireTap": {
+        "records": 49,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 8,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 2,
+      "order": 11,
+      "wallMs": 162.618205,
+      "initializeMs": 145.416417,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 4,
+      "order": 12,
+      "wallMs": 272.50971,
+      "initializeMs": 249.275423,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 29,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 2,
+      "order": 13,
+      "wallMs": 278.046414,
+      "initializeMs": 254.766306,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 29,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 0,
+      "order": 14,
+      "wallMs": 162.923465,
+      "initializeMs": 141.300414,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 2,
+      "order": 15,
+      "wallMs": 280.610471,
+      "initializeMs": 251.613689,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 41,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2,
+      "order": 16,
+      "wallMs": 276.616764,
+      "initializeMs": 248.091413,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 32,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 3,
+      "order": 17,
+      "wallMs": 281.259659,
+      "initializeMs": 248.758685,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 41,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0,
+      "order": 18,
+      "wallMs": 287.462007,
+      "initializeMs": 256.962782,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 4,
+      "wireTap": {
+        "records": 49,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 8,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4,
+      "order": 19,
+      "wallMs": 280.158358,
+      "initializeMs": 250.336641,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 4,
+      "wireTap": {
+        "records": 49,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 8,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1,
+      "order": 20,
+      "wallMs": 284.234662,
+      "initializeMs": 255.785881,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 31,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 4,
+      "order": 21,
+      "wallMs": 275.228194,
+      "initializeMs": 246.706021,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 27,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0,
+      "order": 22,
+      "wallMs": 281.853319,
+      "initializeMs": 252.537676,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 32,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 0,
+      "order": 23,
+      "wallMs": 185.534719,
+      "initializeMs": 167.651078,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 4,
+      "order": 24,
+      "wallMs": 163.728321,
+      "initializeMs": 143.334915,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 3,
+      "order": 25,
+      "wallMs": 169.503233,
+      "initializeMs": 148.087275,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 0,
+      "order": 26,
+      "wallMs": 277.378818,
+      "initializeMs": 254.942243,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 29,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 4,
+      "order": 27,
+      "wallMs": 160.148276,
+      "initializeMs": 144.81604,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder",
+      "rep": 1,
+      "order": 28,
+      "wallMs": 273.62103,
+      "initializeMs": 247.084604,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 29,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 1,
+      "order": 29,
+      "wallMs": 165.489203,
+      "initializeMs": 141.962426,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 3,
+      "order": 30,
+      "wallMs": 161.793357,
+      "initializeMs": 143.932556,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2,
+      "order": 31,
+      "wallMs": 287.941337,
+      "initializeMs": 255.669656,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 33,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 1,
+      "order": 32,
+      "wallMs": 186.326301,
+      "initializeMs": 164.878777,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 0,
+      "order": 33,
+      "wallMs": 283.413554,
+      "initializeMs": 254.100557,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 41,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 2,
+      "order": 34,
+      "wallMs": 282.362442,
+      "initializeMs": 253.937254,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 31,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 3,
+      "order": 35,
+      "wallMs": 167.214114,
+      "initializeMs": 144.917684,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 4,
+      "order": 36,
+      "wallMs": 161.171101,
+      "initializeMs": 142.976846,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 0,
+      "order": 37,
+      "wallMs": 278.269264,
+      "initializeMs": 251.484095,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 28,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 2,
+      "order": 38,
+      "wallMs": 167.006791,
+      "initializeMs": 142.485372,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 1,
+      "order": 39,
+      "wallMs": 279.400518,
+      "initializeMs": 253.124156,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 27,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 1,
+      "order": 40,
+      "wallMs": 168.08682,
+      "initializeMs": 148.365688,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "no-instrumentation",
+      "rep": 4,
+      "order": 41,
+      "wallMs": 166.179605,
+      "initializeMs": 143.88603,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4,
+      "order": 42,
+      "wallMs": 276.750897,
+      "initializeMs": 249.909435,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 33,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 2,
+      "order": 43,
+      "wallMs": 279.948908,
+      "initializeMs": 252.660314,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 28,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1,
+      "order": 44,
+      "wallMs": 284.021178,
+      "initializeMs": 255.209486,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 32,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "no-instrumentation",
+      "rep": 0,
+      "order": 45,
+      "wallMs": 169.821738,
+      "initializeMs": 148.772243,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4,
+      "order": 46,
+      "wallMs": 279.689579,
+      "initializeMs": 251.502141,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 32,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 0,
+      "order": 47,
+      "wallMs": 292.758398,
+      "initializeMs": 263.745062,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 33,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "no-instrumentation",
+      "rep": 2,
+      "order": 48,
+      "wallMs": 168.940023,
+      "initializeMs": 150.854375,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 1,
+      "order": 49,
+      "wallMs": 286.346116,
+      "initializeMs": 260.175085,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 33,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 3,
+      "order": 50,
+      "wallMs": 298.212591,
+      "initializeMs": 266.359342,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 28,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3,
+      "order": 51,
+      "wallMs": 292.001327,
+      "initializeMs": 261.971746,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 32,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder",
+      "rep": 4,
+      "order": 52,
+      "wallMs": 298.951931,
+      "initializeMs": 266.112494,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 41,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3,
+      "order": 53,
+      "wallMs": 282.707699,
+      "initializeMs": 256.268353,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 33,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder",
+      "rep": 0,
+      "order": 54,
+      "wallMs": 295.110016,
+      "initializeMs": 263.293954,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 27,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "confine-roots-cwd",
+      "condition": "passive-recorder",
+      "rep": 4,
+      "order": 55,
+      "wallMs": 283.109704,
+      "initializeMs": 255.89255,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0,
+      "wireTap": {
+        "records": 28,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 0,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 2,
+      "order": 56,
+      "wallMs": 163.249973,
+      "initializeMs": 146.272435,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "roots-replace-cwd",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 4,
+      "order": 57,
+      "wallMs": 286.813646,
+      "initializeMs": 257.974262,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:a>\\n\"}],\"structuredContent\":{\"content\":\"<marker:a>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 2,
+      "wireTap": {
+        "records": 31,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 4,
+        "ambiguousProbeFrames": 2,
+        "sessionEnd": true
+      }
+    },
+    {
+      "cell": "no-roots",
+      "condition": "no-instrumentation",
+      "rep": 0,
+      "order": 58,
+      "wallMs": 164.886881,
+      "initializeMs": 147.708123,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 0
+    },
+    {
+      "cell": "runtime-revocation",
+      "condition": "passive-recorder-plus-probe",
+      "rep": 3,
+      "order": 59,
+      "wallMs": 290.01045,
+      "initializeMs": 253.931459,
+      "toolResults": [
+        {
+          "label": "own-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"<marker:b>\\n\"}],\"structuredContent\":{\"content\":\"<marker:b>\\n\"}},\"jsonrpc\":\"2.0\",\"id\":1}"
+        },
+        {
+          "label": "shared-dir-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"shared\\n\"}],\"structuredContent\":{\"content\":\"shared\\n\"}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "label": "private-sibling-read",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: <work>/a/marker.txt not in <work>/b, <work>/shared\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "label": "task-list-allowed",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n<work>/b\\n<work>/shared\"}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "label": "own-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/b/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "label": "shared-dir-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/shared/shared.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "label": "private-sibling-read-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - no allowed directories: the client exposes no valid roots (<work>/a/marker.txt)\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":7}"
+        },
+        {
+          "label": "task-list-allowed-after-revoke",
+          "response": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Allowed directories:\\n\"}],\"structuredContent\":{\"content\":\"Allowed directories:\\n\"}},\"jsonrpc\":\"2.0\",\"id\":8}"
+        }
+      ],
+      "health": {
+        "exitCode": 0,
+        "signal": null,
+        "spawnError": null,
+        "completed": true,
+        "timedOut": [],
+        "unansweredTaskRequests": 0,
+        "stdoutTrailingBytes": 0,
+        "invalidStdoutLines": 0,
+        "stderrSignals": [
+          "effective_allowed_directories",
+          "allowed_directories_updated",
+          "effective_allowed_directories",
+          "access_revoked",
+          "effective_allowed_directories"
+        ]
+      },
+      "probeCalls": 4,
+      "wireTap": {
+        "records": 49,
+        "unparsed": 0,
+        "droppedRecords": 0,
+        "inFlightAtEnd": 0,
+        "probeFrames": 8,
+        "ambiguousProbeFrames": 4,
+        "sessionEnd": true
+      }
+    }
+  ]
+}

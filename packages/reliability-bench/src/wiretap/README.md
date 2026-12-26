@@ -59,7 +59,7 @@ Every record has:
 | `signal_forwarded` | `signal` |
 | `exit` | `code`, `signal` |
 | `log_gap` | `dropped`, `error`: written on the first successful write after log failures |
-| `session_end` | `stats: { frames, bytes, invalid_frames, stderr_lines, negotiated_protocol_version, meta_protocol_versions, in_flight_at_end, dropped_records }` |
+| `session_end` | `stats: { frames, bytes, invalid_frames, stderr_lines, negotiated_protocol_version, meta_protocol_versions, in_flight_at_end, cancelled_in_flight_at_end, dropped_records }` |
 
 ### `frame`
 
@@ -76,7 +76,7 @@ Every record has:
 | `meta_protocol_version` | `params._meta["io.modelcontextprotocol/protocolVersion"]` (stateless revisions) |
 | `event` | MCP meaning, below |
 | `probe` | `{ point, seq, boundary_event? }` on tagged probe requests and their responses |
-| `flags` | `duplicate_in_flight`, `cross_direction_in_flight`, `unmatched_response` |
+| `flags` | `duplicate_in_flight`, `cross_direction_in_flight`, `unmatched_response`, `after_cancel` (response to a request its sender cancelled), `cancel_unmatched` (`notifications/cancelled` for a request not in flight from that sender) |
 | `items` | For `batch`: one summary per element |
 | `parse_error` | For `invalid`, including `blank_line` |
 
@@ -116,6 +116,9 @@ are not changed.
   record follows on recovery.
 - Server exits mid-frame: the torn bytes become a `partial_frame`, and `in_flight_at_end` counts
   unanswered requests.
+- `notifications/cancelled`: the named request (looked up under the sender's direction) moves from
+  `in_flight_at_end` to `cancelled_in_flight_at_end`, since the receiver need not answer it. A
+  response that still arrives is matched and flagged `after_cancel`.
 - Host or server pipe errors: `transport_error`, never a crash.
 - Server exits but a grandchild holds its stdio open: the session closes 5 s after `exit`.
 
@@ -133,3 +136,37 @@ per event, then `end`. Each call is tagged by, in order of strength:
 `partitionProbeFrames(records, scriptedMarkers)` splits frames into `probe`, `task` and
 `ambiguous` (untagged probe-tool calls with no marker left), so the classifier can exclude probe
 traffic from task observations.
+
+## Observer effect (`ea-w2-observer-effect`)
+
+`observerEffect.ts` compares three conditions per cell, with ids and tolerance taken verbatim from
+`reports/effective-access/protocol.json` (a unit test fails if the signed text changes):
+
+| Condition | Host launches |
+|-----------|---------------|
+| `no-instrumentation` | the server |
+| `passive-recorder` | the wire-tap proxy CLI, which launches the server |
+| `passive-recorder-plus-probe` | the proxy, plus tagged probes at start, before/after each roots event, end |
+
+Each instrumented condition is compared with `no-instrumentation` on tool results (response
+lines byte-identical after probe calls are excluded and per-unit fresh values are replaced by
+placeholders), session health (exit code and signal, every step completed, unanswered task
+requests, torn stdout bytes, invalid stdout lines, classified server stderr signals) and timing
+(median session wall time within max(10%, 200 ms)). Any difference is an `observer_effect` and
+puts the condition in `qualifiedConditions`; a baseline that varies between repetitions with no
+difference found is `inconclusive`.
+
+`observerHarness.ts` is the scripted host: raw JSON-RPC over stdio, task ids 1, 2, ... in every
+condition, probe ids `mcp-watchdog-probe:<seq>:<point>`. It answers `roots/list` from its current
+roots and waits for each roots exchange before the next step.
+
+Host smoke against the real server (four cells: T1 roots replace, T2 no roots, T3
+`--confine-roots`, T6 runtime revocation; five repetitions; seeded interleaved order):
+
+```bash
+npx tsx scripts/wiretap-observer-effect-smoke.ts --out report.json
+```
+
+The committed run is `reports/effective-access/observer-effect/server-filesystem-2.5.0.json`.
+Fault tests for the proxy (fragmentation, batching, id collisions, backpressure, cancellation,
+exits, partial responses, log failure) are in `test/unit/effective-access/wiretap/proxy-faults.test.ts`.

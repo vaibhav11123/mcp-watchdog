@@ -78,6 +78,10 @@ export interface FrameFlags {
   cross_direction_in_flight?: true;
   /** Response with no matching in-flight request. */
   unmatched_response?: true;
+  /** Response to a request its sender had already cancelled with `notifications/cancelled`. */
+  after_cancel?: true;
+  /** `notifications/cancelled` naming a request that is not in flight from the same sender. */
+  cancel_unmatched?: true;
 }
 
 export interface MessageSummary {
@@ -197,7 +201,10 @@ export interface SessionStats {
   stderr_lines: number;
   negotiated_protocol_version: string | null;
   meta_protocol_versions: string[];
+  /** Requests still awaiting a response at session end, excluding cancelled ones. */
   in_flight_at_end: number;
+  /** Requests cancelled by their sender and never answered; the receiver need not respond. */
+  cancelled_in_flight_at_end: number;
   dropped_records: number;
 }
 
