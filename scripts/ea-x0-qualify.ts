@@ -2,7 +2,7 @@
 /**
  * Effective Access ea-x0: native delegation capability qualification.
  *
- *   npx tsx scripts/ea-x0-qualify.ts --install          # pinned hosts into <tmp>/ea-x0-hosts
+ *   npx tsx scripts/ea-x0-qualify.ts --install          # pinned hosts into an empty <tmp>/ea-x0-hosts
  *   npx tsx scripts/ea-x0-qualify.ts [--reps 5]         # run every cell, write the table
  *   npx tsx scripts/ea-x0-qualify.ts --render           # re-render the Markdown from the JSON
  *
@@ -81,6 +81,11 @@ export function runOrder(
 }
 
 function install(hostsDir: string): void {
+  if (fs.existsSync(path.join(hostsDir, 'node_modules'))) {
+    throw new Error(
+      `${hostsDir} already has node_modules; pass an empty --hosts-dir for a fresh install`,
+    );
+  }
   fs.mkdirSync(hostsDir, { recursive: true });
   if (!fs.existsSync(path.join(hostsDir, 'package.json'))) {
     fs.writeFileSync(
