@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { claimReading } from '../../../packages/reliability-bench/src/swarm/claimReadings';
 import { HTML_REL } from '../../../packages/reliability-bench/src/swarm/investigationM019';
 import {
   HISTORICAL_NOTICE,
@@ -45,16 +46,19 @@ function executedOps(runId: string): string {
 }
 
 describe('M019 first screen states the finding as the packets record it', () => {
-  it('calls the reproductions runs of one minimized schedule only when every one ran it', () => {
+  it('puts the reproductions on one 2-step schedule only when every one ran it', () => {
     const minimized = ops((readJson(MINIMIZED).schedule as Json).steps);
     const runIds = (readJson(WITNESS).reproductionRate as Json).runIds as string[];
     const everyRunMinimized = runIds.every((runId) => executedOps(runId) === minimized);
-    expect(firstScreen().includes('runs of one minimized schedule')).toBe(everyRunMinimized);
+    expect(firstScreen().includes('all on one 2-step schedule')).toBe(everyRunMinimized);
+    expect(firstScreen()).toContain(`${runIds.length} reproductions (not independent samples)`);
   });
 
-  it('states the SWARM-011 ledger statement verbatim', () => {
+  it('states the SWARM-011 reading in place of the recorded statement', () => {
     const claim = (readJson(CLAIMS).claims as Record<string, Json>)['SWARM-011']!;
-    expect(firstScreen()).toContain(String(claim.statement).replace(/\.$/, ''));
+    const reading = claimReading('SWARM-011', String(claim.status), String(claim.statement));
+    expect(firstScreen()).toContain(reading.statement);
+    expect(firstScreen()).not.toContain(String(claim.statement).replace(/\.$/, ''));
   });
 });
 
