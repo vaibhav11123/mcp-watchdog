@@ -429,6 +429,7 @@ describe('wire-tap redaction', () => {
     OPAQUE: 'Zx9Qw8Er7Ty6Ui5Op4As3Df2',
     HOME: '/home/someone',
     SHORT: 'ab',
+    PGPASSWORD: 'root',
   };
 
   it('selects secret-named and token-shaped values but leaves paths alone', () => {
@@ -436,6 +437,20 @@ describe('wire-tap redaction', () => {
       .map((r) => r.name)
       .sort();
     expect(names).toEqual(['GITHUB_TOKEN', 'OPAQUE', 'gemini']);
+  });
+
+  it('does not let a short env value scrub recorded paths', () => {
+    const sink = memorySink();
+    const rec = new WireTapRecorder({ sink, redactions: redactionsFromEnv(env) });
+    rec.observe(
+      'c2s',
+      line({
+        jsonrpc: '2.0',
+        id: 1,
+        result: { roots: [{ uri: 'file:///w/root-a', name: 'root' }] },
+      }),
+    );
+    expect(sink.lines.join('')).toContain('file:///w/root-a');
   });
 
   it('never writes env values into frames, stderr or argv', () => {

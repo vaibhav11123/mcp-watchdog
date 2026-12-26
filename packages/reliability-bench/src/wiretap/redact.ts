@@ -22,14 +22,20 @@ export interface Redaction {
 }
 
 /**
+ * Shorter values are common words and path segments (CI images set
+ * `PGPASSWORD=root`), and scrubbing them would corrupt recorded paths.
+ */
+const MIN_SECRET_VALUE_LENGTH = 8;
+
+/**
  * Env entries whose values must never be recorded: secret-looking names (with
- * values of 4+ chars) and any token-shaped value regardless of name. Path-like
+ * values of 8+ chars) and any token-shaped value regardless of name. Path-like
  * values are left alone so allowed-directory evidence stays intact.
  */
 export function redactionsFromEnv(env: Record<string, string | undefined>): Redaction[] {
   const out: Redaction[] = [];
   for (const [name, value] of Object.entries(env)) {
-    if (typeof value !== 'string' || value.length < 4) continue;
+    if (typeof value !== 'string' || value.length < MIN_SECRET_VALUE_LENGTH) continue;
     if (SECRET_NAME.test(name) || KNOWN_SECRET_NAMES.has(name) || looksLikeToken(value)) {
       out.push({ name, value });
     }

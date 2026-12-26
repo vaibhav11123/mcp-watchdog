@@ -105,7 +105,7 @@ line`), `allowed_directories_updated` (with `count`), `access_revoked`, `no_vali
 
 Env var values and header values are never recorded. `session_start.upstream.env_names` lists the
 names of the host-configured extra env only. Values of secret-named env vars (`*TOKEN*`, `*KEY*`,
-`*SECRET*`, `gemini`, `groq`, `openrouter`, ...) and token-shaped values are replaced with
+`*SECRET*`, `gemini`, `groq`, `openrouter`, ...; 8+ characters) and token-shaped values are replaced with
 `[redacted:<NAME>]` in every recorded string; argv values after secret-named flags become
 `[redacted]`; `Bearer` and `key=value` credentials are scrubbed from stderr. The forwarded bytes
 are not changed.
