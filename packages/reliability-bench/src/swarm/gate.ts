@@ -4,6 +4,8 @@
  * Eval(i) returns 2 if gates.json is unusable, 1 if any predicate of i is
  * false, and 0 only when every predicate of i is true. `--all` recomputes
  * every required gate from files and ignores a hand-edited passed bit.
+ * Validation must not modify the working tree outside the gate result
+ * directory; a run that does fails closed.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -11,6 +13,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
+import { diffSnapshots, snapshotWorktree } from './worktree';
 
 export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
 export const DEFAULT_GATE_DIR_REL = path.join('reports', 'swarm-study', 'factory', 'gates');
@@ -997,28 +1000,65 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
   }
 
   const write = options.writeResults !== false;
+  const before = snapshotWorktree(repoRoot, [spec.gateDir]);
+  const hermeticReason = (): string | undefined => {
+    if (!before) {
+      return undefined;
+    }
+    const after = snapshotWorktree(repoRoot, [spec.gateDir]);
+    const changed = after ? diffSnapshots(before, after) : ['<working tree unreadable>'];
+    if (changed.length === 0) {
+      return undefined;
+    }
+    const shown = changed.slice(0, 10).join(', ');
+    const more = changed.length > 10 ? ` and ${changed.length - 10} more` : '';
+    return `validation modified the working tree: ${shown}${more}`;
+  };
+
   if (all) {
     const evaluated = evaluateAll({ repoRoot, specPath: options.specPath });
+    const hermetic = hermeticReason();
+    const allPredicates: PredicateResult[] = evaluated.results.map((result) => ({
+      name: result.id,
+      passed: result.exitCode === 0,
+      reason: result.failingReasons[0],
+    }));
+    let exitCode = evaluated.exitCode;
+    const failingReasons = [...evaluated.failingReasons];
+    if (hermetic) {
+      allPredicates.push({ name: 'hermetic_validation', passed: false, reason: hermetic });
+      failingReasons.push(hermetic);
+      exitCode = exitCode === 2 ? 2 : 1;
+    }
     if (write) {
       for (const result of evaluated.results) {
         writeGateResult(repoRoot, spec, result);
       }
       writeGateResult(repoRoot, spec, {
         id: 'all',
-        passed: evaluated.exitCode === 0,
-        exitCode: evaluated.exitCode,
-        predicates: evaluated.results.map((result) => ({
-          name: result.id,
-          passed: result.exitCode === 0,
-          reason: result.failingReasons[0],
-        })),
-        failingReasons: evaluated.failingReasons,
+        passed: exitCode === 0,
+        exitCode,
+        predicates: allPredicates,
+        failingReasons,
       });
     }
-    return evaluated.exitCode;
+    return exitCode;
   }
 
-  const result = evaluateGate(id!, { repoRoot, specPath: options.specPath }, spec);
+  let result = evaluateGate(id!, { repoRoot, specPath: options.specPath }, spec);
+  const hermetic = hermeticReason();
+  if (hermetic) {
+    result = {
+      ...result,
+      passed: false,
+      exitCode: result.exitCode === 2 ? 2 : 1,
+      predicates: [
+        ...result.predicates,
+        { name: 'hermetic_validation', passed: false, reason: hermetic },
+      ],
+      failingReasons: [...result.failingReasons, hermetic],
+    };
+  }
   if (write && result.exitCode !== 2) {
     writeGateResult(repoRoot, spec, result);
   } else if (write && result.exitCode === 2 && id && spec.gates[id]) {

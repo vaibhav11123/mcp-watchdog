@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, ECHO, setupEchoOnlyHost } from './helpers';
+import { activateWatchdog, delay, ECHO, extensionRoot, setupEchoOnlyHost } from './helpers';
 
 function killEchoServer(): void {
   try {
@@ -55,7 +55,7 @@ async function getBridgeIncidents(port: number): Promise<Array<Record<string, un
 }
 
 function startLocalCloud(port: number): ChildProcess {
-  const repoRoot = path.resolve(vscode.workspace.workspaceFolders![0].uri.fsPath, '..');
+  const repoRoot = extensionRoot();
   const serverTs = path.join(repoRoot, 'packages', 'cloud', 'src', 'server.ts');
   return spawn('npx', ['--yes', 'tsx', serverTs], {
     cwd: path.join(repoRoot, 'packages', 'cloud'),

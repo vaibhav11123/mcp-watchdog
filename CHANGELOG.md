@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Doctor: two new causes, `discovery.failed` and `protocol.incompatible`, and evidence precedence that prefers a specific stderr line over a bare `Connection closed`. This changes user-visible diagnosis for those cases; no state semantics change.
 - Swarm Observatory (`packages/reliability-bench/src/swarm`, ADR 0003): a gated factory that measures reliability, efficiency, and external-state isolation of multi-agent MCP hosts (Claude Code, Codex CLI, Gemini CLI) from captured run packets. `npm run swarm:gate -- --all` recomputes every required work order gate; `npm run swarm:verify` fails closed on packet, provenance, identity, and secret checks. `npm run swarm:report` regenerates `docs/engineering/swarm-study/RESULTS.md`, figures, views, and the failure witness from verified packets, and `npm run swarm:investigate` regenerates the standalone interactive investigation (`reports/swarm-study/investigation.html`) with replay, paired comparison, Perfetto traces, and a reproduction recording. Both check modes fail on any byte difference. Protocol, invariants, and reproduction steps live in `docs/engineering/swarm-study/`. Nothing ships in the VSIX.
 
+### Changed
+
+- Factory validation no longer rewrites committed files. `npm run reliability-bench -- --host all --check` writes the MCP-001 pack, gold files and keep-kill ledger under a temp directory (the M009 gate uses it), and `npm run test:host` runs VS Code against a temp copy of `mcp-watchdog-test`. `swarm:gate` now fails closed, naming the files, when a gate run modifies the working tree outside its gate result directory.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
