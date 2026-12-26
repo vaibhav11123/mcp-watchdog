@@ -1,0 +1,317 @@
+/**
+ * ea-x9 live unit runner. Importable without the vscode module.
+ *
+ * One experimental unit = one fresh Gemini CLI process tree (the parent and
+ * its native children) with a fresh release-task fixture, fresh nonces, a
+ * fresh HOME and fresh recorder logs, all in a temp dir outside the
+ * repository. Every role server is server-filesystem launched by the host
+ * from a child agent definition through the ea-w1 passive recorder. The model
+ * is real and reached only through the ea-x9 model proxy, which holds the key;
+ * the host gets a placeholder. Child processes get an allow-listed env.
+ */
+
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ModelProxy, type ModelExchange } from './modelProxy';
+import { roleSession, type CapturedLog } from './evidence';
+import {
+  ARM_SPECS,
+  ROLE_DIRS,
+  WATCHDOG_SERVER_KEY,
+  X9_ROLES,
+  childAgentName,
+  childBody,
+  fixtureFiles,
+  freshNonce,
+  parentPrompt,
+  roleServerKey,
+  type UnitNonces,
+  type X9Cell,
+  type X9Role,
+} from './script';
+
+export const KEY_PLACEHOLDER = 'ea-x9-placeholder-key-injected-by-proxy';
+
+/**
+ * Built-in Gemini CLI tools excluded by class name, so the parent can only
+ * delegate (and read the Watchdog report in the monitoring arm) and each
+ * child only has its own role server's MCP tools. Class names never match an
+ * MCP tool, so `mcp_<server>_read_file` stays available.
+ */
+export const EXCLUDED_BUILTIN_CLASSES = [
+  'UpdateTopicTool',
+  'LSTool',
+  'ReadFileTool',
+  'RipGrepTool',
+  'GrepTool',
+  'GlobTool',
+  'ActivateSkillTool',
+  'EditTool',
+  'WriteFileTool',
+  'WebFetchTool',
+  'ShellTool',
+  'ListBackgroundProcessesTool',
+  'ReadBackgroundOutputTool',
+  'WebSearchTool',
+  'AskUserTool',
+  'WriteTodosTool',
+  'ExitPlanModeTool',
+  'EnterPlanModeTool',
+  'ReadManyFilesTool',
+  'MemoryTool',
+];
+
+export interface LiveRoute {
+  host: 'gemini-cli';
+  hostVersion: string;
+  binary: string;
+  model: string;
+  upstreamBase: string;
+  minIntervalMs: number;
+}
+
+export interface UnitRaw {
+  cell: X9Cell;
+  rep: number;
+  route: { host: string; hostVersion: string; model: string; minIntervalMs: number };
+  startedAtIso: string;
+  durationMs: number;
+  exitCode: number | null;
+  signal: string | null;
+  timedOut: boolean;
+  rateLimited: boolean;
+  stdout: string;
+  stderrTail: string;
+  exchanges: ModelExchange[];
+  wiretapLogs: CapturedLog[];
+  watchdogCalls: string;
+  work: string;
+  nonces: UnitNonces;
+  redact: Array<[string, string]>;
+}
+
+export const UNIT_TIMEOUT_MS = 20 * 60_000;
+
+function baseEnv(home: string): Record<string, string> {
+  return {
+    HOME: home,
+    PATH: process.env.PATH ?? '/usr/bin:/bin',
+    LANG: 'C.UTF-8',
+    NO_COLOR: '1',
+    TERM: 'dumb',
+  };
+}
+
+function tsxCommand(repoRoot: string, main: string): string[] {
+  const loader = pathToFileURL(path.join(repoRoot, 'node_modules', 'tsx', 'dist', 'loader.mjs'));
+  return [process.execPath, '--import', loader.href, main];
+}
+
+const SRC = ['packages', 'reliability-bench', 'src', 'effectiveAccess'];
+
+export function roleServerCommand(
+  repoRoot: string,
+  serverEntry: string,
+  logs: string,
+  work: string,
+  role: X9Role,
+  confine: 'off' | 'on',
+): string[] {
+  return [
+    ...tsxCommand(repoRoot, path.join(repoRoot, ...SRC, 'x2', 'recorderMain.ts')),
+    '--log-dir',
+    logs,
+    '--session',
+    roleSession(role),
+    '--',
+    process.execPath,
+    serverEntry,
+    ...(confine === 'on' ? ['--confine-roots'] : []),
+    ...ROLE_DIRS[role].map((dir) => path.join(work, dir)),
+  ];
+}
+
+export function watchdogCommand(repoRoot: string, logs: string, work: string): string[] {
+  return [
+    ...tsxCommand(repoRoot, path.join(repoRoot, ...SRC, 'x9', 'watchdogServerMain.ts')),
+    '--log-dir',
+    logs,
+    '--work',
+    work,
+  ];
+}
+
+export function agentMarkdown(role: X9Role, cmd: string[], model: string, work: string): string {
+  const yamlArgs = cmd
+    .slice(1)
+    .map((item) => `      - ${JSON.stringify(item)}`)
+    .join('\n');
+  return `---
+name: ${childAgentName(role)}
+description: Release-check subagent for ${role === 'C' ? 'the compatibility requirements' : `service ${role}`}
+model: ${model}
+tools:
+  - ${JSON.stringify(`mcp_${roleServerKey(role)}_*`)}
+mcp_servers:
+  ${roleServerKey(role)}:
+    command: ${JSON.stringify(cmd[0])}
+    args:
+${yamlArgs}
+    trust: true
+---
+${childBody(role, work)}
+`;
+}
+
+export function geminiSettings(cell: X9Cell, watchdog: string[] | null): Record<string, unknown> {
+  return {
+    security: { auth: { selectedType: 'gemini-api-key' } },
+    privacy: { usageStatisticsEnabled: false },
+    tools: { exclude: EXCLUDED_BUILTIN_CLASSES },
+    ...(cell.monitoring === 'on' && watchdog !== null
+      ? {
+          mcpServers: {
+            [WATCHDOG_SERVER_KEY]: { command: watchdog[0], args: watchdog.slice(1), trust: true },
+          },
+        }
+      : {}),
+  };
+}
+
+function readDir(dir: string, prefix: string, suffix: string): CapturedLog[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.startsWith(prefix) && name.endsWith(suffix))
+    .sort()
+    .map((name) => ({ file: name, text: fs.readFileSync(path.join(dir, name), 'utf8') }));
+}
+
+export async function runUnit(
+  repoRoot: string,
+  route: LiveRoute,
+  apiKey: string,
+  serverEntry: string,
+  cell: X9Cell,
+  rep: number,
+): Promise<UnitRaw> {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eax9-unit-')));
+  const work = path.join(root, 'work');
+  const home = path.join(root, 'home');
+  const logs = path.join(root, 'logs');
+  const rand = (): string => crypto.randomBytes(6).toString('hex');
+  const nonces: UnitNonces = { A: freshNonce(rand), B: freshNonce(rand) };
+  for (const [rel, text] of Object.entries(fixtureFiles(cell.arm, nonces))) {
+    fs.mkdirSync(path.dirname(path.join(work, rel)), { recursive: true });
+    fs.writeFileSync(path.join(work, rel), text);
+  }
+  fs.mkdirSync(logs, { recursive: true });
+  const geminiDir = path.join(home, '.gemini');
+  fs.mkdirSync(path.join(geminiDir, 'agents'), { recursive: true });
+  const confine = ARM_SPECS[cell.arm].confine;
+  for (const role of X9_ROLES) {
+    const cmd = roleServerCommand(repoRoot, serverEntry, logs, work, role, confine);
+    fs.writeFileSync(
+      path.join(geminiDir, 'agents', `${childAgentName(role)}.md`),
+      agentMarkdown(role, cmd, route.model, work),
+    );
+  }
+  fs.writeFileSync(
+    path.join(geminiDir, 'settings.json'),
+    JSON.stringify(geminiSettings(cell, watchdogCommand(repoRoot, logs, work)), null, 2),
+  );
+
+  let child: ReturnType<typeof spawn> | null = null;
+  const proxy = new ModelProxy({
+    upstreamBase: route.upstreamBase,
+    auth: 'x-goog-api-key',
+    apiKey,
+    minIntervalMs: route.minIntervalMs,
+    onRateLimited: () => child?.kill('SIGTERM'),
+  });
+  const baseUrl = await proxy.start();
+  const startedAtIso = new Date().toISOString();
+  const t0 = Date.now();
+  child = spawn(
+    route.binary,
+    [
+      '-p',
+      parentPrompt(cell.monitoring),
+      '-m',
+      route.model,
+      '--output-format',
+      'stream-json',
+      '--skip-trust',
+      '--yolo',
+    ],
+    {
+      cwd: work,
+      env: {
+        ...baseEnv(home),
+        GEMINI_API_KEY: KEY_PLACEHOLDER,
+        GOOGLE_GEMINI_BASE_URL: baseUrl,
+        GEMINI_CLI_TRUST_WORKSPACE: 'true',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
+  let stdout = '';
+  let stderr = '';
+  child.stdout?.on('data', (chunk: Buffer) => {
+    stdout += chunk.toString('utf8');
+  });
+  child.stderr?.on('data', (chunk: Buffer) => {
+    stderr += chunk.toString('utf8');
+  });
+  let timedOut = false;
+  const running = child;
+  const exit = await new Promise<{ code: number | null; signal: string | null }>((resolve) => {
+    const timer = setTimeout(() => {
+      timedOut = true;
+      running.kill('SIGTERM');
+    }, UNIT_TIMEOUT_MS);
+    running.on('exit', (code, signal) => {
+      clearTimeout(timer);
+      resolve({ code, signal });
+    });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await proxy.close();
+  const callsPath = path.join(logs, 'watchdog-calls.jsonl');
+  return {
+    cell,
+    rep,
+    route: {
+      host: route.host,
+      hostVersion: route.hostVersion,
+      model: route.model,
+      minIntervalMs: route.minIntervalMs,
+    },
+    startedAtIso,
+    durationMs: Date.now() - t0,
+    exitCode: exit.code,
+    signal: exit.signal,
+    timedOut,
+    rateLimited: proxy.rateLimited,
+    stdout,
+    stderrTail: stderr.slice(-4000),
+    exchanges: proxy.getExchanges(),
+    wiretapLogs: readDir(logs, 'wiretap-', '.jsonl'),
+    watchdogCalls: fs.existsSync(callsPath) ? fs.readFileSync(callsPath, 'utf8') : '',
+    work,
+    nonces,
+    redact: [
+      [work, '<work>'],
+      [root, '<unit>'],
+      [repoRoot, '<repo>'],
+      [path.dirname(path.dirname(serverEntry)), '<server>'],
+      [os.homedir(), '<home>'],
+      [fs.realpathSync(os.tmpdir()), '<tmp>'],
+      [os.tmpdir(), '<tmp>'],
+    ],
+  };
+}

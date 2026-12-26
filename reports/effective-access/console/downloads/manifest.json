@@ -103,8 +103,8 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "5d601fd2adf1ea2550bc270120160e1c61ccad59",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/5d601fd2adf1ea2550bc270120160e1c61ccad59/reports/effective-access",
+  "sourceCommit": "9cfcd5c8744feee33f181752cb6a2fd31689333f",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/9cfcd5c8744feee33f181752cb6a2fd31689333f/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
@@ -262,6 +262,14 @@
       "bytes": 52047
     },
     {
+      "id": "slot-live",
+      "path": "reports/effective-access/x9/outcome.json",
+      "role": "slot",
+      "title": "Live-model track",
+      "sri": "sha256-RHZ+46mZd0/m5I5/ObACLkQC7iCU+qjtX8uZ5UHRD7s=",
+      "bytes": 1667
+    },
+    {
       "id": "slot-independent-reproduction",
       "path": "reports/effective-access/r2/outcome.json",
       "role": "slot",
@@ -273,7 +281,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-R/bCts8dfieU5Q5VasiXraavd+NOcXVQMC8Oz0LLCUc=",
+      "sri": "sha256-e2T3zVkEbk9pa1ck+552zBmCIhpiGXMXnQGpc9vJeCk=",
       "bytes": 285233
     },
     {
@@ -298,12 +306,12 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-8RFZSLl9bnhhZ2KjAklC/8ymzoEgelW1hb0N/0HYa5Y=",
-      "bytes": 40434
+      "sri": "sha256-E98SHu9W4q3B5qzxA5bCP0NeeaOr+HNg+maf7mn8Evw=",
+      "bytes": 40451
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-APMUe5Bu7GzzpdR/Or6upLw/6bzszoxV0pP3o99a+XU=",
+      "sri": "sha256-od1jGmY63BGRnYhO5hzmd9qdKBfWctRsPCFN/O1eksU=",
       "bytes": 3262
     }
   ]
