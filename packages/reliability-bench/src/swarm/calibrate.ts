@@ -8,6 +8,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
 import {
   failureBlastRadius,
   resourceAmplification,
@@ -124,12 +125,13 @@ async function startFixture(
   const startedAt = Date.now();
   const child = spawn(process.execPath, [tsxCli(repoRoot), path.join(repoRoot, FIXTURE_REL)], {
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      CALIBRATION_WORKER_ID: workerId,
-      CALIBRATION_MEMORY_PATH: memoryPath,
-      ...extraEnv,
-    },
+    env: childEnv({
+      extra: {
+        CALIBRATION_WORKER_ID: workerId,
+        CALIBRATION_MEMORY_PATH: memoryPath,
+        ...extraEnv,
+      },
+    }),
   }) as ChildProcessWithoutNullStreams;
   if (child.pid === undefined) {
     throw new Error(`fixture ${workerId} did not start`);
