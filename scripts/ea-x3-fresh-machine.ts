@@ -74,7 +74,7 @@ import {
 
 const X3_DIR = path.join('reports', 'effective-access', 'x3');
 const X1_DIR = path.join('reports', 'effective-access', 'x1');
-const HOST_PINS = path.join(X3_DIR, 'pins', 'hosts');
+export const HOST_PINS = path.join(X3_DIR, 'pins', 'hosts');
 const WORK_ORDER = 'ea-x3-fresh-machine';
 
 interface X3Plan {
@@ -129,10 +129,14 @@ export function machineLabel(env: NodeJS.ProcessEnv = process.env): string {
   return `GitHub Actions ubuntu-latest${image ? ` (${image})` : ''} (${hw})`;
 }
 
-/** Install the three hosts from the committed lockfile and check them against what ea-x1 recorded. */
-async function installPinnedHosts(
+/**
+ * Install the three hosts from the committed lockfile and check them against what ea-x1 recorded.
+ * Without `installRoot` the install goes to a fresh temp dir.
+ */
+export async function installPinnedHosts(
   repoRoot: string,
   recorded: readonly HostInstallRecord[],
+  installRoot?: string,
 ): Promise<HostInstall> {
   const lockDir = path.join(repoRoot, HOST_PINS);
   const claude = HOST_PACKAGES.claude.npm;
@@ -144,6 +148,7 @@ async function installPinnedHosts(
     expectedVersion: expected?.version,
     expectedIntegrity: expected?.integrity ?? undefined,
     entry: 'install.cjs',
+    installRoot,
   });
   const claudeDir = path.join(installDir, 'node_modules', ...claude.split('/'));
   const linked = await execBounded([process.execPath, 'install.cjs'], {

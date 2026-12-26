@@ -45,8 +45,36 @@ link_ops() {
   return 0
 }
 
+# Pinned claude/codex/gemini from reports/effective-access/x3/pins/hosts, so
+# M016's binary_present predicates pass on a fresh VM. /usr/local/bin is on PATH
+# for every shell; only missing entries or our own links there are replaced.
+provision_host_clis() {
+  local root="${XDG_DATA_HOME:-${HOME}/.local/share}/mcp-watchdog/host-clis"
+  if ! npx tsx scripts/provision-host-clis.ts --root "${root}"; then
+    echo "WARN: pinned host CLIs not provisioned; M016 binary checks will fail on this VM."
+    return 0
+  fi
+  [[ -d "${root}/bin" ]] || return 0
+  local sudo_cmd=""
+  [[ -w /usr/local/bin ]] || sudo_cmd="sudo -n"
+  local name src dest
+  for name in claude codex gemini; do
+    src="${root}/bin/${name}"
+    dest="/usr/local/bin/${name}"
+    if [[ -e "${dest}" || -L "${dest}" ]] && [[ "$(readlink "${dest}" || true)" != "${src}" ]]; then
+      echo "WARN: ${dest} is not a pinned host CLI link; leaving it"
+    elif ! ${sudo_cmd} ln -sfn "${src}" "${dest}"; then
+      echo "WARN: could not link ${dest}; add ${root}/bin to PATH"
+    fi
+    if [[ "$(realpath "$(command -v "${name}" || echo none)" 2>/dev/null)" != "$(realpath "${src}")" ]]; then
+      echo "WARN: ${name} on PATH is not the pinned binary"
+    fi
+  done
+}
+
 link_ops
 npm ci
 npm run compile
 npm run build
+provision_host_clis
 echo "Cloud install done. Ops STATUS: $(test -f docs/ops/STATUS.md && echo OK || echo MISSING — try /agent/repos/mcp-watchdog-ops/STATUS.md)"
