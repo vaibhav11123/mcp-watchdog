@@ -635,6 +635,7 @@ function slotViews(evidence: Evidence): SlotView[] {
       };
     }
     const outcome = evidence.json(id);
+    const ranAt = str(rec(outcome.checkout).commit).slice(0, 7);
     return {
       id: slot.id,
       title: slot.title,
@@ -642,7 +643,7 @@ function slotViews(evidence: Evidence): SlotView[] {
       path: slot.path,
       state: 'recorded',
       outcome: str(outcome.outcome, 'unknown'),
-      reason: plainText(str(outcome.reason)),
+      reason: plainText(str(outcome.reason)) + (ranAt ? ` Run at commit ${ranAt}.` : ''),
       report: str(outcome.report) || null,
     };
   });

@@ -135,7 +135,7 @@ export const SOURCES: readonly SourceSpec[] = [
     path: 'reports/effective-access/x1/matrix.json',
     role: 'matrix',
     required: true,
-    title: 'Host matrix: 3 hosts × 3 version tuples × 2 cwd × 3 probes × 5',
+    title: 'Host matrix: 3 hosts × 4 version tuples × 2 cwd × 3 probes × 5',
   },
   {
     id: 'contract',
