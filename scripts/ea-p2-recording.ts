@@ -666,6 +666,7 @@ function record(repoRoot: string, args: CliArgs): void {
     workOrder: 'ea-p2-terminal-recording',
     outcome: harnessFailures === 0 ? 'completed' : 'harness_failed',
     kind: 'terminal recording of a live harness run',
+    harnessCommit: headCommit(repoRoot),
     tape: TAPE_REL,
     recording: {
       path: WEBM_REL,

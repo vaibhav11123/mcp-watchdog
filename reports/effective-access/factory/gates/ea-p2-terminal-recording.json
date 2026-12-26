@@ -1,10 +1,15 @@
 {
   "id": "ea-p2-terminal-recording",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "p2_outcome",
+    "p2_tape",
+    "p2_recording",
+    "p2_no_harness_failures",
+    "p2_tests",
     "outcome"
   ],
   "predicateResults": [
@@ -14,19 +19,30 @@
     },
     {
       "name": "p2_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
+      "passed": true
+    },
+    {
+      "name": "p2_tape",
+      "passed": true
+    },
+    {
+      "name": "p2_recording",
+      "passed": true
+    },
+    {
+      "name": "p2_no_harness_failures",
+      "passed": true
+    },
+    {
+      "name": "p2_tests",
+      "passed": true
     },
     {
       "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/p2/outcome.json",
-    "missing artifact: reports/effective-access/p2/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "x1/matrix",

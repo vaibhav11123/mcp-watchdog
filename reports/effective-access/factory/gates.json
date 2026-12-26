@@ -1194,6 +1194,34 @@
           "name": "p2_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/p2/outcome.json"
+        },
+        {
+          "name": "p2_tape",
+          "kind": "artifact",
+          "path": "reports/effective-access/p2/terminal-recording.tape"
+        },
+        {
+          "name": "p2_recording",
+          "kind": "artifact",
+          "path": "reports/effective-access/p2/terminal-recording.webm"
+        },
+        {
+          "name": "p2_no_harness_failures",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/p2/outcome.json",
+          "field": "harnessFailures",
+          "equals": 0
+        },
+        {
+          "name": "p2_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/ea-p2-terminal-recording.test.ts"
+          ],
+          "timeoutMs": 600000
         }
       ],
       "outcome": {
