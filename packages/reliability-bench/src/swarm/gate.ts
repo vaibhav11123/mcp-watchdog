@@ -8,10 +8,10 @@
  * directory; a run that does fails closed.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { describeFailure, DEFAULT_COMMAND_TIMEOUT_MS, execBounded } from './exec';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
 import { diffSnapshots, snapshotWorktree } from './worktree';
 
@@ -159,6 +159,8 @@ export interface CommandPredicate {
   name: string;
   kind: 'command';
   argv: string[];
+  /** Defaults to DEFAULT_COMMAND_TIMEOUT_MS; the process tree is killed on expiry. */
+  timeoutMs?: number;
 }
 
 /** The command must exit 0 and its last stdout line must be JSON whose `field` equals `equals`. */
@@ -168,6 +170,7 @@ export interface CommandJsonEqualsPredicate {
   argv: string[];
   field: string;
   equals: unknown;
+  timeoutMs?: number;
 }
 
 export interface JsonArtifactFieldPredicate {
@@ -253,6 +256,8 @@ export interface SwarmGateOptions {
   repoRoot: string;
   specPath?: string;
   writeResults?: boolean;
+  /** Cancels running commands (their whole process tree) and fails the gate. */
+  signal?: AbortSignal;
 }
 
 export class GateSpecError extends Error {}
@@ -431,25 +436,12 @@ function detectCycle(spec: GateSpec, id: string, stack: string[]): boolean {
   return false;
 }
 
-function runCommand(argv: string[], repoRoot: string): ReturnType<typeof spawnSync> {
-  const [rawCmd, ...args] = argv;
-  const cmd =
-    process.platform === 'win32' && (rawCmd === 'npm' || rawCmd === 'npx')
-      ? `${rawCmd}.cmd`
-      : rawCmd;
-  return spawnSync(cmd!, args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    shell: false,
-    env: process.env,
-  });
-}
-
-function evaluatePredicate(
+async function evaluatePredicate(
   spec: GateSpec,
   predicate: GatePredicate,
   repoRoot: string,
-): PredicateResult {
+  signal?: AbortSignal,
+): Promise<PredicateResult> {
   const name = predicate.name;
   try {
     switch (predicate.kind) {
@@ -724,9 +716,10 @@ function evaluatePredicate(
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
         }
-        const result = runCommand(predicate.argv, repoRoot);
-        if (result.status !== 0) {
-          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        if (result.status !== 0 || result.timedOut || result.aborted) {
+          return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
         return { name, passed: true };
       }
@@ -734,11 +727,12 @@ function evaluatePredicate(
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
         }
-        const result = runCommand(predicate.argv, repoRoot);
-        if (result.status !== 0) {
-          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        if (result.status !== 0 || result.timedOut || result.aborted) {
+          return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
-        const last = String(result.stdout ?? '')
+        const last = result.stdout
           .split('\n')
           .filter((line) => line.trim().length > 0)
           .pop();
@@ -845,13 +839,13 @@ function failResult(id: string, exitCode: GateExitCode, reason: string): GateEva
   };
 }
 
-export function evaluateGate(
+export async function evaluateGate(
   id: string,
   options: SwarmGateOptions,
   spec?: GateSpec,
   cache: Map<string, GateEvalResult> = new Map(),
   stack: string[] = [],
-): GateEvalResult {
+): Promise<GateEvalResult> {
   const cached = cache.get(id);
   if (cached) {
     return cached;
@@ -877,7 +871,7 @@ export function evaluateGate(
   const predicates: PredicateResult[] = [];
 
   for (const predId of entry.predecessors) {
-    const pred = evaluateGate(predId, options, loaded, cache, [...stack, id]);
+    const pred = await evaluateGate(predId, options, loaded, cache, [...stack, id]);
     const passed = pred.exitCode === 0;
     predicates.push({
       name: `predecessor:${predId}`,
@@ -887,13 +881,13 @@ export function evaluateGate(
   }
 
   for (const predicate of entry.predicates) {
-    predicates.push(evaluatePredicate(loaded, predicate, options.repoRoot));
+    predicates.push(await evaluatePredicate(loaded, predicate, options.repoRoot, options.signal));
   }
 
   const scoreboardAbs = resolveRepoPath(options.repoRoot, loaded.scoreboardPath);
   if (fs.existsSync(scoreboardAbs)) {
     predicates.push(
-      evaluatePredicate(
+      await evaluatePredicate(
         loaded,
         {
           name: 'forbidden_scoreboard_status',
@@ -923,11 +917,11 @@ export function evaluateGate(
   return result;
 }
 
-export function evaluateAll(options: SwarmGateOptions): {
+export async function evaluateAll(options: SwarmGateOptions): Promise<{
   exitCode: GateExitCode;
   results: GateEvalResult[];
   failingReasons: string[];
-} {
+}> {
   let spec: GateSpec;
   try {
     spec = loadGateSpec(options.repoRoot, options.specPath);
@@ -941,7 +935,10 @@ export function evaluateAll(options: SwarmGateOptions): {
   }
   const cache = new Map<string, GateEvalResult>();
   const ids = spec.requiredIds.filter((id) => !spec.excludeFromAll.includes(id));
-  const results = ids.map((id) => evaluateGate(id, options, spec, cache));
+  const results: GateEvalResult[] = [];
+  for (const id of ids) {
+    results.push(await evaluateGate(id, options, spec, cache));
+  }
   const failingReasons = results.flatMap((result) =>
     result.exitCode === 0 ? [] : [`${result.id}: ${result.failingReasons.join('; ')}`],
   );
@@ -969,7 +966,10 @@ export function writeGateResult(repoRoot: string, spec: GateSpec, result: GateEv
   return outPath;
 }
 
-export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExitCode {
+export async function runSwarmGate(
+  argv: string[],
+  options: SwarmGateOptions,
+): Promise<GateExitCode> {
   const repoRoot = options.repoRoot;
   let id: string | undefined;
   let all = false;
@@ -1016,7 +1016,11 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
   };
 
   if (all) {
-    const evaluated = evaluateAll({ repoRoot, specPath: options.specPath });
+    const evaluated = await evaluateAll({
+      repoRoot,
+      specPath: options.specPath,
+      signal: options.signal,
+    });
     const hermetic = hermeticReason();
     const allPredicates: PredicateResult[] = evaluated.results.map((result) => ({
       name: result.id,
@@ -1045,7 +1049,11 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
     return exitCode;
   }
 
-  let result = evaluateGate(id!, { repoRoot, specPath: options.specPath }, spec);
+  let result = await evaluateGate(
+    id!,
+    { repoRoot, specPath: options.specPath, signal: options.signal },
+    spec,
+  );
   const hermetic = hermeticReason();
   if (hermetic) {
     result = {

@@ -12,17 +12,19 @@
  * re-encodes it and fails when that exact toolchain is not present.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSyncBounded } from './exec';
 import { SECRET_ENV_NAMES } from './gate';
 import { checkM018, FIGURES_REL, LEAK_WITNESS_REL, SUMMARY_REL, VIEWS_REL } from './reportM018';
 import { RECOMPUTED_CLAIMS_REL, SAME_MACHINE_RERUN_REL } from './station3Verify';
 import type { VerifyInput } from './verify';
 
 export const M019_GENERATOR = 'swarm-m019';
+const TOOLCHAIN_PROBE_TIMEOUT_MS = 30_000;
+const ENCODE_TIMEOUT_MS = 5 * 60_000;
 export const HTML_REL = 'reports/swarm-study/investigation.html';
 export const INVESTIGATION_DIR_REL = 'reports/swarm-study/investigation';
 export const MANIFEST_REL = `${INVESTIGATION_DIR_REL}/manifest.json`;
@@ -1577,8 +1579,12 @@ function recordingSpec(model: InvestigationModel, frames: Frame[]): Json {
 }
 
 function run(command: string, args: string[]): string | null {
-  const result = spawnSync(command, args, { encoding: 'utf8', shell: false });
-  return result.status === 0 ? result.stdout : null;
+  const result = spawnSyncBounded(command, args, {
+    encoding: 'utf8',
+    shell: false,
+    timeout: TOOLCHAIN_PROBE_TIMEOUT_MS,
+  });
+  return result.status === 0 ? String(result.stdout) : null;
 }
 
 export interface RecordingToolchain {
@@ -1685,9 +1691,15 @@ function encodeRecording(frames: Frame[]): Buffer {
     }
     list.push(`file '${frames[frames.length - 1]!.file}'`);
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${list.join('\n')}\n`);
-    const result = spawnSync('ffmpeg', ENCODER_ARGS, { cwd: dir, encoding: 'utf8', shell: false });
+    const result = spawnSyncBounded('ffmpeg', ENCODER_ARGS, {
+      cwd: dir,
+      encoding: 'utf8',
+      shell: false,
+      timeout: ENCODE_TIMEOUT_MS,
+    });
     if (result.status !== 0) {
-      throw new Error(`ffmpeg could not encode the recording: ${result.stderr || 'no output'}`);
+      const why = result.error ? result.error.message : String(result.stderr || 'no output');
+      throw new Error(`ffmpeg could not encode the recording: ${why}`);
     }
     return fs.readFileSync(path.join(dir, 'reproduction.webm'));
   } finally {

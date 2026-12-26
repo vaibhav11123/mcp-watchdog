@@ -9,11 +9,11 @@
  * packets record no machine identity are `unproven`, never the same machine.
  */
 
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveGeminiBinary } from '../adapters/geminiCli';
 import { executeRuntimeSchedule, type M014Schedule } from './discoverM014';
+import { spawnSyncBounded } from './exec';
 import {
   compareIdentities,
   identityOf,
@@ -1427,7 +1427,7 @@ function inodeTime(file: string): string | null {
 }
 
 function vmForkReseeds(): number | null {
-  const result = spawnSync('dmesg', [], { encoding: 'utf8' });
+  const result = spawnSyncBounded('dmesg', [], { encoding: 'utf8', timeout: 30_000 });
   if (result.status !== 0 || typeof result.stdout !== 'string') {
     return null;
   }
