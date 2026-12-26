@@ -1,16 +1,14 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, setupEchoOnlyHost } from './helpers';
+import { activateWatchdog, setupEchoOnlyHost, updateSettings } from './helpers';
 
 suite('MCP Watchdog trust gate (host)', () => {
   test('requireApproval=true blocks monitoring until trusted', async () => {
-    const cfg = vscode.workspace.getConfiguration('mcpWatchdog');
     const api = await activateWatchdog();
 
     try {
       // Gate on first, then revoke so reload sees an empty trust store.
       await setupEchoOnlyHost(api, { requireApproval: true });
-      await delay(1500);
 
       const gated = vscode.workspace
         .getConfiguration('mcpWatchdog')
@@ -29,7 +27,7 @@ suite('MCP Watchdog trust gate (host)', () => {
         `untrusted placeholder expected; got ${JSON.stringify(echo)}`,
       );
     } finally {
-      await cfg.update('requireApproval', false, vscode.ConfigurationTarget.Workspace);
+      await updateSettings(api, { requireApproval: false });
       await vscode.commands.executeCommand('mcpWatchdog.refresh');
     }
   });

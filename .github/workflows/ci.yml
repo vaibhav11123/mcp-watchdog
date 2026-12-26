@@ -78,9 +78,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Resolve `stable` once so the cache key and the test run use the same build.
+      - name: Resolve VS Code version
+        id: vscode
+        run: |
+          set -euo pipefail
+          version='${{ matrix.vscode-version }}'
+          if [ "$version" = stable ]; then
+            version=$(curl -fsSL --retry 3 'https://update.code.visualstudio.com/api/releases/stable?released=true' | jq -r '.[0]')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .vscode-test/vscode-linux-x64-${{ steps.vscode.outputs.version }}
+          key: vscode-linux-x64-${{ steps.vscode.outputs.version }}
       - run: xvfb-run -a npm run test:host
         env:
-          VSCODE_VERSION: ${{ matrix.vscode-version }}
+          VSCODE_VERSION: ${{ steps.vscode.outputs.version }}
 
   docs-walkthrough:
     runs-on: ubuntu-latest

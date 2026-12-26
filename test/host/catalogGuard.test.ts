@@ -3,7 +3,78 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, extensionRoot, setupEchoOnlyHost } from './helpers';
+import {
+  activateWatchdog,
+  extensionRoot,
+  setupEchoOnlyHost,
+  waitForWatchdog,
+  waitUntil,
+  type McpWatchdogApi,
+} from './helpers';
+
+/** Sets the guarded provider definitions and waits until VS Code has re-read them. */
+async function setDefinitions(
+  api: McpWatchdogApi,
+  defs: Parameters<NonNullable<McpWatchdogApi['setGuardProviderDefinitionsForTests']>>[0],
+): Promise<void> {
+  const before = api.getCatalogGuardStateForTests!().provideCalls;
+  api.setGuardProviderDefinitionsForTests!(defs);
+  await waitUntil(() => api.getCatalogGuardStateForTests!().provideCalls > before, {
+    timeoutMs: 10_000,
+    what: 'VS Code to re-read the guarded provider definitions',
+    pollMs: 25,
+  });
+}
+
+/**
+ * Starts a guarded server until VS Code resolves a provider definition past
+ * `resolvedBefore`; returns the last start error, if any.
+ */
+async function startGuardedServer(
+  api: McpWatchdogApi,
+  label: string,
+  resolvedBefore: number,
+): Promise<string | undefined> {
+  let startErr: string | undefined;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await vscode.commands.executeCommand(
+        'workbench.mcp.startServer',
+        `mcp-watchdog.mcp-watchdog/${label}`,
+        { autoTrustChanges: true },
+      );
+      if (attempt === 0) {
+        await vscode.commands
+          .executeCommand('workbench.mcp.startServer', '*', { autoTrustChanges: true })
+          .then(undefined, () => undefined);
+      }
+    } catch (err) {
+      startErr = err instanceof Error ? err.message : String(err);
+    }
+    const resolved = await waitUntil(
+      () => api.getCatalogGuardStateForTests!().resolveCalls > resolvedBefore,
+      { timeoutMs: 400, what: `${label} resolved`, pollMs: 25 },
+    ).then(
+      () => true,
+      () => false,
+    );
+    if (resolved) break;
+  }
+  return startErr;
+}
+
+function findTool(
+  what: string,
+  match: (name: string) => boolean,
+  detail: () => string,
+): Promise<vscode.LanguageModelToolInformation> {
+  return waitUntil(() => vscode.lm.tools.find((t) => match(t.name)), {
+    timeoutMs: 10_000,
+    what,
+    pollMs: 50,
+    detail,
+  });
+}
 
 suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
   test('routes stdio MCP server via Watchdog Catalog Guard provider: stable tool call + Scenario B gamma + clean disable', async function () {
@@ -34,7 +105,7 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
 
     try {
       // 1. Stable operation through real dist/cli.js guard proxy
-      api.setGuardProviderDefinitionsForTests!([
+      await setDefinitions(api, [
         {
           label: 'watchdog-d4-stable',
           command: 'node',
@@ -44,44 +115,21 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
           },
         },
       ]);
-      await delay(600);
-      let startErr: string | undefined;
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        try {
-          await vscode.commands.executeCommand(
-            'workbench.mcp.startServer',
-            'mcp-watchdog.mcp-watchdog/watchdog-d4-stable',
-            { autoTrustChanges: true },
-          );
-          if (attempt === 0) {
-            await vscode.commands
-              .executeCommand('workbench.mcp.startServer', '*', { autoTrustChanges: true })
-              .then(undefined, () => undefined);
-          }
-        } catch (err) {
-          startErr = err instanceof Error ? err.message : String(err);
-        }
-        if (api.getCatalogGuardStateForTests!().resolveCalls > 0) break;
-        await delay(400);
-      }
+      const startErr = await startGuardedServer(api, 'watchdog-d4-stable', 0);
 
-      let spikeTool: vscode.LanguageModelToolInformation | undefined;
-      for (let i = 0; i < 40; i += 1) {
-        spikeTool = vscode.lm.tools.find((t) => t.name.endsWith('spike_ping'));
-        if (spikeTool) break;
-        await delay(250);
-      }
-      assert.ok(
-        spikeTool,
-        `Expected guarded spike_ping in vscode.lm.tools; state=${JSON.stringify(
-          api.getCatalogGuardStateForTests!(),
-        )}; startErr=${startErr ?? 'none'}; logExists=${fs.existsSync(stableLog)}; tools=[${vscode.lm.tools
-          .map((t) => t.name)
-          .join(', ')}]`,
+      const spikeTool = await findTool(
+        'guarded spike_ping in vscode.lm.tools',
+        (name) => name.endsWith('spike_ping'),
+        () =>
+          `state=${JSON.stringify(api.getCatalogGuardStateForTests!())}; startErr=${
+            startErr ?? 'none'
+          }; logExists=${fs.existsSync(stableLog)}; tools=[${vscode.lm.tools
+            .map((t) => t.name)
+            .join(', ')}]`,
       );
 
       const stableRes = await vscode.lm.invokeTool(
-        spikeTool!.name,
+        spikeTool.name,
         { input: { msg: 'hello' }, toolInvocationToken: undefined },
         new vscode.CancellationTokenSource().token,
       );
@@ -92,7 +140,7 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
 
       // 2. Scenario B race through real dist/cli.js guard proxy: gamma becomes visible + callable
       const prevResolves = api.getCatalogGuardStateForTests!().resolveCalls;
-      api.setGuardProviderDefinitionsForTests!([
+      await setDefinitions(api, [
         {
           label: 'watchdog-d4-scenariob',
           command: 'node',
@@ -103,46 +151,20 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
           },
         },
       ]);
-      await delay(600);
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        try {
-          await vscode.commands.executeCommand(
-            'workbench.mcp.startServer',
-            'mcp-watchdog.mcp-watchdog/watchdog-d4-scenariob',
-            { autoTrustChanges: true },
-          );
-          if (attempt === 0) {
-            await vscode.commands
-              .executeCommand('workbench.mcp.startServer', '*', { autoTrustChanges: true })
-              .then(undefined, () => undefined);
-          }
-        } catch {
-          /* ignore */
-        }
-        if (api.getCatalogGuardStateForTests!().resolveCalls > prevResolves) break;
-        await delay(400);
-      }
+      await startGuardedServer(api, 'watchdog-d4-scenariob', prevResolves);
 
-      let gammaTool: vscode.LanguageModelToolInformation | undefined;
-      for (let i = 0; i < 40; i += 1) {
-        gammaTool = vscode.lm.tools.find(
-          (t) => t.name.endsWith('_gamma') || t.name.endsWith('gamma'),
-        );
-        if (gammaTool) break;
-        await delay(250);
-      }
-      assert.ok(
-        gammaTool,
-        `Expected Scenario B gamma in vscode.lm.tools; state=${JSON.stringify(
-          api.getCatalogGuardStateForTests!(),
-        )}; mcpTools=[${vscode.lm.tools
-          .map((t) => t.name)
-          .filter((n) => n.startsWith('mcp_'))
-          .join(', ')}]`,
+      const gammaTool = await findTool(
+        'Scenario B gamma in vscode.lm.tools',
+        (name) => name.endsWith('_gamma') || name.endsWith('gamma'),
+        () =>
+          `state=${JSON.stringify(api.getCatalogGuardStateForTests!())}; mcpTools=[${vscode.lm.tools
+            .map((t) => t.name)
+            .filter((n) => n.startsWith('mcp_'))
+            .join(', ')}]`,
       );
 
       const gammaRes = await vscode.lm.invokeTool(
-        gammaTool!.name,
+        gammaTool.name,
         { input: {}, toolInvocationToken: undefined },
         new vscode.CancellationTokenSource().token,
       );
@@ -153,7 +175,6 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
 
       // 3. Disable provider route cleanly
       api.setGuardProviderDefinitionsForTests!([]);
-      await delay(300);
       assert.strictEqual(api.getCatalogGuardStateForTests!().activeProviderDefinitions, 0);
     } finally {
       api.setGuardProviderDefinitionsForTests!([]);
@@ -180,7 +201,6 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
     try {
       const enabled = await api.enableCatalogGuardForTests!('echo');
       assert.strictEqual(enabled, true, 'Expected enableCatalogGuardForTests("echo") to succeed');
-      await delay(400);
 
       const wrappedRaw = fs.readFileSync(mcpJsonPath, 'utf8');
       assert.ok(
@@ -193,12 +213,13 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
       const backups = fs.readdirSync(backupsDir);
       assert.ok(backups.length >= 1, 'Expected at least one backup file');
 
-      const echoStatus = api.getStatuses().find((s) => s.name === 'echo');
-      assert.strictEqual(echoStatus?.guardMode, 'config_wrapped');
+      // The reload after enabling clears statuses; echo's returns with its first probe result.
+      await waitForWatchdog(api, 'echo status with guardMode config_wrapped', () =>
+        api.getStatuses().some((s) => s.name === 'echo' && s.guardMode === 'config_wrapped'),
+      );
 
       const disabled = await api.disableCatalogGuardForTests!('echo');
       assert.strictEqual(disabled, true, 'Expected disableCatalogGuardForTests("echo") to succeed');
-      await delay(400);
 
       const restoredRaw = fs.readFileSync(mcpJsonPath, 'utf8');
       assert.strictEqual(

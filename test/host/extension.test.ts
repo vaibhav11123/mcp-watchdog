@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, ECHO, setupEchoOnlyHost, type McpWatchdogApi } from './helpers';
+import { activateWatchdog, isHealthy, setupEchoOnlyHost, waitForEcho } from './helpers';
 
 suite('MCP Watchdog extension host', () => {
   test('extension is present and activates', async () => {
@@ -34,22 +34,7 @@ suite('MCP Watchdog extension host', () => {
   test('echo server reaches healthy within 15s', async () => {
     const api = await activateWatchdog();
     await setupEchoOnlyHost(api, { requireApproval: false });
-
-    const deadline = Date.now() + 30_000;
-    let healthy = false;
-    let lastStatuses: ReturnType<McpWatchdogApi['getStatuses']> = [];
-    while (Date.now() < deadline) {
-      lastStatuses = api.getStatuses();
-      if (lastStatuses.some((s) => s.name === ECHO && s.state === 'healthy')) {
-        healthy = true;
-        break;
-      }
-      await delay(500);
-    }
-    assert.ok(
-      healthy,
-      `echo fixture should become healthy; last statuses: ${JSON.stringify(lastStatuses)}`,
-    );
+    await waitForEcho(api, 'healthy', isHealthy, 30_000);
   });
 
   test('reconnectAll executes without throwing', async function () {

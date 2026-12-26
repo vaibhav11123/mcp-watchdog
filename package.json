@@ -478,7 +478,7 @@
     "tier3-filesystem": "node scripts/tier3-filesystem-smoke.mjs",
     "fixture-mcp": "tsx scripts/fixture-mcp-server.ts",
     "policy-demo": "tsx scripts/policy-audit-demo.ts",
-    "test:host": "tsc -p tsconfig.test.json && vscode-test",
+    "test:host": "tsc -p tsconfig.test.json && node scripts/test-host.mjs",
     "lint": "eslint src test packages/reliability-bench/src packages/detection-harness/src scripts/reliability-bench.ts scripts/swarm-gate.ts scripts/swarm-measure.ts scripts/factory-dev.ts scripts/swarm-verify.ts scripts/swarm-preflight.ts scripts/swarm-bench.ts scripts/swarm-discover.ts scripts/swarm-replay.ts scripts/swarm-compare.ts scripts/swarm-report.ts scripts/swarm-investigate.ts scripts/ea-p2-recording.ts",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"packages/reliability-bench/src/**/*.ts\" \"packages/detection-harness/src/**/*.ts\" \"packages/detection-harness/corpus/**/*.json\" \"scripts/reliability-bench.ts\" \"scripts/swarm-gate.ts\" \"scripts/swarm-measure.ts\" \"scripts/factory-dev.ts\" \"scripts/swarm-verify.ts\" \"scripts/swarm-preflight.ts\" \"scripts/swarm-bench.ts\" \"scripts/swarm-discover.ts\" \"scripts/swarm-replay.ts\" \"scripts/swarm-compare.ts\" \"scripts/swarm-report.ts\" \"scripts/swarm-investigate.ts\" \"scripts/ea-p2-recording.ts\"",
     "test": "npm run compile && npm run build && npm run lint && npm run format:check && npm run test:unit && npm run smoke && node scripts/test-integration.mjs",

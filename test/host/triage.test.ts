@@ -1,44 +1,37 @@
 import * as assert from 'assert';
-import { spawn, type ChildProcess, execSync } from 'child_process';
+import { spawn, type ChildProcess } from 'child_process';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, ECHO, extensionRoot, setupEchoOnlyHost } from './helpers';
+import {
+  activateWatchdog,
+  ECHO,
+  extensionRoot,
+  isDown,
+  isHealthy,
+  keepEchoDown,
+  setupEchoOnlyHost,
+  stopProcessTree,
+  updateSettings,
+  waitForEcho,
+  waitForWatchdog,
+  waitUntil,
+  workspaceRoot,
+} from './helpers';
 
-function killEchoServer(): void {
-  try {
-    execSync("pkill -9 -f 'echo-server.js'", { stdio: 'ignore' });
-  } catch {
-    // already dead
-  }
-}
-
-async function waitForPort(port: number, timeoutMs: number): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const req = http.get(`http://127.0.0.1:${port}/health`, (res) => {
-          res.resume();
-          if (res.statusCode && res.statusCode < 500) {
-            resolve();
-          } else {
-            reject(new Error('bad status'));
-          }
-        });
-        req.on('error', reject);
-        req.setTimeout(500, () => {
-          req.destroy();
-          reject(new Error('timeout'));
-        });
-      });
-      return;
-    } catch {
-      await delay(200);
-    }
-  }
-  throw new Error(`Cloud not healthy on :${port} within ${timeoutMs}ms`);
+function healthy(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const req = http.get(`http://127.0.0.1:${port}/health`, (res) => {
+      res.resume();
+      resolve(res.statusCode !== undefined && res.statusCode < 500);
+    });
+    req.on('error', () => resolve(false));
+    req.setTimeout(500, () => {
+      req.destroy();
+      resolve(false);
+    });
+  });
 }
 
 async function getBridgeIncidents(port: number): Promise<Array<Record<string, unknown>>> {
@@ -54,66 +47,56 @@ async function getBridgeIncidents(port: number): Promise<Array<Record<string, un
   return JSON.parse(body) as Array<Record<string, unknown>>;
 }
 
+/**
+ * One process (tsx as a loader, not the tsx CLI, which forks a second node), led
+ * in its own process group so teardown can stop everything it starts.
+ */
 function startLocalCloud(port: number): ChildProcess {
   const repoRoot = extensionRoot();
   const serverTs = path.join(repoRoot, 'packages', 'cloud', 'src', 'server.ts');
-  return spawn('npx', ['--yes', 'tsx', serverTs], {
+  return spawn('node', ['--import', 'tsx', serverTs], {
     cwd: path.join(repoRoot, 'packages', 'cloud'),
     env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
+    detached: process.platform !== 'win32',
   });
 }
 
 suite('MCP Watchdog triage (host)', () => {
+  const clouds = new Set<ChildProcess>();
+
+  suiteTeardown(async () => {
+    await Promise.all([...clouds].map((cloud) => stopProcessTree(cloud)));
+  });
+
   test('acceptFailure excludes failed echo from chip-facing statuses after kill', async function () {
     this.timeout(90_000);
     const api = await activateWatchdog();
     await setupEchoOnlyHost(api, { requireApproval: false });
-    await vscode.workspace
-      .getConfiguration('mcpWatchdog')
-      .update('notify', 'failures', vscode.ConfigurationTarget.Workspace);
+    await updateSettings(api, { notify: 'failures' });
     await vscode.commands.executeCommand('mcpWatchdog.refresh');
+    await waitForEcho(api, 'healthy', isHealthy);
 
-    const healthyDeadline = Date.now() + 45_000;
-    while (Date.now() < healthyDeadline) {
-      if (api.getStatuses().some((s) => s.name === ECHO && s.state === 'healthy')) break;
-      await delay(500);
-    }
-    assert.ok(api.getStatuses().some((s) => s.name === ECHO && s.state === 'healthy'));
-
-    killEchoServer();
-    const killTimer = setInterval(killEchoServer, 400);
+    const killer = keepEchoDown();
     try {
-      const failDeadline = Date.now() + 40_000;
-      while (Date.now() < failDeadline) {
-        const echo = api.getStatuses().find((s) => s.name === ECHO);
-        if (echo && (echo.state === 'failed' || echo.state === 'degraded')) break;
-        await delay(400);
-      }
-      const before = api.getStatuses().find((s) => s.name === ECHO);
-      assert.ok(before && (before.state === 'failed' || before.state === 'degraded'));
+      await waitForEcho(api, 'failed or degraded', isDown, 40_000);
 
       await api.acceptFailureForTests(ECHO);
-      await delay(500);
       const after = api.getStatuses().find((s) => s.name === ECHO);
       assert.ok(after?.accepted === true, `expected accepted; got ${JSON.stringify(after)}`);
 
       await vscode.commands.executeCommand('mcpWatchdog.clearAcceptance', ECHO);
-      await delay(300);
       const cleared = api.getStatuses().find((s) => s.name === ECHO);
       assert.ok(!cleared?.accepted, `expected unaccepted; got ${JSON.stringify(cleared)}`);
     } finally {
-      clearInterval(killTimer);
+      killer.stop();
     }
   });
 
   test('removeServerForTests deletes key from workspace .cursor/mcp.json', async function () {
     this.timeout(60_000);
-    const folder = vscode.workspace.workspaceFolders?.[0];
-    assert.ok(folder, 'workspace folder required');
-    const mcpPath = path.join(folder.uri.fsPath, '.cursor', 'mcp.json');
-    const dir = path.dirname(mcpPath);
-    fs.mkdirSync(dir, { recursive: true });
+    const mcpPath = path.join(workspaceRoot(), '.cursor', 'mcp.json');
+    fs.mkdirSync(path.dirname(mcpPath), { recursive: true });
     const name = `triage-rm-${Date.now()}`;
     const payload = {
       mcpServers: {
@@ -129,20 +112,13 @@ suite('MCP Watchdog triage (host)', () => {
     process.env.MCP_WATCHDOG_HOST_AUTOCONFIRM = '1';
     try {
       const api = await activateWatchdog();
-      await vscode.workspace
-        .getConfiguration('mcpWatchdog')
-        .update('requireApproval', false, vscode.ConfigurationTarget.Workspace);
+      await updateSettings(api, { requireApproval: false });
       await vscode.commands.executeCommand('mcpWatchdog.refresh');
-      await delay(1500);
-
-      assert.ok(
-        api.getStatuses().some((s) => s.name === name) ||
-          fs.readFileSync(mcpPath, 'utf8').includes(name),
-        'server should be present in config before remove',
+      await waitForWatchdog(api, `${name} in statuses`, () =>
+        api.getStatuses().some((s) => s.name === name),
       );
 
       await api.removeServerForTests(name);
-      await delay(500);
 
       const afterRaw = fs.readFileSync(mcpPath, 'utf8');
       const after = JSON.parse(afterRaw) as { mcpServers?: Record<string, unknown> };
@@ -162,75 +138,52 @@ suite('MCP Watchdog triage (host)', () => {
     this.timeout(120_000);
     const port = 18787 + Math.floor(Math.random() * 1000);
     const cloud = startLocalCloud(port);
+    clouds.add(cloud);
+    const api = await activateWatchdog();
     try {
-      await waitForPort(port, 30_000);
-
-      const api = await activateWatchdog();
-      await setupEchoOnlyHost(api, { requireApproval: false });
-      const cfg = vscode.workspace.getConfiguration('mcpWatchdog');
-      await cfg.update('cloudBridge.enabled', true, vscode.ConfigurationTarget.Workspace);
-      await cfg.update(
-        'cloudBridge.url',
-        `http://127.0.0.1:${port}`,
-        vscode.ConfigurationTarget.Workspace,
+      const exited = new Promise<never>((_, reject) =>
+        cloud.once('exit', (code, signal) =>
+          reject(new Error(`local Cloud exited early (code ${code}, signal ${signal})`)),
+        ),
       );
-      await cfg.update('notify', 'failures', vscode.ConfigurationTarget.Workspace);
+      await Promise.race([
+        waitUntil(() => healthy(port), { timeoutMs: 30_000, what: `Cloud healthy on :${port}` }),
+        exited,
+      ]);
+
+      await setupEchoOnlyHost(api, { requireApproval: false });
+      await updateSettings(api, {
+        'cloudBridge.enabled': true,
+        'cloudBridge.url': `http://127.0.0.1:${port}`,
+        notify: 'failures',
+      });
       await vscode.commands.executeCommand('mcpWatchdog.refresh');
+      await waitForEcho(api, 'healthy', isHealthy);
 
-      const healthyDeadline = Date.now() + 45_000;
-      while (Date.now() < healthyDeadline) {
-        if (api.getStatuses().some((s) => s.name === ECHO && s.state === 'healthy')) break;
-        await delay(500);
-      }
-      assert.ok(api.getStatuses().some((s) => s.name === ECHO && s.state === 'healthy'));
-
-      killEchoServer();
-      const killTimer = setInterval(killEchoServer, 400);
+      const killer = keepEchoDown();
       try {
-        const failDeadline = Date.now() + 40_000;
-        while (Date.now() < failDeadline) {
-          const echo = api.getStatuses().find((s) => s.name === ECHO);
-          if (echo && (echo.state === 'failed' || echo.state === 'degraded')) break;
-          await delay(400);
-        }
-        assert.ok(
-          api
-            .getStatuses()
-            .some((s) => s.name === ECHO && (s.state === 'failed' || s.state === 'degraded')),
+        await waitForEcho(api, 'failed or degraded', isDown, 40_000);
+
+        await waitUntil(
+          async () => (await getBridgeIncidents(port)).some((i) => i.serverName === ECHO),
+          { timeoutMs: 15_000, what: 'bridge incident for echo failure' },
         );
 
-        const failSeenDeadline = Date.now() + 15_000;
-        let sawFail = false;
-        while (Date.now() < failSeenDeadline) {
-          const incidents = await getBridgeIncidents(port);
-          if (incidents.some((i) => i.serverName === ECHO)) {
-            sawFail = true;
-            break;
-          }
-          await delay(400);
-        }
-        assert.ok(sawFail, 'expected bridge incident for echo failure');
-
         await api.acceptFailureForTests(ECHO);
-        const acceptDeadline = Date.now() + 10_000;
-        let sawAccepted = false;
-        while (Date.now() < acceptDeadline) {
-          const incidents = await getBridgeIncidents(port);
-          if (incidents.some((i) => i.serverName === ECHO && i.accepted === true)) {
-            sawAccepted = true;
-            break;
-          }
-          await delay(300);
-        }
-        assert.ok(sawAccepted, 'expected bridge incident with accepted: true');
+        await waitUntil(
+          async () =>
+            (await getBridgeIncidents(port)).some(
+              (i) => i.serverName === ECHO && i.accepted === true,
+            ),
+          { timeoutMs: 10_000, what: 'bridge incident with accepted: true' },
+        );
       } finally {
-        clearInterval(killTimer);
+        killer.stop();
       }
     } finally {
-      cloud.kill('SIGTERM');
-      const cfg = vscode.workspace.getConfiguration('mcpWatchdog');
-      await cfg.update('cloudBridge.enabled', false, vscode.ConfigurationTarget.Workspace);
-      await cfg.update('cloudBridge.url', '', vscode.ConfigurationTarget.Workspace);
+      await stopProcessTree(cloud);
+      clouds.delete(cloud);
+      await updateSettings(api, { 'cloudBridge.enabled': false, 'cloudBridge.url': '' });
     }
   });
 });
