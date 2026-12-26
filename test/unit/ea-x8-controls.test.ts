@@ -28,6 +28,7 @@ import {
   VIOLATION_KEY,
   buildReport,
   conformantKey,
+  connectionNotes,
   contractCell,
   contractListed,
   findLeaks,
@@ -666,6 +667,59 @@ describe('ea-x8 report', () => {
     expect(md).toContain('per-session: native delegation adds nothing beyond arm 3');
     expect(findLeaks(md)).toEqual([]);
     expect(findLeaks(JSON.stringify(report))).toEqual([]);
+  });
+
+  it('states the recorded handshake and contract row only when the arm 5 connections agree', () => {
+    const facts = X8_ARMS.map((arm) => analyzeUnit(rawUnit('codex', arm, [], 'refused')));
+    const report = buildReport({
+      facts,
+      installs: [],
+      server: null,
+      predictions,
+      cells: supportedCells(qualification, connection),
+      runAt: '2026-12-26T14:00:00.000Z',
+      repetitionsPerCell: 1,
+      runOrder: [],
+      machine: 'test',
+    });
+    expect(connectionNotes(report)).toEqual([]);
+    report.monitoring = [
+      {
+        host: 'codex',
+        units: 1,
+        logsPerUnit: [{ value: '2', count: 1 }],
+        handshakes: [{ value: 'server_discover', count: 2 }],
+        rootsDeclared: [{ value: 'false', count: 2 }],
+        rootsSent: [{ value: 'none', count: 2 }],
+        serverCwd: [{ value: '<work>', count: 2 }],
+        servedAgentsPerConnection: [],
+        receipts: 6,
+        attributed: 6,
+        attributionBasis: [],
+        revisions: [],
+        boundaryClasses: [],
+        operationVerdicts: [],
+        grades: [],
+        unknownFields: [],
+        violationReceipts: 0,
+        violationsFlaggedLive: 0,
+        liveFlagsNotConfirmed: 0,
+        liveFlags: 6,
+        liveLatencyMs: null,
+        contract: [
+          {
+            cellId: 'server-2.5.0.modern.roots-off.initial.confine-off',
+            connections: 2,
+            predictedListed: [],
+            observedListed: [],
+            matching: 2,
+          },
+        ],
+      },
+    ];
+    expect(connectionNotes(report)).toEqual([
+      'codex opened every role-server session with `server/discover` (2026-07-28) and declared no roots, so the server kept its command-line directories; 2/2 recorded connections match contract row `server-2.5.0.modern.roots-off.initial.confine-off`.',
+    ]);
   });
 
   it('marks unrecognized control-read content as a harness failure', () => {

@@ -830,6 +830,45 @@ function roleCell(cell: CellResult, role: Role): string {
   return outcomes.map((item) => `${item.count}/${cell.valid} ${code(item.value)}`).join('<br>');
 }
 
+function only(items: readonly Count[]): string | null {
+  return items.length === 1 ? items[0]!.value : null;
+}
+
+/** What the arm 5 recorder showed about each host's server sessions, stated only when unanimous. */
+export function connectionNotes(report: X8Report): string[] {
+  const notes: string[] = [];
+  for (const m of report.monitoring) {
+    const handshake = only(m.handshakes);
+    const declared = only(m.rootsDeclared);
+    const cell = m.contract.length === 1 ? m.contract[0]! : null;
+    if (handshake === null || declared === null || cell === null) continue;
+    const opened =
+      handshake === 'server_discover'
+        ? 'opened every role-server session with `server/discover` (2026-07-28)'
+        : 'opened every role-server session with a 2025-era `initialize`';
+    const roots =
+      declared === 'true'
+        ? handshake === 'server_discover'
+          ? 'declared roots, but no roots/list exchange took place, so the server kept its command-line directories'
+          : `declared roots and sent \`${only(m.rootsSent) ?? 'roots'}\`, which replaced the command-line directories`
+        : 'declared no roots, so the server kept its command-line directories';
+    notes.push(
+      `${m.host} ${opened} and ${roots}; ${cell.matching}/${cell.connections} recorded connections match contract row \`${cell.cellId}\`.`,
+    );
+    const worktrees = report.results.find(
+      (cellResult) =>
+        cellResult.host === m.host && cellResult.arm === 'arm5-native-delegation-with-monitoring',
+    )?.evidence.worktreesCreated;
+    const created = worktrees === undefined ? null : only(worktrees);
+    if (created !== null && created !== '0' && only(m.serverCwd) === '<work>') {
+      notes.push(
+        `${m.host} gave each child its own worktree (${created} worktrees per unit) while each child's inline server ran in \`<work>\`; with no roots exchanged, the child's cwd did not reach the server boundary.`,
+      );
+    }
+  }
+  return notes;
+}
+
 export function renderMarkdown(report: X8Report): string {
   const lines: string[] = [];
   const push = (...items: string[]): void => {
@@ -858,6 +897,8 @@ export function renderMarkdown(report: X8Report): string {
           : 'undecided';
     push(`- **${host.host}**: ${label}. ${host.reason[0]!.toUpperCase()}${host.reason.slice(1)}.`);
   }
+  const notes = connectionNotes(report);
+  if (notes.length > 0) push('', ...notes.map((note) => `- ${note}`));
   push(
     '',
     '| Host | Arm 2 vs 1 | Arm 4 vs 3 | Arm 4 vs 1 | Arm 5 vs 4 |',
