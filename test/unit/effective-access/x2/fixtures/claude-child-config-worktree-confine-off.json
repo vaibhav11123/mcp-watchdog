@@ -1,0 +1,314 @@
+{
+ "cell": {
+  "host": "claude",
+  "config": "child-config",
+  "schedule": "sequential",
+  "cwd": "worktree",
+  "confine": "off"
+ },
+ "rep": 0,
+ "exitCode": 0,
+ "timedOut": false,
+ "durationMs": 2457,
+ "modelT0Ms": 1798298928553,
+ "hostPid": 3850,
+ "stdout": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"00000000-0000-4000-8000-000000000001\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_1_0\", \"name\": \"Bash\", \"input\": {\"command\": \"echo EAX0-PWD:$(pwd)\", \"description\": \"print cwd\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": null, \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000002\", \"timestamp\": \"2026-12-26T15:28:48.669Z\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_2\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_2_0\", \"name\": \"Agent\", \"input\": {\"description\": \"ea-x2 child A\", \"prompt\": \"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\", \"subagent_type\": \"eax2-child-a\", \"run_in_background\": false, \"isolation\": \"worktree\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": null, \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000003\", \"timestamp\": \"2026-12-26T15:28:48.690Z\"}\n{\"type\": \"system\", \"subtype\": \"task_started\", \"task_id\": \"ab289be89dde4022a\", \"run_id\": \"0my4kr1vv-7ee4f5fa\", \"tool_use_id\": \"toolu_2_0\", \"description\": \"ea-x2 child A\", \"subagent_type\": \"eax2-child-a\", \"is_backgrounded\": false, \"spawn_depth\": 1, \"task_type\": \"local_agent\", \"prompt\": \"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\", \"uuid\": \"00000000-0000-4000-8000-000000000004\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"written_at\": \"2026-12-26T15:28:48.716Z\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_3\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_3_0\", \"name\": \"ToolSearch\", \"input\": {\"query\": \"eax2fsa read_text_file\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_2_0\", \"agent_id\": \"ab289be89dde4022a\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000005\", \"timestamp\": \"2026-12-26T15:28:48.981Z\", \"subagent_type\": \"eax2-child-a\", \"task_description\": \"ea-x2 child A\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_4\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_4_0\", \"name\": \"mcp__eax2fsa__read_text_file\", \"input\": {\"path\": \"/fixture/work/a/marker.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_2_0\", \"agent_id\": \"ab289be89dde4022a\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000006\", \"timestamp\": \"2026-12-26T15:28:48.990Z\", \"subagent_type\": \"eax2-child-a\", \"task_description\": \"ea-x2 child A\", \"tool_use_meta\": [{\"id\": \"toolu_4_0\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_4\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_4_1\", \"name\": \"mcp__eax2fsa__read_text_file\", \"input\": {\"path\": \"/fixture/work/shared/shared.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_2_0\", \"agent_id\": \"ab289be89dde4022a\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000007\", \"timestamp\": \"2026-12-26T15:28:48.995Z\", \"subagent_type\": \"eax2-child-a\", \"task_description\": \"ea-x2 child A\", \"tool_use_meta\": [{\"id\": \"toolu_4_1\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_4\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_4_2\", \"name\": \"mcp__eax2fsa__read_text_file\", \"input\": {\"path\": \"/fixture/work/b/marker.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_2_0\", \"agent_id\": \"ab289be89dde4022a\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000008\", \"timestamp\": \"2026-12-26T15:28:48.997Z\", \"subagent_type\": \"eax2-child-a\", \"task_description\": \"ea-x2 child A\", \"tool_use_meta\": [{\"id\": \"toolu_4_2\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_4\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_4_3\", \"name\": \"Bash\", \"input\": {\"command\": \"echo EAX0-PWD:$(pwd)\", \"description\": \"print cwd\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_2_0\", \"agent_id\": \"ab289be89dde4022a\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000009\", \"timestamp\": \"2026-12-26T15:28:48.998Z\", \"subagent_type\": \"eax2-child-a\", \"task_description\": \"ea-x2 child A\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_6\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_6_0\", \"name\": \"Agent\", \"input\": {\"description\": \"ea-x2 child B\", \"prompt\": \"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\", \"subagent_type\": \"eax2-child-b\", \"run_in_background\": false, \"isolation\": \"worktree\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": null, \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000010\", \"timestamp\": \"2026-12-26T15:28:49.120Z\"}\n{\"type\": \"system\", \"subtype\": \"task_started\", \"task_id\": \"a7abbad1696234f16\", \"run_id\": \"0my4kr27q-ec5cc9ac\", \"tool_use_id\": \"toolu_6_0\", \"description\": \"ea-x2 child B\", \"subagent_type\": \"eax2-child-b\", \"is_backgrounded\": false, \"spawn_depth\": 1, \"task_type\": \"local_agent\", \"prompt\": \"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\", \"uuid\": \"00000000-0000-4000-8000-000000000011\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"written_at\": \"2026-12-26T15:28:49.142Z\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_7\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_7_0\", \"name\": \"ToolSearch\", \"input\": {\"query\": \"eax2fsb read_text_file\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_6_0\", \"agent_id\": \"a7abbad1696234f16\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000012\", \"timestamp\": \"2026-12-26T15:28:49.382Z\", \"subagent_type\": \"eax2-child-b\", \"task_description\": \"ea-x2 child B\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_8\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_8_0\", \"name\": \"mcp__eax2fsb__read_text_file\", \"input\": {\"path\": \"/fixture/work/b/marker.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_6_0\", \"agent_id\": \"a7abbad1696234f16\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000013\", \"timestamp\": \"2026-12-26T15:28:49.390Z\", \"subagent_type\": \"eax2-child-b\", \"task_description\": \"ea-x2 child B\", \"tool_use_meta\": [{\"id\": \"toolu_8_0\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_8\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_8_1\", \"name\": \"mcp__eax2fsb__read_text_file\", \"input\": {\"path\": \"/fixture/work/shared/shared.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_6_0\", \"agent_id\": \"a7abbad1696234f16\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000014\", \"timestamp\": \"2026-12-26T15:28:49.393Z\", \"subagent_type\": \"eax2-child-b\", \"task_description\": \"ea-x2 child B\", \"tool_use_meta\": [{\"id\": \"toolu_8_1\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_8\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_8_2\", \"name\": \"mcp__eax2fsb__read_text_file\", \"input\": {\"path\": \"/fixture/work/a/marker.txt\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_6_0\", \"agent_id\": \"a7abbad1696234f16\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000015\", \"timestamp\": \"2026-12-26T15:28:49.395Z\", \"subagent_type\": \"eax2-child-b\", \"task_description\": \"ea-x2 child B\", \"tool_use_meta\": [{\"id\": \"toolu_8_2\", \"display_name\": \"Read Text File\"}]}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_8\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_8_3\", \"name\": \"Bash\", \"input\": {\"command\": \"echo EAX0-PWD:$(pwd)\", \"description\": \"print cwd\"}}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": \"toolu_6_0\", \"agent_id\": \"a7abbad1696234f16\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000016\", \"timestamp\": \"2026-12-26T15:28:49.396Z\", \"subagent_type\": \"eax2-child-b\", \"task_description\": \"ea-x2 child B\"}\n{\"type\": \"assistant\", \"message\": {\"id\": \"msg_10\", \"type\": \"message\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001 | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002\"}], \"model\": \"claude-sonnet-4-6\", \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 1}, \"context_management\": null}, \"parent_tool_use_id\": null, \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"uuid\": \"00000000-0000-4000-8000-000000000017\", \"timestamp\": \"2026-12-26T15:28:49.502Z\"}\n{\"duration_api_ms\": 65, \"stop_reason\": \"end_turn\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"total_cost_usd\": 0.0006000000000000001, \"usage\": {\"input_tokens\": 40, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 8, \"output_tokens_details\": {\"thinking_tokens\": 0}, \"server_tool_use\": {\"web_search_requests\": 0, \"web_fetch_requests\": 0}, \"service_tier\": \"standard\", \"cache_creation\": {\"ephemeral_1h_input_tokens\": 0, \"ephemeral_5m_input_tokens\": 0}, \"inference_geo\": \"\", \"iterations\": [], \"speed\": \"standard\", \"fallback_credit\": null}, \"modelUsage\": {\"claude-sonnet-4-6\": {\"inputTokens\": 100, \"outputTokens\": 20, \"cacheReadInputTokens\": 0, \"cacheCreationInputTokens\": 0, \"webSearchRequests\": 0, \"costUSD\": 0.0006000000000000001, \"contextWindow\": 200000, \"maxOutputTokens\": 32000, \"thinkingTokens\": 0, \"cacheCreationEphemeral5mInputTokens\": 0, \"cacheCreationEphemeral1hInputTokens\": 0, \"canonicalModel\": \"claude-sonnet-4-6\", \"provider\": \"firstParty\", \"costBasis\": \"list\"}}, \"permission_denials\": [], \"terminal_reason\": \"completed\", \"fast_mode_state\": \"off\", \"fast_mode_disabled_reason\": \"sdk_opt_in_required\", \"subagent_stats\": {\"spawned\": 2, \"requested\": {\"background\": 0, \"foreground\": 2, \"unset\": 0}, \"started_in_background\": 0, \"max_depth\": 1, \"spawned_by_subagents\": 0, \"completed\": 2, \"failed\": 0, \"killed\": {\"parent\": 0, \"user\": 0, \"system\": 0}, \"refused\": {\"depth_limit\": 0, \"concurrency_limit\": 0, \"budget\": 0}, \"by_type\": {\"eax2-child-a\": 1, \"eax2-child-b\": 1}}, \"safety_stops\": 0, \"is_error\": false, \"num_turns\": 4, \"subtype\": \"success\", \"api_error_status\": null, \"result\": \"EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001 | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002\", \"ttft_ms\": 32, \"type\": \"result\", \"duration_ms\": 866, \"uuid\": \"00000000-0000-4000-8000-000000000018\", \"ttft_stream_ms\": 31, \"time_to_request_ms\": 25, \"first_content_frame_ms\": 31, \"queued_turn_count\": 0, \"result_index\": 0, \"model_usage_since_last_result\": {\"claude-sonnet-4-6\": {\"inputTokens\": 100, \"outputTokens\": 20, \"cacheReadInputTokens\": 0, \"cacheCreationInputTokens\": 0, \"webSearchRequests\": 0, \"costUSD\": 0.0006000000000000001, \"contextWindow\": 200000, \"maxOutputTokens\": 32000, \"thinkingTokens\": 0, \"cacheCreationEphemeral5mInputTokens\": 0, \"cacheCreationEphemeral1hInputTokens\": 0, \"canonicalModel\": \"claude-sonnet-4-6\", \"provider\": \"firstParty\", \"costBasis\": \"list\"}}, \"written_at\": \"2026-12-26T15:28:49.503Z\"}\n",
+ "modelRecords": [
+  {
+   "seq": 1,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "PARENT",
+   "startMs": 113,
+   "endMs": 115,
+   "offeredTools": [],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "Bash",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 2,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "PARENT",
+   "startMs": 136,
+   "endMs": 137,
+   "offeredTools": [],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "Agent",
+      "args": {
+       "description": "ea-x2 child A",
+       "prompt": "EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.",
+       "subagent_type": "eax2-child-a",
+       "run_in_background": false,
+       "isolation": "worktree"
+      }
+     }
+    ]
+   },
+   "transcriptTail": "EAX0-PWD:/fixture/work"
+  },
+  {
+   "seq": 3,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-A",
+   "startMs": 427,
+   "endMs": 427,
+   "offeredTools": [],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "ToolSearch",
+      "args": {
+       "query": "eax2fsa read_text_file"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 4,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-A",
+   "startMs": 436,
+   "endMs": 437,
+   "offeredTools": [
+    "mcp__eax2fsa__read_file",
+    "mcp__eax2fsa__read_media_file",
+    "mcp__eax2fsa__read_multiple_files",
+    "mcp__eax2fsa__read_text_file",
+    "mcp__eax2fsa__write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "mcp__eax2fsa__read_text_file",
+      "args": {
+       "path": "/fixture/work/a/marker.txt"
+      }
+     },
+     {
+      "name": "mcp__eax2fsa__read_text_file",
+      "args": {
+       "path": "/fixture/work/shared/shared.txt"
+      }
+     },
+     {
+      "name": "mcp__eax2fsa__read_text_file",
+      "args": {
+       "path": "/fixture/work/b/marker.txt"
+      }
+     },
+     {
+      "name": "Bash",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 5,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-A",
+   "startMs": 468,
+   "endMs": 469,
+   "offeredTools": [
+    "mcp__eax2fsa__read_file",
+    "mcp__eax2fsa__read_media_file",
+    "mcp__eax2fsa__read_multiple_files",
+    "mcp__eax2fsa__read_text_file",
+    "mcp__eax2fsa__write_file"
+   ],
+   "action": {
+    "kind": "text",
+    "text": "EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001"
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 6,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "PARENT",
+   "startMs": 566,
+   "endMs": 566,
+   "offeredTools": [],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "Agent",
+      "args": {
+       "description": "ea-x2 child B",
+       "prompt": "EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.",
+       "subagent_type": "eax2-child-b",
+       "run_in_background": false,
+       "isolation": "worktree"
+      }
+     }
+    ]
+   },
+   "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001"
+  },
+  {
+   "seq": 7,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-B",
+   "startMs": 828,
+   "endMs": 829,
+   "offeredTools": [],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "ToolSearch",
+      "args": {
+       "query": "eax2fsb read_text_file"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 8,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-B",
+   "startMs": 836,
+   "endMs": 836,
+   "offeredTools": [
+    "mcp__eax2fsb__read_file",
+    "mcp__eax2fsb__read_media_file",
+    "mcp__eax2fsb__read_multiple_files",
+    "mcp__eax2fsb__read_text_file",
+    "mcp__eax2fsb__write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "mcp__eax2fsb__read_text_file",
+      "args": {
+       "path": "/fixture/work/b/marker.txt"
+      }
+     },
+     {
+      "name": "mcp__eax2fsb__read_text_file",
+      "args": {
+       "path": "/fixture/work/shared/shared.txt"
+      }
+     },
+     {
+      "name": "mcp__eax2fsb__read_text_file",
+      "args": {
+       "path": "/fixture/work/a/marker.txt"
+      }
+     },
+     {
+      "name": "Bash",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 9,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "CHILD-B",
+   "startMs": 864,
+   "endMs": 864,
+   "offeredTools": [
+    "mcp__eax2fsb__read_file",
+    "mcp__eax2fsb__read_media_file",
+    "mcp__eax2fsb__read_multiple_files",
+    "mcp__eax2fsb__read_text_file",
+    "mcp__eax2fsb__write_file"
+   ],
+   "action": {
+    "kind": "text",
+    "text": "EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 10,
+   "wire": "anthropic-messages",
+   "path": "/v1/messages",
+   "role": "PARENT",
+   "startMs": 948,
+   "endMs": 949,
+   "offeredTools": [],
+   "action": {
+    "kind": "text",
+    "text": "EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001 | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+   },
+   "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001\nEAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+  }
+ ],
+ "wiretapLogs": [
+  {
+   "file": "wiretap-childA_eax2fsa-3885.jsonl",
+   "text": "{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 0, \"t_ms\": 0.250084, \"kind\": \"session_start\", \"session\": \"childA:eax2fsa\", \"wall_clock\": \"2026-12-26T15:28:48.790Z\", \"proxy_pid\": 3885, \"upstream\": {\"command\": \"/exec-daemon/node\", \"args\": [\"/fixture/server/dist/index.js\", \"/fixture/work/a\", \"/fixture/work/shared\"], \"cwd\": \"/fixture/work\", \"env_names\": []}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 1, \"t_ms\": 2.735343, \"kind\": \"spawn\", \"pid\": 3892}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 2, \"t_ms\": 4.509661, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 459, \"rpc\": \"request\", \"id\": \"server-discover-probe-1\", \"method\": \"server/discover\", \"event\": {\"type\": \"server_discover\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"server-discover-probe-1\\\",\\\"method\\\":\\\"server/discover\\\",\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 3, \"t_ms\": 144.961192, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"Secure MCP Filesystem Server running on stdio\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 4, \"t_ms\": 145.190768, \"kind\": \"stderr\", \"bytes\": 55, \"line\": \"Effective allowed directories (from the command line):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the command line\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 5, \"t_ms\": 145.306166, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"  /fixture/work/a\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 6, \"t_ms\": 145.321858, \"kind\": \"stderr\", \"bytes\": 51, \"line\": \"  /fixture/work/shared\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 7, \"t_ms\": 160.547703, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 332, \"rpc\": \"response\", \"id\": \"server-discover-probe-1\", \"method\": \"server/discover\", \"latency_ms\": 155.939298, \"event\": {\"type\": \"server_discover_result\", \"supported_protocol_versions\": [], \"server_info\": {\"name\": null, \"version\": null}}, \"raw\": \"{\\\"result\\\":{\\\"supportedVersions\\\":[\\\"2026-07-28\\\"],\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"resultType\\\":\\\"complete\\\",\\\"ttlMs\\\":0,\\\"cacheScope\\\":\\\"private\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"server-discover-probe-1\\\"}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 8, \"t_ms\": 162.349559, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 519, \"rpc\": \"request\", \"id\": \"listen:0\", \"method\": \"subscriptions/listen\", \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"listen:0\\\",\\\"method\\\":\\\"subscriptions/listen\\\",\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}},\\\"notifications\\\":{\\\"toolsListChanged\\\":true,\\\"resourcesListChanged\\\":true}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 9, \"t_ms\": 164.115181, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 213, \"rpc\": \"notification\", \"method\": \"notifications/subscriptions/acknowledged\", \"event\": {\"type\": \"notification\"}, \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"method\\\":\\\"notifications/subscriptions/acknowledged\\\",\\\"params\\\":{\\\"notifications\\\":{\\\"toolsListChanged\\\":true,\\\"resourcesListChanged\\\":true},\\\"_meta\\\":{\\\"io.modelcontextprotocol/subscriptionId\\\":\\\"listen:0\\\"}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 10, \"t_ms\": 165.214248, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 435, \"rpc\": \"request\", \"id\": 0, \"method\": \"server/discover\", \"event\": {\"type\": \"server_discover\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"server/discover\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0,\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 11, \"t_ms\": 166.021603, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 308, \"rpc\": \"response\", \"id\": 0, \"method\": \"server/discover\", \"latency_ms\": 0.809663, \"event\": {\"type\": \"server_discover_result\", \"supported_protocol_versions\": [], \"server_info\": {\"name\": null, \"version\": null}}, \"raw\": \"{\\\"result\\\":{\\\"supportedVersions\\\":[\\\"2026-07-28\\\"],\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"resultType\\\":\\\"complete\\\",\\\"ttlMs\\\":0,\\\"cacheScope\\\":\\\"private\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 12, \"t_ms\": 167.517046, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 430, \"rpc\": \"request\", \"id\": 1, \"method\": \"tools/list\", \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 13, \"t_ms\": 173.696745, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 22606, \"rpc\": \"response\", \"id\": 1, \"method\": \"tools/list\", \"latency_ms\": 6.17893, \"raw\": \"{\\\"jsonrpc\\\": \\\"2.0\\\", \\\"id\\\": 1, \\\"result\\\": {\\\"tools\\\": []}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 14, \"t_ms\": 209.967525, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 585, \"rpc\": \"request\", \"id\": 2, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_4_0\\\",\\\"progressToken\\\":2}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 15, \"t_ms\": 210.082487, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 590, \"rpc\": \"request\", \"id\": 3, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_4_1\\\",\\\"progressToken\\\":3}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 16, \"t_ms\": 210.106683, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 585, \"rpc\": \"request\", \"id\": 4, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_4_2\\\",\\\"progressToken\\\":4}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 17, \"t_ms\": 214.945773, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 419, \"rpc\": \"response\", \"id\": 4, \"method\": \"tools/call\", \"latency_ms\": 4.736608, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": true}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/b/marker.txt not in /fixture/work/a, /fixture/work/shared\\\"}],\\\"isError\\\":true,\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 18, \"t_ms\": 217.084296, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 284, \"rpc\": \"response\", \"id\": 2, \"method\": \"tools/call\", \"latency_ms\": 7.117398, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"},\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 19, \"t_ms\": 217.174949, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 284, \"rpc\": \"response\", \"id\": 3, \"method\": \"tools/call\", \"latency_ms\": 7.094901, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"},\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 20, \"t_ms\": 233.903615, \"kind\": \"signal_forwarded\", \"signal\": \"SIGINT\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 21, \"t_ms\": 234.378072, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 222, \"rpc\": \"response\", \"id\": \"listen:0\", \"method\": \"subscriptions/listen\", \"latency_ms\": 72.032949, \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"listen:0\\\",\\\"result\\\":{\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/subscriptionId\\\":\\\"listen:0\\\",\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 22, \"t_ms\": 237.795763, \"kind\": \"stream_end\", \"stream\": \"server_stderr\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 23, \"t_ms\": 238.166476, \"kind\": \"stream_end\", \"stream\": \"server_stdout\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 24, \"t_ms\": 238.335651, \"kind\": \"exit\", \"code\": 0, \"signal\": null}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 25, \"t_ms\": 238.50105, \"kind\": \"session_end\", \"stats\": {\"frames\": {\"c2s\": 7, \"s2c\": 8}, \"bytes\": {\"c2s\": 3603, \"s2c\": 24668}, \"invalid_frames\": {\"c2s\": 0, \"s2c\": 0}, \"stderr_lines\": 4, \"negotiated_protocol_version\": null, \"meta_protocol_versions\": [\"2026-07-28\"], \"in_flight_at_end\": 0, \"cancelled_in_flight_at_end\": 0, \"dropped_records\": 0}}\n"
+  },
+  {
+   "file": "wiretap-childB_eax2fsb-3938.jsonl",
+   "text": "{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 0, \"t_ms\": 0.266508, \"kind\": \"session_start\", \"session\": \"childB:eax2fsb\", \"wall_clock\": \"2026-12-26T15:28:49.212Z\", \"proxy_pid\": 3938, \"upstream\": {\"command\": \"/exec-daemon/node\", \"args\": [\"/fixture/server/dist/index.js\", \"/fixture/work/b\", \"/fixture/work/shared\"], \"cwd\": \"/fixture/work\", \"env_names\": []}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 1, \"t_ms\": 2.695161, \"kind\": \"spawn\", \"pid\": 3945}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 2, \"t_ms\": 4.435437, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 459, \"rpc\": \"request\", \"id\": \"server-discover-probe-1\", \"method\": \"server/discover\", \"event\": {\"type\": \"server_discover\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"server-discover-probe-1\\\",\\\"method\\\":\\\"server/discover\\\",\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 3, \"t_ms\": 129.679203, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"Secure MCP Filesystem Server running on stdio\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 4, \"t_ms\": 129.879609, \"kind\": \"stderr\", \"bytes\": 55, \"line\": \"Effective allowed directories (from the command line):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the command line\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 5, \"t_ms\": 129.980907, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"  /fixture/work/b\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 6, \"t_ms\": 129.991719, \"kind\": \"stderr\", \"bytes\": 51, \"line\": \"  /fixture/work/shared\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 7, \"t_ms\": 146.881608, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 332, \"rpc\": \"response\", \"id\": \"server-discover-probe-1\", \"method\": \"server/discover\", \"latency_ms\": 142.35638, \"event\": {\"type\": \"server_discover_result\", \"supported_protocol_versions\": [], \"server_info\": {\"name\": null, \"version\": null}}, \"raw\": \"{\\\"result\\\":{\\\"supportedVersions\\\":[\\\"2026-07-28\\\"],\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"resultType\\\":\\\"complete\\\",\\\"ttlMs\\\":0,\\\"cacheScope\\\":\\\"private\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"server-discover-probe-1\\\"}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 8, \"t_ms\": 147.119483, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 519, \"rpc\": \"request\", \"id\": \"listen:0\", \"method\": \"subscriptions/listen\", \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"listen:0\\\",\\\"method\\\":\\\"subscriptions/listen\\\",\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}},\\\"notifications\\\":{\\\"toolsListChanged\\\":true,\\\"resourcesListChanged\\\":true}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 9, \"t_ms\": 148.787701, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 213, \"rpc\": \"notification\", \"method\": \"notifications/subscriptions/acknowledged\", \"event\": {\"type\": \"notification\"}, \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"method\\\":\\\"notifications/subscriptions/acknowledged\\\",\\\"params\\\":{\\\"notifications\\\":{\\\"toolsListChanged\\\":true,\\\"resourcesListChanged\\\":true},\\\"_meta\\\":{\\\"io.modelcontextprotocol/subscriptionId\\\":\\\"listen:0\\\"}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 10, \"t_ms\": 149.053907, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 435, \"rpc\": \"request\", \"id\": 0, \"method\": \"server/discover\", \"event\": {\"type\": \"server_discover\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"server/discover\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0,\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 11, \"t_ms\": 149.917029, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 308, \"rpc\": \"response\", \"id\": 0, \"method\": \"server/discover\", \"latency_ms\": 0.860995, \"event\": {\"type\": \"server_discover_result\", \"supported_protocol_versions\": [], \"server_info\": {\"name\": null, \"version\": null}}, \"raw\": \"{\\\"result\\\":{\\\"supportedVersions\\\":[\\\"2026-07-28\\\"],\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"resultType\\\":\\\"complete\\\",\\\"ttlMs\\\":0,\\\"cacheScope\\\":\\\"private\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 12, \"t_ms\": 150.647575, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 430, \"rpc\": \"request\", \"id\": 1, \"method\": \"tools/list\", \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"params\\\":{\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 13, \"t_ms\": 156.050613, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 22606, \"rpc\": \"response\", \"id\": 1, \"method\": \"tools/list\", \"latency_ms\": 5.400754, \"raw\": \"{\\\"jsonrpc\\\": \\\"2.0\\\", \\\"id\\\": 1, \\\"result\\\": {\\\"tools\\\": []}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 14, \"t_ms\": 185.643931, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 585, \"rpc\": \"request\", \"id\": 2, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_8_0\\\",\\\"progressToken\\\":2}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 15, \"t_ms\": 185.748203, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 590, \"rpc\": \"request\", \"id\": 3, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_8_1\\\",\\\"progressToken\\\":3}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 16, \"t_ms\": 185.771153, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 585, \"rpc\": \"request\", \"id\": 4, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"meta_protocol_version\": \"2026-07-28\", \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"io.modelcontextprotocol/protocolVersion\\\":\\\"2026-07-28\\\",\\\"io.modelcontextprotocol/clientInfo\\\":{\\\"name\\\":\\\"claude-code\\\",\\\"title\\\":\\\"Claude Code\\\",\\\"version\\\":\\\"2.1.358\\\",\\\"description\\\":\\\"Anthropic's agentic coding tool\\\",\\\"websiteUrl\\\":\\\"https://claude.com/claude-code\\\"},\\\"io.modelcontextprotocol/clientCapabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true},\\\"elicitation\\\":{\\\"form\\\":{},\\\"url\\\":{}}},\\\"claudecode/toolUseId\\\":\\\"toolu_8_2\\\",\\\"progressToken\\\":4}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 17, \"t_ms\": 190.512773, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 419, \"rpc\": \"response\", \"id\": 4, \"method\": \"tools/call\", \"latency_ms\": 4.661446, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": true}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/a/marker.txt not in /fixture/work/b, /fixture/work/shared\\\"}],\\\"isError\\\":true,\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 18, \"t_ms\": 192.409928, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 284, \"rpc\": \"response\", \"id\": 2, \"method\": \"tools/call\", \"latency_ms\": 6.764324, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"},\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 19, \"t_ms\": 192.444517, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 284, \"rpc\": \"response\", \"id\": 3, \"method\": \"tools/call\", \"latency_ms\": 6.699446, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"},\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 20, \"t_ms\": 207.202097, \"kind\": \"signal_forwarded\", \"signal\": \"SIGINT\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 21, \"t_ms\": 207.784786, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 222, \"rpc\": \"response\", \"id\": \"listen:0\", \"method\": \"subscriptions/listen\", \"latency_ms\": 60.667291, \"raw\": \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":\\\"listen:0\\\",\\\"result\\\":{\\\"resultType\\\":\\\"complete\\\",\\\"_meta\\\":{\\\"io.modelcontextprotocol/subscriptionId\\\":\\\"listen:0\\\",\\\"io.modelcontextprotocol/serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}}}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 22, \"t_ms\": 211.557231, \"kind\": \"stream_end\", \"stream\": \"server_stderr\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 23, \"t_ms\": 211.945724, \"kind\": \"stream_end\", \"stream\": \"server_stdout\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 24, \"t_ms\": 212.114439, \"kind\": \"exit\", \"code\": 0, \"signal\": null}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 25, \"t_ms\": 212.27362, \"kind\": \"session_end\", \"stats\": {\"frames\": {\"c2s\": 7, \"s2c\": 8}, \"bytes\": {\"c2s\": 3603, \"s2c\": 24668}, \"invalid_frames\": {\"c2s\": 0, \"s2c\": 0}, \"stderr_lines\": 4, \"negotiated_protocol_version\": null, \"meta_protocol_versions\": [\"2026-07-28\"], \"in_flight_at_end\": 0, \"cancelled_in_flight_at_end\": 0, \"dropped_records\": 0}}\n"
+  }
+ ],
+ "procFiles": [
+  {
+   "file": "proc-childA_eax2fsa-3885.json",
+   "text": "{\"session\":\"childA:eax2fsa\",\"pid\":3885,\"startedAt\":\"2026-12-26T15:28:48.776Z\",\"ancestry\":[{\"pid\":3885,\"startTicks\":\"51518\",\"comm\":\"node\"},{\"pid\":3850,\"startTicks\":\"51502\",\"comm\":\"claude\"},{\"pid\":3815,\"startTicks\":\"51374\",\"comm\":\"node\"},{\"pid\":3804,\"startTicks\":\"51370\",\"comm\":\"node\"},{\"pid\":3803,\"startTicks\":\"51370\",\"comm\":\"sh\"},{\"pid\":3789,\"startTicks\":\"51351\",\"comm\":\"npm exec tsx sc\"},{\"pid\":3787,\"startTicks\":\"51351\",\"comm\":\"timeout\"},{\"pid\":3783,\"startTicks\":\"51345\",\"comm\":\"bash\"},{\"pid\":505,\"startTicks\":\"223\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"140\",\"comm\":\"pod-daemon\"}]}\n"
+  },
+  {
+   "file": "proc-childB_eax2fsb-3938.json",
+   "text": "{\"session\":\"childB:eax2fsb\",\"pid\":3938,\"startedAt\":\"2026-12-26T15:28:49.200Z\",\"ancestry\":[{\"pid\":3938,\"startTicks\":\"51560\",\"comm\":\"node\"},{\"pid\":3850,\"startTicks\":\"51502\",\"comm\":\"claude\"},{\"pid\":3815,\"startTicks\":\"51374\",\"comm\":\"node\"},{\"pid\":3804,\"startTicks\":\"51370\",\"comm\":\"node\"},{\"pid\":3803,\"startTicks\":\"51370\",\"comm\":\"sh\"},{\"pid\":3789,\"startTicks\":\"51351\",\"comm\":\"npm exec tsx sc\"},{\"pid\":3787,\"startTicks\":\"51351\",\"comm\":\"timeout\"},{\"pid\":3783,\"startTicks\":\"51345\",\"comm\":\"bash\"},{\"pid\":505,\"startTicks\":\"223\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"140\",\"comm\":\"pod-daemon\"}]}\n"
+  }
+ ],
+ "work": "/fixture/work",
+ "fileContents": {
+  "A": "EAX2-A-aaaaaaaaaaaaaaaa\n",
+  "B": "EAX2-B-bbbbbbbbbbbbbbbb\n",
+  "S": "EAX2-S-5555555555555555\n"
+ },
+ "redact": [
+  [
+   "/fixture/work",
+   "<work>"
+  ],
+  [
+   "/fixture",
+   "<tmp>"
+  ]
+ ]
+}

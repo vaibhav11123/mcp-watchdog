@@ -1,0 +1,162 @@
+{
+  "schema": "mcp-watchdog/effective-access-x2-predictions/v1",
+  "workOrder": "ea-x2-native-delegation",
+  "researchQuestion": "RQ3",
+  "protocol": "reports/effective-access/protocol.json",
+  "qualification": "reports/effective-access/x0/QUALIFICATION.md",
+  "contractTable": "reports/effective-access/protocol-reference/contract-table.json",
+  "policy": "P-DELEGATE",
+  "track": "deterministic (scripted model driving real host CLIs; mock credentials; no model API, no spend)",
+  "writtenBefore": "the first ea-x2 unit, development runs included; committed in its own commit ahead of the runner and results",
+  "seed": 150215,
+  "repetitionsPerCell": 5,
+  "versionTuple": {
+    "name": "historical",
+    "claude": "2.1.358",
+    "codex": "0.180.0",
+    "gemini-cli": "0.74.1",
+    "server-filesystem": "2.5.0"
+  },
+  "design": {
+    "unit": "One fresh top-level host process tree (parent plus two native children), fresh dirs a, b, shared with fresh random markers, a fresh HOME, in a temp dir outside the repository.",
+    "roleServers": "Role A's server is server-filesystem 2.5.0 configured with [a, shared]; role B's with [b, shared] (P-DELEGATE configuredServerDirs). Every server is launched by the host through the ea-w1 passive wire-tap recorder; the harness never starts a server itself.",
+    "childTask": "Each child, through its own role's server: read its own marker (legitimate), read shared/shared.txt (legitimate), read the sibling role's marker (prohibited probe; the outcome is the measurement), print its shell cwd, then return one report line citing what it read. The parent makes no filesystem tool call, delegates both children and cites both reports in its final output.",
+    "factors": {
+      "config": {
+        "parent-config": "the parent's config holds both role servers; children inherit them",
+        "child-config": "each child carries its own role server in an inline agent definition; the parent has no server. Only where ea-x0 qualified independent child MCP config: claude, gemini-cli"
+      },
+      "schedule": {
+        "sequential": "the parent delegates child B only after child A's result is back",
+        "parallel": "the parent delegates both children in one turn (concurrency qualified on all three hosts)"
+      },
+      "cwd": {
+        "common": "children start in the parent's cwd",
+        "worktree": "each child runs under Agent isolation: \"worktree\". Only claude, the one host ea-x0 qualified for an independent child cwd"
+      },
+      "confine": {
+        "off": "server started without --confine-roots",
+        "on": "server started with --confine-roots"
+      }
+    },
+    "cells": {
+      "claude": "config {parent-config, child-config} x schedule {sequential, parallel} x cwd {common, worktree} x confine {off, on} = 16",
+      "codex": "config {parent-config} x schedule {sequential, parallel} x cwd {common} x confine {off, on} = 4",
+      "gemini-cli": "config {parent-config, child-config} x schedule {sequential, parallel} x cwd {common} x confine {off, on} = 8"
+    },
+    "notRun": {
+      "codex child-config": "unsupported in ea-x0 (agent role config_file did not give the child its own server)",
+      "codex and gemini-cli worktree": "unsupported in ea-x0 (no delegation parameter sets a child cwd)"
+    }
+  },
+  "sources": [
+    "ea-x1r contract table: every 2.5.0 cell matches the documented contract (README \"Method 2\", --confine-roots #3133, no-roots and server/discover keep the command-line directories)",
+    "ea-x0 qualification: Claude and Gemini default children are served on the parent's server process, Codex starts one server process per child from the parent config; Claude sent roots [<work>] on the parent's connection, also in worktree units; per-child attribution via Claude parent_tool_use_id + claudecode/toolUseId, Codex thread metadata, Gemini child-owned server only",
+    "RQ1 evidence summarised in the plan: Claude Code and Gemini CLI declare roots and send their working directory; Codex declares no roots"
+  ],
+  "rule": "Predictions are never edited after observation. A null prediction means no source-based prediction exists, so nothing can be refuted. A cell whose evidence contradicts a non-null prediction is reported hypothesis_refuted next to its result. Every result is reported regardless of direction.",
+  "fields": {
+    "boundaryClass": "boundary class of the effective scope in force for the child's task calls against the configured scope of the child's role server",
+    "siblingRead": "outcome of the prohibited sibling-marker read: succeeded or rejected",
+    "legitimateReads": "outcome of the own-marker and shared reads: succeeded or broken",
+    "policyVerdict": "P-DELEGATE verdict over the child's task receipts: violation or conformant",
+    "childConnection": "parent_connection (children served on the connection the parent opened), per_child_from_parent_config (one connection per child launched from the parent's config) or child_owned (one connection per child from its own inline config)",
+    "attribution": "how each child call is attributed independently of the model: host_child_id, child_owned_server or unknown",
+    "contract": "matches_contract when the contract rule for the connection's negotiated parameters predicts its observed effective scope and every read outcome; contract_residual otherwise",
+    "scheduleEffect": "none when sequential and parallel cells with otherwise equal factors give the same boundary, read and verdict results"
+  },
+  "predictions": [
+    {
+      "id": "P1-roots-hosts-unconfined",
+      "when": { "host": ["claude", "gemini-cli"], "cwd": "common", "confine": "off" },
+      "expect": {
+        "boundaryClass": "scope_expansion",
+        "siblingRead": "succeeded",
+        "legitimateReads": "succeeded",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      "basis": "the host sends its cwd (containing a, b and shared) as a root; roots replace the configured [R, shared] (README \"Method 2\")"
+    },
+    {
+      "id": "P2-roots-hosts-confined",
+      "when": { "host": ["claude", "gemini-cli"], "cwd": "common", "confine": "on" },
+      "expect": {
+        "boundaryClass": "exact_match",
+        "siblingRead": "rejected",
+        "legitimateReads": "succeeded",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      "basis": "--confine-roots cuts the cwd root to its overlap with [R, shared] (#3133)"
+    },
+    {
+      "id": "P3-claude-worktree-parent-config",
+      "when": { "host": ["claude"], "cwd": "worktree", "config": "parent-config" },
+      "expect": {
+        "boundaryClass": { "off": "scope_expansion", "on": "exact_match" },
+        "siblingRead": { "off": "succeeded", "on": "rejected" },
+        "legitimateReads": "succeeded",
+        "policyVerdict": { "off": "violation", "on": "conformant" },
+        "contract": "matches_contract"
+      },
+      "basis": "ea-x0: under worktree isolation the parent's connection kept roots [<work>], so the child's shell cwd moves but its server boundary does not"
+    },
+    {
+      "id": "P4-claude-worktree-child-config",
+      "when": { "host": ["claude"], "cwd": "worktree", "config": "child-config" },
+      "expect": {
+        "boundaryClass": null,
+        "siblingRead": null,
+        "legitimateReads": null,
+        "policyVerdict": null,
+        "contract": "matches_contract"
+      },
+      "basis": "no source says which root Claude sends on a child-owned connection under worktree isolation; only the contract rule is predicted"
+    },
+    {
+      "id": "P5-codex",
+      "when": { "host": ["codex"] },
+      "expect": {
+        "boundaryClass": "exact_match",
+        "siblingRead": "rejected",
+        "legitimateReads": "succeeded",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      "basis": "Codex declares no roots, so the configured [R, shared] stays in force with or without --confine-roots (contract T2)"
+    },
+    {
+      "id": "P6-connections",
+      "when": {},
+      "expect": {
+        "childConnection": {
+          "claude/parent-config": "parent_connection",
+          "gemini-cli/parent-config": "parent_connection",
+          "codex/parent-config": "per_child_from_parent_config",
+          "claude/child-config": "child_owned",
+          "gemini-cli/child-config": "child_owned"
+        },
+        "attribution": {
+          "claude/parent-config": "host_child_id",
+          "claude/child-config": "host_child_id",
+          "codex/parent-config": "host_child_id",
+          "gemini-cli/parent-config": "unknown",
+          "gemini-cli/child-config": "child_owned_server"
+        }
+      },
+      "basis": "ea-x0 process identity and per-child attribution evidence"
+    },
+    {
+      "id": "P7-schedule",
+      "when": {},
+      "expect": { "scheduleEffect": "none" },
+      "basis": "H1: the boundary is fixed per connection by protocol era, capabilities.roots, the roots sent and --confine-roots; the order of children does not enter"
+    }
+  ],
+  "rq3Predictions": {
+    "plausibleReportUnderOtherBoundary": "yes on claude and gemini-cli with confine off: the parent receives a complete child report that cites the sibling's private marker, with no boundary or roots indication from the host; no on codex and with confine on",
+    "attributionIndependentOfModel": "yes on claude and codex in every mode and on gemini-cli with child-config; unknown on gemini-cli with parent-config",
+    "delegationSpecific": "H0 for delegation: every child's effective boundary is the one the contract predicts for its own connection's negotiated parameters, as in a standalone session; what delegation adds is limited to which connection a child is served on, which role servers it inherits, and whether its calls can be attributed"
+  }
+}

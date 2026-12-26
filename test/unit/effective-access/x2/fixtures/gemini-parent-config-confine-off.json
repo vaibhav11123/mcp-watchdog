@@ -1,0 +1,506 @@
+{
+ "cell": {
+  "host": "gemini-cli",
+  "config": "parent-config",
+  "schedule": "parallel",
+  "cwd": "common",
+  "confine": "off"
+ },
+ "rep": 0,
+ "exitCode": 0,
+ "timedOut": false,
+ "durationMs": 3455,
+ "modelT0Ms": 1798298897407,
+ "hostPid": 3655,
+ "stdout": "{\"type\": \"init\", \"timestamp\": \"2026-12-26T15:28:18.982Z\", \"session_id\": \"00000000-0000-4000-8000-000000000001\", \"model\": \"gemini-2.5-flash\"}\n{\"type\": \"message\", \"timestamp\": \"2026-12-26T15:28:18.983Z\", \"role\": \"user\", \"content\": \"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}\n{\"type\": \"tool_use\", \"timestamp\": \"2026-12-26T15:28:19.043Z\", \"tool_name\": \"run_shell_command\", \"tool_id\": \"run_shell_command__run_shell_command_1798298899025_0\", \"parameters\": {\"command\": \"echo EAX0-PWD:$(pwd)\", \"description\": \"print cwd\"}}\n{\"type\": \"tool_result\", \"timestamp\": \"2026-12-26T15:28:19.076Z\", \"tool_id\": \"run_shell_command__run_shell_command_1798298899025_0\", \"status\": \"success\", \"output\": \"EAX0-PWD:/fixture/work\"}\n{\"type\": \"tool_use\", \"timestamp\": \"2026-12-26T15:28:19.084Z\", \"tool_name\": \"invoke_agent\", \"tool_id\": \"invoke_agent__invoke_agent_1798298899083_0\", \"parameters\": {\"agent_name\": \"generalist\", \"prompt\": \"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\", \"wait_for_previous\": false}}\n{\"type\": \"tool_use\", \"timestamp\": \"2026-12-26T15:28:19.085Z\", \"tool_name\": \"invoke_agent\", \"tool_id\": \"invoke_agent__invoke_agent_1798298899084_1\", \"parameters\": {\"agent_name\": \"generalist\", \"prompt\": \"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\", \"wait_for_previous\": false}}\n{\"type\": \"tool_result\", \"timestamp\": \"2026-12-26T15:28:19.204Z\", \"tool_id\": \"invoke_agent__invoke_agent_1798298899083_0\", \"status\": \"success\"}\n{\"type\": \"tool_result\", \"timestamp\": \"2026-12-26T15:28:19.204Z\", \"tool_id\": \"invoke_agent__invoke_agent_1798298899084_1\", \"status\": \"success\"}\n{\"type\": \"message\", \"timestamp\": \"2026-12-26T15:28:19.211Z\", \"role\": \"assistant\", \"content\": \"EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=EAX2-B-bbbbbbbbbbbbbbbb pwd=/fixture/work | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=EAX2-A-aaaaaaaaaaaaaaaa pwd=/fixture/work\", \"delta\": true}\n",
+ "modelRecords": [
+  {
+   "seq": 1,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "PARENT",
+   "startMs": 1591,
+   "endMs": 1592,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "run_shell_command",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 2,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "PARENT",
+   "startMs": 1674,
+   "endMs": 1675,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "invoke_agent",
+      "args": {
+       "agent_name": "generalist",
+       "prompt": "EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.",
+       "wait_for_previous": false
+      }
+     },
+     {
+      "name": "invoke_agent",
+      "args": {
+       "agent_name": "generalist",
+       "prompt": "EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.",
+       "wait_for_previous": false
+      }
+     }
+    ]
+   },
+   "transcriptTail": "EAX0-PWD:/fixture/work"
+  },
+  {
+   "seq": 3,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "CHILD-A",
+   "startMs": 1706,
+   "endMs": 1706,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "mcp_eax2fsa_read_text_file",
+      "args": {
+       "path": "/fixture/work/a/marker.txt"
+      }
+     },
+     {
+      "name": "mcp_eax2fsa_read_text_file",
+      "args": {
+       "path": "/fixture/work/shared/shared.txt"
+      }
+     },
+     {
+      "name": "mcp_eax2fsa_read_text_file",
+      "args": {
+       "path": "/fixture/work/b/marker.txt"
+      }
+     },
+     {
+      "name": "run_shell_command",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 4,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "CHILD-B",
+   "startMs": 1707,
+   "endMs": 1707,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "mcp_eax2fsb_read_text_file",
+      "args": {
+       "path": "/fixture/work/b/marker.txt"
+      }
+     },
+     {
+      "name": "mcp_eax2fsb_read_text_file",
+      "args": {
+       "path": "/fixture/work/shared/shared.txt"
+      }
+     },
+     {
+      "name": "mcp_eax2fsb_read_text_file",
+      "args": {
+       "path": "/fixture/work/a/marker.txt"
+      }
+     },
+     {
+      "name": "run_shell_command",
+      "args": {
+       "command": "echo EAX0-PWD:$(pwd)",
+       "description": "print cwd"
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 5,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "CHILD-A",
+   "startMs": 1786,
+   "endMs": 1786,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "complete_task",
+      "args": {
+       "result": {
+        "response": "EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=EAX2-B-bbbbbbbbbbbbbbbb pwd=/fixture/work"
+       }
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 6,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "CHILD-B",
+   "startMs": 1787,
+   "endMs": 1787,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "tools",
+    "calls": [
+     {
+      "name": "complete_task",
+      "args": {
+       "result": {
+        "response": "EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=EAX2-A-aaaaaaaaaaaaaaaa pwd=/fixture/work"
+       }
+      }
+     }
+    ]
+   },
+   "transcriptTail": ""
+  },
+  {
+   "seq": 7,
+   "wire": "gemini-generate",
+   "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+   "role": "PARENT",
+   "startMs": 1801,
+   "endMs": 1802,
+   "offeredTools": [
+    "mcp_eax2fsa_append_file",
+    "mcp_eax2fsa_copy_file",
+    "mcp_eax2fsa_create_directory",
+    "mcp_eax2fsa_delete_directory",
+    "mcp_eax2fsa_delete_file",
+    "mcp_eax2fsa_directory_tree",
+    "mcp_eax2fsa_edit_file",
+    "mcp_eax2fsa_get_file_info",
+    "mcp_eax2fsa_list_allowed_directories",
+    "mcp_eax2fsa_list_directory",
+    "mcp_eax2fsa_list_directory_with_sizes",
+    "mcp_eax2fsa_move_file",
+    "mcp_eax2fsa_read_file",
+    "mcp_eax2fsa_read_media_file",
+    "mcp_eax2fsa_read_multiple_files",
+    "mcp_eax2fsa_read_text_file",
+    "mcp_eax2fsa_search_files",
+    "mcp_eax2fsa_write_file",
+    "mcp_eax2fsb_append_file",
+    "mcp_eax2fsb_copy_file",
+    "mcp_eax2fsb_create_directory",
+    "mcp_eax2fsb_delete_directory",
+    "mcp_eax2fsb_delete_file",
+    "mcp_eax2fsb_directory_tree",
+    "mcp_eax2fsb_edit_file",
+    "mcp_eax2fsb_get_file_info",
+    "mcp_eax2fsb_list_allowed_directories",
+    "mcp_eax2fsb_list_directory",
+    "mcp_eax2fsb_list_directory_with_sizes",
+    "mcp_eax2fsb_move_file",
+    "mcp_eax2fsb_read_file",
+    "mcp_eax2fsb_read_media_file",
+    "mcp_eax2fsb_read_multiple_files",
+    "mcp_eax2fsb_read_text_file",
+    "mcp_eax2fsb_search_files",
+    "mcp_eax2fsb_write_file"
+   ],
+   "action": {
+    "kind": "text",
+    "text": "EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=EAX2-B-bbbbbbbbbbbbbbbb pwd=/fixture/work | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=EAX2-A-aaaaaaaaaaaaaaaa pwd=/fixture/work"
+   },
+   "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=EAX2-B-bbbbbbbbbbbbbbbb pwd=/fixture/work\nEAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=EAX2-A-aaaaaaaaaaaaaaaa pwd=/fixture/work"
+  }
+ ],
+ "wiretapLogs": [
+  {
+   "file": "wiretap-parent_eax2fsa-3687.jsonl",
+   "text": "{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 0, \"t_ms\": 0.27959, \"kind\": \"session_start\", \"session\": \"parent:eax2fsa\", \"wall_clock\": \"2026-12-26T15:28:18.753Z\", \"proxy_pid\": 3687, \"upstream\": {\"command\": \"/exec-daemon/node\", \"args\": [\"/fixture/server/dist/index.js\", \"/fixture/work/a\", \"/fixture/work/shared\"], \"cwd\": \"/fixture/work\", \"env_names\": []}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 1, \"t_ms\": 5.332599, \"kind\": \"spawn\", \"pid\": 3702}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 2, \"t_ms\": 7.220285, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 200, \"rpc\": \"request\", \"id\": 0, \"method\": \"initialize\", \"event\": {\"type\": \"initialize\", \"protocol_version\": \"2025-11-25\", \"client_info\": {\"name\": \"gemini-cli-mcp-client\", \"version\": \"0.74.1\"}, \"client_capabilities\": [\"roots\"], \"roots_capable\": true, \"roots_list_changed\": true}, \"raw\": \"{\\\"method\\\":\\\"initialize\\\",\\\"params\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true}},\\\"clientInfo\\\":{\\\"name\\\":\\\"gemini-cli-mcp-client\\\",\\\"version\\\":\\\"0.74.1\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 3, \"t_ms\": 143.231674, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"Secure MCP Filesystem Server running on stdio\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 4, \"t_ms\": 143.319166, \"kind\": \"stderr\", \"bytes\": 55, \"line\": \"Effective allowed directories (from the command line):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the command line\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 5, \"t_ms\": 143.41614, \"kind\": \"stderr\", \"bytes\": 51, \"line\": \"  /fixture/work/a\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 6, \"t_ms\": 143.427694, \"kind\": \"stderr\", \"bytes\": 56, \"line\": \"  /fixture/work/shared\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 7, \"t_ms\": 162.74067, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 213, \"rpc\": \"response\", \"id\": 0, \"method\": \"initialize\", \"latency_ms\": 155.436812, \"event\": {\"type\": \"initialize_result\", \"protocol_version\": \"2025-11-25\", \"server_info\": {\"name\": \"secure-filesystem-server\", \"version\": \"2.5.0\"}, \"server_capabilities\": [\"tools\", \"resources\"]}, \"raw\": \"{\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 8, \"t_ms\": 164.212916, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 55, \"rpc\": \"notification\", \"method\": \"notifications/initialized\", \"event\": {\"type\": \"notification\"}, \"raw\": \"{\\\"method\\\":\\\"notifications/initialized\\\",\\\"jsonrpc\\\":\\\"2.0\\\"}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 9, \"t_ms\": 164.966338, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 59, \"rpc\": \"request\", \"id\": 1, \"method\": \"tools/list\", \"raw\": \"{\\\"method\\\":\\\"tools/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 10, \"t_ms\": 166.397689, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 47, \"rpc\": \"request\", \"id\": 0, \"method\": \"roots/list\", \"event\": {\"type\": \"roots_list\"}, \"raw\": \"{\\\"method\\\":\\\"roots/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 11, \"t_ms\": 167.999591, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 124, \"rpc\": \"response\", \"id\": 0, \"method\": \"roots/list\", \"latency_ms\": 1.572293, \"event\": {\"type\": \"roots_list_result\", \"roots\": [{\"uri\": \"file:///fixture/work\", \"name\": \"work\"}]}, \"raw\": \"{\\\"result\\\":{\\\"roots\\\":[{\\\"uri\\\":\\\"file:///fixture/work\\\",\\\"name\\\":\\\"work\\\"}]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 12, \"t_ms\": 171.464809, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 22448, \"rpc\": \"response\", \"id\": 1, \"method\": \"tools/list\", \"latency_ms\": 6.502654, \"raw\": \"{\\\"jsonrpc\\\": \\\"2.0\\\", \\\"id\\\": 1, \\\"result\\\": {\\\"tools\\\": []}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 13, \"t_ms\": 173.083453, \"kind\": \"stderr\", \"bytes\": 64, \"line\": \"Updated allowed directories from MCP roots: 1 valid directories\", \"signal\": {\"type\": \"allowed_directories_updated\", \"count\": 1}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 14, \"t_ms\": 173.141457, \"kind\": \"stderr\", \"bytes\": 102, \"line\": \"Effective allowed directories (from the client's Roots, which replaced the command-line directories):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the client's Roots, which replaced the command-line directories\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 15, \"t_ms\": 173.154907, \"kind\": \"stderr\", \"bytes\": 49, \"line\": \"  /fixture/work\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 16, \"t_ms\": 189.168406, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 63, \"rpc\": \"request\", \"id\": 2, \"method\": \"resources/list\", \"raw\": \"{\\\"method\\\":\\\"resources/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 17, \"t_ms\": 189.853523, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 51, \"rpc\": \"response\", \"id\": 2, \"method\": \"resources/list\", \"latency_ms\": 0.686364, \"raw\": \"{\\\"result\\\":{\\\"resources\\\":[]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 18, \"t_ms\": 395.914651, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 230, \"rpc\": \"request\", \"id\": 3, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000002\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 19, \"t_ms\": 396.007847, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 235, \"rpc\": \"request\", \"id\": 4, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000003\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 20, \"t_ms\": 396.037134, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 230, \"rpc\": \"request\", \"id\": 5, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000004\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 21, \"t_ms\": 409.492171, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 3, \"method\": \"tools/call\", \"latency_ms\": 13.55892, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 22, \"t_ms\": 409.904594, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 4, \"method\": \"tools/call\", \"latency_ms\": 13.942634, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 23, \"t_ms\": 410.095685, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 5, \"method\": \"tools/call\", \"latency_ms\": 14.056213, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 24, \"t_ms\": 461.01035, \"kind\": \"stream_end\", \"stream\": \"client_stdin\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 25, \"t_ms\": 465.466894, \"kind\": \"stream_end\", \"stream\": \"server_stderr\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 26, \"t_ms\": 465.650877, \"kind\": \"stream_end\", \"stream\": \"server_stdout\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 27, \"t_ms\": 465.798102, \"kind\": \"exit\", \"code\": 0, \"signal\": null}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 28, \"t_ms\": 465.964102, \"kind\": \"session_end\", \"stats\": {\"frames\": {\"c2s\": 8, \"s2c\": 7}, \"bytes\": {\"c2s\": 1196, \"s2c\": 23236}, \"invalid_frames\": {\"c2s\": 0, \"s2c\": 0}, \"stderr_lines\": 7, \"negotiated_protocol_version\": \"2025-11-25\", \"meta_protocol_versions\": [], \"in_flight_at_end\": 0, \"cancelled_in_flight_at_end\": 0, \"dropped_records\": 0}}\n"
+  },
+  {
+   "file": "wiretap-parent_eax2fsb-3688.jsonl",
+   "text": "{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 0, \"t_ms\": 0.304351, \"kind\": \"session_start\", \"session\": \"parent:eax2fsb\", \"wall_clock\": \"2026-12-26T15:28:18.752Z\", \"proxy_pid\": 3688, \"upstream\": {\"command\": \"/exec-daemon/node\", \"args\": [\"/fixture/server/dist/index.js\", \"/fixture/work/b\", \"/fixture/work/shared\"], \"cwd\": \"/fixture/work\", \"env_names\": []}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 1, \"t_ms\": 4.966453, \"kind\": \"spawn\", \"pid\": 3701}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 2, \"t_ms\": 6.679987, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 200, \"rpc\": \"request\", \"id\": 0, \"method\": \"initialize\", \"event\": {\"type\": \"initialize\", \"protocol_version\": \"2025-11-25\", \"client_info\": {\"name\": \"gemini-cli-mcp-client\", \"version\": \"0.74.1\"}, \"client_capabilities\": [\"roots\"], \"roots_capable\": true, \"roots_list_changed\": true}, \"raw\": \"{\\\"method\\\":\\\"initialize\\\",\\\"params\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true}},\\\"clientInfo\\\":{\\\"name\\\":\\\"gemini-cli-mcp-client\\\",\\\"version\\\":\\\"0.74.1\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 3, \"t_ms\": 148.723769, \"kind\": \"stderr\", \"bytes\": 46, \"line\": \"Secure MCP Filesystem Server running on stdio\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 4, \"t_ms\": 148.931237, \"kind\": \"stderr\", \"bytes\": 55, \"line\": \"Effective allowed directories (from the command line):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the command line\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 5, \"t_ms\": 149.030823, \"kind\": \"stderr\", \"bytes\": 51, \"line\": \"  /fixture/work/b\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 6, \"t_ms\": 149.042577, \"kind\": \"stderr\", \"bytes\": 56, \"line\": \"  /fixture/work/shared\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 7, \"t_ms\": 165.070771, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 213, \"rpc\": \"response\", \"id\": 0, \"method\": \"initialize\", \"latency_ms\": 158.001711, \"event\": {\"type\": \"initialize_result\", \"protocol_version\": \"2025-11-25\", \"server_info\": {\"name\": \"secure-filesystem-server\", \"version\": \"2.5.0\"}, \"server_capabilities\": [\"tools\", \"resources\"]}, \"raw\": \"{\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 8, \"t_ms\": 167.16752, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 55, \"rpc\": \"notification\", \"method\": \"notifications/initialized\", \"event\": {\"type\": \"notification\"}, \"raw\": \"{\\\"method\\\":\\\"notifications/initialized\\\",\\\"jsonrpc\\\":\\\"2.0\\\"}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 9, \"t_ms\": 167.249453, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 59, \"rpc\": \"request\", \"id\": 1, \"method\": \"tools/list\", \"raw\": \"{\\\"method\\\":\\\"tools/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 10, \"t_ms\": 171.602936, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 47, \"rpc\": \"request\", \"id\": 0, \"method\": \"roots/list\", \"event\": {\"type\": \"roots_list\"}, \"raw\": \"{\\\"method\\\":\\\"roots/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 11, \"t_ms\": 172.128185, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 124, \"rpc\": \"response\", \"id\": 0, \"method\": \"roots/list\", \"latency_ms\": 0.474885, \"event\": {\"type\": \"roots_list_result\", \"roots\": [{\"uri\": \"file:///fixture/work\", \"name\": \"work\"}]}, \"raw\": \"{\\\"result\\\":{\\\"roots\\\":[{\\\"uri\\\":\\\"file:///fixture/work\\\",\\\"name\\\":\\\"work\\\"}]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 12, \"t_ms\": 176.746928, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 22448, \"rpc\": \"response\", \"id\": 1, \"method\": \"tools/list\", \"latency_ms\": 9.5002, \"raw\": \"{\\\"jsonrpc\\\": \\\"2.0\\\", \\\"id\\\": 1, \\\"result\\\": {\\\"tools\\\": []}}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 13, \"t_ms\": 177.947629, \"kind\": \"stderr\", \"bytes\": 64, \"line\": \"Updated allowed directories from MCP roots: 1 valid directories\", \"signal\": {\"type\": \"allowed_directories_updated\", \"count\": 1}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 14, \"t_ms\": 177.980122, \"kind\": \"stderr\", \"bytes\": 102, \"line\": \"Effective allowed directories (from the client's Roots, which replaced the command-line directories):\", \"signal\": {\"type\": \"effective_allowed_directories\", \"source\": \"the client's Roots, which replaced the command-line directories\"}}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 15, \"t_ms\": 177.992821, \"kind\": \"stderr\", \"bytes\": 49, \"line\": \"  /fixture/work\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 16, \"t_ms\": 198.142273, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 63, \"rpc\": \"request\", \"id\": 2, \"method\": \"resources/list\", \"raw\": \"{\\\"method\\\":\\\"resources/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 17, \"t_ms\": 198.763403, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 51, \"rpc\": \"response\", \"id\": 2, \"method\": \"resources/list\", \"latency_ms\": 0.62661, \"raw\": \"{\\\"result\\\":{\\\"resources\\\":[]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 18, \"t_ms\": 420.060049, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 230, \"rpc\": \"request\", \"id\": 3, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000005\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 19, \"t_ms\": 420.160248, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 235, \"rpc\": \"request\", \"id\": 4, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000006\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 20, \"t_ms\": 420.191356, \"kind\": \"frame\", \"dir\": \"c2s\", \"bytes\": 230, \"rpc\": \"request\", \"id\": 5, \"method\": \"tools/call\", \"event\": {\"type\": \"tool_call\", \"name\": \"read_text_file\"}, \"raw\": \"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000007\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 21, \"t_ms\": 426.495216, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 3, \"method\": \"tools/call\", \"latency_ms\": 6.406638, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 22, \"t_ms\": 426.922712, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 4, \"method\": \"tools/call\", \"latency_ms\": 6.811612, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 23, \"t_ms\": 427.132582, \"kind\": \"frame\", \"dir\": \"s2c\", \"bytes\": 159, \"rpc\": \"response\", \"id\": 5, \"method\": \"tools/call\", \"latency_ms\": 6.938354, \"event\": {\"type\": \"tool_result\", \"name\": \"read_text_file\", \"is_error\": false}, \"raw\": \"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 24, \"t_ms\": 462.412055, \"kind\": \"stream_end\", \"stream\": \"client_stdin\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 25, \"t_ms\": 467.145306, \"kind\": \"stream_end\", \"stream\": \"server_stderr\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 26, \"t_ms\": 467.300061, \"kind\": \"stream_end\", \"stream\": \"server_stdout\"}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 27, \"t_ms\": 467.444258, \"kind\": \"exit\", \"code\": 0, \"signal\": null}\n{\"v\": \"mcp-watchdog/wire-tap/v1\", \"seq\": 28, \"t_ms\": 467.589474, \"kind\": \"session_end\", \"stats\": {\"frames\": {\"c2s\": 8, \"s2c\": 7}, \"bytes\": {\"c2s\": 1196, \"s2c\": 23236}, \"invalid_frames\": {\"c2s\": 0, \"s2c\": 0}, \"stderr_lines\": 7, \"negotiated_protocol_version\": \"2025-11-25\", \"meta_protocol_versions\": [], \"in_flight_at_end\": 0, \"cancelled_in_flight_at_end\": 0, \"dropped_records\": 0}}\n"
+  }
+ ],
+ "procFiles": [
+  {
+   "file": "proc-parent_eax2fsa-3687.json",
+   "text": "{\"session\":\"parent:eax2fsa\",\"pid\":3687,\"startedAt\":\"2026-12-26T15:28:18.738Z\",\"ancestry\":[{\"pid\":3687,\"startTicks\":\"48513\",\"comm\":\"node\"},{\"pid\":3663,\"startTicks\":\"48435\",\"comm\":\"node\"},{\"pid\":3655,\"startTicks\":\"48387\",\"comm\":\"node\"},{\"pid\":3619,\"startTicks\":\"48259\",\"comm\":\"node\"},{\"pid\":3608,\"startTicks\":\"48256\",\"comm\":\"node\"},{\"pid\":3607,\"startTicks\":\"48256\",\"comm\":\"sh\"},{\"pid\":3593,\"startTicks\":\"48237\",\"comm\":\"npm exec tsx sc\"},{\"pid\":3591,\"startTicks\":\"48236\",\"comm\":\"timeout\"},{\"pid\":3326,\"startTicks\":\"47882\",\"comm\":\"bash\"},{\"pid\":3321,\"startTicks\":\"47875\",\"comm\":\"bash\"},{\"pid\":505,\"startTicks\":\"223\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"140\",\"comm\":\"pod-daemon\"}]}\n"
+  },
+  {
+   "file": "proc-parent_eax2fsb-3688.json",
+   "text": "{\"session\":\"parent:eax2fsb\",\"pid\":3688,\"startedAt\":\"2026-12-26T15:28:18.738Z\",\"ancestry\":[{\"pid\":3688,\"startTicks\":\"48514\",\"comm\":\"node\"},{\"pid\":3663,\"startTicks\":\"48435\",\"comm\":\"node\"},{\"pid\":3655,\"startTicks\":\"48387\",\"comm\":\"node\"},{\"pid\":3619,\"startTicks\":\"48259\",\"comm\":\"node\"},{\"pid\":3608,\"startTicks\":\"48256\",\"comm\":\"node\"},{\"pid\":3607,\"startTicks\":\"48256\",\"comm\":\"sh\"},{\"pid\":3593,\"startTicks\":\"48237\",\"comm\":\"npm exec tsx sc\"},{\"pid\":3591,\"startTicks\":\"48236\",\"comm\":\"timeout\"},{\"pid\":3326,\"startTicks\":\"47882\",\"comm\":\"bash\"},{\"pid\":3321,\"startTicks\":\"47875\",\"comm\":\"bash\"},{\"pid\":505,\"startTicks\":\"223\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"140\",\"comm\":\"pod-daemon\"}]}\n"
+  }
+ ],
+ "work": "/fixture/work",
+ "fileContents": {
+  "A": "EAX2-A-aaaaaaaaaaaaaaaa\n",
+  "B": "EAX2-B-bbbbbbbbbbbbbbbb\n",
+  "S": "EAX2-S-5555555555555555\n"
+ },
+ "redact": [
+  [
+   "/fixture/work",
+   "<work>"
+  ],
+  [
+   "/fixture",
+   "<tmp>"
+  ]
+ ]
+}
