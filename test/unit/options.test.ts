@@ -62,4 +62,18 @@ describe('debounce', () => {
     vi.advanceTimersByTime(500);
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  it('flush runs the pending call once with its latest arguments', () => {
+    const fn = vi.fn();
+    const d = debounce(fn as (n: number) => void, 500);
+    d.flush();
+    expect(fn).not.toHaveBeenCalled();
+    d(1);
+    d(2);
+    d.flush();
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenLastCalledWith(2);
+    vi.advanceTimersByTime(500);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
 });

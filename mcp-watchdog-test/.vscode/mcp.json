@@ -3,7 +3,7 @@
     "echo": {
       "type": "stdio",
       "command": "node",
-      "args": ["fixtures/echo-server.js"],
+      "args": ["${workspaceFolder}/fixtures/echo-server.js"],
       "cwd": "${workspaceFolder}"
     },
     "memory": {

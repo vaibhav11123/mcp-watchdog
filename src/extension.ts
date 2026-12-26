@@ -96,6 +96,8 @@ let pendingFingerprint: string | null = null;
 let trustPromptShown = false;
 let alertManager: AlertManager;
 let lastAlertForTest: AlertDecision | undefined;
+const changedForTests = new vscode.EventEmitter<void>();
+const reloadsInFlight = new Set<Promise<void>>();
 let configDiagnostics: ConfigDiagnostics | undefined;
 const incidentBuffer = new IncidentRingBuffer();
 const latencyHistory = new LatencyHistory();
@@ -155,6 +157,7 @@ function refreshAllUi(): void {
   if (serversView) {
     serversView.message = emptyViewMessage(lastConfigStatus);
   }
+  changedForTests.fire();
 }
 
 function transportOf(name: string): TransportKind {
@@ -406,6 +409,7 @@ async function retryProbe(serverName?: string): Promise<void> {
 
 async function emitAlert(decision: AlertDecision): Promise<void> {
   lastAlertForTest = decision;
+  changedForTests.fire();
   const show =
     decision.kind === 'error'
       ? vscode.window.showErrorMessage
@@ -699,6 +703,13 @@ export interface McpWatchdogApi {
   setGuardProviderDefinitionsForTests(defs: CatalogGuardProviderEntry[]): void;
   enableCatalogGuardForTests(serverName: string): Promise<boolean>;
   disableCatalogGuardForTests(serverName: string): Promise<boolean>;
+  /** Host-test hook: fires after any status, acceptance, verified-outcome or alert change. */
+  onDidChangeForTests: vscode.Event<void>;
+  /**
+   * Host-test hook: runs a settings reload that is still waiting out its debounce now,
+   * then resolves once no server reload is running.
+   */
+  settleForTests(): Promise<void>;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<McpWatchdogApi> {
@@ -981,6 +992,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
       (await catalogGuardHost?.enableCatalogGuardInteractive(serverName)) ?? false,
     disableCatalogGuardForTests: async (serverName: string) =>
       (await catalogGuardHost?.disableCatalogGuardInteractive(serverName)) ?? false,
+    onDidChangeForTests: changedForTests.event,
+    settleForTests: async () => {
+      debouncedSettingsReload.flush();
+      while (reloadsInFlight.size > 0) {
+        await Promise.allSettled([...reloadsInFlight]);
+      }
+    },
   };
 }
 
@@ -1016,7 +1034,15 @@ async function maybeFirstOpenNudge(context: vscode.ExtensionContext): Promise<vo
   }
 }
 
-async function reloadServers(): Promise<void> {
+function reloadServers(): Promise<void> {
+  const run = reloadServersNow();
+  reloadsInFlight.add(run);
+  const done = () => reloadsInFlight.delete(run);
+  run.then(done, done);
+  return run;
+}
+
+async function reloadServersNow(): Promise<void> {
   for (const monitor of monitors.values()) {
     await monitor.stop();
   }

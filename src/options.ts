@@ -37,15 +37,32 @@ export function jittered(ms: number, rand = Math.random): number {
   return Math.round(ms * factor);
 }
 
-export function debounce<F extends (...args: never[]) => void>(fn: F, waitMs: number): F {
+export type Debounced<F extends (...args: never[]) => void> = F & {
+  /** Runs a pending call now instead of after the wait; no-op when nothing is pending. */
+  flush(): void;
+};
+
+export function debounce<F extends (...args: never[]) => void>(
+  fn: F,
+  waitMs: number,
+): Debounced<F> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  return ((...args: never[]) => {
+  let pendingArgs: never[] = [];
+  const run = () => {
+    timer = undefined;
+    fn(...pendingArgs);
+  };
+  const debounced = ((...args: never[]) => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = undefined;
-      fn(...args);
-    }, waitMs);
-  }) as F;
+    pendingArgs = args;
+    timer = setTimeout(run, waitMs);
+  }) as Debounced<F>;
+  debounced.flush = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    run();
+  };
+  return debounced;
 }
 
 export interface AuthProbeConfig {
