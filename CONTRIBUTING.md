@@ -35,7 +35,7 @@ npm run verify-walkthrough
 
 ## CI contract
 
-Merge requires the GitHub Actions gate job named **CI** (not individual matrix legs). Its `needs` are `checks` (secret scan, lint, format, compile, build, smoke, integration and the docs walkthrough on one runner), `unit` (ubuntu and windows) and `host` (two VS Code versions).
+Merge requires the GitHub Actions gate job named **CI** (not individual matrix legs). Its `needs` are `checks` (secret scan, lint, format, compile, build, smoke, integration and the docs walkthrough on one runner), `unit` (ubuntu, and windows in two vitest shards) and `host` (two VS Code versions).
 
 - Ubuntu-only green locally is insufficient — Windows unit must stay green too.
 - Do not put unquoted bash globs in npm scripts CI runs (Windows PowerShell will not expand them); use directory filters (e.g. `vitest run test/unit/cli`).

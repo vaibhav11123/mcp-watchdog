@@ -58,7 +58,7 @@ import {
   type ResolvedOutput,
   type WorkOrderOutcome,
 } from './outcomes';
-import { diffSnapshots, snapshotWorktree } from './worktree';
+import { diffSnapshots, gitToplevel, snapshotWorktree } from './worktree';
 
 export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
 export const DEFAULT_GATE_DIR_REL = path.join('reports', 'swarm-study', 'factory', 'gates');
@@ -1866,12 +1866,13 @@ export async function runSwarmGate(
 
   const write = options.writeResults !== false;
   const untracked = [spec.gateDir, CACHE_DIR_REL];
-  const before = snapshotWorktree(repoRoot, untracked);
+  const top = gitToplevel(repoRoot);
+  const before = snapshotWorktree(repoRoot, untracked, top);
   const hermeticReason = (): string | undefined => {
     if (!before) {
       return undefined;
     }
-    const after = snapshotWorktree(repoRoot, untracked);
+    const after = snapshotWorktree(repoRoot, untracked, top);
     const changed = after ? diffSnapshots(before, after) : ['<working tree unreadable>'];
     if (changed.length === 0) {
       return undefined;
@@ -1892,7 +1893,7 @@ export async function runSwarmGate(
       : 'use';
   const commandCache = spec.freshOnly
     ? undefined
-    : GateCommandCache.open(repoRoot, spec.gateDir, SECRET_ENV_NAMES);
+    : GateCommandCache.open(repoRoot, spec.gateDir, SECRET_ENV_NAMES, { top, snapshot: before });
   const auditMismatches: string[] = [];
   const evalOptions: SwarmGateOptions = {
     repoRoot,

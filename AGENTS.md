@@ -69,7 +69,7 @@ Then **computer use**: inspect UI, attach screenshots/videos of what’s wrong (
 
 Local Cloud Ubuntu green is **not** merge-ready by itself. GitHub Actions must pass the single required gate job named **CI** (see `.github/workflows/ci.yml`).
 
-- Any new CLI / spawn / shell script path must also pass `unit (windows-latest)` (PowerShell does not expand bash globs).
+- Any new CLI / spawn / shell script path must also pass the `unit (windows-latest, 1/2)` and `unit (windows-latest, 2/2)` shards (PowerShell does not expand bash globs).
 - Prefer vitest directory filters or config `include` over unquoted shell globs (`cli-*.test.ts`, brace expansion) in `package.json` scripts that CI runs.
 - Do **not** re-add required `macos-latest` to the unit matrix until hosted macOS capacity is reliable (actions/runner#4833). Optional Darwin live coverage belongs in a separate job excluded from the gate `needs`.
 - Prefer rebasing feature branches onto `main` after CI durability merges; avoid parallel fix forks of the same train.
