@@ -52,11 +52,18 @@ jobs:
   # see actions/runner#4833 and main run 43896514359. Darwin path logic is still
   # covered by unit stubs (e.g. claudeDesktopMcpPath(..., 'darwin')). Keep
   # ubuntu + windows for real OS coverage until macOS acquisition is reliable.
+  # Process spawns cost about 15x more on the Windows runner than on Linux, so
+  # test:unit there is split into two vitest shards to keep the leg off the
+  # critical path; Ubuntu runs it whole.
   unit:
+    name: unit (${{ matrix.os }}${{ matrix.shards > 1 && format(', {0}/{1}', matrix.shard, matrix.shards) || '' }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - { os: ubuntu-latest, shard: 1, shards: 1 }
+          - { os: windows-latest, shard: 1, shards: 2 }
+          - { os: windows-latest, shard: 2, shards: 2 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -66,7 +73,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Also covers test:cli-recovery (test/unit/cli), which is a subset of test:unit.
-      - run: npm run test:unit
+      - run: npm run test:unit -- --shard=${{ matrix.shard }}/${{ matrix.shards }}
       - run: npm run build
 
   host:

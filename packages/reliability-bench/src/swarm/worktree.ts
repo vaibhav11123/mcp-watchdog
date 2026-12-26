@@ -20,7 +20,8 @@ function git(repoRoot: string, args: string[]): string {
   });
 }
 
-function gitToplevel(repoRoot: string): string | undefined {
+/** Real path of the git top level above `repoRoot`, or undefined outside a work tree. */
+export function gitToplevel(repoRoot: string): string | undefined {
   try {
     const top = git(repoRoot, ['rev-parse', '--show-toplevel']).trim();
     return top.length > 0 ? fs.realpathSync.native(top) : undefined;
@@ -47,13 +48,13 @@ function hashPath(abs: string): string {
 /**
  * Returns undefined outside a git work tree. Paths are relative to the git
  * top level with `/`. Paths under any of `excludePrefixes` (relative to
- * `repoRoot`) are left out.
+ * `repoRoot`) are left out. Pass `top` from `gitToplevel` to skip resolving it again.
  */
 export function snapshotWorktree(
   repoRoot: string,
   excludePrefixes: string[] = [],
+  top: string | undefined = gitToplevel(repoRoot),
 ): WorktreeSnapshot | undefined {
-  const top = gitToplevel(repoRoot);
   if (!top) {
     return undefined;
   }

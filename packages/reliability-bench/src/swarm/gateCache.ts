@@ -16,7 +16,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSyncBounded } from './exec';
-import { snapshotWorktree } from './worktree';
+import { gitToplevel, snapshotWorktree, type WorktreeSnapshot } from './worktree';
 
 export const CACHE_SCHEMA = 1;
 export const CACHE_DIR_REL = path.join('.factory-cache', 'gate-commands');
@@ -172,25 +172,18 @@ export class GateCommandCache {
 
   /**
    * Returns undefined when `repoRoot` is not the top of a git work tree; the
-   * gate then runs every command.
+   * gate then runs every command. `known` lets a caller that already asked git
+   * pass the top level and a snapshot of the tree. The snapshot may leave out
+   * only paths the cache ignores anyway: the gate dir and the cache dir.
    */
   static open(
     repoRoot: string,
     gateDir: string,
     secretNames: readonly string[],
+    known: { top?: string; snapshot?: WorktreeSnapshot } = {},
   ): GateCommandCache | undefined {
-    let top: string;
-    try {
-      top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
-        cwd: repoRoot,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        timeout: 60_000,
-      }).trim();
-    } catch {
-      return undefined;
-    }
-    if (!samePath(top, repoRoot)) {
+    const top = 'top' in known ? known.top : gitToplevel(repoRoot);
+    if (top === undefined || !samePath(top, repoRoot)) {
       return undefined;
     }
     const raw = execFileSync('git', ['ls-files', '-s', '-z'], {
@@ -209,7 +202,8 @@ export class GateCommandCache {
       const [, blob] = record.slice(0, tab).split(' ');
       tracked.push([record.slice(tab + 1), blob!]);
     }
-    const dirty = snapshotWorktree(repoRoot) ?? new Map<string, string>();
+    const dirty =
+      known.snapshot ?? snapshotWorktree(repoRoot, [], top) ?? new Map<string, string>();
     const gateDirPrefix = `${posix(gateDir).replace(/\/$/, '')}/`;
     return new GateCommandCache(
       repoRoot,
