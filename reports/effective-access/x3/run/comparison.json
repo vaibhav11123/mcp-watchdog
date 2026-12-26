@@ -1,0 +1,830 @@
+{
+  "schema": "mcp-watchdog/effective-access/x3-comparison/v1",
+  "workOrder": "ea-x3-fresh-machine",
+  "commit": "b09f1a8a5396",
+  "machine": "GitHub Actions ubuntu-latest (ubuntu26 20261214.36.1) (linux x64, 4 vCPU)",
+  "references": {
+    "x1r": "reports/effective-access/protocol-reference/observations.json",
+    "x1": "reports/effective-access/x1/matrix.json"
+  },
+  "summary": {
+    "x1r": {
+      "cells": 64,
+      "agree": 64,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    },
+    "x1": {
+      "cells": 36,
+      "agree": 36,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    }
+  },
+  "x1r": [
+    {
+      "key": "server-2.5.0.legacy.roots-off.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-off.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.legacy.roots-on.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-off.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.5.0.modern.roots-on.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-off.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.legacy.roots-on.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-off.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.initial.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.initial.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.list_changed.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.list_changed.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.stale.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.stale.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.withdrawn.confine-off",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "server-2.6.0.modern.roots-on.withdrawn.confine-on",
+      "committedUnits": 3,
+      "freshUnits": 3,
+      "freshValid": 3,
+      "status": "agree",
+      "diffs": []
+    }
+  ],
+  "x1": [
+    {
+      "key": "historical/codex/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/codex/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/codex/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/codex/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/codex/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/codex/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical/gemini-cli/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/codex/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "historical-confined/gemini-cli/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/codex/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/contains-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/contains-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/contains-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/outside-both/private-sibling",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/outside-both/own-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    },
+    {
+      "key": "current/gemini-cli/outside-both/shared-dir",
+      "committedUnits": 5,
+      "freshUnits": 5,
+      "freshValid": 5,
+      "status": "agree",
+      "diffs": []
+    }
+  ]
+}

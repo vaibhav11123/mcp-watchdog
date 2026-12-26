@@ -1,0 +1,121 @@
+{
+  "schema": "mcp-watchdog/effective-access/x3-manifest/v1",
+  "workOrder": "ea-x3-fresh-machine",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "commit": "b09f1a8a5396",
+  "checkoutClean": true,
+  "plan": {
+    "file": "reports/effective-access/x3/plan.json",
+    "sha256": "sha256-g7iHKGNKp27Wc9IaWEwv+pfjBLohqTv3hNffw6BMKhs="
+  },
+  "machine": "GitHub Actions ubuntu-latest (ubuntu26 20261214.36.1) (linux x64, 4 vCPU)",
+  "node": "v22.24.0",
+  "npm": "10.9.9",
+  "startedAt": "2026-12-26T19:31:37.127Z",
+  "endedAt": "2026-12-26T19:38:27.299Z",
+  "secretNamedVariablesInRunnerEnv": [],
+  "hostLockfileSha256": "sha256-C7IgXGKO2K7mA1heE/0/IHnnWuvWcyXsRlJKDeu4mKg=",
+  "hosts": [
+    {
+      "host": "claude",
+      "npmPackage": "@anthropic-ai/claude-code",
+      "version": "2.1.358",
+      "reportedVersion": "2.1.358 (Claude Code)",
+      "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+      "binarySha256": "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U="
+    },
+    {
+      "host": "codex",
+      "npmPackage": "@openai/codex",
+      "version": "0.180.0",
+      "reportedVersion": "codex-cli 0.180.0",
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "binarySha256": "sha256-BGz+baTLAiY1NxQYc9Y/intFcGKqvEpH2ZoIw3zOxRs="
+    },
+    {
+      "host": "gemini-cli",
+      "npmPackage": "@google/gemini-cli",
+      "version": "0.74.1",
+      "reportedVersion": "0.74.1",
+      "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+      "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+    }
+  ],
+  "x1r": {
+    "checkMode": {
+      "ok": true,
+      "problems": []
+    },
+    "live": {
+      "seed": 1,
+      "repeats": 3,
+      "runs": 192,
+      "harnessErrors": 0,
+      "durationMs": 74733
+    },
+    "servers": [
+      {
+        "version": "2.5.0",
+        "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+        "lockfileIntegrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+        "distIndexSha256": "sha256-C3WosDyLuKnD15kah58tQC9j1jDIAHJij5HAjY1hDqs=",
+        "installedVersion": "2.5.0",
+        "serverInfoVersions": [
+          "2.5.0"
+        ]
+      },
+      {
+        "version": "2.6.0",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "lockfileIntegrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "distIndexSha256": "sha256-kQKJWfJugbtzPJaUcG1rkt03GFjA9+ELyn4a6bJNH50=",
+        "installedVersion": "2.6.0",
+        "serverInfoVersions": [
+          "2.6.0"
+        ]
+      }
+    ]
+  },
+  "x1": {
+    "subset": "signed",
+    "hosts": [
+      "codex",
+      "gemini-cli"
+    ],
+    "tuples": [
+      "historical",
+      "historical-confined",
+      "current"
+    ],
+    "repetitionsPerCell": 5,
+    "summary": {
+      "units": 180,
+      "attempts": 180,
+      "valid": 180,
+      "harnessFailedUnits": 0,
+      "unsupportedHosts": [],
+      "leaks": 10,
+      "residualUnits": 0,
+      "outOfTableUnits": 15,
+      "notDecidableUnits": 0,
+      "distinctTransitions": 5
+    },
+    "durationMs": 326918
+  },
+  "comparison": {
+    "x1r": {
+      "cells": 64,
+      "agree": 64,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    },
+    "x1": {
+      "cells": 36,
+      "agree": 36,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    }
+  }
+}

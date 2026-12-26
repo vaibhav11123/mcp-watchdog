@@ -103,8 +103,8 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "9cfcd5c8744feee33f181752cb6a2fd31689333f",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/9cfcd5c8744feee33f181752cb6a2fd31689333f/reports/effective-access",
+  "sourceCommit": "c5c79df688773c9f86f97e8dd97596f2f3228c57",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/c5c79df688773c9f86f97e8dd97596f2f3228c57/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
@@ -270,6 +270,14 @@
       "bytes": 1667
     },
     {
+      "id": "slot-fresh-machine",
+      "path": "reports/effective-access/x3/outcome.json",
+      "role": "slot",
+      "title": "Fresh-machine rerun",
+      "sri": "sha256-SP7hVNOypF5NgOEtmvhQLhhCP2ifrr/KhwN67Wx59UQ=",
+      "bytes": 10765
+    },
+    {
       "id": "slot-independent-reproduction",
       "path": "reports/effective-access/r2/outcome.json",
       "role": "slot",
@@ -281,7 +289,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-e2T3zVkEbk9pa1ck+552zBmCIhpiGXMXnQGpc9vJeCk=",
+      "sri": "sha256-zO02VFH/UhILDU4PDnwM2JPRQvvO6Wi2Ybf2U4yVY2M=",
       "bytes": 285233
     },
     {
@@ -306,12 +314,12 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-E98SHu9W4q3B5qzxA5bCP0NeeaOr+HNg+maf7mn8Evw=",
-      "bytes": 40451
+      "sri": "sha256-tbVc+N9YDqwYzPCulxWIUWc/KB1DrshO4WSY3stY44s=",
+      "bytes": 40459
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-od1jGmY63BGRnYhO5hzmd9qdKBfWctRsPCFN/O1eksU=",
+      "sri": "sha256-vqkPjp9x3RQYdpCEiq+k2rWnKs6xrRy1SYOEOGJvIws=",
       "bytes": 3262
     }
   ]

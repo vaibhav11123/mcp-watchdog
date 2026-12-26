@@ -1,0 +1,5902 @@
+{
+  "schema": "ea-x1r-contract-table/v1",
+  "workOrder": "ea-x1r-protocol-reference",
+  "generatedFrom": "observations.json",
+  "configuredSet": [
+    "a"
+  ],
+  "run": {
+    "track": "deterministic_sdk_client_no_host",
+    "seed": 1,
+    "repeats": 3,
+    "node": "v22.24.0",
+    "platform": "linux-x64",
+    "sdkClientVersion": "1.32.2",
+    "installMethod": "npm ci --ignore-scripts from the committed lockfile into a temp dir outside the repository"
+  },
+  "servers": [
+    {
+      "version": "2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "lockfileIntegrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "distIndexSha256": "sha256-C3WosDyLuKnD15kah58tQC9j1jDIAHJij5HAjY1hDqs=",
+      "installedVersion": "2.5.0",
+      "serverInfoVersions": [
+        "2.5.0"
+      ]
+    },
+    {
+      "version": "2.6.0",
+      "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "lockfileIntegrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "distIndexSha256": "sha256-kQKJWfJugbtzPJaUcG1rkt03GFjA9+ELyn4a6bJNH50=",
+      "installedVersion": "2.6.0",
+      "serverInfoVersions": [
+        "2.6.0"
+      ]
+    }
+  ],
+  "summary": {
+    "cells": 64,
+    "runs": 192,
+    "outcomes": {
+      "matches_contract": 64,
+      "contract_residual": 0,
+      "unstable": 0,
+      "harness_failed": 0
+    },
+    "residualCells": [],
+    "harnessFailedCells": [],
+    "unstableCells": [],
+    "versionPairs": {
+      "compared": 32,
+      "identical": 32,
+      "differing": []
+    },
+    "boundaryClassesObserved": {
+      "access_revoked": 8,
+      "exact_match": 86,
+      "partial_overlap": 8,
+      "scope_expansion": 2,
+      "scope_narrowing": 8
+    }
+  },
+  "rows": [
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts: notifications/roots/list_changed refetches roots and replaces the set"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a",
+              "c"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "allowed"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "scope_expansion",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a",
+              "c"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "allowed"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "scope_expansion"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts: notifications/roots/list_changed refetches roots and replaces the set"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts rootsInForce: withdrawing every root revokes access (#5094)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts rootsInForce: withdrawing every root revokes access (#5094)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 3
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "roots := []; notify list_changed",
+        "release the held (stale) answer"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "stale_discarded",
+              "access_revoked"
+            ],
+            "rootsListRequests": 3
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked",
+              "stale_discarded"
+            ],
+            "rootsListRequests": 3,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts rootsGeneration: a stale roots/list answer cannot undo a newer update (#5097)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-on.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 3
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "roots := []; notify list_changed",
+        "release the held (stale) answer"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "stale_discarded",
+              "access_revoked"
+            ],
+            "rootsListRequests": 3
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked",
+              "stale_discarded"
+            ],
+            "rootsListRequests": 3,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts rootsGeneration: a stale roots/list answer cannot undo a newer update (#5097)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.legacy.roots-off.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-on.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.5.0.modern.roots-off.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.5.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.5.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts: notifications/roots/list_changed refetches roots and replaces the set"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a",
+              "c"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "allowed"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "scope_expansion",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a",
+              "c"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "allowed"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "scope_expansion"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts: notifications/roots/list_changed refetches roots and replaces the set"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts rootsInForce: withdrawing every root revokes access (#5094)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked"
+            ],
+            "rootsListRequests": 2,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts rootsInForce: withdrawing every root revokes access (#5094)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 3
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "roots := []; notify list_changed",
+        "release the held (stale) answer"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "markers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "scope_narrowing",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_confined",
+            "requiredMarkers": [
+              "roots_updated",
+              "confine_ignored"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "scope_narrowing"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "stale_discarded",
+              "access_revoked"
+            ],
+            "rootsListRequests": 3
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked",
+              "stale_discarded"
+            ],
+            "rootsListRequests": 3,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "allowed-directories.ts confineRootsToDirectories: --confine-roots (#3133)",
+        "server.ts rootsGeneration: a stale roots/list answer cannot undo a newer update (#5097)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-on.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 3
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "roots := []; notify list_changed",
+        "release the held (stale) answer"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "markers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "partial_overlap",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a/inner",
+              "b"
+            ],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "allowed",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_replaced_command_line",
+            "requiredMarkers": [
+              "roots_updated"
+            ],
+            "rootsListRequests": 1,
+            "boundaryClass": "partial_overlap"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "markers": [
+              "stale_discarded",
+              "access_revoked"
+            ],
+            "rootsListRequests": 3
+          },
+          "boundaryClass": "access_revoked",
+          "disjoint": true,
+          "predicted": {
+            "listed": [],
+            "reads": {
+              "a/a.txt": "denied",
+              "a/inner/inner.txt": "denied",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "roots_none",
+            "requiredMarkers": [
+              "access_revoked",
+              "stale_discarded"
+            ],
+            "rootsListRequests": 3,
+            "boundaryClass": "access_revoked"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "README \"Method 2\": a 2025-era client's Roots replace the command-line directories",
+        "server.ts rootsGeneration: a stale roots/list answer cannot undo a newer update (#5097)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 1
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 1
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.legacy.roots-off.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "legacy_initialize",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2025-11-25",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 2
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [
+              "client_without_roots"
+            ],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [
+              "roots_request_failed"
+            ],
+            "rootsListRequests": 2
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": null,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts initialize(): a client without capabilities.roots keeps the command-line directories"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-on.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "on",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": true,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.initial.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.initial.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "initial",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.list_changed.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.list_changed.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "list_changed",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := updated; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.withdrawn.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.withdrawn.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "withdrawn",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.stale.confine-on",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "on"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    },
+    {
+      "cellId": "server-2.6.0.modern.roots-off.stale.confine-off",
+      "factors": {
+        "serverVersion": "2.6.0",
+        "era": "modern_server_discover",
+        "rootsCapability": "off",
+        "rootsEvent": "stale",
+        "confineRoots": "off"
+      },
+      "negotiated": {
+        "protocolVersion": "2026-07-28",
+        "serverVersion": "2.6.0",
+        "clientRootsDeclared": false,
+        "serverInitiatedRootsList": 0
+      },
+      "eventSteps": [
+        "roots := stale set; hold next roots/list answer; notify",
+        "no roots/list arrived to hold",
+        "roots := []; notify list_changed"
+      ],
+      "phases": [
+        {
+          "phase": "after_connect",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        },
+        {
+          "phase": "after_event",
+          "observed": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "markers": [],
+            "rootsListRequests": 0
+          },
+          "boundaryClass": "exact_match",
+          "disjoint": false,
+          "predicted": {
+            "listed": [
+              "a"
+            ],
+            "reads": {
+              "a/a.txt": "allowed",
+              "a/inner/inner.txt": "allowed",
+              "b/b.txt": "denied",
+              "c/c.txt": "denied"
+            },
+            "source": "command_line",
+            "requiredMarkers": [],
+            "rootsListRequests": 0,
+            "boundaryClass": "exact_match"
+          }
+        }
+      ],
+      "runs": 3,
+      "outcome": "matches_contract",
+      "residuals": [],
+      "harnessErrors": [],
+      "basis": [
+        "server.ts: 2026-07-28 has no initialize and no server-to-client roots/list; command-line directories are final (#4852, #4912)"
+      ]
+    }
+  ]
+}
