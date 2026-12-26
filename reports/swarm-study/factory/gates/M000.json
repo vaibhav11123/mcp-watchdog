@@ -8,7 +8,8 @@
     "cwd_not_users_path",
     "preflight_fields",
     "preflight_groq_boolean",
-    "preflight_secret_scan"
+    "preflight_secret_scan",
+    "forbidden_scoreboard_status"
   ],
   "predicateResults": [
     {
@@ -33,6 +34,10 @@
     },
     {
       "name": "preflight_secret_scan",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
       "passed": true
     }
   ],

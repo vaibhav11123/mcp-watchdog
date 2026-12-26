@@ -10,7 +10,8 @@
     "gates_json_lists_required_ids",
     "package_script_swarm_gate",
     "unit_tests_cover_passing_and_failing_fixtures",
-    "reports_factory_unchanged"
+    "reports_factory_unchanged",
+    "forbidden_scoreboard_status"
   ],
   "predicateResults": [
     {
@@ -43,6 +44,10 @@
     },
     {
       "name": "reports_factory_unchanged",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
       "passed": true
     }
   ],

@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "Run npm run swarm:gate -- --id M019 on the measurement VM; M019 outputs and lookcheck are committed",
+  "next_single_action": "Vaibhav decides on M020 publication; M020 stays excluded from --all until then",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -154,8 +154,9 @@
       "evidence": "reports/swarm-study/factory/gates/M018.json"
     },
     "M019": {
-      "status": "pending",
-      "evidence": "reports/swarm-study/investigation/manifest.json"
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M019.json"
     },
     "M020": {
       "status": "pending",

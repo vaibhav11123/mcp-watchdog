@@ -2,12 +2,15 @@
 
 goal: Swarm Observatory factory on the Cloud VM
 current_M: M019
-status: pending
-next_single_action: Run npm run swarm:gate -- --id M019 on the measurement VM; M019 outputs and lookcheck are committed
+status: passed
+next_single_action: Vaibhav decides on M020 publication; M020 stays excluded from --all until then
 done: >
   G000 through M016, fixture calibration M011–M013, Investigation A,
   Investigation B, Investigation C, M014, M015, M022, M010, M017, M024,
-  Station 3, M023, and M018 gates exited 0. M018 generates
+  Station 3, M023, M018, and M019 gates exited 0, and swarm:gate --all
+  exited 0 on the measurement VM for every required work order except
+  M020, the publish gate, which stays excluded until Vaibhav decides.
+  M018 generates
   docs/engineering/swarm-study/RESULTS.md, reports/swarm-study/summary.json,
   four figures with their CSVs, six views, and the Gemini CLI private
   filesystem leak witness from files that pass swarm:verify and the
@@ -30,13 +33,17 @@ done: >
   VP9 reproduction recording rendered from generated SVG frames. The first
   screen leads with the verified finding: Gemini CLI let a sibling worker
   read a private file; Claude and Codex denied it. swarm:investigate
-  regenerates every output in memory, re-encodes the recording when the
-  toolchain matches, and fails on any byte difference, stray file, missing
+  regenerates every output in memory, re-encodes the recording with the
+  pinned toolchain (failing closed without it), and fails on any byte
+  difference, stray file, missing
   file, changed input packet, or unverified run id. The lookcheck ran in
-  headed Chrome on the VM display at 1440, 768, and 390 wide. M019 gate
-  runs on the measurement VM.
+  headed Chrome on the VM display at 1440, 768, and 390 wide. The M019
+  gate passed on the measurement VM with the recording re-encoded byte for
+  byte.
 evidence: >
   reports/swarm-study/factory/gates.json
+  reports/swarm-study/factory/gates/all.json
+  reports/swarm-study/factory/gates/M019.json
   reports/swarm-study/investigation.html
   reports/swarm-study/investigation/manifest.json
   reports/swarm-study/investigation/traces/

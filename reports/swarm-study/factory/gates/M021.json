@@ -6,7 +6,8 @@
     "predecessor:M000",
     "capability_manifest",
     "cloud_vm_versions",
-    "live_key_boolean"
+    "live_key_boolean",
+    "forbidden_scoreboard_status"
   ],
   "predicateResults": [
     {
@@ -23,6 +24,10 @@
     },
     {
       "name": "live_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
       "passed": true
     }
   ],
