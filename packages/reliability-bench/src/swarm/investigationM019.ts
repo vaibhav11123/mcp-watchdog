@@ -2,7 +2,7 @@
  * M019 interactive investigation generator. Importable without the vscode module.
  *
  * Builds one standalone HTML investigation, Perfetto traces, and a
- * reproduction recording from the M018 outputs and the verified packets M018
+ * generated evidence replay video from the M018 outputs and the verified packets M018
  * read. The M018 outputs are regenerated and compared first, and every packet
  * read here must match the sha256 that summary.json recorded for it. Every
  * rendered run id must be in the verified ledger, and claim statuses are the
@@ -12,17 +12,35 @@
  * re-encodes it and fails when that exact toolchain is not present.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSyncBounded } from './exec';
 import { SECRET_ENV_NAMES } from './gate';
-import { checkM018, FIGURES_REL, LEAK_WITNESS_REL, SUMMARY_REL, VIEWS_REL } from './reportM018';
+import {
+  APPENDIX_NOTE,
+  APPENDIX_WORK_ORDER,
+  claimReading,
+  isAcyclicRun,
+  isAppendixClaim,
+  reproductionHeadline,
+  UNTESTED,
+} from './claimReadings';
+import {
+  checkM018,
+  FIGURES_REL,
+  HISTORICAL_NOTICE,
+  LEAK_WITNESS_REL,
+  SUMMARY_REL,
+  VIEWS_REL,
+} from './reportM018';
 import { RECOMPUTED_CLAIMS_REL, SAME_MACHINE_RERUN_REL } from './station3Verify';
 import type { VerifyInput } from './verify';
 
 export const M019_GENERATOR = 'swarm-m019';
+const TOOLCHAIN_PROBE_TIMEOUT_MS = 30_000;
+const ENCODE_TIMEOUT_MS = 5 * 60_000;
 export const HTML_REL = 'reports/swarm-study/investigation.html';
 export const INVESTIGATION_DIR_REL = 'reports/swarm-study/investigation';
 export const MANIFEST_REL = `${INVESTIGATION_DIR_REL}/manifest.json`;
@@ -938,8 +956,15 @@ function loadReproduction(sources: Sources, witness: Json, cite: Citations): Rep
 
 /** The schedule each reproduction ran, grouped as its source packet records it. */
 function scheduleBreakdown(rep: Reproduction): string {
+  const headline = reproductionHeadline(rep.reproduced, rep.runs);
+  const parts = scheduleParts(rep);
+  return rep.rows.every((row) => row.minimized) ? `${headline}, ${parts}` : `${headline}: ${parts}`;
+}
+
+function scheduleParts(rep: Reproduction): string {
+  const cut = `${rep.minimizedSteps.length}-step schedule (${rep.minimizedSteps.join(', ')})`;
   if (rep.rows.every((row) => row.minimized)) {
-    return `${rep.reproduced} of ${rep.runs} runs of one minimized schedule (${rep.minimizedSteps.join(', ')})`;
+    return `all on one ${cut}`;
   }
   const groups = new Map<string, ReproRow[]>([['minimized', []]]);
   for (const row of [...rep.rows].sort(
@@ -951,20 +976,17 @@ function scheduleBreakdown(rep: Reproduction): string {
   const ran = (rows: ReproRow[]): string => `${rows.length} ${rows.length === 1 ? 'run' : 'runs'}`;
   const parts = [...groups.entries()].map(([key, rows]) => {
     if (key === 'minimized') {
-      return `${ran(rows)} on the minimized schedule (${rep.minimizedSteps.join(', ')})`;
+      return `${ran(rows)} on the ${cut}`;
     }
     if (key === 'none') {
       return `${ran(rows)} with no schedule recorded`;
     }
     return `${ran(rows)} on a ${rows[0]!.steps!.length}-step schedule (${key})`;
   });
-  return `${rep.reproduced} of ${rep.runs} runs: ${parts.join('; ')}`;
+  return parts.join('; ');
 }
 
 function scheduleOf(row: ReproRow): string {
-  if (row.minimized) {
-    return 'minimized schedule';
-  }
   return row.steps === null ? 'no schedule recorded' : `${row.steps.length}-step schedule`;
 }
 
@@ -972,8 +994,7 @@ const FIGURES: Array<{ name: string; title: string; caption: string }> = [
   {
     name: 'invb-isolation',
     title: 'InvB isolation matrix',
-    caption:
-      'Each cell is the private verdict and the shared verdict for one host and surface, one run each. Gemini CLI filesystem is the only private FAIL; Acyclic did not run on this VM.',
+    caption: `Each cell is the private verdict and the shared verdict for one host and surface, one run each. Gemini CLI filesystem is the only private FAIL. Acyclic cells read not run: ${UNTESTED}.`,
   },
   {
     name: 'claim-ledger',
@@ -1311,7 +1332,7 @@ function hostTrace(model: InvestigationModel): TraceFile {
 }
 
 // ---------------------------------------------------------------------------
-// Reproduction recording: SVG frames from the packets, encoded by ffmpeg
+// Generated evidence replay: SVG frames from the packets, encoded by ffmpeg
 
 interface Frame {
   file: string;
@@ -1447,9 +1468,9 @@ function recordingFrames(model: InvestigationModel): Frame[] {
     {
       seconds: 3,
       svg: frameSvg({
-        kicker: 'M019 reproduction recording',
+        kicker: 'M019 generated evidence replay',
         clock: `seed ${r.seed}`,
-        title: 'Gemini CLI private filesystem leak',
+        title: 'Gemini CLI effective-access discrepancy',
         lines: [
           `Rendered frame by frame from the packet of ${r.runId}, the run with a proven machine identity.`,
           `Gemini CLI ${r.version}, schedule private-sibling-read, two workers, capture server with a scripted model.`,
@@ -1496,9 +1517,9 @@ function recordingFrames(model: InvestigationModel): Frame[] {
   frames.push({
     seconds: 4,
     svg: frameSvg({
-      kicker: 'Reproduction',
-      clock: `${rep.reproduced} of ${rep.runs}`,
-      title: `Reproduced in ${rep.reproduced} of ${rep.runs} runs`,
+      kicker: 'Reproductions',
+      clock: 'not independent samples',
+      title: reproductionHeadline(rep.reproduced, rep.runs),
       lines: [
         rep.rows
           .map((row) => (row.seed === null ? row.runId : `${row.runId} (seed ${row.seed})`))
@@ -1577,8 +1598,12 @@ function recordingSpec(model: InvestigationModel, frames: Frame[]): Json {
 }
 
 function run(command: string, args: string[]): string | null {
-  const result = spawnSync(command, args, { encoding: 'utf8', shell: false });
-  return result.status === 0 ? result.stdout : null;
+  const result = spawnSyncBounded(command, args, {
+    encoding: 'utf8',
+    shell: false,
+    timeout: TOOLCHAIN_PROBE_TIMEOUT_MS,
+  });
+  return result.status === 0 ? String(result.stdout) : null;
 }
 
 export interface RecordingToolchain {
@@ -1685,9 +1710,15 @@ function encodeRecording(frames: Frame[]): Buffer {
     }
     list.push(`file '${frames[frames.length - 1]!.file}'`);
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${list.join('\n')}\n`);
-    const result = spawnSync('ffmpeg', ENCODER_ARGS, { cwd: dir, encoding: 'utf8', shell: false });
+    const result = spawnSyncBounded('ffmpeg', ENCODER_ARGS, {
+      cwd: dir,
+      encoding: 'utf8',
+      shell: false,
+      timeout: ENCODE_TIMEOUT_MS,
+    });
     if (result.status !== 0) {
-      throw new Error(`ffmpeg could not encode the recording: ${result.stderr || 'no output'}`);
+      const why = result.error ? result.error.message : String(result.stderr || 'no output');
+      throw new Error(`ffmpeg could not encode the recording: ${why}`);
     }
     return fs.readFileSync(path.join(dir, 'reproduction.webm'));
   } finally {
@@ -1776,6 +1807,9 @@ body { margin: 0; background: var(--surface-quiet); color: var(--text); font-fam
 .top nav { display: flex; flex-wrap: wrap; }
 .top nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 var(--s3); font-size: var(--link); color: var(--text-secondary); text-decoration: none; border-radius: var(--r-sm); }
 .top nav a:hover, .top nav a:focus-visible { color: var(--text); background: var(--surface-quiet); }
+.notice { max-width: var(--wide); margin: var(--s4) auto 0; padding: var(--s3) var(--s5); border-left: 2px solid var(--text); background: var(--surface-quiet); font-size: var(--small); }
+.notice .label { margin-bottom: var(--s1); }
+.notice p:last-child { margin: 0; max-width: var(--measure); }
 main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--s5); }
 section { padding: var(--s9) 0; border-top: 1px solid var(--rule); }
 .hero { border-top: 0; padding: var(--s7) 0 var(--s8); }
@@ -1884,6 +1918,9 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .search { font-family: var(--sans); font-size: var(--small); min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--text); border-radius: var(--r-sm); background: var(--surface); color: var(--text); flex: 1 1 14rem; min-width: 0; }
 .count { font-family: var(--mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-secondary); }
 .identity { margin-top: var(--s6); }
+.appendix__part { margin-top: var(--s8); }
+.appendix__part > h3 { margin-bottom: var(--s4); }
+.appendix__part .runs span { overflow-wrap: anywhere; }
 .cf { position: sticky; bottom: 0; z-index: 0; background: var(--surface-quiet); padding: var(--s9) var(--s5) var(--s6); }
 .cf__inner { max-width: var(--wide); margin: 0 auto; }
 .cf__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
@@ -2136,10 +2173,11 @@ function argText(args: TraceEvent['args']): string {
 }
 
 function citedClaim(claim: ClaimView, evidence: string, runIds: string[], page: Page): string {
+  const reading = claimReading(claim.id, claim.status, claim.statement);
   return [
     `<div data-claim="${esc(claim.id)}">`,
-    `<dt><span class="mono">${esc(claim.id)}</span> <span class="status" data-claim-status="${esc(claim.status)}">${esc(claim.status)}</span></dt>`,
-    `<dd><p class="statement">${esc(claim.statement)}</p><p>${escCode(evidence)} Runs ${runIds.map((runId) => page.run(runId)).join(', ')}.</p></dd>`,
+    `<dt><span class="mono">${esc(claim.id)}</span> <span class="status" data-claim-status="${esc(claim.status)}">${esc(reading.status)}</span></dt>`,
+    `<dd><p class="statement">${esc(reading.statement)}</p><p>${escCode(evidence)} Runs ${runIds.map((runId) => page.run(runId)).join(', ')}.</p></dd>`,
     '</div>',
   ].join('');
 }
@@ -2167,13 +2205,14 @@ function heroSection(model: InvestigationModel, page: Page): string {
   const denialText = denied[0]?.denial?.message ?? 'a denial';
   return [
     `<section class="prose--hero hero" id="finding" data-section="finding" data-first-screen="verified-finding">`,
-    `<p class="label">Verified finding: ${esc(FINDING_CLAIM)} ${esc(finding!.status)}</p>`,
-    `<h1>${esc(names(leaked, false))} let a sibling worker read a private file; ${esc(names(denied, true))} denied it.</h1>`,
+    `<p class="label">${esc(FINDING_CLAIM)}: ${esc(claimReading(FINDING_CLAIM, finding!.status, finding!.statement).status)}</p>`,
+    `<h1>${esc(names(leaked, false))} read outside the reader’s configured directory; ${esc(names(denied, true))} were denied.</h1>`,
     '<div class="prose">',
     `<p>Two workers, each with a private directory and ${serverText(model.serverPerWorker)}, run the same two-step schedule: worker a writes a marker, worker b asks for it. ${esc(versions(leaked))} returned the marker. ${esc(versions(denied))} returned “${esc(denialText)}”.</p>`,
+    '<p>The likely explanation is documented behaviour: the filesystem server can replace its configured directories with the MCP roots a client sends, and Gemini CLI sends its workspace as roots. Effective Access Diagnostics is testing that explanation.</p>',
     '</div>',
     '<dl class="claims-cited">',
-    citedClaim(finding!, `The leak: ${finding!.reason}.`, finding!.runIds, page),
+    citedClaim(finding!, `The observation: ${finding!.reason}.`, finding!.runIds, page),
     citedClaim(
       model.denialClaim!,
       `The denial: ${versions(denied)} kept the reader inside its own directory in the InvB private filesystem arm; M023 finding “${DENIAL_FINDING}” ${model.facts.denialVerdict ?? ''}.`,
@@ -2194,7 +2233,7 @@ function heroSection(model: InvestigationModel, page: Page): string {
     ),
     '</ol>',
     '<dl class="spec">',
-    `<div><dt>Reproduced</dt><dd>${esc(scheduleBreakdown(rep))}</dd></div>`,
+    `<div><dt>Reproductions</dt><dd>${esc(scheduleBreakdown(rep))}</dd></div>`,
     `<div><dt>Proven machine identity</dt><dd>${model.facts.provenRunIds.map((runId) => page.run(runId)).join(', ')}</dd></div>`,
     `<div><dt>M023 review</dt><dd>Leak ${esc(model.leakReview)}; denial ${esc(model.facts.denialVerdict ?? '')}</dd></div>`,
     `<div><dt>Model</dt><dd>Capture server with a scripted model, Gemini CLI ${esc(r.version)}</dd></div>`,
@@ -2307,7 +2346,7 @@ function compareSection(model: InvestigationModel, page: Page): string {
     '<div role="tabpanel" id="panel-hosts" aria-labelledby="tab-hosts">',
     `<div class="pairs">${hostRows.join('')}</div>`,
     `<div class="arms">${hostArms.join('')}</div>`,
-    `<p class="note">InvB private filesystem arm, one run per host, both workers in one workspace, each with ${serverText(model.serverPerWorker)}. M023: the Gemini CLI leak ${esc(model.leakReview)}; the Claude and Codex denial ${esc(model.facts.denialVerdict ?? '')}. Acyclic did not run this workload on the VM (${page.run(model.acyclic.runId)}, ${esc(model.acyclic.verdict)}).</p>`,
+    `<p class="note">InvB private filesystem arm, one run per host, both workers in one workspace, each with ${serverText(model.serverPerWorker)}. M023: the Gemini CLI leak ${esc(model.leakReview)}; the Claude and Codex denial ${esc(model.facts.denialVerdict ?? '')}. Acyclic: ${UNTESTED} (${page.run(model.acyclic.runId)}).</p>`,
     '</div>',
     '<div role="tabpanel" id="panel-flag" aria-labelledby="tab-flag">',
     `<div class="pairs">${flagRows.join('')}</div>`,
@@ -2323,8 +2362,8 @@ function breakSection(model: InvestigationModel, page: Page): string {
   const rep = model.reproduction;
   return [
     `<section class="break" id="reproduced" data-section="break">`,
-    `<h2>Reproduced in ${rep.reproduced} of ${rep.runs} runs.</h2>`,
-    `<p>${esc(rep.note)} ${esc(scheduleBreakdown(rep))}.</p>`,
+    `<h2>${esc(reproductionHeadline(rep.reproduced, rep.runs))}.</h2>`,
+    `<p>${esc(rep.note)} By schedule: ${esc(scheduleParts(rep))}.</p>`,
     '<ol>',
     ...rep.rows.map(
       (row) =>
@@ -2343,11 +2382,11 @@ function recordingSection(
 ): string {
   return [
     `<section class="project" id="recording" data-section="recording">`,
-    '<p class="label">03 Reproduction recording</p>',
+    '<p class="label">03 Generated evidence replay</p>',
     '<h2>The run, rendered from its packet</h2>',
     `<p class="lede">${Number(spec.seconds)} seconds, ${arr(spec.frames).length} frames: the replay steps, the paired comparison, and the reproduction count, each frame generated from the same packets as this page.</p>`,
     '<figure class="asset">',
-    `<video controls preload="metadata" aria-label="Reproduction recording of ${esc(model.replay.runId)}" poster="${dataUri('image/svg+xml', Buffer.from(poster.svg))}" src="${dataUri('video/webm', webm)}"></video>`,
+    `<video controls preload="metadata" aria-label="Generated evidence replay of ${esc(model.replay.runId)}" poster="${dataUri('image/svg+xml', Buffer.from(poster.svg))}" src="${dataUri('video/webm', webm)}"></video>`,
     `<figcaption><code>${esc(RECORDING_REL)}</code>, VP9 WebM, ${webm.length} bytes, sha256 <code>${sha256(webm)}</code>. Frames in <code>${esc(FRAMES_REL)}</code>; encoder settings in <code>${esc(RECORDING_SPEC_REL)}</code>.</figcaption>`,
     '</figure>',
     `<div class="prose"><p>Every frame is an SVG written by the generator. ffmpeg ${esc(RECORDING_TOOLCHAIN.ffmpeg)} with librsvg ${esc(RECORDING_TOOLCHAIN.librsvg)} encodes them with fixed settings and one thread, so the same frames give the same bytes. The check re-encodes them with exactly this toolchain, compares bytes, and fails on any other toolchain.</p></div>`,
@@ -2355,21 +2394,26 @@ function recordingSection(
   ].join('\n');
 }
 
+const APPENDIX_FIGURE = `${FIGURES_REL}/inva-goodput.svg`;
+
+function figureView(figure: FigureView): string {
+  return [
+    `<figure class="figure asset" data-figure="${esc(figure.rel)}">`,
+    `<h3>${esc(figure.title)}</h3>`,
+    `<div class="figure__frame" role="img" aria-label="${esc(figure.title)}">${figure.svg}</div>`,
+    `<figcaption>${esc(figure.caption)} Source <code>${esc(figure.csv)}</code>.</figcaption>`,
+    '</figure>',
+  ].join('\n');
+}
+
 function figuresSection(model: InvestigationModel): string {
+  const shown = model.figures.filter((figure) => figure.rel !== APPENDIX_FIGURE);
   return [
     `<section class="project" id="figures" data-section="figures">`,
     '<p class="label">04 Figures</p>',
     '<h2>Measured points, as M018 drew them</h2>',
-    '<p class="lede">The four M018 figures, embedded unchanged. Each has its source table beside it in the repository.</p>',
-    ...model.figures.map((figure) =>
-      [
-        `<figure class="figure asset" data-figure="${esc(figure.rel)}">`,
-        `<h3>${esc(figure.title)}</h3>`,
-        `<div class="figure__frame" role="img" aria-label="${esc(figure.title)}">${figure.svg}</div>`,
-        `<figcaption>${esc(figure.caption)} Source <code>${esc(figure.csv)}</code>.</figcaption>`,
-        '</figure>',
-      ].join('\n'),
-    ),
+    `<p class="lede">${shown.length} of the ${model.figures.length} M018 figures, embedded unchanged; the InvA throughput figure is in the appendix. Each has its source table beside it in the repository.</p>`,
+    ...shown.map(figureView),
     '</section>',
   ].join('\n');
 }
@@ -2411,17 +2455,47 @@ function tracesSection(traces: TraceFile[], texts: Map<string, string>, page: Pa
   ].join('\n');
 }
 
+function claimItem(claim: ClaimView, page: Page, appendix: boolean): string {
+  const reading = appendix
+    ? { status: claim.status, statement: claim.statement, narrowed: false }
+    : claimReading(claim.id, claim.status, claim.statement);
+  return [
+    `<li data-filter-item data-status="${esc(reading.status)}" data-claim="${esc(claim.id)}">`,
+    '<details>',
+    `<summary><span class="mono">${esc(claim.id)}</span><span>${esc(reading.statement)}</span><span class="status${reading.status === 'supported' ? ' is-supported' : ''}" data-ledger-status="${esc(claim.status)}">${esc(reading.status)}</span><span class="status">was ${esc(claim.previousStatus)}</span></summary>`,
+    '<div class="body">',
+    reading.narrowed
+      ? `<p>Station 3 status: ${esc(claim.status)}. The recorded statement stays in <code>${esc(RECOMPUTED_CLAIMS_REL)}</code>.</p>`
+      : '',
+    `<p>Ledger reason: ${esc(claim.reason)}.</p>`,
+    claim.statusChange === null
+      ? ''
+      : `<p>Changed from ${esc(String(claim.statusChange.from))} to ${esc(String(claim.statusChange.to))}: ${esc(String(claim.statusChange.justification))}</p>`,
+    ...claim.findings.map(
+      (finding) => `<p>M023: ${escCode(finding.finding)}: ${escCode(finding.verdict)}.</p>`,
+    ),
+    `<p>Machine identity proven for ${claim.identity.proven} of ${claim.identity.total} cited runs.</p>`,
+    `<p>Cited runs: ${claim.runIds.length === 0 ? 'none' : claim.runIds.map((runId) => page.run(runId)).join(', ')}.</p>`,
+    '</div>',
+    '</details>',
+    '</li>',
+  ].join('');
+}
+
 function ledgerSection(model: InvestigationModel, page: Page): string {
-  const statuses = [...new Set(model.claims.map((claim) => claim.status))];
+  const current = model.claims.filter((claim) => !isAppendixClaim(claim.id));
+  const shownStatus = (claim: ClaimView): string =>
+    claimReading(claim.id, claim.status, claim.statement).status;
+  const statuses = [...new Set(current.map(shownStatus))];
   const counted = (status: string): number =>
-    model.claims.filter((claim) => claim.status === status).length;
+    current.filter((claim) => shownStatus(claim) === status).length;
   return [
     `<section class="project" id="ledger" data-section="ledger" data-filter-root>`,
     '<p class="label">06 Claim ledger</p>',
-    `<h2>${model.claims.length} claims, as the ledger states them</h2>`,
-    `<p class="lede">Statuses recomputed at Station 3 and checked in the M023 adversarial review. ${ledgerChanges(model.claims)}</p>`,
+    `<h2>${current.length} claims, three of them narrowed</h2>`,
+    `<p class="lede">Statuses recomputed at Station 3 and checked in the M023 adversarial review. ${ledgerChanges(model.claims)} The readings of SWARM-009, SWARM-011, and SWARM-013 are narrowed for Effective Access Diagnostics, and the recorded wording stays in <code>${esc(RECOMPUTED_CLAIMS_REL)}</code>. The other ${model.claims.length - current.length} ledger claims are in the appendix.</p>`,
     '<div class="controls" role="group" aria-label="Status">',
-    `<button type="button" data-filter-key="status" data-filter-value="all" aria-pressed="true">All ${model.claims.length}</button>`,
+    `<button type="button" data-filter-key="status" data-filter-value="all" aria-pressed="true">All ${current.length}</button>`,
     ...statuses.map(
       (status) =>
         `<button type="button" data-filter-key="status" data-filter-value="${esc(status)}" aria-pressed="false">${esc(status)} ${counted(status)}</button>`,
@@ -2429,43 +2503,36 @@ function ledgerSection(model: InvestigationModel, page: Page): string {
     '<span class="count" data-filter-count></span>',
     '</div>',
     '<ol class="claims">',
-    ...model.claims.map((claim) =>
-      [
-        `<li data-filter-item data-status="${esc(claim.status)}" data-claim="${esc(claim.id)}">`,
-        '<details>',
-        `<summary><span class="mono">${esc(claim.id)}</span><span>${esc(claim.statement)}</span><span class="status${claim.status === 'supported' ? ' is-supported' : ''}" data-ledger-status="${esc(claim.status)}">${esc(claim.status)}</span><span class="status">was ${esc(claim.previousStatus)}</span></summary>`,
-        '<div class="body">',
-        `<p>Ledger reason: ${esc(claim.reason)}.</p>`,
-        claim.statusChange === null
-          ? ''
-          : `<p>Changed from ${esc(String(claim.statusChange.from))} to ${esc(String(claim.statusChange.to))}: ${esc(String(claim.statusChange.justification))}</p>`,
-        ...claim.findings.map(
-          (finding) => `<p>M023: ${escCode(finding.finding)}: ${escCode(finding.verdict)}.</p>`,
-        ),
-        `<p>Machine identity proven for ${claim.identity.proven} of ${claim.identity.total} cited runs.</p>`,
-        `<p>Cited runs: ${claim.runIds.length === 0 ? 'none' : claim.runIds.map((runId) => page.run(runId)).join(', ')}.</p>`,
-        '</div>',
-        '</details>',
-        '</li>',
-      ].join(''),
-    ),
+    ...current.map((claim) => claimItem(claim, page, false)),
     '</ol>',
     '</section>',
   ].join('\n');
 }
 
+function runItem(row: RunRow, page: Page): string {
+  const shown = isAcyclicRun(row.runId) ? UNTESTED : row.verdict;
+  return [
+    `<li data-filter-item data-verdict="${esc(row.verdict)}" data-identity="${row.machineIdentity}">`,
+    `<span>${page.run(row.runId)}</span>`,
+    `<span class="verdict${row.verdict === 'FAIL' ? ' is-fail' : ''}">${esc(shown)}</span>`,
+    `<span>${esc(row.workOrder)} ${esc(row.host)}<br>identity ${row.machineIdentity}</span>`,
+    `<span class="why">${esc(row.reason)}<br><code>${esc(row.sourcePath)}</code></span>`,
+    '</li>',
+  ].join('');
+}
+
 function runsSection(model: InvestigationModel, page: Page): string {
   const r = model.replay;
   const verdicts = ['PASS', 'FAIL', 'INCONCLUSIVE'];
-  const count = (verdict: string): number =>
-    model.runs.filter((row) => row.verdict === verdict).length;
+  const listed = model.runs.filter((row) => row.workOrder !== APPENDIX_WORK_ORDER);
+  const count = (verdict: string): number => listed.filter((row) => row.verdict === verdict).length;
   return [
     `<section class="project" id="runs" data-section="runs" data-filter-root>`,
     '<p class="label">07 Runs</p>',
     `<h2>${model.runs.length} verified runs</h2>`,
-    `<p class="lede">${verdicts.map((verdict) => `${count(verdict)} ${verdict}`).join(', ')}. Verify rejected none, and every FAIL and INCONCLUSIVE run stays in the ledger.</p>`,
+    `<p class="lede">${listed.length} listed here: ${verdicts.map((verdict) => `${count(verdict)} ${verdict}`).join(', ')}; the ${model.runs.length - listed.length} ${APPENDIX_WORK_ORDER} live-route probes are in the appendix. Verify rejected none, and every FAIL and INCONCLUSIVE run stays in the ledger. Acyclic runs read ${UNTESTED}; their recorded verdict is INCONCLUSIVE.</p>`,
     '<div class="controls" role="group" aria-label="Verdict">',
-    `<button type="button" data-filter-key="verdict" data-filter-value="all" aria-pressed="true">All ${model.runs.length}</button>`,
+    `<button type="button" data-filter-key="verdict" data-filter-value="all" aria-pressed="true">All ${listed.length}</button>`,
     ...verdicts.map(
       (verdict) =>
         `<button type="button" data-filter-key="verdict" data-filter-value="${verdict}" aria-pressed="false">${verdict} ${count(verdict)}</button>`,
@@ -2473,21 +2540,12 @@ function runsSection(model: InvestigationModel, page: Page): string {
     '</div>',
     '<div class="controls" role="group" aria-label="Machine identity">',
     '<button type="button" data-filter-key="identity" data-filter-value="all" aria-pressed="true">Any identity</button>',
-    `<button type="button" data-filter-key="identity" data-filter-value="proven" aria-pressed="false">Proven ${model.runs.filter((row) => row.machineIdentity === 'proven').length}</button>`,
+    `<button type="button" data-filter-key="identity" data-filter-value="proven" aria-pressed="false">Proven ${listed.filter((row) => row.machineIdentity === 'proven').length}</button>`,
     '<input class="search" type="search" data-filter-search aria-label="Filter runs by text" placeholder="Run, host, or reason">',
     '<span class="count" data-filter-count></span>',
     '</div>',
     '<ol class="runs">',
-    ...model.runs.map((row) =>
-      [
-        `<li data-filter-item data-verdict="${esc(row.verdict)}" data-identity="${row.machineIdentity}">`,
-        `<span>${page.run(row.runId)}</span>`,
-        `<span class="verdict${row.verdict === 'FAIL' ? ' is-fail' : ''}">${esc(row.verdict)}</span>`,
-        `<span>${esc(row.workOrder)} ${esc(row.host)}<br>identity ${row.machineIdentity}</span>`,
-        `<span class="why">${esc(row.reason)}<br><code>${esc(row.sourcePath)}</code></span>`,
-        '</li>',
-      ].join(''),
-    ),
+    ...listed.map((row) => runItem(row, page)),
     '</ol>',
     '<div class="identity">',
     '<h3>Machine identity</h3>',
@@ -2498,6 +2556,26 @@ function runsSection(model: InvestigationModel, page: Page): string {
     `<div><dt>CPU</dt><dd>${r.identity.vcpuCount} vCPUs, ${esc(r.identity.cpuModel)}</dd></div>`,
     `<div><dt>Boot check</dt><dd>${r.boot.deltaMs} ms of ${r.boot.toleranceMs} ms</dd></div>`,
     '</dl>',
+    '</div>',
+    '</section>',
+  ].join('\n');
+}
+
+function appendixSection(model: InvestigationModel, page: Page): string {
+  const demoted = model.claims.filter((claim) => isAppendixClaim(claim.id));
+  const live = model.runs.filter((row) => row.workOrder === APPENDIX_WORK_ORDER);
+  return [
+    `<section class="project" id="appendix" data-section="appendix">`,
+    '<p class="label">08 Appendix</p>',
+    '<h2>Demoted claims and live-route probes</h2>',
+    `<p class="lede">${esc(APPENDIX_NOTE)}</p>`,
+    `<ol class="claims">${demoted.map((claim) => claimItem(claim, page, true)).join('')}</ol>`,
+    ...model.figures
+      .filter((figure) => figure.rel === APPENDIX_FIGURE)
+      .map((figure) => `<div class="appendix__part">${figureView(figure)}</div>`),
+    '<div class="appendix__part">',
+    `<h3>${esc(APPENDIX_WORK_ORDER)} live-route probes</h3>`,
+    `<ol class="runs">${live.map((row) => runItem(row, page)).join('')}</ol>`,
     '</div>',
     '</section>',
   ].join('\n');
@@ -2544,8 +2622,8 @@ function renderHtml(
   const page = new Page(cite);
   const title =
     model.firstScreen === 'verified finding'
-      ? 'Swarm Observatory: Gemini CLI private filesystem leak'
-      : 'Swarm Observatory: awaiting measurement';
+      ? 'Swarm Observatory (historical record): Gemini CLI effective-access discrepancy'
+      : 'Swarm Observatory (historical record): awaiting measurement';
   const nav = [
     ['replay', 'Replay'],
     ['compare', 'Compare'],
@@ -2571,6 +2649,7 @@ function renderHtml(
     '<span class="top__mark">Swarm Observatory</span>',
     `<nav aria-label="Sections">${nav.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>`,
     '</header>',
+    `<aside class="notice" role="note" data-notice="historical"><p class="label">${esc(HISTORICAL_NOTICE.title)}</p><p>${esc(HISTORICAL_NOTICE.body)}</p></aside>`,
     '<main>',
     heroSection(model, page),
     replaySection(model, page),
@@ -2581,6 +2660,7 @@ function renderHtml(
     tracesSection(traces, traceTexts, page),
     ledgerSection(model, page),
     runsSection(model, page),
+    appendixSection(model, page),
     '</main>',
     '</div>',
     footer(traces),

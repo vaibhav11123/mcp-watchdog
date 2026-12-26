@@ -3407,6 +3407,7 @@
         "M019"
       ],
       "excludeFromAll": true,
+      "freshOnly": true,
       "predicates": [
         {
           "name": "publish_decision",
@@ -3419,6 +3420,14 @@
           "path": "reports/swarm-study/factory/publish-decision.json",
           "field": "vaibhavPublishDecision",
           "equals": true
+        },
+        {
+          "name": "publish_set_has_no_machine_identifiers",
+          "kind": "publicOutputScan",
+          "publishSet": {
+            "from": "reports/swarm-study/factory/publish-decision.json",
+            "field": "publishSet"
+          }
         }
       ]
     }

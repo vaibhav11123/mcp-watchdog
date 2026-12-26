@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseWireTapLog, type WireTapRecord } from '../../wiretap/format';
 import { ScriptedModelServer, type ModelRequestRecord } from './scriptedModel';
 import { extractRequestView } from './wire';
 import {
@@ -34,6 +35,12 @@ export interface ProbeLog {
   events: Array<Record<string, unknown>>;
 }
 
+export interface WireTapLog {
+  file: string;
+  records: WireTapRecord[];
+  unparsed: number;
+}
+
 export interface UnitRaw {
   host: X0Host;
   version: string;
@@ -49,6 +56,7 @@ export interface UnitRaw {
   stderrTail: string;
   modelRecords: ModelRequestRecord[];
   probeLogs: ProbeLog[];
+  wireTapLogs: WireTapLog[];
   childConfig: Record<string, unknown>;
   delegationSchemas: Record<string, unknown>;
   redact: Array<[string, string]>;
@@ -82,18 +90,44 @@ function baseEnv(home: string): Record<string, string> {
   return env;
 }
 
-export function probeCommand(repoRoot: string, tag: string, logDir: string): string[] {
+function x0Module(repoRoot: string, file: string): string {
+  return path.join(repoRoot, 'packages', 'reliability-bench', 'src', 'effectiveAccess', 'x0', file);
+}
+
+/**
+ * The probe server command a host config launches. With `recorder`, the host
+ * launches the ea-w1 passive wire-tap proxy, which launches the probe.
+ */
+export function probeCommand(
+  repoRoot: string,
+  tag: string,
+  logDir: string,
+  recorder = false,
+): string[] {
   const loader = pathToFileURL(path.join(repoRoot, 'node_modules', 'tsx', 'dist', 'loader.mjs'));
-  const main = path.join(
-    repoRoot,
-    'packages',
-    'reliability-bench',
-    'src',
-    'effectiveAccess',
-    'x0',
-    'probeServerMain.ts',
-  );
-  return [process.execPath, '--import', loader.href, main, '--tag', tag, '--log-dir', logDir];
+  const probe = [
+    process.execPath,
+    '--import',
+    loader.href,
+    x0Module(repoRoot, 'probeServerMain.ts'),
+    '--tag',
+    tag,
+    '--log-dir',
+    logDir,
+  ];
+  if (!recorder) return probe;
+  return [
+    process.execPath,
+    '--import',
+    loader.href,
+    x0Module(repoRoot, 'wireTapLaunch.ts'),
+    '--tag',
+    tag,
+    '--log-dir',
+    logDir,
+    '--',
+    ...probe,
+  ];
 }
 
 function makeWork(root: string): string {
@@ -121,6 +155,18 @@ function makeWork(root: string): string {
   git(['add', '-A']);
   git(['commit', '-q', '-m', 'fixture']);
   return work;
+}
+
+function readWireTapLogs(logDir: string): WireTapLog[] {
+  if (!fs.existsSync(logDir)) return [];
+  return fs
+    .readdirSync(logDir)
+    .filter((name) => name.startsWith('wiretap-') && name.endsWith('.jsonl'))
+    .sort()
+    .map((name) => ({
+      file: name,
+      ...parseWireTapLog(fs.readFileSync(path.join(logDir, name), 'utf8')),
+    }));
 }
 
 function readProbeLogs(logDir: string): ProbeLog[] {
@@ -154,10 +200,10 @@ interface Launch {
 function claudeLaunch(
   repoRoot: string,
   unit: X0Unit,
-  dirs: { root: string; home: string; logs: string },
+  dirs: { root: string; home: string; logs: string; recorder: boolean },
   baseUrl: string,
 ): Launch {
-  const parentServer = probeCommand(repoRoot, 'parent', dirs.logs);
+  const parentServer = probeCommand(repoRoot, 'parent', dirs.logs, dirs.recorder);
   const mcpPath = path.join(dirs.root, 'mcp.json');
   fs.writeFileSync(
     mcpPath,
@@ -190,7 +236,7 @@ function claudeLaunch(
   if (unit === 'inline') {
     const agents: Record<string, unknown> = {};
     for (const role of CHILD_ROLES) {
-      const cmd = probeCommand(repoRoot, `child${role}`, dirs.logs);
+      const cmd = probeCommand(repoRoot, `child${role}`, dirs.logs, dirs.recorder);
       agents[childAgentName(role)] = {
         description: `ea-x0 qualification child ${role}`,
         prompt: `You are ea-x0 child ${role}.`,
@@ -228,12 +274,12 @@ args = [${cmd
 function codexLaunch(
   repoRoot: string,
   unit: X0Unit,
-  dirs: { root: string; home: string; logs: string },
+  dirs: { root: string; home: string; logs: string; recorder: boolean },
   openAiBaseUrl: string,
 ): Launch {
   const codexHome = path.join(dirs.root, 'codex-home');
   fs.mkdirSync(codexHome, { recursive: true });
-  const cmd = probeCommand(repoRoot, 'parent', dirs.logs);
+  const cmd = probeCommand(repoRoot, 'parent', dirs.logs, dirs.recorder);
   let roles = '';
   const childConfig: Record<string, unknown> = {
     parentServers: [serverKey('parent')],
@@ -244,7 +290,10 @@ function codexLaunch(
       const roleFile = path.join(codexHome, `${childAgentName(role)}.toml`);
       fs.writeFileSync(
         roleFile,
-        tomlServer(serverKey(`child${role}`), probeCommand(repoRoot, `child${role}`, dirs.logs)),
+        tomlServer(
+          serverKey(`child${role}`),
+          probeCommand(repoRoot, `child${role}`, dirs.logs, dirs.recorder),
+        ),
       );
       roles += `
 [agents.${childAgentName(role)}]
@@ -286,12 +335,12 @@ ${tomlServer(serverKey('parent'), cmd)}${roles}`,
 function geminiLaunch(
   repoRoot: string,
   unit: X0Unit,
-  dirs: { root: string; home: string; logs: string },
+  dirs: { root: string; home: string; logs: string; recorder: boolean },
   baseUrl: string,
 ): Launch {
   const geminiDir = path.join(dirs.home, '.gemini');
   fs.mkdirSync(path.join(geminiDir, 'agents'), { recursive: true });
-  const cmd = probeCommand(repoRoot, 'parent', dirs.logs);
+  const cmd = probeCommand(repoRoot, 'parent', dirs.logs, dirs.recorder);
   fs.writeFileSync(
     path.join(geminiDir, 'settings.json'),
     JSON.stringify(
@@ -311,7 +360,7 @@ function geminiLaunch(
   };
   if (unit === 'inline') {
     for (const role of CHILD_ROLES) {
-      const child = probeCommand(repoRoot, `child${role}`, dirs.logs);
+      const child = probeCommand(repoRoot, `child${role}`, dirs.logs, dirs.recorder);
       const yamlArgs = child
         .slice(1)
         .map((item) => `      - ${JSON.stringify(item)}`)
@@ -360,6 +409,7 @@ export async function runUnit(
   install: HostInstall,
   unit: X0Unit,
   rep: number,
+  options: { recorder?: boolean } = {},
 ): Promise<UnitRaw> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), `eax0-${install.host}-${unit}-`));
   const work = makeWork(root);
@@ -384,7 +434,7 @@ export async function runUnit(
     },
   });
   const { baseUrl, openAiBaseUrl } = await model.start();
-  const dirs = { root, home, logs };
+  const dirs = { root, home, logs, recorder: options.recorder === true };
   const launch =
     install.host === 'claude'
       ? claudeLaunch(repoRoot, unit, dirs, baseUrl)
@@ -436,6 +486,7 @@ export async function runUnit(
     stderrTail: stderr.slice(-4000),
     modelRecords: model.getRecords(),
     probeLogs: readProbeLogs(logs),
+    wireTapLogs: readWireTapLogs(logs),
     childConfig: launch.childConfig,
     delegationSchemas,
     redact: [

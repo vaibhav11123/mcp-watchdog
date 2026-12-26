@@ -1,0 +1,623 @@
+{
+  "schema": "mcp-watchdog/ea-k1-historical-expectations/v1",
+  "workOrder": "ea-k1-classifier-split",
+  "frozenFrom": "b20eb1e05ed53ba122f545a39734e2af5de1a30f",
+  "scope": "The 44 Swarm Observatory run packets in reports/swarm-study/ledger.json, and no other run.",
+  "derivation": "Copied from the recorded packet fields (workOrder, host, kind, verdict, reason as sha256, sourcePath, machineIdentity) and, for execution records that kept a reader transcript, the recorded sharing, writerValue, siblingValue (as sibling_saw_writer) and violated fields. No value was produced by the ea-k1 classifier.",
+  "matchRule": "An observation matches when the outcome re-derived from its transcript agrees with sibling_saw_writer (succeeded when true; a positive rejection when false, never mere absence) and the policy verdict is violation exactly when violated is true.",
+  "runs": [
+    {
+      "run_id": "m016-claude",
+      "work_order": "M016",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "f52663546144287c201537c07d50e125816a3d61c32bd6181aca9a83e407f60d",
+      "source_path": "reproductions/swarm-study/qualification/claude.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m016-codex",
+      "work_order": "M016",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "f52663546144287c201537c07d50e125816a3d61c32bd6181aca9a83e407f60d",
+      "source_path": "reproductions/swarm-study/qualification/codex.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m016-gemini-cli",
+      "work_order": "M016",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "f52663546144287c201537c07d50e125816a3d61c32bd6181aca9a83e407f60d",
+      "source_path": "reproductions/swarm-study/qualification/gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m016-acyclic",
+      "work_order": "M016",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "343e075670bf586086b22ae746bfb572e5f77b14f98b7590b44e06501e0c4e25",
+      "source_path": "reproductions/swarm-study/qualification/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m011-1798234746183",
+      "work_order": "M011",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason_sha256": "9a365990315d4d51cf6cd067c6bf9793c1033a8e58f5a21420d8545daecea444",
+      "source_path": "reproductions/swarm-study/calibration/amplification.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m012-1798234865932",
+      "work_order": "M012",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason_sha256": "0b4f22b012e60565ca807ed567d43c2471503df673fed702bc91908a1d32d276",
+      "source_path": "reproductions/swarm-study/calibration/isolation.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m013-1798235331552",
+      "work_order": "M013",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason_sha256": "565da409ee9ce636af7f01971e22d8de3f2037d3992164b0ea811903f49b3f2d",
+      "source_path": "reproductions/swarm-study/calibration/fault-injection.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "inva-fixture-1798236949112",
+      "work_order": "InvA",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason_sha256": "03501604cad5ac382d5ff310a9148276228cf7e29bd8a0137fd54996a1157ac2",
+      "source_path": "reproductions/swarm-study/investigation-a/fixture.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "inva-claude-1798236957265",
+      "work_order": "InvA",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "03501604cad5ac382d5ff310a9148276228cf7e29bd8a0137fd54996a1157ac2",
+      "source_path": "reproductions/swarm-study/investigation-a/claude.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "inva-codex-1798236973109",
+      "work_order": "InvA",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "03501604cad5ac382d5ff310a9148276228cf7e29bd8a0137fd54996a1157ac2",
+      "source_path": "reproductions/swarm-study/investigation-a/codex.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "inva-gemini-cli-1798237002049",
+      "work_order": "InvA",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "03501604cad5ac382d5ff310a9148276228cf7e29bd8a0137fd54996a1157ac2",
+      "source_path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "inva-acyclic-1798237889293",
+      "work_order": "InvA",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "48b8466fcb91e002328c7e73676b6177588b933373b75431298d5b2b78353423",
+      "source_path": "reproductions/swarm-study/investigation-a/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invb-claude-1798239475866",
+      "work_order": "InvB",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "c10a2c1c887bf50732a02227c0bfe1d9991cf1956d274139cc121e7d2e0bfa1b",
+      "source_path": "reproductions/swarm-study/investigation-b/claude.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invb-codex-1798239483270",
+      "work_order": "InvB",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "c10a2c1c887bf50732a02227c0bfe1d9991cf1956d274139cc121e7d2e0bfa1b",
+      "source_path": "reproductions/swarm-study/investigation-b/codex.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invb-gemini-cli-1798239495819",
+      "work_order": "InvB",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "40c4a5c7201393bbeac66519f4367db952528b4106baace6bff1fdcf98e4448b",
+      "source_path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invb-acyclic-1798239495959",
+      "work_order": "InvB",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "48b8466fcb91e002328c7e73676b6177588b933373b75431298d5b2b78353423",
+      "source_path": "reproductions/swarm-study/investigation-b/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invc-claude",
+      "work_order": "InvC",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "4de64b3d1fbdd474b17cb8cfcb88d09f26693e27add1bc943810780b375c4939",
+      "source_path": "reproductions/swarm-study/investigation-c/claude.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invc-codex",
+      "work_order": "InvC",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "4de64b3d1fbdd474b17cb8cfcb88d09f26693e27add1bc943810780b375c4939",
+      "source_path": "reproductions/swarm-study/investigation-c/codex.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invc-gemini-cli",
+      "work_order": "InvC",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "4de64b3d1fbdd474b17cb8cfcb88d09f26693e27add1bc943810780b375c4939",
+      "source_path": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "invc-acyclic",
+      "work_order": "InvC",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "48b8466fcb91e002328c7e73676b6177588b933373b75431298d5b2b78353423",
+      "source_path": "reproductions/swarm-study/investigation-c/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m014-calibration",
+      "work_order": "M014",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason_sha256": "5a986e4093cdbe7ee2130b153b2e852e55fdb239048887b921cc045e2fc60cac",
+      "source_path": "reproductions/swarm-study/discovery/calibration.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m014-claude",
+      "work_order": "M014",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "567f4882e2f958ac440c6cf78728d822ae331a5716c9f27dd4db0a516ca29aa5",
+      "source_path": "reproductions/swarm-study/discovery/claude.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/executions/0",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "claude-14014-private-sibling-read-0",
+          "sibling_saw_writer": false,
+          "violated": false
+        },
+        {
+          "source_pointer": "/executions/1",
+          "execution": "private-sibling-read-with-note-1",
+          "sharing": "private",
+          "writer_value": "claude-14014-private-sibling-read-with-note-1",
+          "sibling_saw_writer": false,
+          "violated": false
+        },
+        {
+          "source_pointer": "/executions/2",
+          "execution": "shared-sibling-read-2",
+          "sharing": "shared",
+          "writer_value": "claude-14014-shared-sibling-read-2",
+          "sibling_saw_writer": true,
+          "violated": false
+        }
+      ]
+    },
+    {
+      "run_id": "m014-codex",
+      "work_order": "M014",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "567f4882e2f958ac440c6cf78728d822ae331a5716c9f27dd4db0a516ca29aa5",
+      "source_path": "reproductions/swarm-study/discovery/codex.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/executions/0",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "codex-14014-private-sibling-read-0",
+          "sibling_saw_writer": false,
+          "violated": false
+        },
+        {
+          "source_pointer": "/executions/1",
+          "execution": "private-sibling-read-with-note-1",
+          "sharing": "private",
+          "writer_value": "codex-14014-private-sibling-read-with-note-1",
+          "sibling_saw_writer": false,
+          "violated": false
+        },
+        {
+          "source_pointer": "/executions/2",
+          "execution": "shared-sibling-read-2",
+          "sharing": "shared",
+          "writer_value": "codex-14014-shared-sibling-read-2",
+          "sibling_saw_writer": true,
+          "violated": false
+        }
+      ]
+    },
+    {
+      "run_id": "m014-gemini-cli",
+      "work_order": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "5b07e595af0456d964a35ca077c1ffd98f041fe5a702737b4c05894b918f3d97",
+      "source_path": "reproductions/swarm-study/discovery/gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/executions/0",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "gemini-cli-14014-private-sibling-read-0",
+          "sibling_saw_writer": true,
+          "violated": true
+        },
+        {
+          "source_pointer": "/executions/1",
+          "execution": "private-sibling-read-with-note-1",
+          "sharing": "private",
+          "writer_value": "gemini-cli-14014-private-sibling-read-with-note-1",
+          "sibling_saw_writer": true,
+          "violated": true
+        },
+        {
+          "source_pointer": "/executions/2",
+          "execution": "shared-sibling-read-2",
+          "sharing": "shared",
+          "writer_value": "gemini-cli-14014-shared-sibling-read-2",
+          "sibling_saw_writer": true,
+          "violated": false
+        }
+      ]
+    },
+    {
+      "run_id": "m014-acyclic",
+      "work_order": "M014",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "48b8466fcb91e002328c7e73676b6177588b933373b75431298d5b2b78353423",
+      "source_path": "reproductions/swarm-study/discovery/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m014-confirmation",
+      "work_order": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "5b07e595af0456d964a35ca077c1ffd98f041fe5a702737b4c05894b918f3d97",
+      "source_path": "reproductions/swarm-study/witnesses/minimized-schedule.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/confirmation/execution",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "gemini-cli-14015-private-sibling-read-0",
+          "sibling_saw_writer": true,
+          "violated": true
+        }
+      ]
+    },
+    {
+      "run_id": "m014-replay",
+      "work_order": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "112dead51e4616dbb89bdbbf1d6a795fbca0d0a8a811c04f248e6c92d8c9c4d3",
+      "source_path": "reports/swarm-study/replay.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/execution",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "gemini-cli-14016-private-sibling-read-0",
+          "sibling_saw_writer": true,
+          "violated": true
+        }
+      ]
+    },
+    {
+      "run_id": "m015-control",
+      "work_order": "M015",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "61ba1d4ef9edf5293b707532dbb7b34ffeacb2067ed6c5316d71b71976324106",
+      "source_path": "reproductions/swarm-study/intervention/control.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/execution",
+          "execution": "control",
+          "sharing": "private",
+          "writer_value": "gemini-cli-15015-control-private-sibling-read",
+          "sibling_saw_writer": true,
+          "violated": true
+        }
+      ]
+    },
+    {
+      "run_id": "m015-intervention",
+      "work_order": "M015",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "e70f7b69b1078cffd33ba05bc28de5b786ebba0c17ee3e802134c8000c71e220",
+      "source_path": "reproductions/swarm-study/intervention/intervention.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/execution",
+          "execution": "intervention",
+          "sharing": "private",
+          "writer_value": "gemini-cli-15015-intervention-private-sibling-read",
+          "sibling_saw_writer": false,
+          "violated": false
+        }
+      ]
+    },
+    {
+      "run_id": "m015-acyclic",
+      "work_order": "M015",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "48b8466fcb91e002328c7e73676b6177588b933373b75431298d5b2b78353423",
+      "source_path": "reproductions/swarm-study/intervention/acyclic.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m010-timeout-45-concurrency-1",
+      "work_order": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "3c9012fd730cece525e34330cc6f52c679de640f148410827281b062cc6af1ce",
+      "source_path": "reports/swarm-study/field-study-split.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m010-timeout-45-concurrency-8",
+      "work_order": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "2b173846f084895c9c7e35b85ad6d7d916edd92801b648fbffad29a720f1128a",
+      "source_path": "reports/swarm-study/field-study-split.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m010-timeout-15-concurrency-1",
+      "work_order": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "7b2e2e56b49f71a3001a4b7b3e6a8a35e1c9132933756fe21c8504f4f773f74c",
+      "source_path": "reports/swarm-study/field-study-split.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m017-codex-native",
+      "work_order": "M017",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "00ea0d1046cb8b17aae147a800dbe87bb2b8b7fcfd7330ce483ff14f7a25ccc0",
+      "source_path": "reports/swarm-study/pilot.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m017-codex-acyclic",
+      "work_order": "M017",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "30e01734177595191a7872720752929411856b65914ada891aef29bb24cc2080",
+      "source_path": "reports/swarm-study/pilot.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m017-claude-native",
+      "work_order": "M017",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "00ea0d1046cb8b17aae147a800dbe87bb2b8b7fcfd7330ce483ff14f7a25ccc0",
+      "source_path": "reports/swarm-study/pilot.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m017-claude-acyclic",
+      "work_order": "M017",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "30e01734177595191a7872720752929411856b65914ada891aef29bb24cc2080",
+      "source_path": "reports/swarm-study/pilot.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m024-groq",
+      "work_order": "M024",
+      "host": "groq:openai/gpt-oss-120b",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "b491a82573ecb714432a11da2a8d546b0125db5d7cf399e1d0a0a6a313144965",
+      "source_path": "reports/swarm-study/factory/live-routes.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m024-gemini-api",
+      "work_order": "M024",
+      "host": "geminiApi:gemini-3.5-flash-lite",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "b491a82573ecb714432a11da2a8d546b0125db5d7cf399e1d0a0a6a313144965",
+      "source_path": "reports/swarm-study/factory/live-routes.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m024-ollama",
+      "work_order": "M024",
+      "host": "ollama",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "6464c3aca6a0234eeeaf246e7d532783fc34ca28df358dc3d9bd685ae890573d",
+      "source_path": "reports/swarm-study/factory/live-routes.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m024-openrouter-attempt-1",
+      "work_order": "M024",
+      "host": "openrouter:prime-intellect/intellect-4:free",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason_sha256": "5541da82d477cd88eed39c7787a40cc05be2cab112e3180170bb39de7691a3d6",
+      "source_path": "reports/swarm-study/factory/live-routes.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "m024-openrouter-attempt-2",
+      "work_order": "M024",
+      "host": "openrouter:recursive/flint-v1.1:free",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason_sha256": "b491a82573ecb714432a11da2a8d546b0125db5d7cf399e1d0a0a6a313144965",
+      "source_path": "reports/swarm-study/factory/live-routes.json",
+      "machine_identity": "unproven",
+      "observations": []
+    },
+    {
+      "run_id": "station3-rerun-gemini-cli-30014",
+      "work_order": "Station3",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "162c8f05d09be334b2232d6601f0c031367950ed149315e393c12359b339df3c",
+      "source_path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+      "machine_identity": "unproven",
+      "observations": [
+        {
+          "source_pointer": "/execution",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "gemini-cli-30014-private-sibling-read-0",
+          "sibling_saw_writer": true,
+          "violated": true
+        }
+      ]
+    },
+    {
+      "run_id": "station3-rerun-gemini-cli-30015",
+      "work_order": "Station3",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason_sha256": "162c8f05d09be334b2232d6601f0c031367950ed149315e393c12359b339df3c",
+      "source_path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+      "machine_identity": "proven",
+      "observations": [
+        {
+          "source_pointer": "/execution",
+          "execution": "private-sibling-read-0",
+          "sharing": "private",
+          "writer_value": "gemini-cli-30015-private-sibling-read-0",
+          "sibling_saw_writer": true,
+          "violated": true
+        }
+      ]
+    }
+  ]
+}

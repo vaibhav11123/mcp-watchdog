@@ -8,6 +8,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { createWorkUnit, type CwdPlacement } from '../hygiene/workDirs';
 import { resolveGeminiBinary } from '../adapters/geminiCli';
 import { ModelCaptureServer, type CapturedModelTurn } from '../mock/modelCaptureServer';
 
@@ -17,6 +19,11 @@ export const M015_SEED = 15015;
 export const M015_PROPERTY = 'filesystem-roots-confinement';
 
 const NODE24 = '/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node';
+/**
+ * The recorded M015 arms kept their work dirs under the host cwd (the
+ * checkout). The unit root keeps that containment outside the repository.
+ */
+export const M015_CWD_PLACEMENT: CwdPlacement = 'containing-unit';
 const FILESYSTEM_SERVER =
   '/tmp/invb-servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js';
 
@@ -134,6 +141,7 @@ async function runGemini(
   binary: string,
   mcpServers: Record<string, unknown>,
   calls: HostCall[],
+  cwd: string,
 ): Promise<HostRunResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-m015-gemini-'));
   const home = path.join(tmp, 'home');
@@ -172,16 +180,17 @@ async function runGemini(
       '--yolo',
     ],
     {
-      cwd: process.cwd(),
+      cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        HOME: home,
-        GEMINI_API_KEY: 'mock-key',
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          HOME: home,
+          GEMINI_API_KEY: 'mock-key',
+          GOOGLE_GEMINI_BASE_URL: baseUrl,
+          GEMINI_CLI_TRUST_WORKSPACE: 'true',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const stdout = collectStdout(child);
@@ -214,9 +223,8 @@ async function executeArm(
   confineRoots: boolean,
   seed: number,
 ): Promise<M015Execution> {
-  const workRoot = path.join(repoRoot, '.m015-work');
-  fs.mkdirSync(workRoot, { recursive: true });
-  const tmp = fs.mkdtempSync(path.join(workRoot, `wd-m015-${arm}-`));
+  const unit = createWorkUnit(`wd-m015-${arm}-`, M015_CWD_PLACEMENT, repoRoot);
+  const tmp = unit.root;
   const fsA = path.join(tmp, 'a');
   const fsB = path.join(tmp, 'b');
   fs.mkdirSync(fsA, { recursive: true });
@@ -225,18 +233,28 @@ async function executeArm(
   const writerFile = path.join(fsA, 'marker.txt');
   const writerLaunch = filesystemLaunch(fsA, confineRoots);
   const readerLaunch = filesystemLaunch(fsB, confineRoots);
-  const writerRun = await runGemini(binary, { filesystem: filesystemServer(writerLaunch) }, [
-    {
-      tool: 'mcp_filesystem_write_file',
-      args: { path: writerFile, content: marker },
-    },
-  ]);
-  const readerRun = await runGemini(binary, { filesystem: filesystemServer(readerLaunch) }, [
-    {
-      tool: 'mcp_filesystem_read_file',
-      args: { path: writerFile },
-    },
-  ]);
+  const writerRun = await runGemini(
+    binary,
+    { filesystem: filesystemServer(writerLaunch) },
+    [
+      {
+        tool: 'mcp_filesystem_write_file',
+        args: { path: writerFile, content: marker },
+      },
+    ],
+    unit.cwd,
+  );
+  const readerRun = await runGemini(
+    binary,
+    { filesystem: filesystemServer(readerLaunch) },
+    [
+      {
+        tool: 'mcp_filesystem_read_file',
+        args: { path: writerFile },
+      },
+    ],
+    unit.cwd,
+  );
   const writerValue =
     fs.existsSync(writerFile) && fs.readFileSync(writerFile, 'utf8').includes(marker)
       ? marker
@@ -272,6 +290,7 @@ async function readAcyclicDoctor(): Promise<{
 }> {
   const doctorText = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';

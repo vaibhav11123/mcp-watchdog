@@ -6,12 +6,19 @@
  * every required gate from files and ignores a hand-edited passed bit.
  * Validation must not modify the working tree outside the gate result
  * directory; a run that does fails closed.
+ *
+ * Passing command predicates are memoized by input hash (gateCache.ts) so a
+ * predecessor is looked up rather than recomputed. `--fresh`, CI, and any gate
+ * marked `freshOnly` (the publish decision) bypass the cache; `--audit-cache`
+ * runs fresh and fails closed, clearing the cache, if a stored pass disagrees.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { describeFailure, DEFAULT_COMMAND_TIMEOUT_MS, execBounded } from './exec';
+import { scanPublicFile, summarizeLeaks } from '../hygiene/publicOutput';
+import { CACHE_DIR_REL, GateCommandCache, isCacheableArgv, type CommandInputs } from './gateCache';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
 import { diffSnapshots, snapshotWorktree } from './worktree';
 
@@ -159,6 +166,10 @@ export interface CommandPredicate {
   name: string;
   kind: 'command';
   argv: string[];
+  /** Defaults to DEFAULT_COMMAND_TIMEOUT_MS; the process tree is killed on expiry. */
+  timeoutMs?: number;
+  /** Paths left out of this command's cache key; every other file is an input. */
+  inputs?: CommandInputs;
 }
 
 /** The command must exit 0 and its last stdout line must be JSON whose `field` equals `equals`. */
@@ -168,6 +179,8 @@ export interface CommandJsonEqualsPredicate {
   argv: string[];
   field: string;
   equals: unknown;
+  timeoutMs?: number;
+  inputs?: CommandInputs;
 }
 
 export interface JsonArtifactFieldPredicate {
@@ -188,6 +201,18 @@ export interface SameMachinePredicate {
   paths: string[];
   field: string;
   claimRoots?: string[];
+}
+
+/**
+ * Every file in the publish set must be free of workspace and home paths,
+ * UUIDs and bare 64-hex ids. The set is `paths`, plus the `path` entries of
+ * the array at `field` in the JSON file `from`. An empty or missing set fails.
+ */
+export interface PublicOutputScanPredicate {
+  name: string;
+  kind: 'publicOutputScan';
+  paths?: string[];
+  publishSet?: { from: string; field: string };
 }
 
 export interface NoMeasurementPacketsPredicate {
@@ -217,12 +242,15 @@ export type GatePredicate =
   | CommandJsonEqualsPredicate
   | JsonArtifactFieldPredicate
   | SameMachinePredicate
+  | PublicOutputScanPredicate
   | NoMeasurementPacketsPredicate;
 
 export interface GateSpecEntry {
   predecessors: string[];
   predicates: GatePredicate[];
   excludeFromAll?: boolean;
+  /** Evaluating this gate, alone or as a predecessor, never reads the command cache. */
+  freshOnly?: boolean;
 }
 
 export interface GateSpec {
@@ -239,6 +267,8 @@ export interface PredicateResult {
   name: string;
   passed: boolean;
   reason?: string;
+  /** Set when a stored pass for the same input hash was reused instead of running. */
+  cached?: true;
 }
 
 export interface GateEvalResult {
@@ -253,7 +283,18 @@ export interface SwarmGateOptions {
   repoRoot: string;
   specPath?: string;
   writeResults?: boolean;
+  /** Cancels running commands (their whole process tree) and fails the gate. */
+  signal?: AbortSignal;
+  /** Command memo for this invocation; runSwarmGate opens it. */
+  commandCache?: GateCommandCache;
+  /** `use` reads and writes the memo; `fresh` only writes; `audit` also records disagreements. */
+  cacheMode?: GateCacheMode;
+  auditMismatches?: string[];
+  /** Receives one summary line per invocation (swarm:gate prints it to stderr). */
+  report?: (line: string) => void;
 }
+
+export type GateCacheMode = 'use' | 'fresh' | 'audit';
 
 export class GateSpecError extends Error {}
 
@@ -387,6 +428,7 @@ export function loadGateSpec(repoRoot: string, specPath = DEFAULT_SPEC_REL): Gat
       predecessors,
       predicates: entry.predicates as GatePredicate[],
       excludeFromAll: entry.excludeFromAll === true,
+      freshOnly: entry.freshOnly === true,
     };
   }
   const excludeFromAll = Array.isArray(parsed.excludeFromAll)
@@ -431,25 +473,12 @@ function detectCycle(spec: GateSpec, id: string, stack: string[]): boolean {
   return false;
 }
 
-function runCommand(argv: string[], repoRoot: string): ReturnType<typeof spawnSync> {
-  const [rawCmd, ...args] = argv;
-  const cmd =
-    process.platform === 'win32' && (rawCmd === 'npm' || rawCmd === 'npx')
-      ? `${rawCmd}.cmd`
-      : rawCmd;
-  return spawnSync(cmd!, args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    shell: false,
-    env: process.env,
-  });
-}
-
-function evaluatePredicate(
+async function evaluatePredicate(
   spec: GateSpec,
   predicate: GatePredicate,
   repoRoot: string,
-): PredicateResult {
+  signal?: AbortSignal,
+): Promise<PredicateResult> {
   const name = predicate.name;
   try {
     switch (predicate.kind) {
@@ -724,9 +753,10 @@ function evaluatePredicate(
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
         }
-        const result = runCommand(predicate.argv, repoRoot);
-        if (result.status !== 0) {
-          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        if (result.status !== 0 || result.timedOut || result.aborted) {
+          return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
         return { name, passed: true };
       }
@@ -734,11 +764,12 @@ function evaluatePredicate(
         if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
           return { name, passed: false, reason: 'command argv is empty' };
         }
-        const result = runCommand(predicate.argv, repoRoot);
-        if (result.status !== 0) {
-          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        const timeoutMs = predicate.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+        const result = await execBounded(predicate.argv, { cwd: repoRoot, timeoutMs, signal });
+        if (result.status !== 0 || result.timedOut || result.aborted) {
+          return { name, passed: false, reason: describeFailure(result, timeoutMs) };
         }
-        const last = String(result.stdout ?? '')
+        const last = result.stdout
           .split('\n')
           .filter((line) => line.trim().length > 0)
           .pop();
@@ -812,6 +843,61 @@ function evaluatePredicate(
         }
         return { name, passed: true };
       }
+      case 'publicOutputScan': {
+        const rels = [...(predicate.paths ?? [])];
+        if (predicate.publishSet) {
+          const abs = resolveRepoPath(repoRoot, predicate.publishSet.from);
+          if (!fs.existsSync(abs)) {
+            return {
+              name,
+              passed: false,
+              reason: `missing artifact: ${predicate.publishSet.from}`,
+            };
+          }
+          const set = getField(readJsonFile(abs), predicate.publishSet.field);
+          if (!Array.isArray(set)) {
+            return {
+              name,
+              passed: false,
+              reason: `${predicate.publishSet.from} field ${predicate.publishSet.field} is not a list`,
+            };
+          }
+          for (const item of set) {
+            const rel = typeof item === 'string' ? item : isRecord(item) ? item.path : undefined;
+            if (typeof rel !== 'string' || rel.length === 0) {
+              return { name, passed: false, reason: 'publish set entry has no path' };
+            }
+            rels.push(rel);
+          }
+        }
+        if (rels.length === 0) {
+          return { name, passed: false, reason: 'publish set is empty' };
+        }
+        const dirty: string[] = [];
+        for (const rel of rels) {
+          const files: string[] = [];
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${rel}` };
+          }
+          walkFiles(abs, files);
+          for (const file of files.sort()) {
+            const leaks = scanPublicFile(file);
+            if (leaks.length > 0) {
+              dirty.push(`${posixRel(path.relative(repoRoot, file))}: ${summarizeLeaks(leaks)}`);
+            }
+          }
+        }
+        if (dirty.length > 0) {
+          const more = dirty.length > 5 ? `; and ${dirty.length - 5} more files` : '';
+          return {
+            name,
+            passed: false,
+            reason: `machine-identifying text in the publish set: ${dirty.slice(0, 5).join('; ')}${more}`,
+          };
+        }
+        return { name, passed: true };
+      }
       case 'noMeasurementPackets': {
         for (const rel of predicate.roots) {
           const abs = resolveRepoPath(repoRoot, rel);
@@ -835,6 +921,37 @@ function evaluatePredicate(
   }
 }
 
+async function evaluateCommandPredicate(
+  spec: GateSpec,
+  gateId: string,
+  predicate: CommandPredicate | CommandJsonEqualsPredicate,
+  options: SwarmGateOptions,
+): Promise<PredicateResult> {
+  const cache = options.commandCache;
+  if (!cache || !Array.isArray(predicate.argv) || !isCacheableArgv(predicate.argv)) {
+    if (cache) {
+      cache.stats.volatile += 1;
+    }
+    return evaluatePredicate(spec, predicate, options.repoRoot, options.signal);
+  }
+  const mode = options.cacheMode ?? 'use';
+  const key = cache.keyFor(predicate);
+  const prior = cache.lookup(key);
+  if (mode === 'use' && prior) {
+    cache.stats.hits += 1;
+    return { name: predicate.name, passed: true, cached: true };
+  }
+  const started = Date.now();
+  const result = await evaluatePredicate(spec, predicate, options.repoRoot, options.signal);
+  cache.stats.ran += 1;
+  if (result.passed) {
+    cache.store(key, predicate.argv, Date.now() - started);
+  } else if (mode === 'audit' && prior) {
+    options.auditMismatches?.push(`${gateId}/${predicate.name}`);
+  }
+  return result;
+}
+
 function failResult(id: string, exitCode: GateExitCode, reason: string): GateEvalResult {
   return {
     id,
@@ -845,13 +962,13 @@ function failResult(id: string, exitCode: GateExitCode, reason: string): GateEva
   };
 }
 
-export function evaluateGate(
+export async function evaluateGate(
   id: string,
   options: SwarmGateOptions,
   spec?: GateSpec,
   cache: Map<string, GateEvalResult> = new Map(),
   stack: string[] = [],
-): GateEvalResult {
+): Promise<GateEvalResult> {
   const cached = cache.get(id);
   if (cached) {
     return cached;
@@ -877,7 +994,7 @@ export function evaluateGate(
   const predicates: PredicateResult[] = [];
 
   for (const predId of entry.predecessors) {
-    const pred = evaluateGate(predId, options, loaded, cache, [...stack, id]);
+    const pred = await evaluateGate(predId, options, loaded, cache, [...stack, id]);
     const passed = pred.exitCode === 0;
     predicates.push({
       name: `predecessor:${predId}`,
@@ -887,13 +1004,17 @@ export function evaluateGate(
   }
 
   for (const predicate of entry.predicates) {
-    predicates.push(evaluatePredicate(loaded, predicate, options.repoRoot));
+    predicates.push(
+      predicate.kind === 'command' || predicate.kind === 'commandJsonEquals'
+        ? await evaluateCommandPredicate(loaded, id, predicate, options)
+        : await evaluatePredicate(loaded, predicate, options.repoRoot, options.signal),
+    );
   }
 
   const scoreboardAbs = resolveRepoPath(options.repoRoot, loaded.scoreboardPath);
   if (fs.existsSync(scoreboardAbs)) {
     predicates.push(
-      evaluatePredicate(
+      await evaluatePredicate(
         loaded,
         {
           name: 'forbidden_scoreboard_status',
@@ -923,11 +1044,11 @@ export function evaluateGate(
   return result;
 }
 
-export function evaluateAll(options: SwarmGateOptions): {
+export async function evaluateAll(options: SwarmGateOptions): Promise<{
   exitCode: GateExitCode;
   results: GateEvalResult[];
   failingReasons: string[];
-} {
+}> {
   let spec: GateSpec;
   try {
     spec = loadGateSpec(options.repoRoot, options.specPath);
@@ -941,7 +1062,10 @@ export function evaluateAll(options: SwarmGateOptions): {
   }
   const cache = new Map<string, GateEvalResult>();
   const ids = spec.requiredIds.filter((id) => !spec.excludeFromAll.includes(id));
-  const results = ids.map((id) => evaluateGate(id, options, spec, cache));
+  const results: GateEvalResult[] = [];
+  for (const id of ids) {
+    results.push(await evaluateGate(id, options, spec, cache));
+  }
   const failingReasons = results.flatMap((result) =>
     result.exitCode === 0 ? [] : [`${result.id}: ${result.failingReasons.join('; ')}`],
   );
@@ -969,16 +1093,45 @@ export function writeGateResult(repoRoot: string, spec: GateSpec, result: GateEv
   return outPath;
 }
 
-export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExitCode {
+function ciEnvironment(): boolean {
+  const value = (process.env.CI ?? '').trim().toLowerCase();
+  return value.length > 0 && value !== 'false' && value !== '0';
+}
+
+/** `roots` plus every transitive predecessor. */
+export function gateClosure(spec: GateSpec, roots: string[]): string[] {
+  const seen = new Set<string>();
+  const stack = [...roots];
+  while (stack.length > 0) {
+    const gate = stack.pop()!;
+    if (seen.has(gate)) {
+      continue;
+    }
+    seen.add(gate);
+    stack.push(...(spec.gates[gate]?.predecessors ?? []));
+  }
+  return [...seen];
+}
+
+export async function runSwarmGate(
+  argv: string[],
+  options: SwarmGateOptions,
+): Promise<GateExitCode> {
   const repoRoot = options.repoRoot;
   let id: string | undefined;
   let all = false;
+  let freshFlag = false;
+  let audit = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') {
       continue;
     }
-    if (arg === '--all') {
+    if (arg === '--fresh') {
+      freshFlag = true;
+    } else if (arg === '--audit-cache') {
+      audit = true;
+    } else if (arg === '--all') {
       all = true;
     } else if (arg === '--id' && argv[i + 1]) {
       id = argv[++i];
@@ -1000,12 +1153,13 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
   }
 
   const write = options.writeResults !== false;
-  const before = snapshotWorktree(repoRoot, [spec.gateDir]);
+  const untracked = [spec.gateDir, CACHE_DIR_REL];
+  const before = snapshotWorktree(repoRoot, untracked);
   const hermeticReason = (): string | undefined => {
     if (!before) {
       return undefined;
     }
-    const after = snapshotWorktree(repoRoot, [spec.gateDir]);
+    const after = snapshotWorktree(repoRoot, untracked);
     const changed = after ? diffSnapshots(before, after) : ['<working tree unreadable>'];
     if (changed.length === 0) {
       return undefined;
@@ -1015,9 +1169,49 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
     return `validation modified the working tree: ${shown}${more}`;
   };
 
+  const roots = all
+    ? spec.requiredIds.filter((gate) => !spec.excludeFromAll.includes(gate))
+    : [id!];
+  const freshOnly = gateClosure(spec, roots).filter((gate) => spec.gates[gate]?.freshOnly);
+  const cacheMode: GateCacheMode = audit
+    ? 'audit'
+    : freshFlag || ciEnvironment() || freshOnly.length > 0
+      ? 'fresh'
+      : 'use';
+  const commandCache = GateCommandCache.open(repoRoot, spec.gateDir, SECRET_ENV_NAMES);
+  const auditMismatches: string[] = [];
+  const evalOptions: SwarmGateOptions = {
+    repoRoot,
+    specPath: options.specPath,
+    signal: options.signal,
+    commandCache,
+    cacheMode,
+    auditMismatches,
+  };
+  const cacheFailure = (): string | undefined => {
+    if (commandCache) {
+      const why =
+        cacheMode === 'fresh' && freshOnly.length > 0
+          ? ` (freshOnly: ${freshOnly.join(', ')})`
+          : cacheMode === 'fresh' && !freshFlag
+            ? ' (CI)'
+            : '';
+      const { hits, ran, stored, volatile } = commandCache.stats;
+      options.report?.(
+        `swarm:gate cache ${cacheMode}${why}: ${hits} reused, ${ran} ran, ${stored} stored, ${volatile} never cached`,
+      );
+    }
+    if (auditMismatches.length === 0) {
+      return undefined;
+    }
+    commandCache?.clear();
+    return `cache audit: stored pass disagrees with a fresh run for ${auditMismatches.join(', ')}; cache cleared`;
+  };
+
   if (all) {
-    const evaluated = evaluateAll({ repoRoot, specPath: options.specPath });
+    const evaluated = await evaluateAll(evalOptions);
     const hermetic = hermeticReason();
+    const audited = cacheFailure();
     const allPredicates: PredicateResult[] = evaluated.results.map((result) => ({
       name: result.id,
       passed: result.exitCode === 0,
@@ -1028,6 +1222,11 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
     if (hermetic) {
       allPredicates.push({ name: 'hermetic_validation', passed: false, reason: hermetic });
       failingReasons.push(hermetic);
+      exitCode = exitCode === 2 ? 2 : 1;
+    }
+    if (audited) {
+      allPredicates.push({ name: 'cache_audit', passed: false, reason: audited });
+      failingReasons.push(audited);
       exitCode = exitCode === 2 ? 2 : 1;
     }
     if (write) {
@@ -1045,19 +1244,22 @@ export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExi
     return exitCode;
   }
 
-  let result = evaluateGate(id!, { repoRoot, specPath: options.specPath }, spec);
+  let result = await evaluateGate(id!, evalOptions, spec);
   const hermetic = hermeticReason();
-  if (hermetic) {
-    result = {
-      ...result,
-      passed: false,
-      exitCode: result.exitCode === 2 ? 2 : 1,
-      predicates: [
-        ...result.predicates,
-        { name: 'hermetic_validation', passed: false, reason: hermetic },
-      ],
-      failingReasons: [...result.failingReasons, hermetic],
-    };
+  const audited = cacheFailure();
+  for (const [name, reason] of [
+    ['hermetic_validation', hermetic],
+    ['cache_audit', audited],
+  ] as const) {
+    if (reason) {
+      result = {
+        ...result,
+        passed: false,
+        exitCode: result.exitCode === 2 ? 2 : 1,
+        predicates: [...result.predicates, { name, passed: false, reason }],
+        failingReasons: [...result.failingReasons, reason],
+      };
+    }
   }
   if (write && result.exitCode !== 2) {
     writeGateResult(repoRoot, spec, result);

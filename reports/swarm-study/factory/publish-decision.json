@@ -115,7 +115,7 @@
   "publishSet": [
     {
       "path": "docs/engineering/swarm-study/RESULTS.md",
-      "sha256": "3f72184e98ec0475ccbcb0a414b26513e34b74ec467295908aae1daad72535e7"
+      "sha256": "8d03c86860a8adf1bf35c42104498819c25da1d7eca5bac12221435c500cf277"
     },
     {
       "path": "reports/swarm-study/figures/claim-ledger.csv",
@@ -151,15 +151,15 @@
     },
     {
       "path": "reports/swarm-study/investigation.html",
-      "sha256": "48af87c1929d9065bdea33e8006459b1d24589fa1cafbebee2072520508076e5"
+      "sha256": "40d5f290174e90e123d3e1cf7003337d90c3f0fab36974e505c396edf46d895b"
     },
     {
       "path": "reports/swarm-study/investigation/manifest.json",
-      "sha256": "b126a630d59cfc6fc80c9bedfd932740b018a0adb1e49ece534111979d454200"
+      "sha256": "8e66aaf101bd090d5e3d1c825d732d6090639fc3ba89ed4e3a24b6383bfa1117"
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-01.svg",
-      "sha256": "447b01d991578e658069e8683642d4d4420650560bd4ab7311e7ceffe13ac8b4"
+      "sha256": "262d9918fa0fd088af346a77fabf5df30d76e055d52a918610c0cd73099181cb"
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-02.svg",
@@ -195,19 +195,19 @@
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-10.svg",
-      "sha256": "2eec9c479caf924c2f0fc05120a629b4cc5de6944d9df416dbba6772426ebdea"
+      "sha256": "0829a6777f8336b15fa682f1154fad75e208a61a6c098dd90fba1b3db3a968ed"
     },
     {
       "path": "reports/swarm-study/investigation/recording/recording.json",
-      "sha256": "5a0efa9a201c3e246051ebc4080ad4319084c6bb1cdbce3bd3d156681cf41bc7"
+      "sha256": "5a427963e1357d40930582332902473c6a03c76990af8be9365c1f0efb22d264"
     },
     {
       "path": "reports/swarm-study/investigation/recording/render.json",
-      "sha256": "aa4fd8417abb923801f29ac22cc70e9e2073a075a11dbc06f399c20ef819d2da"
+      "sha256": "a45606da57518f86e6cc85ddea89e409daaaeba7c2b282547a98c3ff7b95bd7b"
     },
     {
       "path": "reports/swarm-study/investigation/recording/reproduction.webm",
-      "sha256": "0af4605b1b301627c7a4010353d1b4610bc2d911cd678a31fbf4d1cc2c087af4"
+      "sha256": "5d7a7895fdd1b98a119b3444df2092b942cd91460a7bf06669b40be432c17eed"
     },
     {
       "path": "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json",
@@ -235,7 +235,7 @@
     },
     {
       "path": "reports/swarm-study/views/replay.json",
-      "sha256": "475d0f879da874b446d5aba2cd1c76732468dd94b4d339ea9e8159468d9fe54c"
+      "sha256": "47ceb53b60f7ac706bb75e049e6e67b51e4473b3eed6c40df5f33b2cea786863"
     },
     {
       "path": "reports/swarm-study/views/scaling.json",
@@ -251,7 +251,7 @@
     },
     {
       "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
-      "sha256": "041ec2c9e5e4666cfe6761aea90ff0b4831c1f8aa287986399fcc9d76b48e6a0"
+      "sha256": "af866259d111f575d3efd9afa1213541d959bf1528b96b1e9ed3b043ff2511f8"
     }
   ],
   "proposedSurfaces": [
@@ -267,7 +267,7 @@
     },
     {
       "surface": "video",
-      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s reproduction recording rendered from the packets",
+      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s generated evidence replay rendered from the packets",
       "needs": "publish decision only"
     },
     {

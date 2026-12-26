@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { buildCodexAppServerExtraArgs, resolveCodexBinary } from '../adapters/codex';
+import { childEnv } from '../hygiene/childEnv';
 import { extractInitializeRecordFromEvents } from '../provenance';
 import {
   catalogRaceVerdict,
@@ -277,7 +278,7 @@ export async function runLiveCodexCat02(opts: {
     try {
       client = await CodexAppServerClient.start({
         codexBin: binary.path,
-        env: { ...process.env, CODEX_HOME: codexHome, NO_COLOR: '1' },
+        env: childEnv({ extra: { CODEX_HOME: codexHome, NO_COLOR: '1' } }),
         extraArgs: appServerExtraArgs,
       });
       notes.push(`appServerExtraArgs=${JSON.stringify(appServerExtraArgs)}`);

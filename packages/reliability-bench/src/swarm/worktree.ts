@@ -23,7 +23,7 @@ function git(repoRoot: string, args: string[]): string {
 function gitToplevel(repoRoot: string): string | undefined {
   try {
     const top = git(repoRoot, ['rev-parse', '--show-toplevel']).trim();
-    return top.length > 0 ? fs.realpathSync(top) : undefined;
+    return top.length > 0 ? fs.realpathSync.native(top) : undefined;
   } catch {
     return undefined;
   }
@@ -57,7 +57,7 @@ export function snapshotWorktree(
   if (!top) {
     return undefined;
   }
-  const base = path.relative(top, fs.realpathSync(repoRoot)).split(path.sep).join('/');
+  const base = path.relative(top, fs.realpathSync.native(repoRoot)).split(path.sep).join('/');
   const excluded = excludePrefixes.map((prefix) =>
     [base, prefix.split(path.sep).join('/')].filter((part) => part.length > 0).join('/'),
   );

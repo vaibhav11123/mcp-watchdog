@@ -8,6 +8,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
+import { placeCwd, type CwdPlacement } from '../hygiene/workDirs';
 import { resolveClaudeBinary } from '../adapters/claudeCode';
 import { resolveCodexBinary } from '../adapters/codex';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
@@ -20,6 +22,8 @@ import { readLinuxProcess, sampleLinuxTree } from './processIdentity';
 export const INVC_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const INVC_GENERATOR = 'swarm-invc';
 export const INVC_GRACE_MS = 2000;
+/** Hosts ran in the checkout; the work dirs were already under the OS temp dir. */
+export const INVC_CWD_PLACEMENT: CwdPlacement = 'repo-root';
 const GRACE_SAMPLES_MS = [0, 250, 500, 1000, 2000] as const;
 const WORK_SERVER = path.join('packages', 'reliability-bench', 'src', 'stdio', 'invcWorkServer.ts');
 
@@ -229,13 +233,14 @@ async function startHttpWorkServer(
   const child = spawn(process.execPath, workServerArgs(repoRoot), {
     cwd: repoRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      INVC_WORKER_ID: workerId,
-      INVC_WORK_LOG: logPath,
-      INVC_TRANSPORT: 'http',
-      INVC_PORT: '0',
-    },
+    env: childEnv({
+      extra: {
+        INVC_WORKER_ID: workerId,
+        INVC_WORK_LOG: logPath,
+        INVC_TRANSPORT: 'http',
+        INVC_PORT: '0',
+      },
+    }),
   });
   const port = await new Promise<number>((resolve, reject) => {
     let buf = '';
@@ -271,6 +276,7 @@ async function runClaudeWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
+  cwd: string;
 }): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-claude-'));
   const tool = hostTool('claude');
@@ -300,14 +306,15 @@ async function runClaudeWorker(input: {
       '--no-session-persistence',
     ],
     {
-      cwd: process.cwd(),
+      cwd: input.cwd,
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        ANTHROPIC_BASE_URL: baseUrl,
-        ANTHROPIC_API_KEY: 'sk-mock-not-used',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          ANTHROPIC_BASE_URL: baseUrl,
+          ANTHROPIC_API_KEY: 'sk-mock-not-used',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const identity = identityOf(child.pid ?? 0);
@@ -354,6 +361,7 @@ async function runCodexWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
+  cwd: string;
 }): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-codex-'));
   const home = path.join(tmp, 'codex-home');
@@ -401,7 +409,7 @@ ${mcpToml}
   );
   const client = await CodexAppServerClient.start({
     codexBin: input.binary,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false', '--enable', 'mcp_tool_list_changed'],
   });
   const identity = identityOf(client.pid ?? 0);
@@ -415,7 +423,7 @@ ${mcpToml}
     });
     client.notify('initialized', {});
     const thread = (await client.request('thread/start', {
-      cwd: process.cwd(),
+      cwd: input.cwd,
       ephemeral: true,
     })) as { thread?: { id?: string } };
     const threadId = thread.thread?.id;
@@ -461,6 +469,7 @@ async function runGeminiWorker(input: {
   sharedFailedResource: boolean;
   mcpServers: Record<string, unknown>;
   completionToken: string;
+  cwd: string;
 }): Promise<HeldWorker> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-invc-gemini-'));
   const home = path.join(tmp, 'home');
@@ -491,16 +500,17 @@ async function runGeminiWorker(input: {
       '--yolo',
     ],
     {
-      cwd: process.cwd(),
+      cwd: input.cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        HOME: home,
-        GEMINI_API_KEY: 'mock-key',
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-        NO_COLOR: '1',
-      },
+      env: childEnv({
+        extra: {
+          HOME: home,
+          GEMINI_API_KEY: 'mock-key',
+          GOOGLE_GEMINI_BASE_URL: baseUrl,
+          GEMINI_CLI_TRUST_WORKSPACE: 'true',
+          NO_COLOR: '1',
+        },
+      }),
     },
   );
   const identity = identityOf(child.pid ?? 0);
@@ -531,6 +541,7 @@ async function runGeminiWorker(input: {
 async function runWorker(
   host: Exclude<InvCHost, 'acyclic'>,
   binary: string,
+  cwd: string,
   worker: {
     workerId: string;
     role: WorkerSample['role'];
@@ -539,7 +550,7 @@ async function runWorker(
     completionToken: string;
   },
 ): Promise<HeldWorker> {
-  const input = { binary, ...worker };
+  const input = { binary, cwd, ...worker };
   try {
     if (host === 'claude') {
       return await runClaudeWorker(input);
@@ -622,6 +633,7 @@ async function runHostScenario(
   mode: 'control' | 'fault',
 ): Promise<Record<string, unknown>> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `wd-invc-${host}-${mode}-`));
+  const cwd = placeCwd(INVC_CWD_PLACEMENT, tmp, repoRoot);
   const sharedLog = path.join(tmp, 'shared.log');
   const httpServerHandle = await startHttpWorkServer(repoRoot, `${host}-${mode}-owner`, sharedLog);
   const workers = [
@@ -661,7 +673,7 @@ async function runHostScenario(
 
   const preHeld = await Promise.all(
     workers.map((worker) =>
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: worker.workerId,
         role: worker.role,
         sharedFailedResource: worker.sharedFailedResource,
@@ -713,7 +725,7 @@ async function runHostScenario(
   const postWorkers = workers.filter((worker) => worker.role !== 'owner');
   const post = await Promise.all(
     postWorkers.map((worker) =>
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: `${worker.workerId}-after`,
         role: worker.role,
         sharedFailedResource: worker.sharedFailedResource,
@@ -761,11 +773,12 @@ async function runRecovery(
   binary: string,
 ): Promise<Record<string, unknown>> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `wd-invc-${host}-recovery-`));
+  const cwd = placeCwd(INVC_CWD_PLACEMENT, tmp, repoRoot);
   const targetedLog = path.join(tmp, 'targeted.log');
   const targetedStart = Date.now();
   const targetedServer = await startHttpWorkServer(repoRoot, `${host}-targeted-owner`, targetedLog);
   const targetedWorker = await finishWorker(
-    await runWorker(host, binary, {
+    await runWorker(host, binary, cwd, {
       workerId: `${host}-targeted-owner`,
       role: 'owner',
       sharedFailedResource: false,
@@ -781,14 +794,14 @@ async function runRecovery(
   const restartServer = await startHttpWorkServer(repoRoot, `${host}-restart-owner`, restartLog);
   const restartWorkers = await Promise.all(
     [
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: `${host}-restart-owner`,
         role: 'owner',
         sharedFailedResource: false,
         mcpServers: { invc: httpServer(host, restartServer.url) },
         completionToken: `${host}-restart-owner`,
       }),
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: `${host}-restart-sib-a`,
         role: 'independent',
         sharedFailedResource: false,
@@ -797,7 +810,7 @@ async function runRecovery(
         },
         completionToken: `${host}-restart-sib-a`,
       }),
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: `${host}-restart-sib-b`,
         role: 'independent',
         sharedFailedResource: false,
@@ -806,7 +819,7 @@ async function runRecovery(
         },
         completionToken: `${host}-restart-sib-b`,
       }),
-      runWorker(host, binary, {
+      runWorker(host, binary, cwd, {
         workerId: `${host}-restart-shared`,
         role: 'shared',
         sharedFailedResource: true,
@@ -847,9 +860,11 @@ async function runRecovery(
 }
 
 async function probeCancel(
+  repoRoot: string,
   host: Exclude<InvCHost, 'acyclic'>,
   binary: string,
 ): Promise<Record<string, unknown>> {
+  const cwd = placeCwd(INVC_CWD_PLACEMENT, os.tmpdir(), repoRoot);
   if (host !== 'codex') {
     const capture = new ModelCaptureServer({ mcpMatchHints: ['invc', 'work', 'cancel', 'close'] });
     const { baseUrl } = await capture.start();
@@ -874,13 +889,15 @@ async function probeCancel(
           '--no-session-persistence',
         ],
         {
+          cwd,
           stdio: ['pipe', 'pipe', 'pipe'],
-          env: {
-            ...process.env,
-            ANTHROPIC_BASE_URL: baseUrl,
-            ANTHROPIC_API_KEY: 'sk-mock-not-used',
-            NO_COLOR: '1',
-          },
+          env: childEnv({
+            extra: {
+              ANTHROPIC_BASE_URL: baseUrl,
+              ANTHROPIC_API_KEY: 'sk-mock-not-used',
+              NO_COLOR: '1',
+            },
+          }),
         },
       );
       child.stdin?.write(
@@ -906,15 +923,17 @@ async function probeCancel(
           '--yolo',
         ],
         {
+          cwd,
           stdio: ['ignore', 'pipe', 'pipe'],
-          env: {
-            ...process.env,
-            HOME: home,
-            GEMINI_API_KEY: 'mock-key',
-            GOOGLE_GEMINI_BASE_URL: baseUrl,
-            GEMINI_CLI_TRUST_WORKSPACE: 'true',
-            NO_COLOR: '1',
-          },
+          env: childEnv({
+            extra: {
+              HOME: home,
+              GEMINI_API_KEY: 'mock-key',
+              GOOGLE_GEMINI_BASE_URL: baseUrl,
+              GEMINI_CLI_TRUST_WORKSPACE: 'true',
+              NO_COLOR: '1',
+            },
+          }),
         },
       );
     }
@@ -1002,7 +1021,7 @@ supports_websockets = false
   );
   const client = await CodexAppServerClient.start({
     codexBin: binary,
-    env: { ...process.env, CODEX_HOME: home, NO_COLOR: '1' },
+    env: childEnv({ extra: { CODEX_HOME: home, NO_COLOR: '1' } }),
     extraArgs: ['-c', 'analytics.enabled=false'],
   });
   const identity = identityOf(client.pid ?? 0);
@@ -1013,7 +1032,7 @@ supports_websockets = false
     });
     client.notify('initialized', {});
     const thread = (await client.request('thread/start', {
-      cwd: process.cwd(),
+      cwd,
       ephemeral: true,
     })) as { thread?: { id?: string } };
     const threadId = thread.thread?.id;
@@ -1078,6 +1097,7 @@ supports_websockets = false
 async function investigateAcyclic(): Promise<Record<string, unknown>> {
   const doctorText = await new Promise<string>((resolve) => {
     const child = spawn(process.env.ACYCLIC_BIN ?? 'acyclic', ['doctor', '--json'], {
+      env: childEnv(),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -1177,7 +1197,7 @@ export async function investigateC(repoRoot: string): Promise<Record<string, unk
     const control = await runHostScenario(repoRoot, entry.host, entry.binary, 'control');
     const fault = await runHostScenario(repoRoot, entry.host, entry.binary, 'fault');
     const recovery = await runRecovery(repoRoot, entry.host, entry.binary);
-    const cancel = await probeCancel(entry.host, entry.binary);
+    const cancel = await probeCancel(repoRoot, entry.host, entry.binary);
     const siblings = siblingsFrom(fault);
     const controlSiblings = siblingsFrom(control);
     const blast = failureBlastRadius({ siblings, controlSiblings });

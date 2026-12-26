@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { constants as fsConstants } from 'node:fs';
+import { childEnv } from '../hygiene/childEnv';
 import { ModelCaptureServer } from '../mock/modelCaptureServer';
 import type { GuardMode } from '../policies/catalogGuardProxy';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
@@ -80,7 +81,7 @@ async function isExecutable(p: string): Promise<boolean> {
 
 function runVersion(cmd: string): Promise<{ code: number; out: string }> {
   return new Promise((resolve) => {
-    const child = spawn(cmd, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(cmd, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv() });
     let out = '';
     child.stdout.on('data', (c: Buffer) => {
       out += c.toString('utf8');
@@ -261,14 +262,15 @@ export async function runGeminiCliScenario(
       ],
       {
         stdio: ['ignore', 'pipe', 'pipe'],
-        env: {
-          ...process.env,
-          HOME: isolatedHome,
-          GEMINI_API_KEY: 'mock-key',
-          GOOGLE_GEMINI_BASE_URL: baseUrl,
-          GEMINI_CLI_TRUST_WORKSPACE: 'true',
-          NO_COLOR: '1',
-        },
+        env: childEnv({
+          extra: {
+            HOME: isolatedHome,
+            GEMINI_API_KEY: 'mock-key',
+            GOOGLE_GEMINI_BASE_URL: baseUrl,
+            GEMINI_CLI_TRUST_WORKSPACE: 'true',
+            NO_COLOR: '1',
+          },
+        }),
       },
     );
 

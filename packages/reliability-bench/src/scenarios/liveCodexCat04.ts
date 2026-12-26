@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { resolveCodexBinary } from '../adapters/codex';
+import { childEnv } from '../hygiene/childEnv';
 import { extractInitializeRecordFromEvents } from '../provenance';
 import type { BenchVerdict, SeedGates } from '../gates';
 import { ScheduleRecorder, type RecordedSchedule } from '../schedule';
@@ -455,7 +456,7 @@ async function runSeed(args: {
   try {
     client = await CodexAppServerClient.start({
       codexBin: args.codexBin,
-      env: { ...process.env, CODEX_HOME: codexHome, NO_COLOR: '1' },
+      env: childEnv({ extra: { CODEX_HOME: codexHome, NO_COLOR: '1' } }),
       extraArgs: args.extraArgs,
     });
     await client.request('initialize', {

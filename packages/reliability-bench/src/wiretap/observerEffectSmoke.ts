@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { childEnv } from '../hygiene/childEnv';
 import {
   OBSERVER_CONDITIONS,
   compareObserverEffect,
@@ -157,7 +158,7 @@ function makeUnitPlan(
   fs.writeFileSync(path.join(dir('a'), 'marker.txt'), `${markers.a}\n`);
   fs.writeFileSync(path.join(dir('b'), 'marker.txt'), `${markers.b}\n`);
   fs.writeFileSync(path.join(dir('shared'), 'shared.txt'), 'shared\n');
-  const env: Record<string, string | undefined> = { ...process.env };
+  const env: Record<string, string | undefined> = childEnv();
   const plan: UnitPlan = {
     cell: cell.id,
     command: process.execPath,

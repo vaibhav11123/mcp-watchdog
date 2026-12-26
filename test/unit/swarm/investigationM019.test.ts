@@ -123,7 +123,7 @@ describe('M019 investigation generator', () => {
     expect(hero).toBeLessThan(page.indexOf('id="replay"'));
     const h1 = /<h1>([^<]+)<\/h1>/.exec(page)?.[1];
     expect(h1).toBe(
-      'Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.',
+      'Gemini CLI read outside the reader’s configured directory; Claude and Codex were denied.',
     );
     const manifest = readJson(MANIFEST_REL);
     expect(manifest.generator).toBe(M019_GENERATOR);
@@ -218,7 +218,11 @@ describe('M019 investigation generator', () => {
   it('rejects an edited page', () => {
     withText(
       HTML_REL,
-      (text) => text.replace('denied it.</h1>', 'denied it too.</h1>'),
+      (text) => {
+        const edited = text.replace('were denied.</h1>', 'were denied too.</h1>');
+        expect(edited).not.toBe(text);
+        return edited;
+      },
       () => {
         expect(() => check()).toThrow(/investigation\.html does not regenerate/);
       },
