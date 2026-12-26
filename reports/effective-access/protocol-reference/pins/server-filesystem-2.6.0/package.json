@@ -1,0 +1,9 @@
+{
+  "name": "ea-x1r-pin-server-filesystem-2-6-0",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned install for the ea-x1r protocol reference harness; installed with npm ci into a temp dir outside the repository.",
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "2.6.0"
+  }
+}
