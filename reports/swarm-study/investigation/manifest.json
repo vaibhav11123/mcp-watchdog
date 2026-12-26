@@ -94,8 +94,8 @@
   ],
   "recording": {
     "path": "reports/swarm-study/investigation/recording/reproduction.webm",
-    "sha256": "1ad2cd0866161f9db1c9a6d19a6189720de35ae4fb3b90dcd73258687d5f6fa4",
-    "bytes": 306448,
+    "sha256": "5d7a7895fdd1b98a119b3444df2092b942cd91460a7bf06669b40be432c17eed",
+    "bytes": 323231,
     "frames": 10,
     "spec": "reports/swarm-study/investigation/recording/recording.json",
     "render": "reports/swarm-study/investigation/recording/render.json"
@@ -185,7 +185,7 @@
     },
     {
       "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
-      "sha256": "041ec2c9e5e4666cfe6761aea90ff0b4831c1f8aa287986399fcc9d76b48e6a0"
+      "sha256": "af866259d111f575d3efd9afa1213541d959bf1528b96b1e9ed3b043ff2511f8"
     },
     {
       "path": "reproductions/swarm-study/discovery/gemini-cli.json",

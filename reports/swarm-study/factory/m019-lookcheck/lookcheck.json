@@ -1,7 +1,7 @@
 {
   "generator": "swarm-m019-lookcheck",
   "html": "reports/swarm-study/investigation.html",
-  "htmlSha256": "193de58d770857c86ecb562d7332076d69554771061d77f6a58085edacb2d88e",
+  "htmlSha256": "40d5f290174e90e123d3e1cf7003337d90c3f0fab36974e505c396edf46d895b",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headed on the VM display",
   "firstScreenVisible": true,
@@ -9,9 +9,9 @@
     "desktop": {
       "kind": "verified-finding",
       "heroIsFirstSection": true,
-      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1": "Gemini CLI read outside the reader\u2019s configured directory; Claude and Codex were denied.",
       "h1Top": 286,
-      "h1Bottom": 698,
+      "h1Bottom": 801,
       "viewportHeight": 900,
       "scrollWidth": 1425,
       "viewportWidth": 1425
@@ -19,9 +19,9 @@
     "tablet": {
       "kind": "verified-finding",
       "heroIsFirstSection": true,
-      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1": "Gemini CLI read outside the reader\u2019s configured directory; Claude and Codex were denied.",
       "h1Top": 286,
-      "h1Bottom": 451,
+      "h1Bottom": 506,
       "viewportHeight": 1024,
       "scrollWidth": 752,
       "viewportWidth": 752
@@ -29,9 +29,9 @@
     "phone": {
       "kind": "verified-finding",
       "heroIsFirstSection": true,
-      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1": "Gemini CLI read outside the reader\u2019s configured directory; Claude and Codex were denied.",
       "h1Top": 406,
-      "h1Bottom": 610,
+      "h1Bottom": 691,
       "viewportHeight": 844,
       "scrollWidth": 374,
       "viewportWidth": 374
@@ -62,12 +62,12 @@
       "m015-paired.trace.json",
       "invb-filesystem-private.trace.json"
     ],
-    "ledgerSupported": "4 OF 13 SHOWN",
-    "runsProven": "1 OF 44 SHOWN",
+    "ledgerSupported": "2 OF 10 SHOWN",
+    "runsProven": "1 OF 39 SHOWN",
     "provenRun": [
       "station3-rerun-gemini-cli-30015"
     ],
-    "runsSearchAcyclic": "8 OF 44 SHOWN"
+    "runsSearchAcyclic": "8 OF 39 SHOWN"
   },
   "consoleErrors": [],
   "screenshots": [
@@ -78,13 +78,13 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "990545bea2a4970d63f755822f4c74bcf43bacd369f8816782a25ecebfbb7a74"
+      "sha256": "fc21ef866c3d2d2891df9e6c58598b37e059db56df7dd90efdf5f901e003c07f"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/display-first-screen.png",
       "what": "the whole VM display with the headed Chrome window",
       "viewport": null,
-      "sha256": "eda9822eb73217e0aeba543a96e596ca22d363ee747634a6c7a8b414832fb198"
+      "sha256": "8f20490f9e8c3f834bcf124187592ffff9122e9405baf2f9df637271648549ca"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/replay-verdict.png",
@@ -93,7 +93,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "fc5109d56aa491b6012d41d9f479ef14995e73a54bc5f7fbdee886d468d2cc02"
+      "sha256": "c3878aab5fbb29c0e9d72e7cdd8832d36e3c57fd6ca72fc221ca901f0a20cba2"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/compare-flag.png",
@@ -102,7 +102,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "26f5d6bfd114d08712722ef910b3806e92ce59da2e6e31db1350f4a98dd6c15a"
+      "sha256": "037b434c16df4c1ad10e74d0f3ca4d79b1a2eb43eae6334deeec80a80fcd386b"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/compare-hosts.png",
@@ -111,7 +111,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "b62f457eaefc2dd83bea4b4153e23629c4acd810422e642648896d6c4558f41a"
+      "sha256": "bed98b8baf3e5deab74716bf6f5da69e13f7ee2cb71d5fbd1b5e396cc6adddc4"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/reproduced.png",
@@ -120,7 +120,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "359265283702290fe371b4f0a7c176c118def721383613239eee6a60aa3b8d02"
+      "sha256": "7a7ec075dd384fd3c9e5f7941465573eab05089e7f8ba4ad4d92b8aeb2589977"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/recording.png",
@@ -129,7 +129,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "403f02497db1d9b0c2a9a0520d9239ade9b7633fa005bdc93e2ae14a08471651"
+      "sha256": "13ba879ab8914535535e5dcd84ac15d2d7370311a8057164c2fcf52e0b6f2dfb"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/figures.png",
@@ -138,7 +138,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "45515af7dc041f5b40519ec1a003cd67379c7db4a54cc70f812375b110f00b7f"
+      "sha256": "bf7166c0c98aaa13024f7d557e93b2a41a1da90ffd2b330d3466653af6a4deff"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/traces.png",
@@ -147,7 +147,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "0c1f1401164f21f50bf7031d66d7574c8439359fc4337ec0e8a45c270c7bea77"
+      "sha256": "af3a148101e2113c0361ce9002ca42cc028df950b4374ca37253280996e15d9f"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/ledger-supported.png",
@@ -156,7 +156,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "31e6ae5e0fbe9436f65bc91186107b28e49d9d7f7ba1fc1189e17b1b0637aeda"
+      "sha256": "5964035aa3b1f14f554fdae57b97162e49c0101dab72df89224b81ec992f947c"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/runs-proven.png",
@@ -165,7 +165,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "b29eb50e03a0c4db1cebc6a0cacd8072561228011180b90b51d05153cc85f886"
+      "sha256": "16e9b49a33b096357919f622c0dd19680dcccb935d33a4f741bc571d004e1ac9"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/footer.png",
@@ -174,7 +174,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "db49d43c1950380b42e9095f8507351e6b4986ddddfd67350e78d907f1a52da9"
+      "sha256": "24ae6255dc0b56379e442b73f0a58148428060bc619132198a655e244a17b090"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/tablet-first-screen.png",
@@ -183,7 +183,7 @@
         "width": 768,
         "height": 1024
       },
-      "sha256": "6bfb6d791257d1bafb7cb730b0d354902a9db3a4d10d89e69a50a52d0a765545"
+      "sha256": "a7b400ba02bf0f0f4c5989bc940883934af5f6585b325704bff685e923ce26c7"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/phone-first-screen.png",
@@ -192,7 +192,7 @@
         "width": 390,
         "height": 844
       },
-      "sha256": "8a85a4d5858673d9ccea4c55be6f867d0621ccd14f8ef371f64a1ba5d52565c4"
+      "sha256": "41af52a6b1a92e4bd2409d86f0da19d1fced4b54e7fb6a14cf593a89b7b05ab9"
     }
   ],
   "designFactory": {
@@ -209,6 +209,7 @@
       "traces",
       "ledger",
       "runs",
+      "appendix",
       "footer"
     ],
     "gateMjs": {
@@ -216,13 +217,13 @@
       "exitCode": 1,
       "passed": 13,
       "failed": [
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4325 words (cf), limit 450"
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4518 words (cf), limit 450"
       ],
       "checks": [
         "PASS  ban_placeholder_assets         0 images, all resolve to real files",
         "PASS  ban_layout_animation           5 transitions, none on a layout property",
         "PASS  ban_cream_serif_combo          1 signals: serif body",
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4325 words (cf), limit 450",
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4518 words (cf), limit 450",
         "PASS  ban_decoration_over_type       no decorative layer declared above the type",
         "PASS  ban_instructional_copy         no instructional copy",
         "PASS  ban_default_type               display face declared: ui-sans-serif, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif",
@@ -230,7 +231,7 @@
         "PASS  palette_restraint              7 hex colours, 0 decorative gradients",
         "PASS  footer_has_moment              footer is a reveal or a band",
         "PASS  break_present_once             1 saturated field(s) on the page (must be exactly 1)",
-        "PASS  sections_one_idea              10 sections: finding -> replay -> compare -> break -> recording -> figures -> traces -> ledger -> runs -> footer",
+        "PASS  sections_one_idea              11 sections: finding -> replay -> compare -> break -> recording -> figures -> traces -> ledger -> runs -> appendix -> footer",
         "PASS  label_not_decoration           labels are mono only",
         "PASS  composition_grammar            no composition declared (single-column build)"
       ]
@@ -255,7 +256,7 @@
         "PASS  hero_band_complete                     no masked hero on this variant",
         "PASS  header_clear_of_content                no header/content intersection at 390, 768, 1440",
         "PASS  header_present                         visible at top: true, wordmark \"Swarm Observatory\", nav links: 7, view control: none",
-        "PASS  heading_face_declared                  10 display heading(s), all on a declared face",
+        "PASS  heading_face_declared                  11 display heading(s), all on a declared face",
         "PASS  target_size_44                         all interactive targets at least 44x44",
         "PASS  choices_per_group                      links per nav: [7] (max 7)",
         "PASS  heading_is_largest                     every section heading is its largest type"
