@@ -1,0 +1,50 @@
+{
+  "id": "ea-q1-evidence-sufficiency",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "quality_gate_script",
+    "evidence_sufficiency_computed"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "quality_gate_script",
+      "passed": false,
+      "reason": "missing artifact: scripts/ea-quality-gate.ts"
+    },
+    {
+      "name": "evidence_sufficiency_computed",
+      "passed": false,
+      "reason": "command exited 1"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: scripts/ea-quality-gate.ts",
+    "command exited 1"
+  ],
+  "consumed": [
+    {
+      "output": "evidence/receipts-v1",
+      "producer": "ea-d2-boundary-receipts",
+      "state": "completed"
+    },
+    {
+      "output": "classifier/runtime",
+      "producer": "ea-k1-classifier-split",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

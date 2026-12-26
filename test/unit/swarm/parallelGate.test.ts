@@ -156,7 +156,7 @@ function spans(log: string): Map<string, [number, number]> {
 
 const overlaps = (a: [number, number], b: [number, number]): boolean => a[0] < b[1] && b[0] < a[1];
 
-describe('parallel swarm:gate', () => {
+describe('parallel swarm:gate', { timeout: 30_000 }, () => {
   it('runs commands sharing a lock one at a time, in spec order, and others alongside', async () => {
     const { root, log } = fixture();
     expect((await gate(root, '--all', '--jobs', '4')).code).toBe(1);

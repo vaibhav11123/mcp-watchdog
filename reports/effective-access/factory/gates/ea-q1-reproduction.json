@@ -1,0 +1,38 @@
+{
+  "id": "ea-q1-reproduction",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x3/fresh-machine (producer ea-x3-fresh-machine has not passed); r2/reproduction (producer ea-r2-independent-reproduction has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x3/fresh-machine (producer ea-x3-fresh-machine has not passed); r2/reproduction (producer ea-r2-independent-reproduction has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "x3/fresh-machine",
+      "producer": "ea-x3-fresh-machine",
+      "state": "missing",
+      "reason": "producer ea-x3-fresh-machine has not passed"
+    },
+    {
+      "output": "r2/reproduction",
+      "producer": "ea-r2-independent-reproduction",
+      "state": "missing",
+      "reason": "producer ea-r2-independent-reproduction has not passed"
+    }
+  ],
+  "waitingOn": [
+    "x3/fresh-machine",
+    "r2/reproduction"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

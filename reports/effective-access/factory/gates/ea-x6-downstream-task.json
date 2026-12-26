@@ -1,0 +1,46 @@
+{
+  "id": "ea-x6-downstream-task",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "release_task",
+    "release_task_decided_by",
+    "release_task_decided_at",
+    "release_task_signed"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "release_task",
+      "passed": true
+    },
+    {
+      "name": "release_task_decided_by",
+      "passed": true
+    },
+    {
+      "name": "release_task_decided_at",
+      "passed": true
+    },
+    {
+      "name": "release_task_signed",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

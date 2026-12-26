@@ -1,0 +1,40 @@
+{
+  "id": "ea-p2-terminal-recording",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "p2_outcome",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "p2_outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/p2/outcome.json",
+    "missing artifact: reports/effective-access/p2/outcome.json"
+  ],
+  "consumed": [
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

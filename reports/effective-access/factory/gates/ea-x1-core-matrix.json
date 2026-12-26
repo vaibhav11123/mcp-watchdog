@@ -1,0 +1,61 @@
+{
+  "id": "ea-x1-core-matrix",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "matrix",
+    "x1_no_harness_failures",
+    "x1_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "matrix",
+      "passed": true
+    },
+    {
+      "name": "x1_no_harness_failures",
+      "passed": true
+    },
+    {
+      "name": "x1_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "wiretap/recorder",
+      "producer": "ea-w1-wire-tap",
+      "state": "completed"
+    },
+    {
+      "output": "classifier/runtime",
+      "producer": "ea-k1-classifier-split",
+      "state": "completed"
+    },
+    {
+      "output": "hygiene/child-env",
+      "producer": "ea-h1-hygiene",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

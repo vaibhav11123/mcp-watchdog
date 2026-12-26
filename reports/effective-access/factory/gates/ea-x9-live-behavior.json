@@ -1,0 +1,45 @@
+{
+  "id": "ea-x9-live-behavior",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "x9_outcome",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "x9_outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/x9/outcome.json",
+    "missing artifact: reports/effective-access/x9/outcome.json"
+  ],
+  "consumed": [
+    {
+      "output": "release-task/signed",
+      "producer": "ea-x6-downstream-task",
+      "state": "completed"
+    },
+    {
+      "output": "d1/diagnostic",
+      "producer": "ea-d1-watchdog-diagnostic",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

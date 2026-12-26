@@ -1,0 +1,20 @@
+{
+  "id": "ea-c1-demote-claims",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "claim_reading_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "claim_reading_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

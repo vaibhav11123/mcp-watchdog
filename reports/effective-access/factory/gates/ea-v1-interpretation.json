@@ -1,0 +1,58 @@
+{
+  "id": "ea-v1-interpretation",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    },
+    {
+      "output": "x2/delegation",
+      "producer": "ea-x2-native-delegation",
+      "state": "completed"
+    },
+    {
+      "output": "x7/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "completed"
+    },
+    {
+      "output": "x5/detection",
+      "producer": "ea-x5-detection-onoff",
+      "state": "missing",
+      "reason": "producer ea-x5-detection-onoff has not passed"
+    },
+    {
+      "output": "x9/live",
+      "producer": "ea-x9-live-behavior",
+      "state": "missing",
+      "reason": "producer ea-x9-live-behavior has not passed"
+    }
+  ],
+  "waitingOn": [
+    "x5/detection",
+    "x9/live"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "ea-p1-page",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "p1_outcome",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "p1_outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/p1/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/p1/outcome.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/p1/outcome.json",
+    "missing artifact: reports/effective-access/p1/outcome.json"
+  ],
+  "consumed": [
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "d1/diagnostic",
+      "producer": "ea-d1-watchdog-diagnostic",
+      "state": "completed"
+    },
+    {
+      "output": "x2/delegation",
+      "producer": "ea-x2-native-delegation",
+      "state": "completed"
+    },
+    {
+      "output": "x7/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

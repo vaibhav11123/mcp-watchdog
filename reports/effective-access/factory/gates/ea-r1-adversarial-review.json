@@ -1,0 +1,41 @@
+{
+  "id": "ea-r1-adversarial-review",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on p1/page (producer ea-p1-page has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "p1/page",
+      "producer": "ea-p1-page",
+      "state": "missing",
+      "reason": "producer ea-p1-page has not passed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x2/delegation",
+      "producer": "ea-x2-native-delegation",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [
+    "p1/page"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ea-p3-reader-validation",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on p1/page (producer ea-p1-page has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "p1/page",
+      "producer": "ea-p1-page",
+      "state": "missing",
+      "reason": "producer ea-p1-page has not passed"
+    }
+  ],
+  "waitingOn": [
+    "p1/page"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

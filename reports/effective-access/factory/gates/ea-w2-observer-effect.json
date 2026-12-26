@@ -1,0 +1,41 @@
+{
+  "id": "ea-w2-observer-effect",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "observer_effect_json",
+    "observer_effect_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "observer_effect_json",
+      "passed": true
+    },
+    {
+      "name": "observer_effect_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "wiretap/recorder",
+      "producer": "ea-w1-wire-tap",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

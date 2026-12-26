@@ -1,0 +1,36 @@
+{
+  "id": "ea-q1-engineering-utility",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x5/detection (producer ea-x5-detection-onoff has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x5/detection (producer ea-x5-detection-onoff has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "x5/detection",
+      "producer": "ea-x5-detection-onoff",
+      "state": "missing",
+      "reason": "producer ea-x5-detection-onoff has not passed"
+    },
+    {
+      "output": "d1/diagnostic",
+      "producer": "ea-d1-watchdog-diagnostic",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [
+    "x5/detection"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

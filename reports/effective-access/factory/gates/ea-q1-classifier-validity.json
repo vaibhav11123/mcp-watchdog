@@ -1,0 +1,55 @@
+{
+  "id": "ea-q1-classifier-validity",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "quality_gate_script",
+    "classifier_validity_computed"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "quality_gate_script",
+      "passed": false,
+      "reason": "missing artifact: scripts/ea-quality-gate.ts"
+    },
+    {
+      "name": "classifier_validity_computed",
+      "passed": false,
+      "reason": "command exited 1"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: scripts/ea-quality-gate.ts",
+    "command exited 1"
+  ],
+  "consumed": [
+    {
+      "output": "classifier/runtime",
+      "producer": "ea-k1-classifier-split",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "ea-q1-experimental-coverage",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "quality_gate_script",
+    "experimental_coverage_computed"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "quality_gate_script",
+      "passed": false,
+      "reason": "missing artifact: scripts/ea-quality-gate.ts"
+    },
+    {
+      "name": "experimental_coverage_computed",
+      "passed": false,
+      "reason": "command exited 1"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: scripts/ea-quality-gate.ts",
+    "command exited 1"
+  ],
+  "consumed": [
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    },
+    {
+      "output": "x7/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "completed"
+    },
+    {
+      "output": "x2/delegation",
+      "producer": "ea-x2-native-delegation",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "ea-h1-hygiene",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "hygiene_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "hygiene_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,78 @@
+{
+  "id": "ea-x5-detection-onoff",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "x5_outcome",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "x5_outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x5/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x5/outcome.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/x5/outcome.json",
+    "missing artifact: reports/effective-access/x5/outcome.json"
+  ],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "d1/diagnostic",
+      "producer": "ea-d1-watchdog-diagnostic",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "completed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    },
+    {
+      "output": "x7/claude/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "unsupported"
+    },
+    {
+      "output": "x7/codex/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "unsupported"
+    },
+    {
+      "output": "x7/gemini-cli/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "experiment_failed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": [
+    "x7/claude/drift",
+    "x7/codex/drift"
+  ]
+}
