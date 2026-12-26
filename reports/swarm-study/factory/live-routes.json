@@ -11,7 +11,7 @@
   "keys": {
     "GROQ_API_KEY": true,
     "OPENROUTER_API_KEY": true,
-    "GEMINI_API_KEY": false,
+    "GEMINI_API_KEY": true,
     "GOOGLE_API_KEY": false
   },
   "limits": {
@@ -26,14 +26,20 @@
     },
     "openrouter": {
       "source": "https://openrouter.ai/docs/api/reference/limits",
-      "note": "Free :free calls need OPENROUTER_API_KEY. Catalog listing does not. Stop on HTTP 429. Do not buy credits."
+      "note": "Free :free calls need OPENROUTER_API_KEY. Catalog listing does not. Up to 3 allowed :free ids, one request each; move on only after HTTP 429. Do not buy credits."
     },
     "geminiApi": {
       "source": "https://ai.google.dev/gemini-api/docs/rate-limits",
       "redirectedTo": "https://aistudio.google.com/docs/rate-limits",
-      "note": "Official page rechecked on the run day. Model-specific free-tier RPM, TPM, and RPD vary by account and are viewed in AI Studio."
+      "pricing": "https://ai.google.dev/gemini-api/docs/pricing",
+      "model": "gemini-3.5-flash-lite",
+      "note": "Official pages rechecked on the run day. The pinned model is free of charge on the Free tier. 2.5 models are limited to accounts that already used them. Model-specific free-tier RPM, TPM, and RPD vary by account and are viewed in AI Studio."
     }
   },
+  "rerunRoutes": [
+    "openrouter",
+    "geminiApi"
+  ],
   "groq": {
     "status": "probed",
     "keyPresent": true,
@@ -46,14 +52,14 @@
   "openrouter": {
     "status": "probed",
     "keyPresent": true,
-    "model": "z-ai/glm-5.3:free",
-    "httpStatus": 429,
-    "outcome": "stopped on HTTP 429",
-    "redactedResponse": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"provider_error_code\":\"overloaded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":5,\"retry_after_seconds_raw\":5,\"headers\":{\"Retry-After\":\"5\"}}},\"user_id\":\"[redacted]\"}",
-    "toolCallReturned": false,
+    "model": "recursive/flint-v1.1:free",
+    "httpStatus": 200,
+    "outcome": "recursive/flint-v1.1:free answered on attempt 2 of 3",
+    "redactedResponse": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1798273843-3ITEruUsMEFow5dMvewQ\",\"object\":\"chat.completion\",\"created\":1798273843,\"model\":\"recursive/flint-v1.1:free\",\"provider\":\"Recursive\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"tool_calls\",\"native_finish_reason\":\"tool_calls\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user wants me to call the ping tool with value ok. Simple task. I'll call the ping tool with value \\\"ok\\\".\",\"tool_calls\":[{\"type\":\"function\",\"index\":0,\"id\":\"call_e07f14a8c6f24c1d9324f3ce\",\"function\":{\"name\":\"ping\",\"arguments\":\"{\\\"value\\\": \\\"ok\\\"}\"}}],\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"The user wants me to call the ping tool with value o",
+    "toolCallReturned": true,
     "catalogFetched": true,
     "catalogHttpStatus": 200,
-    "catalogFetchedAt": "2026-12-26T08:16:47.504Z",
+    "catalogFetchedAt": "2026-12-26T08:30:43.615Z",
     "catalogFetchedOn": "2026-12-26",
     "toolCapableFreeIds": [
       "prime-intellect/intellect-4:free",
@@ -68,16 +74,40 @@
       "google/gemma-4-26b-a4b-it:free",
       "google/gemma-4-31b-it:free"
     ],
-    "pinnedFreeId": "z-ai/glm-5.3:free"
+    "maxAttempts": 3,
+    "fallbackOrder": [
+      "prime-intellect/intellect-4:free",
+      "recursive/flint-v1.1:free",
+      "liquid/lfm-3-1.7b:free"
+    ],
+    "attempts": [
+      {
+        "model": "prime-intellect/intellect-4:free",
+        "httpStatus": 429,
+        "toolCallReturned": false,
+        "outcome": "stopped on HTTP 429",
+        "redactedResponse": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"PrimeIntellect\",\"is_byok\":false,\"provider_error_code\":\"rate_limited\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"[redacted]\"}"
+      },
+      {
+        "model": "recursive/flint-v1.1:free",
+        "httpStatus": 200,
+        "toolCallReturned": true,
+        "outcome": "one tool-capable request completed",
+        "redactedResponse": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1798273843-3ITEruUsMEFow5dMvewQ\",\"object\":\"chat.completion\",\"created\":1798273843,\"model\":\"recursive/flint-v1.1:free\",\"provider\":\"Recursive\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"tool_calls\",\"native_finish_reason\":\"tool_calls\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user wants me to call the ping tool with value ok. Simple task. I'll call the ping tool with value \\\"ok\\\".\",\"tool_calls\":[{\"type\":\"function\",\"index\":0,\"id\":\"call_e07f14a8c6f24c1d9324f3ce\",\"function\":{\"name\":\"ping\",\"arguments\":\"{\\\"value\\\": \\\"ok\\\"}\"}}],\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"The user wants me to call the ping tool with value o"
+      }
+    ],
+    "answeredBy": "recursive/flint-v1.1:free"
   },
   "geminiApi": {
-    "status": "no_secret",
-    "keyPresent": false,
-    "model": "gemini-2.5-flash",
-    "httpStatus": null,
-    "outcome": "GEMINI_API_KEY and GOOGLE_API_KEY are absent",
-    "redactedResponse": null,
-    "keyName": null
+    "status": "probed",
+    "keyPresent": true,
+    "model": "gemini-3.5-flash-lite",
+    "httpStatus": 200,
+    "outcome": "one tool-capable request completed",
+    "redactedResponse": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"functionCall\": {\n              \"name\": \"ping\",\n              \"args\": {\n                \"value\": \"ok\"\n              },\n              \"id\": \"call_3981824647871459734\"\n            },\n            \"thoughtSignature\":\"[redacted]\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0,\n      \"finishMessage\": \"Model generated function call(s).\"\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 48,\n    \"candidatesTokenCount\": 14,\n    \"totalTokenCo",
+    "toolCallReturned": true,
+    "keyName": "GEMINI_API_KEY",
+    "probedAt": "2026-12-26T08:25:29.160Z"
   },
   "ollama": {
     "status": "not_run",

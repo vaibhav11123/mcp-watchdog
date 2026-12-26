@@ -4,11 +4,27 @@
  *
  *   npx tsx scripts/swarm-m024.ts
  *   npx tsx scripts/swarm-m024.ts --check
+ *   npx tsx scripts/swarm-m024.ts --route gemini   (rerun one route; keep the others)
  */
 import {
   checkM024,
+  parseM024Routes,
   runLiveRoutesM024,
+  type M024Route,
 } from '../packages/reliability-bench/src/swarm/liveRoutesM024';
+
+function routeArg(argv: string[]): M024Route[] | undefined {
+  const index = argv.findIndex((arg) => arg === '--route' || arg.startsWith('--route='));
+  if (index === -1) {
+    return undefined;
+  }
+  const arg = argv[index];
+  const value = arg.startsWith('--route=') ? arg.slice('--route='.length) : argv[index + 1];
+  if (value === undefined || value === '' || value.startsWith('--')) {
+    throw new Error('--route needs groq, openrouter, gemini, or ollama');
+  }
+  return parseM024Routes(value);
+}
 
 export async function main(argv: string[], repoRoot = process.cwd()): Promise<number> {
   try {
@@ -17,10 +33,18 @@ export async function main(argv: string[], repoRoot = process.cwd()): Promise<nu
       process.stdout.write(`${JSON.stringify({ command: 'swarm:m024', check: true, ok: true })}\n`);
       return 0;
     }
-    const summary = await runLiveRoutesM024(repoRoot);
+    const summary = await runLiveRoutesM024(repoRoot, { routes: routeArg(argv) });
     const groq = summary.groq as { status?: string };
-    const openrouter = summary.openrouter as { status?: string; pinnedFreeId?: string };
-    const geminiApi = summary.geminiApi as { status?: string };
+    const openrouter = summary.openrouter as {
+      status?: string;
+      answeredBy?: string | null;
+      attempts?: { model?: string; httpStatus?: number | null; toolCallReturned?: boolean }[];
+    };
+    const geminiApi = summary.geminiApi as {
+      status?: string;
+      httpStatus?: number | null;
+      toolCallReturned?: boolean;
+    };
     const ollama = summary.ollama as { status?: string };
     process.stdout.write(
       `${JSON.stringify(
@@ -28,8 +52,16 @@ export async function main(argv: string[], repoRoot = process.cwd()): Promise<nu
           command: 'swarm:m024',
           groq: groq.status,
           openrouter: openrouter.status,
-          pinnedFreeId: openrouter.pinnedFreeId,
+          openrouterAnsweredBy: openrouter.answeredBy,
+          openrouterAttempts: (openrouter.attempts ?? []).map((attempt) => ({
+            model: attempt.model,
+            httpStatus: attempt.httpStatus,
+            toolCallReturned: attempt.toolCallReturned,
+          })),
           geminiApi: geminiApi.status,
+          geminiHttpStatus: geminiApi.httpStatus,
+          geminiToolCallReturned: geminiApi.toolCallReturned,
+          rerunRoutes: summary.rerunRoutes,
           ollama: ollama.status,
         },
         null,

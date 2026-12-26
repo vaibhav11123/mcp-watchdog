@@ -13,9 +13,11 @@ export const M024_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const M024_GENERATOR = 'swarm-m024';
 export const M024_LABEL = 'live-route probe';
 export const M024_GROQ_MODEL = 'openai/gpt-oss-120b';
-export const M024_GEMINI_MODEL = 'gemini-2.5-flash';
+export const M024_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const M024_BANNED_OPENROUTER = ['openrouter/free', 'scaledown/toolcall:free'] as const;
-export const M024_PREFERRED_OPENROUTER = 'z-ai/glm-5.3:free';
+/** Tried last: its shared upstream pool answers HTTP 429 under load. */
+export const M024_LAST_OPENROUTER = 'z-ai/glm-5.3:free';
+export const M024_OPENROUTER_MAX_ATTEMPTS = 3;
 
 const PACKET_REL = 'reports/swarm-study/factory/live-routes.json';
 const M017_REL = 'reports/swarm-study/pilot.json';
@@ -28,6 +30,38 @@ const KEY_NAMES = [
 ] as const;
 
 const ROUTE_STATUSES = ['probed', 'no_secret', 'not_run'] as const;
+
+export const M024_ROUTES = ['groq', 'openrouter', 'geminiApi', 'ollama'] as const;
+export type M024Route = (typeof M024_ROUTES)[number];
+
+const ROUTE_ALIASES: Record<string, M024Route> = {
+  groq: 'groq',
+  openrouter: 'openrouter',
+  gemini: 'geminiApi',
+  geminiapi: 'geminiApi',
+  ollama: 'ollama',
+};
+
+const ROUTE_KEYS: Record<M024Route, readonly (typeof KEY_NAMES)[number][]> = {
+  groq: ['GROQ_API_KEY'],
+  openrouter: ['OPENROUTER_API_KEY'],
+  geminiApi: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
+  ollama: [],
+};
+
+export function parseM024Routes(value: string): M024Route[] {
+  const routes: M024Route[] = [];
+  for (const part of value.split(',')) {
+    const route = ROUTE_ALIASES[part.trim().toLowerCase()];
+    if (route === undefined) {
+      throw new Error(`unknown M024 route: ${part.trim()}`);
+    }
+    if (!routes.includes(route)) {
+      routes.push(route);
+    }
+  }
+  return routes;
+}
 
 interface ProbeOutcome {
   status: (typeof ROUTE_STATUSES)[number];
@@ -81,10 +115,29 @@ function redact(text: string): string {
   out = out.replace(/gsk_[A-Za-z0-9]{8,}/g, '[redacted]');
   out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted]');
   out = out.replace(/"user_id"\s*:\s*"[^"]*"/g, '"user_id":"[redacted]"');
+  out = out.replace(/projects\/\d+/g, 'projects/[redacted]');
+  out = out.replace(/"consumer"\s*:\s*"[^"]*"/g, '"consumer":"[redacted]"');
+  out = out.replace(/"thoughtSignature"\s*:\s*"[^"]*"/g, '"thoughtSignature":"[redacted]"');
   return out.slice(0, 800);
 }
 
+function hasGeminiFunctionCall(json: unknown): boolean {
+  if (!isRecord(json) || !Array.isArray(json.candidates)) {
+    return false;
+  }
+  return json.candidates.some(
+    (candidate) =>
+      isRecord(candidate) &&
+      isRecord(candidate.content) &&
+      Array.isArray(candidate.content.parts) &&
+      candidate.content.parts.some((part) => isRecord(part) && isRecord(part.functionCall)),
+  );
+}
+
 function hasToolCall(json: unknown): boolean {
+  if (hasGeminiFunctionCall(json)) {
+    return true;
+  }
   if (!isRecord(json) || !Array.isArray(json.choices)) {
     return false;
   }
@@ -167,11 +220,16 @@ function toolCapableFreeIds(catalog: unknown): string[] {
   return ids;
 }
 
-function pinOpenRouterId(ids: string[]): string | null {
-  if (ids.includes(M024_PREFERRED_OPENROUTER)) {
-    return M024_PREFERRED_OPENROUTER;
-  }
-  return ids[0] ?? null;
+/** Catalog order, with the last-resort id moved to the end, capped at the attempt limit. */
+export function openRouterFallbackOrder(ids: readonly string[]): string[] {
+  const allowed = ids.filter(
+    (id, index) => id.endsWith(':free') && !bannedOpenRouterId(id) && ids.indexOf(id) === index,
+  );
+  const ordered = [
+    ...allowed.filter((id) => id !== M024_LAST_OPENROUTER),
+    ...allowed.filter((id) => id === M024_LAST_OPENROUTER),
+  ];
+  return ordered.slice(0, M024_OPENROUTER_MAX_ATTEMPTS);
 }
 
 function toolCallBody(model: string): string {
@@ -227,16 +285,31 @@ async function probeGemini(apiKey: string): Promise<ProbeOutcome> {
       'x-goog-api-key': apiKey,
     },
     body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: 'Reply with the word ok.' }] }],
-      generationConfig: { maxOutputTokens: 16 },
+      contents: [{ role: 'user', parts: [{ text: 'Call the ping tool with value ok.' }] }],
+      tools: [
+        {
+          functionDeclarations: [
+            {
+              name: 'ping',
+              description: 'Return the given value',
+              parameters: {
+                type: 'OBJECT',
+                properties: { value: { type: 'STRING' } },
+                required: ['value'],
+              },
+            },
+          ],
+        },
+      ],
+      generationConfig: { maxOutputTokens: 256 },
     }),
   });
   return attemptedOutcome({
     keyPresent: true,
     model: M024_GEMINI_MODEL,
     result,
-    okOutcome: 'one request completed',
-    toolCapable: false,
+    okOutcome: 'one tool-capable request completed',
+    toolCapable: true,
   });
 }
 
@@ -276,30 +349,9 @@ function memorySample(): { totalMiB: number; availableMiB: number } {
   return { totalMiB, availableMiB };
 }
 
-export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string, unknown>> {
-  const keys = {
-    GROQ_API_KEY: keyPresent('GROQ_API_KEY'),
-    OPENROUTER_API_KEY: keyPresent('OPENROUTER_API_KEY'),
-    GEMINI_API_KEY: keyPresent('GEMINI_API_KEY'),
-    GOOGLE_API_KEY: keyPresent('GOOGLE_API_KEY'),
-  };
-
-  const catalogFetchedAt = new Date().toISOString();
-  const catalog = await fetchJson('https://openrouter.ai/api/v1/models');
-  const freeIds = toolCapableFreeIds(catalog.json);
-  const pinnedFreeId = pinOpenRouterId(freeIds);
-  const catalogRecord = {
-    catalogFetched: catalog.status === 200,
-    catalogHttpStatus: catalog.status,
-    catalogFetchedAt,
-    catalogFetchedOn: catalogFetchedAt.slice(0, 10),
-    toolCapableFreeIds: freeIds,
-    pinnedFreeId,
-  };
-
-  let groq: ProbeOutcome;
-  if (!keys.GROQ_API_KEY) {
-    groq = {
+async function runGroq(keyOk: boolean): Promise<ProbeOutcome> {
+  if (!keyOk) {
+    return {
       status: 'no_secret',
       keyPresent: false,
       model: M024_GROQ_MODEL,
@@ -307,27 +359,43 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       outcome: 'GROQ_API_KEY is absent',
       redactedResponse: null,
     };
-  } else {
-    groq = await probeOpenAiCompat({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
-      apiKey: process.env.GROQ_API_KEY ?? '',
-      model: M024_GROQ_MODEL,
-    });
   }
+  return probeOpenAiCompat({
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    apiKey: process.env.GROQ_API_KEY ?? '',
+    model: M024_GROQ_MODEL,
+  });
+}
 
-  let openrouter: ProbeOutcome & typeof catalogRecord;
-  if (!keys.OPENROUTER_API_KEY) {
-    openrouter = {
+async function runOpenRouter(keyOk: boolean): Promise<Record<string, unknown>> {
+  const catalogFetchedAt = new Date().toISOString();
+  const catalog = await fetchJson('https://openrouter.ai/api/v1/models');
+  const freeIds = toolCapableFreeIds(catalog.json);
+  const fallbackOrder = openRouterFallbackOrder(freeIds);
+  const catalogRecord = {
+    catalogFetched: catalog.status === 200,
+    catalogHttpStatus: catalog.status,
+    catalogFetchedAt,
+    catalogFetchedOn: catalogFetchedAt.slice(0, 10),
+    toolCapableFreeIds: freeIds,
+    maxAttempts: M024_OPENROUTER_MAX_ATTEMPTS,
+    fallbackOrder,
+  };
+  if (!keyOk) {
+    return {
       status: 'no_secret',
       keyPresent: false,
-      model: pinnedFreeId,
+      model: fallbackOrder[0] ?? null,
       httpStatus: null,
       outcome: 'OPENROUTER_API_KEY is absent',
       redactedResponse: null,
       ...catalogRecord,
+      attempts: [],
+      answeredBy: null,
     };
-  } else if (pinnedFreeId === null) {
-    openrouter = {
+  }
+  if (fallbackOrder.length === 0) {
+    return {
       status: 'not_run',
       keyPresent: true,
       model: null,
@@ -335,24 +403,52 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       outcome: 'catalog had no allowed tool-capable :free id',
       redactedResponse: null,
       ...catalogRecord,
+      attempts: [],
+      answeredBy: null,
     };
-  } else {
-    const probed = await probeOpenAiCompat({
-      url: 'https://openrouter.ai/api/v1/chat/completions',
-      apiKey: process.env.OPENROUTER_API_KEY ?? '',
-      model: pinnedFreeId,
-    });
-    openrouter = { ...probed, ...catalogRecord };
   }
 
-  const geminiKeyName = keys.GEMINI_API_KEY
+  const attempts: Record<string, unknown>[] = [];
+  let last: ProbeOutcome | null = null;
+  for (const model of fallbackOrder) {
+    last = await probeOpenAiCompat({
+      url: 'https://openrouter.ai/api/v1/chat/completions',
+      apiKey: process.env.OPENROUTER_API_KEY ?? '',
+      model,
+    });
+    attempts.push({
+      model,
+      httpStatus: last.httpStatus,
+      toolCallReturned: last.toolCallReturned === true,
+      outcome: last.outcome,
+      redactedResponse: last.redactedResponse,
+    });
+    if (last.httpStatus !== 429) {
+      break;
+    }
+  }
+  if (last === null) {
+    throw new Error('OpenRouter fallback sent no request');
+  }
+  const ok = last.httpStatus !== null && last.httpStatus >= 200 && last.httpStatus < 300;
+  const answeredBy = ok ? last.model : null;
+  const outcome =
+    answeredBy !== null
+      ? `${answeredBy} answered on attempt ${attempts.length} of ${fallbackOrder.length}`
+      : last.httpStatus === 429
+        ? `every attempt stopped on HTTP 429 (${attempts.length} of ${fallbackOrder.length})`
+        : `attempt ${attempts.length} failed with HTTP ${last.httpStatus}; no further attempts`;
+  return { ...last, outcome, ...catalogRecord, attempts, answeredBy };
+}
+
+async function runGeminiApi(keys: Record<string, boolean>): Promise<Record<string, unknown>> {
+  const keyName = keys.GEMINI_API_KEY
     ? 'GEMINI_API_KEY'
     : keys.GOOGLE_API_KEY
       ? 'GOOGLE_API_KEY'
       : null;
-  let geminiApi: ProbeOutcome & { keyName: string | null };
-  if (geminiKeyName === null) {
-    geminiApi = {
+  if (keyName === null) {
+    return {
       status: 'no_secret',
       keyPresent: false,
       model: M024_GEMINI_MODEL,
@@ -361,57 +457,134 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       redactedResponse: null,
       keyName: null,
     };
-  } else {
-    const probed = await probeGemini(process.env[geminiKeyName] ?? '');
-    geminiApi = { ...probed, keyName: geminiKeyName };
   }
+  const probedAt = new Date().toISOString();
+  const probed = await probeGemini(process.env[keyName] ?? '');
+  return { ...probed, keyName, probedAt };
+}
 
+async function runOllama(repoRoot: string): Promise<Record<string, unknown>> {
   const p000 = requirePacket(repoRoot, P000_REL);
   const p000Ollama = isRecord(p000.ollama) ? p000.ollama : {};
   const tags = await ollamaTags();
   const loadedModel = tags[0] ?? null;
-  let ollama: ProbeOutcome & {
-    p000ModelLoad: string | null;
-    models: string[];
-    memory: { totalMiB: number; availableMiB: number };
-    p000Reason: string | null;
+  const measured = {
+    p000ModelLoad: typeof p000Ollama.modelLoad === 'string' ? p000Ollama.modelLoad : null,
+    models: tags,
+    memory: memorySample(),
+    p000Reason: typeof p000Ollama.reason === 'string' ? p000Ollama.reason : null,
   };
   if (p000Ollama.modelLoad !== 'loaded') {
-    ollama = {
+    return {
       status: 'not_run',
       keyPresent: false,
       model: null,
       httpStatus: null,
       outcome: 'P000 did not load a model',
       redactedResponse: null,
-      p000ModelLoad: typeof p000Ollama.modelLoad === 'string' ? p000Ollama.modelLoad : null,
-      models: tags,
-      memory: memorySample(),
-      p000Reason: typeof p000Ollama.reason === 'string' ? p000Ollama.reason : null,
+      ...measured,
     };
-  } else if (loadedModel === null) {
-    ollama = {
+  }
+  if (loadedModel === null) {
+    return {
       status: 'not_run',
       keyPresent: false,
       model: null,
       httpStatus: null,
       outcome: 'no local Ollama model is loaded',
       redactedResponse: null,
-      p000ModelLoad: typeof p000Ollama.modelLoad === 'string' ? p000Ollama.modelLoad : null,
-      models: tags,
-      memory: memorySample(),
-      p000Reason: typeof p000Ollama.reason === 'string' ? p000Ollama.reason : null,
-    };
-  } else {
-    const probed = await probeOllama(loadedModel);
-    ollama = {
-      ...probed,
-      p000ModelLoad: typeof p000Ollama.modelLoad === 'string' ? p000Ollama.modelLoad : null,
-      models: tags,
-      memory: memorySample(),
-      p000Reason: typeof p000Ollama.reason === 'string' ? p000Ollama.reason : null,
+      ...measured,
     };
   }
+  const probed = await probeOllama(loadedModel);
+  return { ...probed, ...measured };
+}
+
+const LIMITS: Record<M024Route, Record<string, unknown> | null> = {
+  groq: {
+    source: 'https://console.groq.com/docs/rate-limits',
+    model: M024_GROQ_MODEL,
+    rpm: 10,
+    rpd: 100,
+    tpm: 8000,
+    tpd: 200000,
+    note: 'Published Free Plan limits rechecked on the run day. Organization limits can differ.',
+  },
+  openrouter: {
+    source: 'https://openrouter.ai/docs/api/reference/limits',
+    note: 'Free :free calls need OPENROUTER_API_KEY. Catalog listing does not. Up to 3 allowed :free ids, one request each; move on only after HTTP 429. Do not buy credits.',
+  },
+  geminiApi: {
+    source: 'https://ai.google.dev/gemini-api/docs/rate-limits',
+    redirectedTo: 'https://aistudio.google.com/docs/rate-limits',
+    pricing: 'https://ai.google.dev/gemini-api/docs/pricing',
+    model: M024_GEMINI_MODEL,
+    note: 'Official pages rechecked on the run day. The pinned model is free of charge on the Free tier. 2.5 models are limited to accounts that already used them. Model-specific free-tier RPM, TPM, and RPD vary by account and are viewed in AI Studio.',
+  },
+  ollama: null,
+};
+
+export interface M024RunOptions {
+  /** Routes to rerun. Unlisted routes keep their records from the committed packet. */
+  routes?: readonly M024Route[];
+}
+
+export async function runLiveRoutesM024(
+  repoRoot: string,
+  options: M024RunOptions = {},
+): Promise<Record<string, unknown>> {
+  const selected = new Set<M024Route>(options.routes ?? M024_ROUTES);
+  const partial = selected.size < M024_ROUTES.length;
+  const prior = partial ? requirePacket(repoRoot, PACKET_REL) : {};
+  const priorKeys = isRecord(prior.keys) ? prior.keys : {};
+  const priorLimits = isRecord(prior.limits) ? prior.limits : {};
+  const priorRerun = Array.isArray(prior.rerunRoutes) ? prior.rerunRoutes : [];
+  const rerunRoutes = M024_ROUTES.filter(
+    (route) => selected.has(route) || priorRerun.includes(route),
+  );
+
+  const carried = (route: M024Route): Record<string, unknown> => {
+    const record = prior[route];
+    if (!isRecord(record)) {
+      throw new Error(`cannot keep ${route}: committed packet has no record`);
+    }
+    return record;
+  };
+
+  const keys: Record<string, boolean> = {};
+  for (const route of M024_ROUTES) {
+    for (const name of ROUTE_KEYS[route]) {
+      if (selected.has(route)) {
+        keys[name] = keyPresent(name);
+      } else if (typeof priorKeys[name] === 'boolean') {
+        keys[name] = priorKeys[name];
+      } else {
+        throw new Error(`cannot keep ${route}: committed packet has no ${name} boolean`);
+      }
+    }
+  }
+
+  const groq = selected.has('groq') ? await runGroq(keys.GROQ_API_KEY) : carried('groq');
+  const openrouter = selected.has('openrouter')
+    ? await runOpenRouter(keys.OPENROUTER_API_KEY)
+    : carried('openrouter');
+  const geminiApi = selected.has('geminiApi') ? await runGeminiApi(keys) : carried('geminiApi');
+  const ollama = selected.has('ollama') ? await runOllama(repoRoot) : carried('ollama');
+
+  const limits: Record<string, unknown> = {};
+  for (const route of M024_ROUTES) {
+    const fresh = LIMITS[route];
+    if (fresh === null) {
+      continue;
+    }
+    limits[route] =
+      selected.has(route) || !isRecord(priorLimits[route]) ? fresh : priorLimits[route];
+  }
+
+  const recheckedOn =
+    typeof openrouter.catalogFetchedOn === 'string'
+      ? openrouter.catalogFetchedOn
+      : new Date().toISOString().slice(0, 10);
 
   const packet = {
     workOrder: 'M024',
@@ -421,29 +594,11 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
     label: M024_LABEL,
     replacesM017: false,
     m017Packet: M017_REL,
-    recheckedOn: catalogFetchedAt.slice(0, 10),
+    recheckedOn,
     spend: false,
     keys,
-    limits: {
-      groq: {
-        source: 'https://console.groq.com/docs/rate-limits',
-        model: M024_GROQ_MODEL,
-        rpm: 10,
-        rpd: 100,
-        tpm: 8000,
-        tpd: 200000,
-        note: 'Published Free Plan limits rechecked on the run day. Organization limits can differ.',
-      },
-      openrouter: {
-        source: 'https://openrouter.ai/docs/api/reference/limits',
-        note: 'Free :free calls need OPENROUTER_API_KEY. Catalog listing does not. Stop on HTTP 429. Do not buy credits.',
-      },
-      geminiApi: {
-        source: 'https://ai.google.dev/gemini-api/docs/rate-limits',
-        redirectedTo: 'https://aistudio.google.com/docs/rate-limits',
-        note: 'Official page rechecked on the run day. Model-specific free-tier RPM, TPM, and RPD vary by account and are viewed in AI Studio.',
-      },
-    },
+    limits,
+    ...(partial ? { rerunRoutes } : {}),
     groq,
     openrouter,
     geminiApi,
@@ -466,6 +621,65 @@ function routeRecord(packet: Record<string, unknown>, name: string): Record<stri
 
 function packetText(packet: Record<string, unknown>): string {
   return JSON.stringify(packet);
+}
+
+function checkOpenRouterAttempts(openrouter: Record<string, unknown>): void {
+  const order = openrouter.fallbackOrder;
+  if (
+    !Array.isArray(order) ||
+    order.length > M024_OPENROUTER_MAX_ATTEMPTS ||
+    order.some((id) => typeof id !== 'string' || bannedOpenRouterId(id) || !id.endsWith(':free')) ||
+    new Set(order).size !== order.length
+  ) {
+    throw new Error('banned OpenRouter alias or bad fallback order');
+  }
+  const attempts = openrouter.attempts;
+  if (!Array.isArray(attempts)) {
+    throw new Error('missing OpenRouter attempts');
+  }
+  if (openrouter.status !== 'probed') {
+    if (attempts.length !== 0 || openrouter.answeredBy !== null) {
+      throw new Error('unprobed OpenRouter route records attempts');
+    }
+    return;
+  }
+  if (attempts.length === 0 || attempts.length > M024_OPENROUTER_MAX_ATTEMPTS) {
+    throw new Error('OpenRouter attempts must be 1 to 3');
+  }
+  const seen = new Set<string>();
+  attempts.forEach((attempt, index) => {
+    if (
+      !isRecord(attempt) ||
+      typeof attempt.model !== 'string' ||
+      typeof attempt.httpStatus !== 'number' ||
+      typeof attempt.toolCallReturned !== 'boolean' ||
+      !('redactedResponse' in attempt)
+    ) {
+      throw new Error('OpenRouter attempt is incomplete');
+    }
+    if (seen.has(attempt.model)) {
+      throw new Error('OpenRouter model retried');
+    }
+    seen.add(attempt.model);
+    if (attempt.model !== order[index]) {
+      throw new Error('OpenRouter attempt is out of fallback order');
+    }
+    if (index < attempts.length - 1 && attempt.httpStatus !== 429) {
+      throw new Error('OpenRouter fallback continued after a non-429 response');
+    }
+  });
+  const last = attempts[attempts.length - 1] as Record<string, unknown>;
+  if (last.httpStatus === 429 && attempts.length < order.length) {
+    throw new Error('OpenRouter fallback stopped early on HTTP 429');
+  }
+  if (openrouter.model !== last.model || openrouter.httpStatus !== last.httpStatus) {
+    throw new Error('OpenRouter route does not match its last attempt');
+  }
+  const lastOk =
+    typeof last.httpStatus === 'number' && last.httpStatus >= 200 && last.httpStatus < 300;
+  if (openrouter.answeredBy !== (lastOk ? last.model : null)) {
+    throw new Error('OpenRouter answeredBy does not match the attempts');
+  }
 }
 
 export function checkM024(repoRoot: string): void {
@@ -507,8 +721,20 @@ export function checkM024(repoRoot: string): void {
   ) {
     throw new Error('printed key');
   }
-  if (/"apiKey"\s*:|"authorization"\s*:|"GROQ_API_KEY"\s*:\s*"[^"]+"/i.test(text)) {
+  if (
+    /"apiKey"\s*:|"authorization"\s*:|"x-goog-api-key"\s*:|"GROQ_API_KEY"\s*:\s*"[^"]+"/i.test(text)
+  ) {
     throw new Error('printed key');
+  }
+  if (/"user_id"\s*:\s*"(?!\[redacted\]")/.test(text.replace(/\\"/g, '"'))) {
+    throw new Error('unredacted user_id');
+  }
+  if (
+    'rerunRoutes' in packet &&
+    (!Array.isArray(packet.rerunRoutes) ||
+      packet.rerunRoutes.some((route) => !(M024_ROUTES as readonly unknown[]).includes(route)))
+  ) {
+    throw new Error('rerunRoutes names an unknown route');
   }
 
   for (const name of ['groq', 'openrouter', 'geminiApi', 'ollama']) {
@@ -560,13 +786,10 @@ export function checkM024(repoRoot: string): void {
   ) {
     throw new Error('missing OpenRouter catalog date');
   }
-  const pinned = typeof openrouter.pinnedFreeId === 'string' ? openrouter.pinnedFreeId : '';
-  if (pinned === '' || bannedOpenRouterId(pinned) || !pinned.endsWith(':free')) {
-    throw new Error('banned OpenRouter alias');
-  }
   if (typeof openrouter.model === 'string' && bannedOpenRouterId(openrouter.model)) {
     throw new Error('banned OpenRouter alias');
   }
+  checkOpenRouterAttempts(openrouter);
 
   const ollama = routeRecord(packet, 'ollama');
   const p000 = requirePacket(repoRoot, P000_REL);
