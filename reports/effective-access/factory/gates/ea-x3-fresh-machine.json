@@ -1,10 +1,17 @@
 {
   "id": "ea-x3-fresh-machine",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "x3_outcome",
+    "x3_comparison",
+    "x3_manifest",
+    "x3_checkout_clean",
+    "x3_no_harness_failures",
+    "x3_public_output",
+    "x3_tests",
     "outcome"
   ],
   "predicateResults": [
@@ -14,19 +21,38 @@
     },
     {
       "name": "x3_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x3/outcome.json"
+      "passed": true
+    },
+    {
+      "name": "x3_comparison",
+      "passed": true
+    },
+    {
+      "name": "x3_manifest",
+      "passed": true
+    },
+    {
+      "name": "x3_checkout_clean",
+      "passed": true
+    },
+    {
+      "name": "x3_no_harness_failures",
+      "passed": true
+    },
+    {
+      "name": "x3_public_output",
+      "passed": true
+    },
+    {
+      "name": "x3_tests",
+      "passed": true
     },
     {
       "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x3/outcome.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/x3/outcome.json",
-    "missing artifact: reports/effective-access/x3/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "x1r/contract-table",

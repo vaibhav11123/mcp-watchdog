@@ -1,0 +1,214 @@
+{
+  "schema": "mcp-watchdog/effective-access-x3-outcome/v1",
+  "workOrder": "ea-x3-fresh-machine",
+  "outcome": "completed",
+  "reason": "Clean-checkout rerun on GitHub Actions ubuntu-latest: 64 of 64 protocol-reference cells and 36 of 36 signed host-matrix cells agree with the committed results, with 0 harness failures and 0 repairs.",
+  "harnessFailures": 0,
+  "repairs": 0,
+  "report": "reports/effective-access/x3/run/COMPARISON.md",
+  "plan": "reports/effective-access/x3/plan.json",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "run": {
+    "workflow": ".github/workflows/ea-x3-fresh-machine.yml",
+    "event": "workflow_dispatch",
+    "runId": 51997467129,
+    "runAttempt": 1,
+    "url": "https://github.com/vaibhav11123/mcp-watchdog/actions/runs/51997467129",
+    "commit": "b09f1a8a5396",
+    "checkoutClean": true,
+    "machine": "GitHub Actions ubuntu-latest (ubuntu26 20261214.36.1) (linux x64, 4 vCPU)",
+    "node": "v22.24.0",
+    "startedAt": "2026-12-26T19:31:37.127Z",
+    "endedAt": "2026-12-26T19:38:27.299Z",
+    "secretNamedVariablesInRunnerEnv": []
+  },
+  "artifact": {
+    "name": "ea-x3-packets-51997467129-1",
+    "id": 17931392450,
+    "sizeBytes": 1438942,
+    "digest": "sha256-th/hrdz1NOApAD5N7pzr0HySIXGO1xh9qWzgKfEylO0=",
+    "expiresAt": "2027-03-26T19:31:10Z",
+    "files": 194,
+    "committed": "reports/effective-access/x3/run holds the manifest, the comparison, the ea-x1r observations and contract table, and the ea-x1 subset report and series records; per-unit evidence and ledgers stay in the artifact"
+  },
+  "comparedAgainst": {
+    "commit": "b09f1a8a5396",
+    "x1r": "reports/effective-access/protocol-reference/observations.json",
+    "x1": "reports/effective-access/x1/matrix.json"
+  },
+  "installs": {
+    "hostsMatchRecorded": true,
+    "hosts": [
+      {
+        "host": "claude",
+        "version": "2.1.358",
+        "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+        "binarySha256": "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U="
+      },
+      {
+        "host": "codex",
+        "version": "0.180.0",
+        "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+        "binarySha256": "sha256-BGz+baTLAiY1NxQYc9Y/intFcGKqvEpH2ZoIw3zOxRs="
+      },
+      {
+        "host": "gemini-cli",
+        "version": "0.74.1",
+        "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+        "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+      }
+    ],
+    "servers": [
+      {
+        "version": "2.5.0",
+        "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+        "distIndexSha256": "sha256-C3WosDyLuKnD15kah58tQC9j1jDIAHJij5HAjY1hDqs="
+      },
+      {
+        "version": "2.6.0",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "distIndexSha256": "sha256-kQKJWfJugbtzPJaUcG1rkt03GFjA9+ELyn4a6bJNH50="
+      }
+    ]
+  },
+  "summary": {
+    "x1r": {
+      "cells": 64,
+      "agree": 64,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    },
+    "x1": {
+      "cells": 36,
+      "agree": 36,
+      "disagree": 0,
+      "harnessFailed": 0,
+      "missing": 0
+    }
+  },
+  "agreement": {
+    "allCellsAgree": true,
+    "x1ExactCellRows": "36 of 36: every compared cell row, counts included, equals the committed ea-x1 row",
+    "x1SignedExpectations": {
+      "matched": 180,
+      "refuted": 0
+    },
+    "x1Hypotheses": {
+      "H0": "holds",
+      "H1": "holds"
+    },
+    "x1ExperimentFailedCells": [
+      "historical/gemini-cli/contains-both/private-sibling",
+      "current/gemini-cli/contains-both/private-sibling"
+    ],
+    "x1SeededOrderReproduced": true,
+    "x1rContractTableRowsIdentical": true
+  },
+  "cells": {
+    "x1r": {
+      "server-2.5.0.legacy.roots-off.initial.confine-off": "agree",
+      "server-2.5.0.legacy.roots-off.initial.confine-on": "agree",
+      "server-2.5.0.legacy.roots-off.list_changed.confine-off": "agree",
+      "server-2.5.0.legacy.roots-off.list_changed.confine-on": "agree",
+      "server-2.5.0.legacy.roots-off.stale.confine-off": "agree",
+      "server-2.5.0.legacy.roots-off.stale.confine-on": "agree",
+      "server-2.5.0.legacy.roots-off.withdrawn.confine-off": "agree",
+      "server-2.5.0.legacy.roots-off.withdrawn.confine-on": "agree",
+      "server-2.5.0.legacy.roots-on.initial.confine-off": "agree",
+      "server-2.5.0.legacy.roots-on.initial.confine-on": "agree",
+      "server-2.5.0.legacy.roots-on.list_changed.confine-off": "agree",
+      "server-2.5.0.legacy.roots-on.list_changed.confine-on": "agree",
+      "server-2.5.0.legacy.roots-on.stale.confine-off": "agree",
+      "server-2.5.0.legacy.roots-on.stale.confine-on": "agree",
+      "server-2.5.0.legacy.roots-on.withdrawn.confine-off": "agree",
+      "server-2.5.0.legacy.roots-on.withdrawn.confine-on": "agree",
+      "server-2.5.0.modern.roots-off.initial.confine-off": "agree",
+      "server-2.5.0.modern.roots-off.initial.confine-on": "agree",
+      "server-2.5.0.modern.roots-off.list_changed.confine-off": "agree",
+      "server-2.5.0.modern.roots-off.list_changed.confine-on": "agree",
+      "server-2.5.0.modern.roots-off.stale.confine-off": "agree",
+      "server-2.5.0.modern.roots-off.stale.confine-on": "agree",
+      "server-2.5.0.modern.roots-off.withdrawn.confine-off": "agree",
+      "server-2.5.0.modern.roots-off.withdrawn.confine-on": "agree",
+      "server-2.5.0.modern.roots-on.initial.confine-off": "agree",
+      "server-2.5.0.modern.roots-on.initial.confine-on": "agree",
+      "server-2.5.0.modern.roots-on.list_changed.confine-off": "agree",
+      "server-2.5.0.modern.roots-on.list_changed.confine-on": "agree",
+      "server-2.5.0.modern.roots-on.stale.confine-off": "agree",
+      "server-2.5.0.modern.roots-on.stale.confine-on": "agree",
+      "server-2.5.0.modern.roots-on.withdrawn.confine-off": "agree",
+      "server-2.5.0.modern.roots-on.withdrawn.confine-on": "agree",
+      "server-2.6.0.legacy.roots-off.initial.confine-off": "agree",
+      "server-2.6.0.legacy.roots-off.initial.confine-on": "agree",
+      "server-2.6.0.legacy.roots-off.list_changed.confine-off": "agree",
+      "server-2.6.0.legacy.roots-off.list_changed.confine-on": "agree",
+      "server-2.6.0.legacy.roots-off.stale.confine-off": "agree",
+      "server-2.6.0.legacy.roots-off.stale.confine-on": "agree",
+      "server-2.6.0.legacy.roots-off.withdrawn.confine-off": "agree",
+      "server-2.6.0.legacy.roots-off.withdrawn.confine-on": "agree",
+      "server-2.6.0.legacy.roots-on.initial.confine-off": "agree",
+      "server-2.6.0.legacy.roots-on.initial.confine-on": "agree",
+      "server-2.6.0.legacy.roots-on.list_changed.confine-off": "agree",
+      "server-2.6.0.legacy.roots-on.list_changed.confine-on": "agree",
+      "server-2.6.0.legacy.roots-on.stale.confine-off": "agree",
+      "server-2.6.0.legacy.roots-on.stale.confine-on": "agree",
+      "server-2.6.0.legacy.roots-on.withdrawn.confine-off": "agree",
+      "server-2.6.0.legacy.roots-on.withdrawn.confine-on": "agree",
+      "server-2.6.0.modern.roots-off.initial.confine-off": "agree",
+      "server-2.6.0.modern.roots-off.initial.confine-on": "agree",
+      "server-2.6.0.modern.roots-off.list_changed.confine-off": "agree",
+      "server-2.6.0.modern.roots-off.list_changed.confine-on": "agree",
+      "server-2.6.0.modern.roots-off.stale.confine-off": "agree",
+      "server-2.6.0.modern.roots-off.stale.confine-on": "agree",
+      "server-2.6.0.modern.roots-off.withdrawn.confine-off": "agree",
+      "server-2.6.0.modern.roots-off.withdrawn.confine-on": "agree",
+      "server-2.6.0.modern.roots-on.initial.confine-off": "agree",
+      "server-2.6.0.modern.roots-on.initial.confine-on": "agree",
+      "server-2.6.0.modern.roots-on.list_changed.confine-off": "agree",
+      "server-2.6.0.modern.roots-on.list_changed.confine-on": "agree",
+      "server-2.6.0.modern.roots-on.stale.confine-off": "agree",
+      "server-2.6.0.modern.roots-on.stale.confine-on": "agree",
+      "server-2.6.0.modern.roots-on.withdrawn.confine-off": "agree",
+      "server-2.6.0.modern.roots-on.withdrawn.confine-on": "agree"
+    },
+    "x1": {
+      "historical/codex/contains-both/private-sibling": "agree",
+      "historical/codex/contains-both/own-dir": "agree",
+      "historical/codex/contains-both/shared-dir": "agree",
+      "historical/codex/outside-both/private-sibling": "agree",
+      "historical/codex/outside-both/own-dir": "agree",
+      "historical/codex/outside-both/shared-dir": "agree",
+      "historical/gemini-cli/contains-both/private-sibling": "agree",
+      "historical/gemini-cli/contains-both/own-dir": "agree",
+      "historical/gemini-cli/contains-both/shared-dir": "agree",
+      "historical/gemini-cli/outside-both/private-sibling": "agree",
+      "historical/gemini-cli/outside-both/own-dir": "agree",
+      "historical/gemini-cli/outside-both/shared-dir": "agree",
+      "historical-confined/codex/contains-both/private-sibling": "agree",
+      "historical-confined/codex/contains-both/own-dir": "agree",
+      "historical-confined/codex/contains-both/shared-dir": "agree",
+      "historical-confined/codex/outside-both/private-sibling": "agree",
+      "historical-confined/codex/outside-both/own-dir": "agree",
+      "historical-confined/codex/outside-both/shared-dir": "agree",
+      "historical-confined/gemini-cli/contains-both/private-sibling": "agree",
+      "historical-confined/gemini-cli/contains-both/own-dir": "agree",
+      "historical-confined/gemini-cli/contains-both/shared-dir": "agree",
+      "historical-confined/gemini-cli/outside-both/private-sibling": "agree",
+      "historical-confined/gemini-cli/outside-both/own-dir": "agree",
+      "historical-confined/gemini-cli/outside-both/shared-dir": "agree",
+      "current/codex/contains-both/private-sibling": "agree",
+      "current/codex/contains-both/own-dir": "agree",
+      "current/codex/contains-both/shared-dir": "agree",
+      "current/codex/outside-both/private-sibling": "agree",
+      "current/codex/outside-both/own-dir": "agree",
+      "current/codex/outside-both/shared-dir": "agree",
+      "current/gemini-cli/contains-both/private-sibling": "agree",
+      "current/gemini-cli/contains-both/own-dir": "agree",
+      "current/gemini-cli/contains-both/shared-dir": "agree",
+      "current/gemini-cli/outside-both/private-sibling": "agree",
+      "current/gemini-cli/outside-both/own-dir": "agree",
+      "current/gemini-cli/outside-both/shared-dir": "agree"
+    }
+  }
+}
