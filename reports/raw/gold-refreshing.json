@@ -11,7 +11,7 @@
       {
         "op": "note",
         "text": "start concurrent tools/list (held)",
-        "atMs": 1
+        "atMs": 0
       },
       {
         "op": "wait",
@@ -49,8 +49,8 @@
         "atMs": 1
       }
     ],
-    "startedAt": "2026-12-06T03:33:46.613Z",
-    "finishedAt": "2026-12-06T03:33:46.615Z"
+    "startedAt": "2026-12-26T15:24:17.426Z",
+    "finishedAt": "2026-12-26T15:24:17.428Z"
   },
   "observation": {
     "serverRegisteredNewTool": true,

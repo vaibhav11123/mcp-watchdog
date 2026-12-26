@@ -17,6 +17,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { childEnv } from '../hygiene/childEnv';
 import { GuardedCatalogClient, type GuardMode } from '../policies/catalogGuardProxy';
 import { FS_BARRIER, resetBarrierDir, touchBarrier, waitForBarrier } from '../stdio/fsBarrier';
 import {
@@ -118,20 +119,21 @@ export async function runTsSdkScenarioB(opts: {
           command: process.execPath,
           args: [tsxCli, proxyEntry],
           cwd: repoRoot,
-          env: {
-            ...process.env,
-            RELIABILITY_BENCH_UPSTREAM_CMD: process.execPath,
-            RELIABILITY_BENCH_UPSTREAM_ARGS_JSON: JSON.stringify([tsxCli, aggEntry]),
-            RELIABILITY_BENCH_UPSTREAM_CWD: repoRoot,
-            RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify(aggEnv),
-            RELIABILITY_BENCH_GUARD_MODE: 'on',
-          },
+          env: childEnv({
+            extra: {
+              RELIABILITY_BENCH_UPSTREAM_CMD: process.execPath,
+              RELIABILITY_BENCH_UPSTREAM_ARGS_JSON: JSON.stringify([tsxCli, aggEntry]),
+              RELIABILITY_BENCH_UPSTREAM_CWD: repoRoot,
+              RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify(aggEnv),
+              RELIABILITY_BENCH_GUARD_MODE: 'on',
+            },
+          }),
         })
       : new StdioClientTransport({
           command: process.execPath,
           args: [tsxCli, aggEntry],
           cwd: repoRoot,
-          env: { ...process.env, ...aggEnv },
+          env: childEnv({ extra: aggEnv }),
         });
 
   const client = new Client(
@@ -278,7 +280,7 @@ export async function runConformanceBaseline(
   }
 
   const listOut = await new Promise<string>((resolve) => {
-    const c = spawn(confBin, ['list'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const c = spawn(confBin, ['list'], { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv() });
     let s = '';
     c.stdout.on('data', (d: Buffer) => (s += d.toString('utf8')));
     c.stderr.on('data', (d: Buffer) => (s += d.toString('utf8')));
@@ -342,6 +344,7 @@ export async function runConformanceBaseline(
       const out = await new Promise<{ code: number; text: string }>((resolve) => {
         const c = spawn(confBin, ['server', '--url', url, '--scenario', scenario], {
           stdio: ['ignore', 'pipe', 'pipe'],
+          env: childEnv(),
         });
         let s = '';
         c.stdout.on('data', (d: Buffer) => (s += d.toString('utf8')));
@@ -372,17 +375,6 @@ export async function runConformanceBaseline(
   };
 }
 
-function cleanEnv(extra: Record<string, string>): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (typeof v === 'string') out[k] = v;
-  }
-  for (const [k, v] of Object.entries(extra)) {
-    out[k] = v;
-  }
-  return out;
-}
-
 function makeStdioTransportForAggregator(args: {
   repoRoot: string;
   guardMode: GuardMode | 'direct';
@@ -402,12 +394,14 @@ function makeStdioTransportForAggregator(args: {
       command: process.execPath,
       args: [tsxCli, proxyEntry],
       cwd: args.repoRoot,
-      env: cleanEnv({
-        RELIABILITY_BENCH_UPSTREAM_CMD: process.execPath,
-        RELIABILITY_BENCH_UPSTREAM_ARGS_JSON: JSON.stringify([tsxCli, aggEntry]),
-        RELIABILITY_BENCH_UPSTREAM_CWD: args.repoRoot,
-        RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify(args.aggEnv),
-        RELIABILITY_BENCH_GUARD_MODE: 'on',
+      env: childEnv({
+        extra: {
+          RELIABILITY_BENCH_UPSTREAM_CMD: process.execPath,
+          RELIABILITY_BENCH_UPSTREAM_ARGS_JSON: JSON.stringify([tsxCli, aggEntry]),
+          RELIABILITY_BENCH_UPSTREAM_CWD: args.repoRoot,
+          RELIABILITY_BENCH_UPSTREAM_ENV_JSON: JSON.stringify(args.aggEnv),
+          RELIABILITY_BENCH_GUARD_MODE: 'on',
+        },
       }),
     });
   }
@@ -415,7 +409,7 @@ function makeStdioTransportForAggregator(args: {
     command: process.execPath,
     args: [tsxCli, aggEntry],
     cwd: args.repoRoot,
-    env: cleanEnv(args.aggEnv),
+    env: childEnv({ extra: args.aggEnv }),
   });
 }
 

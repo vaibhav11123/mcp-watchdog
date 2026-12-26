@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describeFailure, DEFAULT_COMMAND_TIMEOUT_MS, execBounded } from './exec';
+import { scanPublicFile, summarizeLeaks } from '../hygiene/publicOutput';
 import { compareIdentities, readMachineIdentity } from './machineIdentity';
 import { diffSnapshots, snapshotWorktree } from './worktree';
 
@@ -193,6 +194,18 @@ export interface SameMachinePredicate {
   claimRoots?: string[];
 }
 
+/**
+ * Every file in the publish set must be free of workspace and home paths,
+ * UUIDs and bare 64-hex ids. The set is `paths`, plus the `path` entries of
+ * the array at `field` in the JSON file `from`. An empty or missing set fails.
+ */
+export interface PublicOutputScanPredicate {
+  name: string;
+  kind: 'publicOutputScan';
+  paths?: string[];
+  publishSet?: { from: string; field: string };
+}
+
 export interface NoMeasurementPacketsPredicate {
   name: string;
   kind: 'noMeasurementPackets';
@@ -220,6 +233,7 @@ export type GatePredicate =
   | CommandJsonEqualsPredicate
   | JsonArtifactFieldPredicate
   | SameMachinePredicate
+  | PublicOutputScanPredicate
   | NoMeasurementPacketsPredicate;
 
 export interface GateSpecEntry {
@@ -803,6 +817,61 @@ async function evaluatePredicate(
               reason: `${rel} ${predicate.field} is ${relation === 'different' ? 'a different machine' : 'unproven'}`,
             };
           }
+        }
+        return { name, passed: true };
+      }
+      case 'publicOutputScan': {
+        const rels = [...(predicate.paths ?? [])];
+        if (predicate.publishSet) {
+          const abs = resolveRepoPath(repoRoot, predicate.publishSet.from);
+          if (!fs.existsSync(abs)) {
+            return {
+              name,
+              passed: false,
+              reason: `missing artifact: ${predicate.publishSet.from}`,
+            };
+          }
+          const set = getField(readJsonFile(abs), predicate.publishSet.field);
+          if (!Array.isArray(set)) {
+            return {
+              name,
+              passed: false,
+              reason: `${predicate.publishSet.from} field ${predicate.publishSet.field} is not a list`,
+            };
+          }
+          for (const item of set) {
+            const rel = typeof item === 'string' ? item : isRecord(item) ? item.path : undefined;
+            if (typeof rel !== 'string' || rel.length === 0) {
+              return { name, passed: false, reason: 'publish set entry has no path' };
+            }
+            rels.push(rel);
+          }
+        }
+        if (rels.length === 0) {
+          return { name, passed: false, reason: 'publish set is empty' };
+        }
+        const dirty: string[] = [];
+        for (const rel of rels) {
+          const files: string[] = [];
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${rel}` };
+          }
+          walkFiles(abs, files);
+          for (const file of files.sort()) {
+            const leaks = scanPublicFile(file);
+            if (leaks.length > 0) {
+              dirty.push(`${posixRel(path.relative(repoRoot, file))}: ${summarizeLeaks(leaks)}`);
+            }
+          }
+        }
+        if (dirty.length > 0) {
+          const more = dirty.length > 5 ? `; and ${dirty.length - 5} more files` : '';
+          return {
+            name,
+            passed: false,
+            reason: `machine-identifying text in the publish set: ${dirty.slice(0, 5).join('; ')}${more}`,
+          };
         }
         return { name, passed: true };
       }
