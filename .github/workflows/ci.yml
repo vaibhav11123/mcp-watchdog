@@ -68,10 +68,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        id: node
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
+          # Windows restores node_modules itself below; the npm download cache would only add restore time.
+          cache: ${{ runner.os == 'Windows' && '' || 'npm' }}
+      # npm ci costs 10-18 s on the Windows runner. Only an exact key restores (no
+      # restore-keys), and the save runs straight after a successful npm ci, before
+      # the tests can write into node_modules, so a partial tree is never cached.
+      - id: modules
+        if: runner.os == 'Windows'
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - if: runner.os == 'Windows' && steps.modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules
+          key: ${{ steps.modules.outputs.cache-primary-key }}
       # Also covers test:cli-recovery (test/unit/cli), which is a subset of test:unit.
       - run: npm run test:unit -- --shard=${{ matrix.shard }}/${{ matrix.shards }}
       - run: npm run build
