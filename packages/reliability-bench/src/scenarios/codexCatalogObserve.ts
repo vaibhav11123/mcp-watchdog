@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { buildCodexAppServerExtraArgs, resolveCodexBinary } from '../adapters/codex';
+import { childEnv } from '../hygiene/childEnv';
 
 const SERVER_NAME = 'watchdog_obs';
 
@@ -201,7 +202,7 @@ export async function runCodexCatalogObserve(opts?: {
   try {
     client = await CodexAppServerClient.start({
       codexBin: binary.path,
-      env: { ...process.env, CODEX_HOME: codexHome, NO_COLOR: '1' },
+      env: childEnv({ extra: { CODEX_HOME: codexHome, NO_COLOR: '1' } }),
       extraArgs: await buildCodexAppServerExtraArgs(binary.path),
     });
 

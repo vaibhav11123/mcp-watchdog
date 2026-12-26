@@ -234,8 +234,8 @@ function callArguments(text: string, marker: RegExp): string[] {
 }
 
 describe('child env at every spawn site', () => {
-  const roots = ['swarm', 'hygiene', 'effectiveAccess'].map((dir) =>
-    path.join(REPO_ROOT, 'packages', 'reliability-bench', 'src', dir),
+  const roots = ['reliability-bench', 'detection-harness'].map((pkg) =>
+    path.join(REPO_ROOT, 'packages', pkg, 'src'),
   );
   const files: string[] = [];
   for (const root of roots) {
@@ -262,6 +262,7 @@ describe('child env at every spawn site', () => {
       const text = fs.readFileSync(file, 'utf8');
       expect(text).not.toMatch(/\.\.\.process\.env\b/);
       expect(text).not.toMatch(/env:\s*process\.env\b/);
+      expect(text).not.toMatch(/Object\.entries\(process\.env\)/);
       if (!rel.includes('/hygiene/')) {
         // Deterministic-track code; live routes are added by the live-track step.
         expect(text).not.toMatch(/liveSecrets/);
