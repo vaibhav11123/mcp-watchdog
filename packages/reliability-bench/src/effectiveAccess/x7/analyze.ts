@@ -181,10 +181,17 @@ export function redactText(text: string, pairs: ReadonlyArray<readonly [string, 
     out = out.split(value).join(label);
     out = out.split(`file://${value}`).join(`file://${label}`);
   }
-  // Host session, thread and agent ids are machine-run ids, not evidence.
-  return out
-    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '<id>')
-    .replace(/\b[0-9a-f]{17,}\b/gi, '<id>');
+  return scrubIds(out);
+}
+
+/** Host session, thread, message and agent ids are machine-run ids, not evidence. */
+export function scrubIds(text: string): string {
+  return text
+    .replace(
+      /(?<![0-9a-f])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])/gi,
+      '<id>',
+    )
+    .replace(/(?<![0-9a-zA-Z])[0-9a-f]{17,}(?![0-9a-zA-Z])/g, '<id>');
 }
 
 function labelOf(dirs: UnitInput['dirs'], abs: string): DirLabel | 'other' {

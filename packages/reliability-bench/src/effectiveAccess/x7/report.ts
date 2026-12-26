@@ -5,10 +5,38 @@
  * maps to one predicate over the valid units of its cell.
  */
 
-import { findLeaks, type HostInstallRecord } from '../x0/report';
-import type { UnitFacts, X7Cell, X7Subject } from './analyze';
+import { findLeaks as findX0Leaks, type HostInstallRecord } from '../x0/report';
+import { scrubIds, type UnitFacts, type X7Cell, type X7Subject } from './analyze';
 
-export { findLeaks };
+/** The ea-x0 scan, plus ids glued to a prefix such as `msg_<uuid>`. */
+export function findLeaks(text: string): string[] {
+  const leaks = findX0Leaks(text);
+  if (
+    !leaks.includes('uuid') &&
+    /(?<![0-9a-f])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])/i.test(
+      text,
+    )
+  ) {
+    leaks.push('uuid');
+  }
+  return leaks;
+}
+
+/** Applies the id scrub to every free-text field a unit carries. */
+export function scrubReport(report: X7Report): X7Report {
+  return {
+    ...report,
+    units: report.units.map((unit) => ({
+      ...unit,
+      deliveredToParent: unit.deliveredToParent === null ? null : scrubIds(unit.deliveredToParent),
+      parentIndications: unit.parentIndications.map((item) => ({
+        ...item,
+        excerpt: scrubIds(item.excerpt),
+      })),
+      notes: unit.notes.map(scrubIds),
+    })),
+  };
+}
 
 export const X7_SEED = 160016;
 
@@ -693,6 +721,7 @@ export function renderMarkdown(report: X7Report): string {
         'handshake',
         'revision before',
         'after',
+        'final server revision',
         'scope after',
         'reads',
         'failures',
@@ -707,6 +736,7 @@ export function renderMarkdown(report: X7Report): string {
         cell.handshakes.join(', ') || '-',
         JSON.stringify(cell.revisionBefore),
         JSON.stringify(cell.revisionsAfter),
+        JSON.stringify(cell.finalRevision),
         cell.scopesAfter.join(' ') || '-',
         Object.entries(cell.outcomes)
           .map(

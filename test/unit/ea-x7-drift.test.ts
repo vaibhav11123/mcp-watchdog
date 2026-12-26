@@ -397,6 +397,11 @@ describe('ea-x7 analysis', () => {
         ['/w', '<work>'],
       ]),
     ).toBe('<work>/b session <id> agentId: <id>');
+    expect(redactText('"id":"msg_01a2b30f-7b5d-7820-9a2e-63ac7b80c808"', [])).toBe(
+      '"id":"msg_<id>"',
+    );
+    expect(findLeaks('"id":"msg_01a2b30f-7b5d-7820-9a2e-63ac7b80c808"')).toEqual(['uuid']);
+    expect(findLeaks('EAX7-MARK-B-1122334455667788')).toEqual([]);
   });
 });
 

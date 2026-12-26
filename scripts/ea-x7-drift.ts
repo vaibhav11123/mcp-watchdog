@@ -30,6 +30,7 @@ import {
   buildReport,
   findLeaks,
   renderMarkdown,
+  scrubReport,
   type X7Predictions,
   type X7Report,
 } from '../packages/reliability-bench/src/effectiveAccess/x7/report';
@@ -168,7 +169,8 @@ function installRecords(hostsDir: string): HostInstallRecord[] {
   });
 }
 
-function writeReport(outDir: string, report: X7Report): void {
+function writeReport(outDir: string, raw: X7Report): void {
+  const report = scrubReport(raw);
   const json = `${JSON.stringify(report, null, 2)}\n`;
   const md = renderMarkdown(report);
   const leaks = [...findLeaks(json), ...findLeaks(md)];
