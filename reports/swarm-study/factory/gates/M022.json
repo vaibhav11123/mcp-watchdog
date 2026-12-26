@@ -1,0 +1,55 @@
+{
+  "id": "M022",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M015",
+    "compare_output",
+    "compare_fields",
+    "m022_baseline",
+    "m022_candidate",
+    "m022_generated",
+    "m022_machine",
+    "m022_recompute_from_packets",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M015",
+      "passed": true
+    },
+    {
+      "name": "compare_output",
+      "passed": true
+    },
+    {
+      "name": "compare_fields",
+      "passed": true
+    },
+    {
+      "name": "m022_baseline",
+      "passed": true
+    },
+    {
+      "name": "m022_candidate",
+      "passed": true
+    },
+    {
+      "name": "m022_generated",
+      "passed": true
+    },
+    {
+      "name": "m022_machine",
+      "passed": true
+    },
+    {
+      "name": "m022_recompute_from_packets",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

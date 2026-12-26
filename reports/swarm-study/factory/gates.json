@@ -2691,6 +2691,40 @@
             "throughputChange",
             "previousFailureReproduced"
           ]
+        },
+        {
+          "name": "m022_baseline",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/compare/baseline.json"
+        },
+        {
+          "name": "m022_candidate",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/compare/candidate.json"
+        },
+        {
+          "name": "m022_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/compare.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m022_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/compare.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m022_recompute_from_packets",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m022.ts",
+            "--check"
+          ]
         }
       ]
     },

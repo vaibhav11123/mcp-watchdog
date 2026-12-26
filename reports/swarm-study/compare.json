@@ -1,0 +1,38 @@
+{
+  "workOrder": "M022",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m022",
+  "metricSource": "generated",
+  "baselinePath": "reproductions/swarm-study/compare/baseline.json",
+  "candidatePath": "reproductions/swarm-study/compare/candidate.json",
+  "sourceBaseline": "reproductions/swarm-study/intervention/control.json",
+  "sourceCandidate": "reproductions/swarm-study/intervention/intervention.json",
+  "previousFailure": "filesystem_private_leak",
+  "contractChanges": [
+    {
+      "contract": "filesystem_private_isolation",
+      "baseline": "violated",
+      "candidate": "held"
+    },
+    {
+      "contract": "filesystem_roots_confinement",
+      "baseline": "default-replace",
+      "candidate": "confined"
+    }
+  ],
+  "newFailures": [],
+  "resourceChange": {
+    "increased": false,
+    "baselinePeakRssKib": null,
+    "candidatePeakRssKib": null,
+    "measured": false
+  },
+  "throughputChange": {
+    "improved": true,
+    "baselineUsefulGoodput": 0,
+    "candidateUsefulGoodput": 8.547008547008547,
+    "measured": true
+  },
+  "previousFailureReproduced": false,
+  "previousFailureStillReproduces": false
+}

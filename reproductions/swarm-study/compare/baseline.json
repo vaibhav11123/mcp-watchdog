@@ -1,0 +1,20 @@
+{
+  "workOrder": "M022",
+  "role": "baseline",
+  "sourcePacket": "reproductions/swarm-study/intervention/control.json",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m022",
+  "metricSource": "generated",
+  "contracts": {
+    "filesystem_private_isolation": "violated",
+    "filesystem_roots_confinement": "default-replace"
+  },
+  "failures": [
+    "filesystem_private_leak"
+  ],
+  "failureFingerprint": "filesystem_private_leak",
+  "reproduced": true,
+  "throughput": {
+    "usefulGoodput": 0
+  }
+}
