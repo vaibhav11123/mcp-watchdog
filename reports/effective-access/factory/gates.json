@@ -1255,6 +1255,11 @@
       ],
       "predicates": [
         {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
+        {
           "name": "scientific_validity_computed",
           "kind": "commandJsonEquals",
           "argv": [
@@ -1292,6 +1297,11 @@
         "x1/matrix"
       ],
       "predicates": [
+        {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
         {
           "name": "evidence_sufficiency_computed",
           "kind": "commandJsonEquals",
@@ -1339,6 +1349,11 @@
       ],
       "predicates": [
         {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
+        {
           "name": "experimental_coverage_computed",
           "kind": "commandJsonEquals",
           "argv": [
@@ -1378,6 +1393,11 @@
       ],
       "predicates": [
         {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
+        {
           "name": "classifier_validity_computed",
           "kind": "commandJsonEquals",
           "argv": [
@@ -1415,6 +1435,11 @@
       ],
       "predicates": [
         {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
+        {
           "name": "reproduction_computed",
           "kind": "commandJsonEquals",
           "argv": [
@@ -1449,6 +1474,11 @@
         "d1/diagnostic"
       ],
       "predicates": [
+        {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
         {
           "name": "engineering_utility_computed",
           "kind": "commandJsonEquals",
@@ -1486,6 +1516,11 @@
       ],
       "predicates": [
         {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
+        {
           "name": "presentation_computed",
           "kind": "commandJsonEquals",
           "argv": [
@@ -1520,6 +1555,11 @@
         "r1/review"
       ],
       "predicates": [
+        {
+          "name": "quality_gate_script",
+          "kind": "artifact",
+          "path": "scripts/ea-quality-gate.ts"
+        },
         {
           "name": "adversarial_review_computed",
           "kind": "commandJsonEquals",
