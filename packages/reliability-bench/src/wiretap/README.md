@@ -22,6 +22,11 @@ variables as `catalogGuardProxyMain.ts`, plus `RELIABILITY_BENCH_WIRETAP_LOG` an
 `RELIABILITY_BENCH_WIRETAP_SESSION`. Those configuration variables are removed from the server's
 environment. Without a log path the proxy forwards and records nothing.
 
+Opt-in live monitoring: `--monitor flags.jsonl [--monitor-config session.json]` (or
+`RELIABILITY_BENCH_WIRETAP_MONITOR` / `_MONITOR_CONFIG`) streams every record into the
+effective-access diagnostic and appends its live flags, then a summary, to the flags file. See
+`../effectiveAccess/diagnostic/README.md`. Without it the diagnostic is not loaded.
+
 Forwarding is `stream.pipe()` in both directions (host stdin to server stdin, server stdout and
 stderr to the host). The recorder sees each chunk after it is handed to the destination, through
 a separate `data` listener that cannot throw. The proxy forwards SIGINT, SIGTERM and SIGHUP to the
