@@ -484,7 +484,7 @@ function diagnosticView(model: ConsoleModel): string {
 <h3>Modes</h3>
 <div class="scroll"><table><thead><tr><th>Mode</th><th>Input</th><th>Can say</th><th>State</th></tr></thead><tbody>${modes}</tbody></table></div>
 <h3>Measured against ground truth</h3>
-<p class="sub">${t.units} reruns of the host, drift, control and reference units; ${t.decided} decided access observations. ${t.detected} of ${t.violations} policy violations flagged, ${t.missed} missed, ${t.falseViolations} false. Live flags: ${l.flags}, p50 ${l.p50} ms, p95 ${l.p95} ms, max ${l.max} ms after the evidence; offline p95 ${l.offlineP95} ms per unit.</p>
+<p class="sub">${t.units} reruns of the host, drift, control and reference units; ${t.decided} decided access observations. ${t.detected} of ${t.violations} policy violations flagged, ${t.missed} missed, ${t.falseViolations} false. Live flags: ${l.flags}, p50 ${l.p50} ms, p95 ${l.p95} ms, max ${l.max} ms after the evidence; offline p95 ${l.offlineP95} ms per unit.${t.metadataCalls > 0 ? ` ${t.metadataNotAnAccess} of ${t.metadataCalls} path-less metadata calls (list_allowed_directories) flagged not an access; unknown share over every tool call ${t.unknownAllCalls === null ? 'n/a' : pct(Math.round(t.unknownAllCalls * 10000), 10000)}.` : ''}</p>
 <div class="grid2"><div class="scroll"><table><thead><tr><th>Criterion</th><th>Threshold</th><th>Observed</th><th></th></tr></thead><tbody>${criteria}</tbody></table></div>
 <div><div class="scroll"><table><thead><tr><th>Experiment</th><th>Outcome</th><th>Reason</th></tr></thead><tbody>${experiments}</tbody></table></div>
 <h3>Flag versus downstream use (timestamp order only)</h3>

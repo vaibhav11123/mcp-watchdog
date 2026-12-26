@@ -1,7 +1,7 @@
 {
   "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
   "html": "reports/effective-access/console/index.html",
-  "htmlSri": "sha256-rgHsNtQcN4qDo2DMVCWTJooiNlJLuZ1OcFDhgE4PwGM=",
+  "htmlSri": "sha256-XlZz4iNMty1/gexyaNyIpyalfnf0I0q4VnPScYIvMh4=",
   "viewport": "1280x720",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headless",
@@ -66,7 +66,7 @@
     "claudeLabel": "result \u00b7 b/marker.txt access denied",
     "claudeAttribution": "observed \u00b7 Child A. The host stamps each request with the delegating child id, matched to the delegation event.",
     "ledgerRefuted": "17 shown",
-    "ledgerAll": "224 shown"
+    "ledgerAll": "233 shown"
   },
   "screenshots": [
     {

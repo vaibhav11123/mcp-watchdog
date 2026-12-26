@@ -28,6 +28,7 @@ export const DIAGNOSTIC_MODES: readonly DiagnosticMode[] = [
       'this observation is outside the declared policy',
       'the boundary changed after this observation, at revision M',
       'unknown, with the reason, when a required evidence layer is missing',
+      'not a file access, for a call that names no path to a tool that touches no file',
     ],
     does_not_support: ['when the observation was flagged during the session'],
   },
