@@ -176,12 +176,14 @@ describe('CatalogGuardProxy and GuardedCatalogClient 4-way verification', () => 
       seed: 92831,
     });
     const report = await runFourWayMitigationCheck({ discoveredFailures: cov.findings });
-    expect(report.allFourPassed).toBe(true);
-    expect(report.legs).toHaveLength(4);
-    expect(report.legs[0]!.actual).toBe('FAIL');
-    expect(report.legs[1]!.actual).toBe('PASS');
-    expect(report.legs[2]!.actual).toBe('FAIL');
-    expect(report.legs[3]!.actual).toBe('PASS');
+    // The message carries each leg's detail, including the Scenario B steps and their timings.
+    expect(report.legs, JSON.stringify(report.legs, null, 2)).toMatchObject([
+      { leg: '1_affected_baseline', actual: 'FAIL' },
+      { leg: '2_with_guard_on', actual: 'PASS' },
+      { leg: '3_guard_deliberately_removed', actual: 'FAIL' },
+      { leg: '4_unrelated_no_regression', actual: 'PASS' },
+    ]);
     expect(report.invariantSweepAgainstGuard.failuresRemainingWithGuard).toBe(0);
+    expect(report.allFourPassed).toBe(true);
   }, 60_000);
 });

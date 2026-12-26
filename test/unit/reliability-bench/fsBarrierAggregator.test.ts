@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { runLiveAllClassesStdioMatrix } from '../../../packages/reliability-bench/src/adapters/tsSdkClient';
+import { LIVE_STDIO_CLASS_RUNNERS } from '../../../packages/reliability-bench/src/adapters/tsSdkClient';
 import {
   FS_BARRIER,
   barrierExists,
@@ -124,16 +124,24 @@ describe('FS barrier Scenario B aggregator', () => {
       }
     }
   }, 60_000);
+});
 
-  it('proves all 6 failure classes FAIL without Guard and PASS with Guard ON + live tools/call over real stdio', async () => {
-    const report = await runLiveAllClassesStdioMatrix(process.cwd());
-    expect(report.totalClasses).toBe(6);
-    expect(report.passedClasses).toBe(6);
-    expect(report.allSixPassed).toBe(true);
-    for (const row of report.classes) {
-      expect(row.guardOffVerdict).toBe('FAIL');
-      expect(row.guardOnVerdict).toBe('PASS');
-      expect(row.passed).toBe(true);
-    }
-  }, 120_000);
+describe.concurrent('all 6 failure classes over real stdio', () => {
+  it('covers every scenario code', () => {
+    expect(Object.keys(LIVE_STDIO_CLASS_RUNNERS)).toEqual(['B', 'C', 'D', 'E', 'F', 'G']);
+  });
+
+  it.each(Object.entries(LIVE_STDIO_CLASS_RUNNERS))(
+    'Scenario %s FAILs without Guard and PASSes with Guard ON + live tools/call',
+    async (code, run) => {
+      const row = await run(process.cwd());
+      expect(row, JSON.stringify(row)).toMatchObject({
+        scenarioCode: code,
+        guardOffVerdict: 'FAIL',
+        guardOnVerdict: 'PASS',
+        passed: true,
+      });
+    },
+    120_000,
+  );
 });

@@ -99,7 +99,7 @@ function sri(file: string | null): string | null {
   return `sha256-${crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64')}`;
 }
 
-function nativeBinary(hostsDir: string, host: X1Host): string | null {
+export function nativeBinary(hostsDir: string, host: X1Host): string | null {
   const rel: Record<X1Host, string[]> = {
     claude: ['@anthropic-ai', 'claude-code-linux-x64', 'claude'],
     codex: ['@openai', 'codex-linux-x64', 'vendor', 'x86_64-unknown-linux-musl', 'bin', 'codex'],
@@ -117,10 +117,15 @@ function npmLatest(pkg: string): string {
   return out.status === 0 ? out.stdout.trim() : 'unavailable';
 }
 
+export interface HostInstall {
+  dir: string;
+  records: HostInstallRecord[];
+}
+
 export function installHosts(
   tuple: X1Tuple,
   dir = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-hosts-${tuple}-`)),
-): { dir: string; records: HostInstallRecord[] } {
+): HostInstall {
   const spec = TUPLES[tuple];
   fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"ea-x1-hosts","private":true}\n');
   const versions = spec.hosts;
@@ -140,10 +145,25 @@ export function installHosts(
     { cwd: dir, stdio: 'inherit', shell: process.platform === 'win32' },
   );
   if (result.status !== 0) throw new Error(`npm install of the ${tuple} hosts failed`);
-  const lock = JSON.parse(fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8')) as {
+  return {
+    dir,
+    records: hostRecords(dir, versions).map((r) => ({
+      ...r,
+      npmLatestAtSeriesStart: latest[r.host],
+    })),
+  };
+}
+
+/** Install records of the hosts in `dir`, read from its package-lock.json (`.package-lock.json` after `npm ci`). */
+export function hostRecords(
+  dir: string,
+  versions: Readonly<Record<X1Host, string>>,
+  lockFile = path.join(dir, 'package-lock.json'),
+): HostInstallRecord[] {
+  const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8')) as {
     packages?: Record<string, { version?: string; integrity?: string }>;
   };
-  const records = X1_HOSTS.map((host): HostInstallRecord => {
+  return X1_HOSTS.map((host): HostInstallRecord => {
     const pkg = HOST_PACKAGES[host];
     const entry = lock.packages?.[`node_modules/${pkg.npm}`] ?? {};
     if (entry.version !== versions[host]) {
@@ -162,10 +182,8 @@ export function installHosts(
       integrity: entry.integrity ?? null,
       binarySha256:
         sri(nativeBinary(dir, host)) ?? sri(fs.existsSync(bin) ? fs.realpathSync(bin) : null),
-      npmLatestAtSeriesStart: latest[host],
     };
   });
-  return { dir, records };
 }
 
 /** The last commit of predictions.json, or `uncommitted` while the file has local changes. */
@@ -199,7 +217,7 @@ function appendLedger(runDir: string, tuple: X1Tuple, facts: UnitFacts): void {
   fs.appendFileSync(path.join(runDir, `ledger-${tuple}.jsonl`), `${JSON.stringify(facts)}\n`);
 }
 
-function readLedger(runDir: string, tuple: X1Tuple): UnitFacts[] {
+export function readLedger(runDir: string, tuple: X1Tuple): UnitFacts[] {
   const file = path.join(runDir, `ledger-${tuple}.jsonl`);
   if (!fs.existsSync(file)) return [];
   return fs
@@ -209,7 +227,24 @@ function readLedger(runDir: string, tuple: X1Tuple): UnitFacts[] {
     .map((l) => JSON.parse(l) as UnitFacts);
 }
 
-async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promise<void> {
+export interface SeriesOptions {
+  /**
+   * Hosts already installed from a committed lockfile. Their versions replace
+   * the tuple's host versions, and npm latest is not recorded: the series
+   * replays the recorded tuple.
+   */
+  pinnedHosts?: HostInstall;
+  /** Run only these hosts; the seeded order of the full series is kept. */
+  hosts?: readonly X1Host[];
+  background?: string;
+}
+
+export async function runSeries(
+  repoRoot: string,
+  args: Pick<CliArgs, 'runDir' | 'reps'>,
+  tuple: X1Tuple,
+  options: SeriesOptions = {},
+): Promise<void> {
   const spec = TUPLES[tuple];
   fs.mkdirSync(path.join(args.runDir, 'evidence', tuple), { recursive: true });
   if (fs.existsSync(path.join(args.runDir, `series-${tuple}.json`))) {
@@ -237,8 +272,8 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
   );
   const expectations = expectationIndex(predictions);
   const resolvedAt = new Date().toISOString();
-  const serverLatest = npmLatest(SERVER_PKG);
-  const hosts = installHosts(tuple);
+  const serverLatest = options.pinnedHosts === undefined ? npmLatest(SERVER_PKG) : undefined;
+  const hosts = options.pinnedHosts ?? installHosts(tuple);
   const serverRoot = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-server-${tuple}-`));
   process.stdout.write(`npm ci ${SERVER_PKG}@${spec.server} from ${spec.serverPin}\n`);
   const installed = await installFromLock({
@@ -259,7 +294,9 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
       installedVersion: installed.record.installedVersion,
     },
   };
-  const order = seriesOrder(predictions.seed, tuple, args.reps);
+  const order = seriesOrder(predictions.seed, tuple, args.reps).filter(
+    (unit) => options.hosts === undefined || options.hosts.includes(unit.host),
+  );
   const unitsTmp = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x1-units-${tuple}-`));
   const startedAt = new Date().toISOString();
   const loadAvgStart = os.loadavg()[0] ?? 0;
@@ -350,6 +387,7 @@ async function runSeries(repoRoot: string, args: CliArgs, tuple: X1Tuple): Promi
     loadAvgStart: Math.round(loadAvgStart * 100) / 100,
     loadAvgEnd: Math.round((os.loadavg()[0] ?? 0) * 100) / 100,
     background:
+      options.background ??
       'No other experiment, test or build was started during the series; the VM image runs its idle desktop session and the idle Watchdog Cloud dev server.',
     order: order.map(unitKey),
     longestHostRun: longestHostRun(order),
