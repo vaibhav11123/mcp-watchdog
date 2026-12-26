@@ -58,7 +58,7 @@ Run 2026-12-26T14:55:47.964Z on Cursor Cloud VM (Linux x64, 4 vCPU): 35 units, 5
   - Default units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's
   - Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's
   - Worktree units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's
-  - Reason: The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
+  - Reason: This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
 
 - **Concurrent children: `qualified`**
   - 15/15 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server
@@ -88,7 +88,7 @@ Run 2026-12-26T14:55:47.964Z on Cursor Cloud VM (Linux x64, 4 vCPU): 35 units, 5
 - **Independent server connection: `inconclusive`**
   - Default units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's
   - Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's
-  - Reason: The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
+  - Reason: This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
 
 - **Concurrent children: `qualified`**
   - 10/10 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server
@@ -117,7 +117,7 @@ Run 2026-12-26T14:55:47.964Z on Cursor Cloud VM (Linux x64, 4 vCPU): 35 units, 5
 - **Independent server connection: `inconclusive`**
   - Default units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's
   - Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's
-  - Reason: The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
+  - Reason: This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.
 
 - **Concurrent children: `qualified`**
   - 10/10 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server

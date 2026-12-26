@@ -36,7 +36,7 @@ export type AttributionSource = 'host_child_id' | 'child_owned_server';
 export type PredictionVerdict = 'matched' | 'hypothesis_refuted' | 'no_prediction' | 'undecided';
 
 export const CONNECTION_IDENTITY_REASON =
-  'The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.';
+  'This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.';
 
 export interface RawProbeLog {
   file: string;

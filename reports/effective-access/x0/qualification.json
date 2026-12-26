@@ -72,7 +72,7 @@
       "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
     }
   ],
-  "serverConnectionIdentity": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+  "serverConnectionIdentity": "This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
   "hosts": {
     "claude": {
       "version": "2.1.358",
@@ -122,7 +122,7 @@
             "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's",
             "Worktree units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's"
           ],
-          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "reason": "This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
           "prediction": null,
           "verdict": "no_prediction"
         },
@@ -210,7 +210,7 @@
             "Default units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's",
             "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's"
           ],
-          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "reason": "This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
           "prediction": null,
           "verdict": "no_prediction"
         },
@@ -297,7 +297,7 @@
             "Default units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's",
             "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's"
           ],
-          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "reason": "This series did not use the ea-w1 passive wire-tap recorder, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
           "prediction": null,
           "verdict": "no_prediction"
         },
