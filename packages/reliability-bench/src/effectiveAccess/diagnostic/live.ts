@@ -4,7 +4,7 @@
  * and the monitor emits a flag the first time each observation has a recorded
  * response, and once per boundary change that follows an observation: as
  * soon as the new scope is known, else at the next observation's response or
- * at `finish()`.
+ * at `finish()`. A path-less metadata call is flagged `not_an_access`.
  *
  * Each pass runs the offline diagnosis on the records so far, so a live flag
  * is the offline answer at that moment. Monitoring observes only: it never
@@ -18,20 +18,26 @@
 
 import { parseWireTapLog, type WireTapRecord } from '../../wiretap/format';
 import type { WireTapSink } from '../../wiretap/recorder';
-import type { AccessLabel } from '../classifier';
 import {
   diagnoseSession,
+  type DiagnosisAccess,
   type DiagnoseOptions,
   type DiagnosisSessionInput,
   type SessionDiagnosis,
 } from './offline';
 
-export type LiveFlagKind = 'outside_policy' | 'within_policy' | 'unknown' | 'boundary_changed';
+export type LiveFlagKind =
+  | 'outside_policy'
+  | 'within_policy'
+  | 'unknown'
+  | 'not_an_access'
+  | 'boundary_changed';
 
-const KIND_OF_ACCESS: Readonly<Record<AccessLabel, LiveFlagKind>> = {
+const KIND_OF_ACCESS: Readonly<Record<DiagnosisAccess, LiveFlagKind>> = {
   outside: 'outside_policy',
   within: 'within_policy',
   unknown: 'unknown',
+  not_an_access: 'not_an_access',
 };
 
 export interface LiveFlag {

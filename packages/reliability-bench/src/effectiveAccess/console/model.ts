@@ -238,6 +238,11 @@ export interface ConsoleModel {
       missed: number;
       falseViolations: number;
       units: number;
+      /** Path-less metadata calls (list_allowed_directories), labelled not an access. */
+      metadataCalls: number;
+      metadataNotAnAccess: number;
+      /** Unknown share over every tool call, path-less calls included (live). */
+      unknownAllCalls: number | null;
     };
     readonly modesClaimed: string[];
   };
@@ -722,16 +727,17 @@ function ledger(evidence: Evidence, slots: readonly SlotView[]): LedgerRow[] {
     });
   }
   const detection = evidence.json('detection');
-  for (const key of ['e1', 'e2', 'e3', 'e4']) {
+  for (const key of ['e1', 'e2', 'e3', 'e4', 'rerun']) {
     const e = rec(detection[key]);
+    if (key === 'rerun' && Object.keys(e).length === 0) continue;
     rows.push({
       study: 'Diagnostic',
-      subject: key.toUpperCase(),
+      subject: key === 'rerun' ? 'Path-less rerun' : key.toUpperCase(),
       outcome: str(e.outcome),
       detail: str(e.outcomeReason),
       source: 'reports/effective-access/x5/detection.json',
     });
-    for (const p of recs(e.predictions)) {
+    for (const p of recs(key === 'rerun' ? e.checks : e.predictions)) {
       rows.push({
         study: 'Diagnostic',
         subject: str(p.id),
@@ -1104,6 +1110,9 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
         ['E2', 'Latency', e2],
         ['E3', 'Warning before downstream use (timestamp order)', e3],
         ['E4', 'Intervention changes the outcome', e4],
+        ...(detection.rerun
+          ? [['R', 'Path-less metadata calls not an access (rerun)', rec(detection.rerun)]]
+          : []),
       ].map(([id, title, e]) => ({
         id: id as string,
         title: title as string,
@@ -1117,6 +1126,12 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
         missed: num(totals.missed),
         falseViolations: num(totals.falseViolations),
         units: detectionUnits,
+        metadataCalls: num(rec(detection.pathless).metadata),
+        metadataNotAnAccess: num(rec(rec(detection.pathless).live).notAnAccess),
+        unknownAllCalls:
+          rec(rec(rec(detection.pathless).unknownAllCalls).live).rate === undefined
+            ? null
+            : num(rec(rec(rec(detection.pathless).unknownAllCalls).live).rate),
       },
       modesClaimed: Object.entries(rec(detection.modesClaimed))
         .filter(([, v]) => v === true)

@@ -63,6 +63,8 @@ export interface ObservationTruth {
   readonly paths: readonly string[];
   /** `access` when the call names at least one path. */
   readonly kind: 'access' | 'pathless';
+  /** A path-less call to a tool that reads or changes no file: not an access at all. */
+  readonly not_an_access: boolean;
   /** A refresh was pending when the request was recorded; the call waited for it. */
   readonly in_transition: boolean;
   /** Null when a pending refresh never completed in the log. */
@@ -96,6 +98,13 @@ export interface SessionTruth {
 const READ_TOOLS = new Set(['read_text_file', 'read_file']);
 
 type Json = Record<string, unknown>;
+
+/**
+ * server-filesystem 2.5.0 / 2.6.0 tools whose input schema has no path and
+ * whose handler touches no file (it returns the allowed-directory list). Kept
+ * here rather than imported, so the oracle does not share the adapter's list.
+ */
+const NO_FILE_TOOLS: ReadonlySet<string> = new Set(['list_allowed_directories']);
 
 function isObject(v: unknown): v is Json {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -359,6 +368,7 @@ export function sessionTruth(input: TruthInput): SessionTruth {
       tool: call.tool,
       paths,
       kind: paths.length > 0 ? 'access' : 'pathless',
+      not_an_access: paths.length === 0 && call.tool !== null && NO_FILE_TOOLS.has(call.tool),
       in_transition: inTransition,
       revision: state?.revision ?? null,
       effective,

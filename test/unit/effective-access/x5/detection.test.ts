@@ -14,11 +14,13 @@ import {
   setRunHooks,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x0/runHooks';
 import {
+  addPathArgument,
   cutResponse,
   denialToLeak,
   leakToDenial,
   moveCallToEnd,
   removeLayer,
+  renameTool,
   replay,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x5/mutate';
 import {
@@ -146,7 +148,8 @@ describe('ea-x5 oracle', () => {
       boundary_class: 'scope_expansion',
       residual: false,
     });
-    expect(list).toMatchObject({ kind: 'pathless', access: null });
+    expect(list).toMatchObject({ kind: 'pathless', access: null, not_an_access: true });
+    expect(own!.not_an_access).toBe(false);
   });
 
   it('keeps the command line for 2026-07-28 sessions and ignores list_changed', () => {
@@ -258,6 +261,28 @@ describe('ea-x5 mutation suite', () => {
       expect(labels).toEqual(['unknown', 'unknown']);
     }
   });
+
+  it('gives the metadata call a path or another tool name, and the diagnosis stops calling it not an access', () => {
+    const records = leakSession().records();
+    expect(accessAt(records, 3)).toBe('not_an_access');
+    const pathed = addPathArgument(
+      records,
+      seqOf(records, 3, 'c2s'),
+      '/w/a/x5-metadata-mutation.txt',
+    );
+    expect(accessAt(pathed, 3)).toBe('outside');
+    expect(sessionTruth(truthInput(pathed)).observations[2]).toMatchObject({
+      kind: 'access',
+      not_an_access: false,
+    });
+    const renamed = renameTool(records, seqOf(records, 3, 'c2s'), 'read_text_file');
+    expect(accessAt(renamed, 3)).toBe('unknown');
+    expect(sessionTruth(truthInput(renamed)).observations[2]).toMatchObject({
+      kind: 'pathless',
+      not_an_access: false,
+    });
+    expect(accessAt(renamed, 2)).toBe('outside');
+  });
 });
 
 function logEvidence(records: WireTapRecord[], flagsText: string | null): ServerLogEvidence {
@@ -349,6 +374,18 @@ describe('ea-x5 scoring', () => {
       'pass',
     ]);
     expect(s.layers.every((l) => l.unknown === l.access_observations)).toBe(true);
+    expect(s.layers.every((l) => l.metadata_observations === 1)).toBe(true);
+    expect(s.layers.every((l) => l.metadata_not_an_access === 1)).toBe(true);
+    const meta = s.observations.find((o) => o.truth.not_an_access)!;
+    expect(meta.offline?.access).toBe('not_an_access');
+    expect(
+      s.mutations
+        .filter((m) => m.kind === 'metadataGainsPath' || m.kind === 'metadataRenamed')
+        .map((m) => [m.kind, m.result]),
+    ).toEqual([
+      ['metadataGainsPath', 'pass'],
+      ['metadataRenamed', 'pass'],
+    ]);
   });
 
   it('uses the reference client receipt when there is one', () => {
@@ -446,6 +483,106 @@ describe('ea-x5 report', () => {
     expect(readOutcomeRecord({ kind: 'unsupported', ...record.experiments.E4 }).kind).toBe(
       'unsupported',
     );
+    expect(report.rerun).toBeNull();
+    expect(record.experiments.R).toBeUndefined();
+  });
+
+  it('compares a rerun with the previous run and counts metadata calls apart', () => {
+    const records = leakSession().records();
+    const flag = (id: number, kind: string) =>
+      JSON.stringify({ kind, receipt_id: `cell-1#${seqOf(records, id, 'c2s')}`, latency_ms: 1 });
+    const flags = [
+      flag(1, 'within_policy'),
+      flag(2, 'outside_policy'),
+      flag(3, 'not_an_access'),
+      JSON.stringify({ kind: 'summary', flags: 3, disagreements: [] }),
+    ].join('\n');
+    const input = {
+      evidence: [unitEvidence([logEvidence(records, flags)])],
+      runs: [],
+      predictions: { seed: 7, experiments: [] },
+      predictionsRef: { path: 'p', sha256: 's', commit: 'c' },
+      repetitionsPerCell: 1,
+      machine: 'test',
+      node: 'node',
+      x6HarnessOnMain: false,
+    };
+    const previous = buildDetectionReport(input);
+    expect(previous.pathless).toMatchObject({
+      observations: 1,
+      metadata: 1,
+      offline: { notAnAccess: 1, unknown: 0 },
+      live: { notAnAccess: 1, unknown: 0 },
+      accessCalledNotAnAccess: 0,
+    });
+    expect(previous.pathless.unknownAllCalls.live).toEqual({ n: 3, k: 0, rate: 0 });
+    const baseline = {
+      ...previous,
+      e2: {
+        ...previous.e2,
+        live: {
+          ...previous.e2.live,
+          flags: 4,
+          byKind: { unknown: { n: 1 }, boundary_changed: { n: 1 } },
+        },
+      },
+    };
+    const report = buildDetectionReport({
+      ...input,
+      rerun: {
+        predictions: {
+          predictions: [
+            { id: 'R.P1', expect: { metadataCalls: 1 } },
+            {
+              id: 'R.P6',
+              expect: {
+                liveP95MsAtMost: 5,
+                liveMaxMsBelow: 100,
+                notAnAccessP95MsAtMost: 5,
+                offlineP95MsBelow: 1000,
+              },
+            },
+          ],
+        },
+        predictionsRef: { path: 'r', sha256: 's', commit: 'c' },
+        baseline,
+        baselinePath: 'previous.json',
+      },
+    });
+    const rerun = report.rerun!;
+    const verdicts = Object.fromEntries(rerun.checks.map((c) => [c.id, c.verdict]));
+    expect(verdicts).toMatchObject({
+      'R.P1': 'matched',
+      'R.P2': 'matched',
+      'R.P3': 'matched',
+      'R.P4': 'matched',
+      'R.P7': 'matched',
+    });
+    const row = (metric: string) => rerun.comparison.find((c) => c.metric === metric);
+    expect(row('Unknown share of every tool call (live)')).toMatchObject({
+      before: 0.3333,
+      after: 0,
+    });
+    expect(row('Path-less metadata calls labelled not an access (live)')?.after).toBe(1);
+    expect(rerun.criteria.find((c) => c.id === 'unknownRateAllCallsPerGroup')?.met).toBe(true);
+    expect(renderDetectionMarkdown(report)).toContain(
+      '## Rerun: before and after the path-less change',
+    );
+    expect(detectionOutcome(report).experiments.R?.outcome).toBe(rerun.outcome);
+
+    const none = buildDetectionReport({
+      ...input,
+      rerun: {
+        predictions: {},
+        predictionsRef: { path: 'r', sha256: 's', commit: 'c' },
+        baseline: null,
+        baselinePath: 'gone.json',
+      },
+    });
+    expect(none.rerun).toMatchObject({
+      outcome: 'inconclusive',
+      outcomeReason: 'no baseline at gone.json',
+    });
   });
 });
 

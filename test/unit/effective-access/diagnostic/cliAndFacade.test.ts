@@ -101,7 +101,13 @@ describe('offline diagnosis CLI', () => {
     expect(run.status, run.stderr).toBe(0);
     const report = JSON.parse(fs.readFileSync(out, 'utf8')) as DiagnosisReport;
     expect(report.sessions[0].label).toBe('child-b.jsonl');
-    expect(report.counts).toEqual({ outside_policy: 1, superseded: 0, unknown: 0, holds: 1 });
+    expect(report.counts).toEqual({
+      outside_policy: 1,
+      superseded: 0,
+      unknown: 0,
+      holds: 1,
+      not_an_access: 0,
+    });
 
     const bad = spawnSync(process.execPath, [tsxCli, cliMain, '--log', path.join(tmp, 'missing')], {
       cwd: repoRoot,
@@ -118,7 +124,9 @@ describe('offline diagnosis CLI', () => {
     expect(text).toContain(
       '[outside_policy] read_text_file by child-b was made under boundary revision 0',
     );
-    expect(text).toContain('total: 1 outside policy, 0 superseded, 0 unknown, 1 hold;');
+    expect(text).toContain(
+      'total: 1 outside policy, 0 superseded, 0 unknown, 1 hold, 0 not an access;',
+    );
   });
 });
 

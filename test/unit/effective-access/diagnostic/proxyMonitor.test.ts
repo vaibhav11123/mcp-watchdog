@@ -153,7 +153,13 @@ describe('wire-tap proxy CLI with opt-in live monitoring', () => {
 
     const { records, unparsed } = parseWireTapLog(fs.readFileSync(logPath, 'utf8'));
     const offline = diagnoseSession({ ...config, records, unparsedLines: unparsed });
-    expect(offline.counts).toEqual({ outside_policy: 1, superseded: 1, unknown: 0, holds: 0 });
+    expect(offline.counts).toEqual({
+      outside_policy: 1,
+      superseded: 1,
+      unknown: 0,
+      holds: 0,
+      not_an_access: 0,
+    });
     expect(flags[3]).toMatchObject({
       kind: 'summary',
       session: 'child-b',

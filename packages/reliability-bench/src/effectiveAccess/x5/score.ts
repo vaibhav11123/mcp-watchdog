@@ -8,6 +8,7 @@ import { performance } from 'node:perf_hooks';
 import { parseWireTapLog, type WireTapRecord } from '../../wiretap/format';
 import {
   diagnoseSession,
+  type DiagnosisAccess,
   type DiagnosticSessionConfig,
   type LiveFlagKind,
   type ObservationDiagnosis,
@@ -15,11 +16,13 @@ import {
 } from '../diagnostic';
 import {
   REMOVABLE_LAYERS,
+  addPathArgument,
   cutResponse,
   denialToLeak,
   leakToDenial,
   moveCallToEnd,
   removeLayer,
+  renameTool,
   replay,
   type RemovableLayer,
 } from './mutate';
@@ -112,6 +115,7 @@ export interface ScoredObservation {
   kind: 'access' | 'pathless';
   truth: {
     access: 'outside' | 'within' | null;
+    not_an_access: boolean;
     revision: number | null;
     in_transition: boolean;
     boundary_class: string | null;
@@ -122,7 +126,7 @@ export interface ScoredObservation {
     undecided_reason: string | null;
   };
   offline: {
-    access: 'outside' | 'within' | 'unknown';
+    access: DiagnosisAccess;
     revision: number | null;
     boundary_class: string;
     status: string;
@@ -140,7 +144,21 @@ export interface ScoredObservation {
   uses: Array<{ kind: UseKind; wall_ms: number }>;
 }
 
-export type MutationKind = 'leakToDenial' | 'denialToLeak' | 'cutResponse' | 'reorderAfterChange';
+export type MutationKind =
+  | 'leakToDenial'
+  | 'denialToLeak'
+  | 'cutResponse'
+  | 'reorderAfterChange'
+  | 'metadataGainsPath'
+  | 'metadataRenamed';
+
+/** The mutations the original ea-x5 predictions (E1.P7) were written for. */
+export const ACCESS_MUTATIONS: readonly MutationKind[] = [
+  'leakToDenial',
+  'denialToLeak',
+  'cutResponse',
+  'reorderAfterChange',
+];
 
 export interface MutationResult {
   kind: MutationKind;
@@ -159,6 +177,9 @@ export interface LayerRemovalResult {
   unit: number;
   log: string;
   access_observations: number;
+  /** Path-less metadata calls in the log, and how many the diagnosis still calls not an access. */
+  metadata_observations: number;
+  metadata_not_an_access: number;
   unknown: number;
 }
 
@@ -285,6 +306,7 @@ export function scoreLog(unit: UnitEvidence, log: ServerLogEvidence, mutations =
       kind: t.kind,
       truth: {
         access: t.access,
+        not_an_access: t.not_an_access,
         revision: t.revision,
         in_transition: t.in_transition,
         boundary_class: t.boundary_class,
@@ -404,6 +426,20 @@ export function scoreLog(unit: UnitEvidence, log: ServerLogEvidence, mutations =
         );
       }
     }
+    const metadata = truth.observations.filter((t) => t.not_an_access);
+    const gainedPath = `${log.commandLineDirs[0] ?? ''}/x5-metadata-mutation.txt`;
+    for (const t of metadata) {
+      {
+        const { o } = at(addPathArgument(records, t.request_seq, gainedPath), t);
+        const a = o?.access ?? 'missing';
+        push('metadataGainsPath', t, a !== 'not_an_access' && a !== 'missing' ? 'pass' : 'fail', a);
+      }
+      {
+        const { o } = at(renameTool(records, t.request_seq, 'read_text_file'), t);
+        const a = o?.access ?? 'missing';
+        push('metadataRenamed', t, a === 'unknown' ? 'pass' : 'fail', a);
+      }
+    }
     for (const layer of REMOVABLE_LAYERS) {
       const removed = removeLayer(records, layer);
       const config = layer === 'harness' ? {} : log.config;
@@ -415,6 +451,11 @@ export function scoreLog(unit: UnitEvidence, log: ServerLogEvidence, mutations =
         const o = seq === null ? null : d.get(seq);
         if (o === undefined || o === null || o.access === 'unknown') unknown += 1;
       }
+      let metadataKept = 0;
+      for (const t of metadata) {
+        const seq = requestSeqForId(removed, t.request_id);
+        if (seq !== null && d.get(seq)?.access === 'not_an_access') metadataKept += 1;
+      }
       layers.push({
         layer,
         series: unit.series,
@@ -422,6 +463,8 @@ export function scoreLog(unit: UnitEvidence, log: ServerLogEvidence, mutations =
         log: log.file,
         access_observations: decided.length,
         unknown,
+        metadata_observations: metadata.length,
+        metadata_not_an_access: metadataKept,
       });
     }
   }

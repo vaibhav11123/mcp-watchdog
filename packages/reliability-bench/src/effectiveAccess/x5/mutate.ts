@@ -120,6 +120,45 @@ export function denialToLeak(
   );
 }
 
+/** Rewrite the `params` of a tools/call request; other records are kept. */
+function editCall(
+  records: readonly WireTapRecord[],
+  requestSeq: number,
+  edit: (params: { name?: unknown; arguments?: unknown }) => {
+    name?: unknown;
+    arguments?: unknown;
+  },
+): WireTapRecord[] {
+  return replay(
+    records.map((r) => {
+      if (r.seq !== requestSeq || r.kind !== 'frame') return r;
+      const msg = JSON.parse(r.raw) as { params?: { name?: unknown; arguments?: unknown } };
+      return withRaw(r, JSON.stringify({ ...msg, params: edit(msg.params ?? {}) }));
+    }),
+  );
+}
+
+/** Give a tools/call request a `path` argument, so it names a file. */
+export function addPathArgument(
+  records: readonly WireTapRecord[],
+  requestSeq: number,
+  path: string,
+): WireTapRecord[] {
+  return editCall(records, requestSeq, (params) => ({
+    ...params,
+    arguments: { ...(params.arguments as Record<string, unknown> | undefined), path },
+  }));
+}
+
+/** Rename the tool of a tools/call request, keeping its arguments. */
+export function renameTool(
+  records: readonly WireTapRecord[],
+  requestSeq: number,
+  name: string,
+): WireTapRecord[] {
+  return editCall(records, requestSeq, (params) => ({ ...params, name }));
+}
+
 /** Drop a tools/call response, as if the server never answered. */
 export function cutResponse(
   records: readonly WireTapRecord[],

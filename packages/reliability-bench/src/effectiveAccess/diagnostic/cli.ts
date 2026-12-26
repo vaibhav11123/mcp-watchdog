@@ -57,7 +57,7 @@ export function reportText(report: DiagnosisReport): string {
   }
   const c = report.counts;
   lines.push(
-    `total: ${c.outside_policy} outside policy, ${c.superseded} superseded, ${c.unknown} unknown, ${c.holds} hold; ${report.boundary_changes} boundary changes; evidence ${report.evidence}`,
+    `total: ${c.outside_policy} outside policy, ${c.superseded} superseded, ${c.unknown} unknown, ${c.holds} hold, ${c.not_an_access} not an access; ${report.boundary_changes} boundary changes; evidence ${report.evidence}`,
   );
   return `${lines.join('\n')}\n`;
 }

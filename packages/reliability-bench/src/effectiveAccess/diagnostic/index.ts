@@ -17,6 +17,7 @@ export {
   type BoundaryChange,
   type BoundarySince,
   type DiagnoseOptions,
+  type DiagnosisAccess,
   type DiagnosisReport,
   type DiagnosisSessionInput,
   type ObservationDiagnosis,

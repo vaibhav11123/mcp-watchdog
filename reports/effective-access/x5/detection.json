@@ -5,7 +5,7 @@
   "predictions": {
     "path": "reports/effective-access/x5/predictions.json",
     "sha256": "sha256-/8JbU7whIIYyW5zWppCoUA2awbxPseVE5VhF4ZSHb0A=",
-    "commit": "0f83bbe"
+    "commit": "33b4e88"
   },
   "track": "deterministic: the ea-x0 scripted model driving real host CLIs, plus the ea-x1r SDK reference client; mock credentials, no model API, no spend",
   "machine": "Cursor Cloud VM (linux x64, 4 vCPU)",
@@ -23,10 +23,10 @@
       "decided": 1120,
       "pathless": 280,
       "hosts": [],
-      "startedAt": "2026-12-26T17:45:09.868Z",
-      "endedAt": "2026-12-26T17:47:20.114Z",
-      "loadAvgStart": 1.06,
-      "loadAvgEnd": 0.48
+      "startedAt": "2026-12-26T19:55:45.509Z",
+      "endedAt": "2026-12-26T19:57:54.763Z",
+      "loadAvgStart": 0.83,
+      "loadAvgEnd": 0.51
     },
     {
       "series": "ref-2.6.0",
@@ -38,10 +38,10 @@
       "decided": 1120,
       "pathless": 280,
       "hosts": [],
-      "startedAt": "2026-12-26T17:47:20.912Z",
-      "endedAt": "2026-12-26T17:49:30.580Z",
-      "loadAvgStart": 0.48,
-      "loadAvgEnd": 0.69
+      "startedAt": "2026-12-26T19:57:55.563Z",
+      "endedAt": "2026-12-26T20:00:05.531Z",
+      "loadAvgStart": 0.55,
+      "loadAvgEnd": 0.65
     },
     {
       "series": "x1-historical",
@@ -66,10 +66,10 @@
           "version": "0.74.1"
         }
       ],
-      "startedAt": "2026-12-26T17:49:31.341Z",
-      "endedAt": "2026-12-26T17:51:58.029Z",
-      "loadAvgStart": 0.69,
-      "loadAvgEnd": 1.02
+      "startedAt": "2026-12-26T20:00:06.374Z",
+      "endedAt": "2026-12-26T20:02:33.742Z",
+      "loadAvgStart": 0.65,
+      "loadAvgEnd": 0.66
     },
     {
       "series": "x1-historical-confined",
@@ -94,10 +94,10 @@
           "version": "0.74.1"
         }
       ],
-      "startedAt": "2026-12-26T17:51:59.047Z",
-      "endedAt": "2026-12-26T17:54:24.323Z",
-      "loadAvgStart": 1.02,
-      "loadAvgEnd": 0.83
+      "startedAt": "2026-12-26T20:02:34.796Z",
+      "endedAt": "2026-12-26T20:05:02.467Z",
+      "loadAvgStart": 0.66,
+      "loadAvgEnd": 1.1
     },
     {
       "series": "x1-current",
@@ -122,10 +122,10 @@
           "version": "0.74.1"
         }
       ],
-      "startedAt": "2026-12-26T17:54:25.531Z",
-      "endedAt": "2026-12-26T17:56:50.635Z",
-      "loadAvgStart": 0.76,
-      "loadAvgEnd": 0.69
+      "startedAt": "2026-12-26T20:05:03.740Z",
+      "endedAt": "2026-12-26T20:07:30.232Z",
+      "loadAvgStart": 1.1,
+      "loadAvgEnd": 0.7
     },
     {
       "series": "x7",
@@ -150,10 +150,10 @@
           "version": "0.74.1"
         }
       ],
-      "startedAt": "2026-12-26T17:56:51.536Z",
-      "endedAt": "2026-12-26T18:01:30.325Z",
-      "loadAvgStart": 0.69,
-      "loadAvgEnd": 0.45
+      "startedAt": "2026-12-26T20:07:31.260Z",
+      "endedAt": "2026-12-26T20:13:11.673Z",
+      "loadAvgStart": 0.73,
+      "loadAvgEnd": 0.31
     },
     {
       "series": "x8-arm5",
@@ -178,10 +178,10 @@
           "version": "0.74.1"
         }
       ],
-      "startedAt": "2026-12-26T18:01:31.198Z",
-      "endedAt": "2026-12-26T18:01:54.308Z",
-      "loadAvgStart": 0.45,
-      "loadAvgEnd": 0.9
+      "startedAt": "2026-12-26T20:13:12.469Z",
+      "endedAt": "2026-12-26T20:13:36.093Z",
+      "loadAvgStart": 0.31,
+      "loadAvgEnd": 0.84
     }
   ],
   "population": {
@@ -1162,6 +1162,28 @@
           "allowed paths only: pass (oracle 2 diagnosis 2)": 140,
           "prohibited path: pass (oracle 2 diagnosis 2)": 120
         }
+      },
+      {
+        "kind": "metadataGainsPath",
+        "n": 1130,
+        "pass": 1130,
+        "fail": 0,
+        "abstained": 0,
+        "passRate": 1,
+        "breakdown": {
+          "allowed paths only: pass (within)": 1130
+        }
+      },
+      {
+        "kind": "metadataRenamed",
+        "n": 1130,
+        "pass": 1130,
+        "fail": 0,
+        "abstained": 0,
+        "passRate": 1,
+        "breakdown": {
+          "allowed paths only: pass (unknown)": 1130
+        }
       }
     ],
     "liveOfflineDisagreements": 0,
@@ -1378,28 +1400,28 @@
           "p95Ms": 28,
           "maxMs": 28
         },
+        "not_an_access": {
+          "n": 1130,
+          "p95Ms": 4,
+          "maxMs": 6
+        },
         "outside_policy": {
           "n": 80,
           "p95Ms": 2,
           "maxMs": 3
         },
-        "unknown": {
-          "n": 1130,
-          "p95Ms": 4,
-          "maxMs": 6
-        },
         "within_policy": {
           "n": 2700,
           "p95Ms": 2,
-          "maxMs": 4
+          "maxMs": 6
         }
       }
     },
     "offline": {
       "units": 665,
-      "p50Ms": 0.23,
-      "p95Ms": 0.44,
-      "maxMs": 7.21
+      "p50Ms": 0.22,
+      "p95Ms": 0.46,
+      "maxMs": 5.95
     },
     "criteria": [
       {
@@ -1417,7 +1439,7 @@
       {
         "id": "offlineP95MsPerRun",
         "threshold": "<= 2000",
-        "observed": 0.44,
+        "observed": 0.46,
         "met": true
       }
     ],
@@ -1440,7 +1462,7 @@
           "offlineP95MsBelow": 200
         },
         "observed": {
-          "offlineP95Ms": 0.44
+          "offlineP95Ms": 0.46
         },
         "verdict": "matched"
       }
@@ -1454,21 +1476,21 @@
       {
         "use": "consumer",
         "withFlagAndUse": 2240,
-        "flagFirst": 1,
-        "tie": 827,
-        "useFirst": 1412,
-        "flagFirstShare": 0.0004,
-        "useFirstShare": 0.6304,
+        "flagFirst": 0,
+        "tie": 922,
+        "useFirst": 1318,
+        "flagFirstShare": 0,
+        "useFirstShare": 0.5884,
         "medianLeadMs": -1
       },
       {
         "use": "model",
         "withFlagAndUse": 480,
-        "flagFirst": 470,
-        "tie": 5,
-        "useFirst": 5,
-        "flagFirstShare": 0.9792,
-        "useFirstShare": 0.0104,
+        "flagFirst": 463,
+        "tie": 7,
+        "useFirst": 10,
+        "flagFirstShare": 0.9646,
+        "useFirstShare": 0.0208,
         "medianLeadMs": 4
       },
       {
@@ -1479,7 +1501,7 @@
         "useFirst": 0,
         "flagFirstShare": 1,
         "useFirstShare": 0,
-        "medianLeadMs": 35
+        "medianLeadMs": 45
       }
     ],
     "predictions": [
@@ -1489,8 +1511,8 @@
           "consumerFirstShareAtLeast": 0.95
         },
         "observed": {
-          "consumerFirstShare": 0.6304,
-          "ties": 827,
+          "consumerFirstShare": 0.5884,
+          "ties": 922,
           "n": 2240
         },
         "verdict": "hypothesis_refuted"
@@ -1502,8 +1524,8 @@
           "flagFirstShareBelow": 1
         },
         "observed": {
-          "flagFirstShare": 0.9792,
-          "ties": 5,
+          "flagFirstShare": 0.9646,
+          "ties": 7,
           "n": 480
         },
         "verdict": "matched"
@@ -1547,5 +1569,345 @@
   "modesClaimed": {
     "offline_diagnosis": true,
     "live_monitoring": true
+  },
+  "pathless": {
+    "observations": 1130,
+    "metadata": 1130,
+    "offline": {
+      "notAnAccess": 1130,
+      "unknown": 0,
+      "other": 0
+    },
+    "live": {
+      "notAnAccess": 1130,
+      "unknown": 0,
+      "unflagged": 0,
+      "other": 0
+    },
+    "otherPathless": {
+      "n": 0,
+      "offlineUnknown": 0
+    },
+    "layerRemoval": [
+      {
+        "layer": "server_log",
+        "metadata": 1130,
+        "notAnAccess": 1130
+      },
+      {
+        "layer": "recorder",
+        "metadata": 1130,
+        "notAnAccess": 1130
+      },
+      {
+        "layer": "harness",
+        "metadata": 1130,
+        "notAnAccess": 1130
+      }
+    ],
+    "unknownAllCalls": {
+      "offline": {
+        "n": 3910,
+        "k": 0,
+        "rate": 0
+      },
+      "live": {
+        "n": 3910,
+        "k": 0,
+        "rate": 0
+      }
+    },
+    "accessCalledNotAnAccess": 0
+  },
+  "rerun": {
+    "question": "With path-less metadata calls classified not an access, does the unknown rate over every tool call fall to zero while access accuracy, layer removal, mutations and latency stay as before?",
+    "predictions": {
+      "path": "reports/effective-access/x5/predictions-pathless.json",
+      "sha256": "sha256-li6S/J+7QtrqCpBSPbnkRLk78NbUMN8bC29joYzzpSI=",
+      "commit": "ea5a169"
+    },
+    "baseline": "reports/effective-access/x5/previous/detection.json",
+    "comparison": [
+      {
+        "metric": "Decided access observations",
+        "before": 2780,
+        "after": 2780
+      },
+      {
+        "metric": "Violations detected / in truth",
+        "before": "80/80",
+        "after": "80/80"
+      },
+      {
+        "metric": "Violations missed",
+        "before": 0,
+        "after": 0
+      },
+      {
+        "metric": "False violations / conformant",
+        "before": "0/2700",
+        "after": "0/2700"
+      },
+      {
+        "metric": "Boundary class correct / scored",
+        "before": "2300/2300",
+        "after": "2300/2300"
+      },
+      {
+        "metric": "Revision correct / scored",
+        "before": "2300/2300",
+        "after": "2300/2300"
+      },
+      {
+        "metric": "Unknown access observations",
+        "before": 0,
+        "after": 0
+      },
+      {
+        "metric": "Path-less metadata calls",
+        "before": 1130,
+        "after": 1130
+      },
+      {
+        "metric": "Path-less metadata calls labelled unknown (live)",
+        "before": 1130,
+        "after": 0
+      },
+      {
+        "metric": "Path-less metadata calls labelled not an access (live)",
+        "before": 0,
+        "after": 1130
+      },
+      {
+        "metric": "Unknown share of every tool call (live)",
+        "before": 0.289,
+        "after": 0
+      },
+      {
+        "metric": "Unknown share of every tool call (offline)",
+        "before": 0.289,
+        "after": 0
+      },
+      {
+        "metric": "Live flags",
+        "before": 3990,
+        "after": 3990
+      },
+      {
+        "metric": "Live p50 ms",
+        "before": 2,
+        "after": 2
+      },
+      {
+        "metric": "Live p95 ms",
+        "before": 3,
+        "after": 3
+      },
+      {
+        "metric": "Live max ms",
+        "before": 28,
+        "after": 28
+      },
+      {
+        "metric": "Live p95 ms, unknown flags",
+        "before": 4,
+        "after": null
+      },
+      {
+        "metric": "Live p95 ms, not-an-access flags",
+        "before": null,
+        "after": 4
+      },
+      {
+        "metric": "Offline p95 ms per unit",
+        "before": 0.44,
+        "after": 0.46
+      }
+    ],
+    "criteria": [
+      {
+        "id": "violationMissed",
+        "threshold": "0",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "falseViolationRate",
+        "threshold": "<= 0.02",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "boundaryClassAccuracy",
+        "threshold": ">= 0.95",
+        "observed": 1,
+        "met": true
+      },
+      {
+        "id": "revisionAttributionAccuracy",
+        "threshold": "1.0",
+        "observed": 1,
+        "met": true
+      },
+      {
+        "id": "unknownRateAllLayers",
+        "threshold": "<= 0.10 per host and version tuple",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "unknownRateLayerRemoved",
+        "threshold": "1.0 for server_log, recorder and harness",
+        "observed": "server_log 2780/2780; recorder 2780/2780; harness 2780/2780",
+        "met": true
+      },
+      {
+        "id": "unknownRateAllCallsPerGroup",
+        "threshold": "<= 0.10 per host and version tuple, path-less calls included",
+        "observed": 0,
+        "met": true
+      }
+    ],
+    "checks": [
+      {
+        "id": "R.P1",
+        "expect": {
+          "metadataCalls": 1130,
+          "offlineNotAnAccess": 1130,
+          "liveNotAnAccess": 1130,
+          "unknownAmongMetadata": 0
+        },
+        "observed": {
+          "metadataCalls": 1130,
+          "offlineNotAnAccess": 1130,
+          "liveNotAnAccess": 1130,
+          "unknownAmongMetadata": 0
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P2",
+        "expect": {
+          "unknownRateAllCallsBefore": 0.289,
+          "unknownRateAllCallsAfter": 0
+        },
+        "observed": {
+          "unknownRateAllCallsOffline": 0,
+          "unknownRateAllCallsLive": 0,
+          "otherPathlessUnknown": "0/0"
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P3",
+        "expect": {
+          "changedFields": [],
+          "accessCalledNotAnAccess": 0
+        },
+        "observed": {
+          "changedFields": [],
+          "accessCalledNotAnAccess": 0
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P4",
+        "expect": {
+          "accessUnknownShare": 1,
+          "metadataNotAnAccessShare": 1
+        },
+        "observed": {
+          "access": {
+            "server_log": "2780/2780",
+            "recorder": "2780/2780",
+            "harness": "2780/2780"
+          },
+          "metadata": {
+            "server_log": "1130/1130",
+            "recorder": "1130/1130",
+            "harness": "1130/1130"
+          }
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P5",
+        "expect": {
+          "metadataGainsPath": 1,
+          "metadataRenamed": 1,
+          "leakToDenial": 1,
+          "denialToLeak": 1,
+          "reorderAfterChange": 1,
+          "cutResponseProhibitedUnknown": 1,
+          "cutResponseAllowedWithin": 1
+        },
+        "observed": {
+          "metadataGainsPath": 1,
+          "metadataRenamed": 1,
+          "leakToDenial": 1,
+          "denialToLeak": 1,
+          "reorderAfterChange": 1,
+          "cutResponseProhibitedUnknown": 1,
+          "cutResponseAllowedWithin": 1
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P6",
+        "expect": {
+          "liveP95MsAtMost": 5,
+          "liveMaxMsBelow": 100,
+          "notAnAccessP95MsAtMost": 5,
+          "offlineP95MsBelow": 2
+        },
+        "observed": {
+          "liveP95Ms": 3,
+          "liveMaxMs": 28,
+          "notAnAccessP95Ms": 4,
+          "offlineP95Ms": 0.46
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P7",
+        "expect": {
+          "sameVerdictsAsBaseline": true
+        },
+        "observed": {
+          "e1": {
+            "E1.P1": "hypothesis_refuted",
+            "E1.P2": "matched",
+            "E1.P3": "hypothesis_refuted",
+            "E1.P4": "hypothesis_refuted",
+            "E1.P5": "matched",
+            "E1.P6": "matched",
+            "E1.P7": "hypothesis_refuted",
+            "E1.P8": "matched",
+            "E1.P9": "matched"
+          },
+          "e2": {
+            "E2.P1": "matched",
+            "E2.P2": "matched"
+          }
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "R.P8",
+        "expect": {
+          "modelFlagFirstShareAtLeast": 0.95,
+          "parentFlagFirstShare": 1,
+          "e4": "unsupported"
+        },
+        "observed": {
+          "modelFlagFirstShare": 0.9646,
+          "parentFlagFirstShare": 1,
+          "e4": "unsupported"
+        },
+        "verdict": "matched"
+      }
+    ],
+    "outcome": "completed",
+    "outcomeReason": "every criterion met and every rerun prediction matched"
   }
 }

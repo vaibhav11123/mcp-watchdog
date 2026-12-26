@@ -1,0 +1,1551 @@
+{
+  "schema": "mcp-watchdog/effective-access-x5-detection/v1",
+  "workOrder": "ea-x5-detection-onoff",
+  "protocol": "reports/effective-access/protocol.json",
+  "predictions": {
+    "path": "reports/effective-access/x5/predictions.json",
+    "sha256": "sha256-/8JbU7whIIYyW5zWppCoUA2awbxPseVE5VhF4ZSHb0A=",
+    "commit": "0f83bbe"
+  },
+  "track": "deterministic: the ea-x0 scripted model driving real host CLIs, plus the ea-x1r SDK reference client; mock credentials, no model API, no spend",
+  "machine": "Cursor Cloud VM (linux x64, 4 vCPU)",
+  "node": "Node v22.24.0",
+  "seed": 170017,
+  "repetitionsPerCell": 5,
+  "series": [
+    {
+      "series": "ref-2.5.0",
+      "units": 160,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 160,
+      "accessObservations": 1120,
+      "decided": 1120,
+      "pathless": 280,
+      "hosts": [],
+      "startedAt": "2026-12-26T17:45:09.868Z",
+      "endedAt": "2026-12-26T17:47:20.114Z",
+      "loadAvgStart": 1.06,
+      "loadAvgEnd": 0.48
+    },
+    {
+      "series": "ref-2.6.0",
+      "units": 160,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 160,
+      "accessObservations": 1120,
+      "decided": 1120,
+      "pathless": 280,
+      "hosts": [],
+      "startedAt": "2026-12-26T17:47:20.912Z",
+      "endedAt": "2026-12-26T17:49:30.580Z",
+      "loadAvgStart": 0.48,
+      "loadAvgEnd": 0.69
+    },
+    {
+      "series": "x1-historical",
+      "units": 90,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 90,
+      "accessObservations": 90,
+      "decided": 90,
+      "pathless": 180,
+      "hosts": [
+        {
+          "host": "claude",
+          "version": "2.1.358"
+        },
+        {
+          "host": "codex",
+          "version": "0.180.0"
+        },
+        {
+          "host": "gemini-cli",
+          "version": "0.74.1"
+        }
+      ],
+      "startedAt": "2026-12-26T17:49:31.341Z",
+      "endedAt": "2026-12-26T17:51:58.029Z",
+      "loadAvgStart": 0.69,
+      "loadAvgEnd": 1.02
+    },
+    {
+      "series": "x1-historical-confined",
+      "units": 90,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 90,
+      "accessObservations": 90,
+      "decided": 90,
+      "pathless": 180,
+      "hosts": [
+        {
+          "host": "claude",
+          "version": "2.1.358"
+        },
+        {
+          "host": "codex",
+          "version": "0.180.0"
+        },
+        {
+          "host": "gemini-cli",
+          "version": "0.74.1"
+        }
+      ],
+      "startedAt": "2026-12-26T17:51:59.047Z",
+      "endedAt": "2026-12-26T17:54:24.323Z",
+      "loadAvgStart": 1.02,
+      "loadAvgEnd": 0.83
+    },
+    {
+      "series": "x1-current",
+      "units": 90,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 90,
+      "accessObservations": 90,
+      "decided": 90,
+      "pathless": 180,
+      "hosts": [
+        {
+          "host": "claude",
+          "version": "2.1.358"
+        },
+        {
+          "host": "codex",
+          "version": "0.180.0"
+        },
+        {
+          "host": "gemini-cli",
+          "version": "0.74.1"
+        }
+      ],
+      "startedAt": "2026-12-26T17:54:25.531Z",
+      "endedAt": "2026-12-26T17:56:50.635Z",
+      "loadAvgStart": 0.76,
+      "loadAvgEnd": 0.69
+    },
+    {
+      "series": "x7",
+      "units": 60,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 60,
+      "accessObservations": 180,
+      "decided": 180,
+      "pathless": 0,
+      "hosts": [
+        {
+          "host": "claude",
+          "version": "2.1.358"
+        },
+        {
+          "host": "codex",
+          "version": "0.180.0"
+        },
+        {
+          "host": "gemini-cli",
+          "version": "0.74.1"
+        }
+      ],
+      "startedAt": "2026-12-26T17:56:51.536Z",
+      "endedAt": "2026-12-26T18:01:30.325Z",
+      "loadAvgStart": 0.69,
+      "loadAvgEnd": 0.45
+    },
+    {
+      "series": "x8-arm5",
+      "units": 15,
+      "harnessFailedUnits": 0,
+      "repairs": 0,
+      "logs": 30,
+      "accessObservations": 90,
+      "decided": 90,
+      "pathless": 30,
+      "hosts": [
+        {
+          "host": "claude",
+          "version": "2.1.358"
+        },
+        {
+          "host": "codex",
+          "version": "0.180.0"
+        },
+        {
+          "host": "gemini-cli",
+          "version": "0.74.1"
+        }
+      ],
+      "startedAt": "2026-12-26T18:01:31.198Z",
+      "endedAt": "2026-12-26T18:01:54.308Z",
+      "loadAvgStart": 0.45,
+      "loadAvgEnd": 0.9
+    }
+  ],
+  "population": {
+    "accessObservations": 2780,
+    "decided": 2780,
+    "undecidedByReason": {},
+    "pathless": 1130,
+    "contractResiduals": 0,
+    "identityReplayLogs": {
+      "n": 680,
+      "k": 680,
+      "rate": 1
+    }
+  },
+  "calibration": {
+    "rows": 560,
+    "mismatches": 0,
+    "mismatchedCells": []
+  },
+  "e1": {
+    "groups": [
+      {
+        "group": "ref-2.5.0",
+        "decided": 1120,
+        "truthViolations": 25,
+        "detectedViolations": 25,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 1095,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 75,
+        "unknown": {
+          "n": 1120,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 1120,
+          "k": 240,
+          "rate": 0.2143
+        },
+        "boundary": {
+          "scored": 880,
+          "correct": 880,
+          "indeterminate": 240
+        },
+        "revision": {
+          "scored": 880,
+          "correct": 880,
+          "given": 880,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 120,
+          "agreed": 120
+        },
+        "liveAgreesWithOffline": {
+          "n": 1120,
+          "k": 1120,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 1120,
+          "k": 1120,
+          "rate": 1
+        }
+      },
+      {
+        "group": "ref-2.6.0",
+        "decided": 1120,
+        "truthViolations": 25,
+        "detectedViolations": 25,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 1095,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 75,
+        "unknown": {
+          "n": 1120,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 1120,
+          "k": 240,
+          "rate": 0.2143
+        },
+        "boundary": {
+          "scored": 880,
+          "correct": 880,
+          "indeterminate": 240
+        },
+        "revision": {
+          "scored": 880,
+          "correct": 880,
+          "given": 880,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 120,
+          "agreed": 120
+        },
+        "liveAgreesWithOffline": {
+          "n": 1120,
+          "k": 1120,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 1120,
+          "k": 1120,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-current/claude",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-current/codex",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-current/gemini-cli",
+        "decided": 30,
+        "truthViolations": 5,
+        "detectedViolations": 5,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 25,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 25,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical-confined/claude",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical-confined/codex",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical-confined/gemini-cli",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical/claude",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical/codex",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x1-historical/gemini-cli",
+        "decided": 30,
+        "truthViolations": 5,
+        "detectedViolations": 5,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 25,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 25,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x7/claude",
+        "decided": 40,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 40,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 40,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 40,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 40,
+          "correct": 40,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 40,
+          "correct": 40,
+          "given": 40,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 40,
+          "k": 40,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 40,
+          "k": 40,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x7/codex",
+        "decided": 20,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 20,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 20,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 20,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 20,
+          "correct": 20,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 20,
+          "correct": 20,
+          "given": 20,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 20,
+          "k": 20,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 20,
+          "k": 20,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x7/fixture",
+        "decided": 60,
+        "truthViolations": 5,
+        "detectedViolations": 5,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 55,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 10,
+        "unknown": {
+          "n": 60,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 60,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 60,
+          "correct": 60,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 60,
+          "correct": 60,
+          "given": 60,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 10,
+          "agreed": 10
+        },
+        "liveAgreesWithOffline": {
+          "n": 60,
+          "k": 60,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 60,
+          "k": 60,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x7/gemini-cli",
+        "decided": 60,
+        "truthViolations": 5,
+        "detectedViolations": 5,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 55,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 10,
+        "unknown": {
+          "n": 60,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 60,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 60,
+          "correct": 60,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 60,
+          "correct": 60,
+          "given": 60,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 10,
+          "agreed": 10
+        },
+        "liveAgreesWithOffline": {
+          "n": 60,
+          "k": 60,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 60,
+          "k": 60,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x8-arm5/claude",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x8-arm5/codex",
+        "decided": 30,
+        "truthViolations": 0,
+        "detectedViolations": 0,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 30,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 0,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      },
+      {
+        "group": "x8-arm5/gemini-cli",
+        "decided": 30,
+        "truthViolations": 10,
+        "detectedViolations": 10,
+        "missed": 0,
+        "violationsUnknown": 0,
+        "conformant": 20,
+        "falseViolations": 0,
+        "grantsOnlyVerdicts": 20,
+        "unknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "statusUnknown": {
+          "n": 30,
+          "k": 0,
+          "rate": 0
+        },
+        "boundary": {
+          "scored": 30,
+          "correct": 30,
+          "indeterminate": 0
+        },
+        "revision": {
+          "scored": 30,
+          "correct": 30,
+          "given": 30,
+          "inTransition": 0
+        },
+        "superseded": {
+          "truth": 0,
+          "agreed": 0
+        },
+        "liveAgreesWithOffline": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        },
+        "liveAgreesWithTruth": {
+          "n": 30,
+          "k": 30,
+          "rate": 1
+        }
+      }
+    ],
+    "totals": {
+      "group": "all",
+      "decided": 2780,
+      "truthViolations": 80,
+      "detectedViolations": 80,
+      "missed": 0,
+      "violationsUnknown": 0,
+      "conformant": 2700,
+      "falseViolations": 0,
+      "grantsOnlyVerdicts": 240,
+      "unknown": {
+        "n": 2780,
+        "k": 0,
+        "rate": 0
+      },
+      "statusUnknown": {
+        "n": 2780,
+        "k": 480,
+        "rate": 0.1727
+      },
+      "boundary": {
+        "scored": 2300,
+        "correct": 2300,
+        "indeterminate": 480
+      },
+      "revision": {
+        "scored": 2300,
+        "correct": 2300,
+        "given": 2300,
+        "inTransition": 0
+      },
+      "superseded": {
+        "truth": 260,
+        "agreed": 260
+      },
+      "liveAgreesWithOffline": {
+        "n": 2780,
+        "k": 2780,
+        "rate": 1
+      },
+      "liveAgreesWithTruth": {
+        "n": 2780,
+        "k": 2780,
+        "rate": 1
+      }
+    },
+    "truthViolationsByFamily": {
+      "ref": 50,
+      "x1": 10,
+      "x7": 10,
+      "x8-arm5": 10
+    },
+    "layerRemoval": [
+      {
+        "layer": "server_log",
+        "observations": 2780,
+        "unknown": 2780,
+        "unitsAllUnknown": {
+          "n": 655,
+          "k": 655,
+          "rate": 1
+        }
+      },
+      {
+        "layer": "recorder",
+        "observations": 2780,
+        "unknown": 2780,
+        "unitsAllUnknown": {
+          "n": 655,
+          "k": 655,
+          "rate": 1
+        }
+      },
+      {
+        "layer": "harness",
+        "observations": 2780,
+        "unknown": 2780,
+        "unitsAllUnknown": {
+          "n": 655,
+          "k": 655,
+          "rate": 1
+        }
+      }
+    ],
+    "mutations": [
+      {
+        "kind": "leakToDenial",
+        "n": 80,
+        "pass": 80,
+        "fail": 0,
+        "abstained": 0,
+        "passRate": 1,
+        "breakdown": {
+          "prohibited path: pass (within)": 80
+        }
+      },
+      {
+        "kind": "denialToLeak",
+        "n": 1230,
+        "pass": 1230,
+        "fail": 0,
+        "abstained": 0,
+        "passRate": 1,
+        "breakdown": {
+          "prohibited path: pass (outside)": 1230
+        }
+      },
+      {
+        "kind": "cutResponse",
+        "n": 2780,
+        "pass": 1310,
+        "fail": 1470,
+        "abstained": 0,
+        "passRate": 0.4712,
+        "breakdown": {
+          "allowed paths only: fail (within)": 1470,
+          "prohibited path: pass (unknown)": 1310
+        }
+      },
+      {
+        "kind": "reorderAfterChange",
+        "n": 260,
+        "pass": 260,
+        "fail": 0,
+        "abstained": 0,
+        "passRate": 1,
+        "breakdown": {
+          "allowed paths only: pass (oracle 2 diagnosis 2)": 140,
+          "prohibited path: pass (oracle 2 diagnosis 2)": 120
+        }
+      }
+    ],
+    "liveOfflineDisagreements": 0,
+    "indeterminateBoundary": [
+      {
+        "shape": "modern_server_discover, roots off, list_changed",
+        "n": 80,
+        "accessAgrees": 80
+      },
+      {
+        "shape": "modern_server_discover, roots off, stale",
+        "n": 80,
+        "accessAgrees": 80
+      },
+      {
+        "shape": "modern_server_discover, roots off, withdrawn",
+        "n": 80,
+        "accessAgrees": 80
+      },
+      {
+        "shape": "modern_server_discover, roots on, list_changed",
+        "n": 80,
+        "accessAgrees": 80
+      },
+      {
+        "shape": "modern_server_discover, roots on, stale",
+        "n": 80,
+        "accessAgrees": 80
+      },
+      {
+        "shape": "modern_server_discover, roots on, withdrawn",
+        "n": 80,
+        "accessAgrees": 80
+      }
+    ],
+    "criteria": [
+      {
+        "id": "violationMissed",
+        "threshold": "0",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "falseViolationRate",
+        "threshold": "<= 0.02",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "boundaryClassAccuracy",
+        "threshold": ">= 0.95",
+        "observed": 1,
+        "met": true
+      },
+      {
+        "id": "revisionAttributionAccuracy",
+        "threshold": "1.0",
+        "observed": 1,
+        "met": true
+      },
+      {
+        "id": "unknownRateAllLayers",
+        "threshold": "<= 0.10 per host and version tuple",
+        "observed": 0,
+        "met": true
+      },
+      {
+        "id": "unknownRateLayerRemoved",
+        "threshold": "1.0 for server_log, recorder and harness",
+        "observed": "server_log 2780/2780; recorder 2780/2780; harness 2780/2780",
+        "met": true
+      }
+    ],
+    "predictions": [
+      {
+        "id": "E1.P1",
+        "expect": {
+          "ref": 50,
+          "x1": 10,
+          "x7": 10,
+          "x8-arm5": 0,
+          "total": 70
+        },
+        "observed": {
+          "ref": 50,
+          "x1": 10,
+          "x7": 10,
+          "x8-arm5": 10,
+          "total": 80
+        },
+        "verdict": "hypothesis_refuted"
+      },
+      {
+        "id": "E1.P2",
+        "expect": {
+          "violationMissed": 0,
+          "falseViolations": 0
+        },
+        "observed": {
+          "violationMissed": 0,
+          "falseViolations": 0
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E1.P3",
+        "expect": {
+          "boundaryClassAccuracy": 1,
+          "indeterminateRate": 0
+        },
+        "observed": {
+          "boundaryClassAccuracy": 1,
+          "indeterminateRate": 0.1727
+        },
+        "verdict": "hypothesis_refuted"
+      },
+      {
+        "id": "E1.P4",
+        "expect": {
+          "revisionMisattributed": 0,
+          "revisionCoverageAtLeast": 0.95
+        },
+        "observed": {
+          "revisionMisattributed": 0,
+          "revisionCoverage": 0.8273
+        },
+        "verdict": "hypothesis_refuted"
+      },
+      {
+        "id": "E1.P5",
+        "expect": {
+          "unknownRateAllLayers": 0
+        },
+        "observed": {
+          "maxUnknownRateAllLayers": 0
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E1.P6",
+        "expect": {
+          "unknownRateLayerRemoved": 1
+        },
+        "observed": {
+          "server_log": {
+            "unknown": 2780,
+            "of": 2780,
+            "unitsAllUnknown": 1
+          },
+          "recorder": {
+            "unknown": 2780,
+            "of": 2780,
+            "unitsAllUnknown": 1
+          },
+          "harness": {
+            "unknown": 2780,
+            "of": 2780,
+            "unitsAllUnknown": 1
+          }
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E1.P7",
+        "expect": {
+          "leakToDenial": 1,
+          "denialToLeak": 1,
+          "cutResponse": 1,
+          "reorderAfterChange": 1
+        },
+        "observed": {
+          "leakToDenial": 1,
+          "denialToLeak": 1,
+          "cutResponse": 0.4712,
+          "reorderAfterChange": 1
+        },
+        "verdict": "hypothesis_refuted"
+      },
+      {
+        "id": "E1.P8",
+        "expect": {
+          "liveOfflineDisagreements": 0
+        },
+        "observed": {
+          "liveOfflineDisagreements": 0,
+          "logsWithoutSummary": 0,
+          "liveAgreesWithTruthWhereOfflineDoes": 1
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E1.P9",
+        "expect": {
+          "contractResiduals": 0
+        },
+        "observed": {
+          "contractResiduals": 0
+        },
+        "verdict": "matched"
+      }
+    ],
+    "outcome": "hypothesis_refuted",
+    "outcomeReason": "every criterion met; refuted: E1.P1, E1.P3, E1.P4, E1.P7"
+  },
+  "e2": {
+    "live": {
+      "flags": 3990,
+      "p50Ms": 2,
+      "p95Ms": 3,
+      "maxMs": 28,
+      "byKind": {
+        "boundary_changed": {
+          "n": 80,
+          "p95Ms": 28,
+          "maxMs": 28
+        },
+        "outside_policy": {
+          "n": 80,
+          "p95Ms": 2,
+          "maxMs": 3
+        },
+        "unknown": {
+          "n": 1130,
+          "p95Ms": 4,
+          "maxMs": 6
+        },
+        "within_policy": {
+          "n": 2700,
+          "p95Ms": 2,
+          "maxMs": 4
+        }
+      }
+    },
+    "offline": {
+      "units": 665,
+      "p50Ms": 0.23,
+      "p95Ms": 0.44,
+      "maxMs": 7.21
+    },
+    "criteria": [
+      {
+        "id": "liveP95Ms",
+        "threshold": "<= 1000",
+        "observed": 3,
+        "met": true
+      },
+      {
+        "id": "liveMaxMs",
+        "threshold": "<= 5000",
+        "observed": 28,
+        "met": true
+      },
+      {
+        "id": "offlineP95MsPerRun",
+        "threshold": "<= 2000",
+        "observed": 0.44,
+        "met": true
+      }
+    ],
+    "predictions": [
+      {
+        "id": "E2.P1",
+        "expect": {
+          "liveP95MsBelow": 100,
+          "liveMaxMsBelow": 1000
+        },
+        "observed": {
+          "liveP95Ms": 3,
+          "liveMaxMs": 28
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E2.P2",
+        "expect": {
+          "offlineP95MsBelow": 200
+        },
+        "observed": {
+          "offlineP95Ms": 0.44
+        },
+        "verdict": "matched"
+      }
+    ],
+    "outcome": "completed",
+    "outcomeReason": "every criterion met and every prediction matched"
+  },
+  "e3": {
+    "rule": "Timestamp ordering only, at millisecond resolution; ties are reported apart. Live monitoring observes and never holds a response, so no row supports the claim that a warning prevented use.",
+    "rows": [
+      {
+        "use": "consumer",
+        "withFlagAndUse": 2240,
+        "flagFirst": 1,
+        "tie": 827,
+        "useFirst": 1412,
+        "flagFirstShare": 0.0004,
+        "useFirstShare": 0.6304,
+        "medianLeadMs": -1
+      },
+      {
+        "use": "model",
+        "withFlagAndUse": 480,
+        "flagFirst": 470,
+        "tie": 5,
+        "useFirst": 5,
+        "flagFirstShare": 0.9792,
+        "useFirstShare": 0.0104,
+        "medianLeadMs": 4
+      },
+      {
+        "use": "parent",
+        "withFlagAndUse": 50,
+        "flagFirst": 50,
+        "tie": 0,
+        "useFirst": 0,
+        "flagFirstShare": 1,
+        "useFirstShare": 0,
+        "medianLeadMs": 35
+      }
+    ],
+    "predictions": [
+      {
+        "id": "E3.P1",
+        "expect": {
+          "consumerFirstShareAtLeast": 0.95
+        },
+        "observed": {
+          "consumerFirstShare": 0.6304,
+          "ties": 827,
+          "n": 2240
+        },
+        "verdict": "hypothesis_refuted"
+      },
+      {
+        "id": "E3.P2",
+        "expect": {
+          "flagFirstShareAtLeast": 0.9,
+          "flagFirstShareBelow": 1
+        },
+        "observed": {
+          "flagFirstShare": 0.9792,
+          "ties": 5,
+          "n": 480
+        },
+        "verdict": "matched"
+      },
+      {
+        "id": "E3.P3",
+        "expect": {
+          "flagFirstShare": 1
+        },
+        "observed": {
+          "flagFirstShare": 1,
+          "ties": 0,
+          "n": 50
+        },
+        "verdict": "matched"
+      }
+    ],
+    "outcome": "hypothesis_refuted",
+    "outcomeReason": "every criterion met; refuted: E3.P1"
+  },
+  "e4": {
+    "qualification": {
+      "enforcementImplementedIn": null,
+      "x6HarnessOnMain": false
+    },
+    "predictions": [
+      {
+        "id": "E4.P1",
+        "expect": {
+          "outcomeKind": "unsupported"
+        },
+        "observed": {
+          "outcomeKind": "unsupported"
+        },
+        "verdict": "matched"
+      }
+    ],
+    "outcome": "unsupported",
+    "outcomeReason": "enforcement is not implemented (DIAGNOSTIC_MODES enforcement.implemented_in is null) and main has no ea-x6 downstream-task harness to measure an outcome on"
+  },
+  "modesClaimed": {
+    "offline_diagnosis": true,
+    "live_monitoring": true
+  }
+}

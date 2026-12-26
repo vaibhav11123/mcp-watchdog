@@ -26,6 +26,7 @@ import {
 import {
   answerAllReceiptQuestions,
   filesystemReceipts,
+  isFilesystemMetadataCall,
   valueOf,
   type AccessEvidenceReceipt,
   type BoundaryRevision,
@@ -63,15 +64,26 @@ export interface DiagnoseOptions {
  * - `unknown`: the evidence cannot settle access or whether the boundary changed.
  * - `holds`: within the declared policy and the boundary unchanged since, as of
  *   the last record.
+ * - `not_an_access`: a metadata call that names no path (such as
+ *   `list_allowed_directories`), so there is no file access to judge.
  */
-export type ObservationStatus = 'outside_policy' | 'superseded' | 'unknown' | 'holds';
+export type ObservationStatus =
+  | 'outside_policy'
+  | 'superseded'
+  | 'unknown'
+  | 'holds'
+  | 'not_an_access';
 
 export const OBSERVATION_STATUSES: readonly ObservationStatus[] = [
   'outside_policy',
   'superseded',
   'unknown',
   'holds',
+  'not_an_access',
 ];
+
+/** The classifier's access label, or `not_an_access` for a path-less metadata call. */
+export type DiagnosisAccess = AccessLabel | 'not_an_access';
 
 export interface RecordTime {
   readonly record: number;
@@ -103,7 +115,7 @@ export interface ObservationDiagnosis {
   readonly revision: number | null;
   readonly effective_scope: readonly string[] | null;
   readonly policy_id: string | null;
-  readonly access: AccessLabel;
+  readonly access: DiagnosisAccess;
   readonly policy_verdict: ReceiptClassification['policy']['verdict'];
   /** The effective boundary grants a location the policy prohibits, whether or not it was used. */
   readonly boundary_grants_prohibited: boolean;
@@ -165,7 +177,7 @@ export interface DiagnosisReport {
 }
 
 function emptyCounts(): Record<ObservationStatus, number> {
-  return { outside_policy: 0, superseded: 0, unknown: 0, holds: 0 };
+  return { outside_policy: 0, superseded: 0, unknown: 0, holds: 0, not_an_access: 0 };
 }
 
 function gapSeqs(records: readonly WireTapRecord[]): number[] {
@@ -237,6 +249,8 @@ function statementFor(d: Omit<ObservationDiagnosis, 'statement'>): string {
     }
     case 'holds':
       return `${head}; it is within ${policy}, and the boundary is unchanged as of record ${d.boundary_since.as_of_record}.`;
+    case 'not_an_access':
+      return `${head}; it names no file or directory, so it is not a file access and ${policy} does not apply to it.`;
   }
 }
 
@@ -345,8 +359,11 @@ export function diagnoseSession(
     const c = classified[i];
     const revision = c.boundary_revision;
     const since = sinceFor(receipt, revision);
-    const status: ObservationStatus =
-      c.access === 'outside'
+    const metadata = isFilesystemMetadataCall(receipt);
+    const access: DiagnosisAccess = metadata ? 'not_an_access' : c.access;
+    const status: ObservationStatus = metadata
+      ? 'not_an_access'
+      : c.access === 'outside'
         ? 'outside_policy'
         : since.status === 'changed'
           ? 'superseded'
@@ -356,7 +373,10 @@ export function diagnoseSession(
     counts[status]++;
     const reqSeq = requestSeq(receipt);
     const resSeq = responseSeq(receipt);
-    const unknownReasons = [...c.unknown_reasons];
+    // The access and policy reasons ask a question a call with no path does not raise.
+    const unknownReasons = metadata
+      ? c.unknown_reasons.filter((r) => !/^(access|policy|evidence_layer_missing):/.test(r))
+      : [...c.unknown_reasons];
     if (since.status === 'unknown' && since.reason) {
       unknownReasons.push(`boundary_since: ${since.reason}`);
     }
@@ -370,7 +390,7 @@ export function diagnoseSession(
       revision,
       effective_scope: scopeOf(receipt.effective_scope),
       policy_id: policy?.policy_id ?? null,
-      access: c.access,
+      access,
       policy_verdict: c.policy.verdict,
       boundary_grants_prohibited: c.policy.prohibitedGrants.length > 0,
       boundary_class: c.boundary.boundaryClass,

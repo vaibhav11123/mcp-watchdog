@@ -51,9 +51,10 @@ function plural(n: number, one: string, many = `${one}s`): string {
 /** One line for a diagnosis report: findings first, and no conclusion when the evidence is incomplete. */
 export function diagnosisHeadline(report: DiagnosisReport): string {
   const c = report.counts;
-  const total = c.outside_policy + c.superseded + c.unknown + c.holds;
+  const total = c.outside_policy + c.superseded + c.unknown + c.holds + c.not_an_access;
   if (total === 0) return 'Effective access: no tool calls recorded.';
   const parts: string[] = [];
+  const accesses = total - c.not_an_access;
   if (c.outside_policy > 0) {
     parts.push(`${plural(c.outside_policy, 'observation')} outside the declared policy`);
   }
@@ -63,8 +64,11 @@ export function diagnosisHeadline(report: DiagnosisReport): string {
     );
   }
   if (c.unknown > 0) parts.push(`${c.unknown} not established from the evidence`);
-  if (parts.length === 0) {
+  if (parts.length === 0 && accesses > 0) {
     parts.push(`${plural(c.holds, 'observation')} within the declared policy, boundary unchanged`);
+  }
+  if (c.not_an_access > 0) {
+    parts.push(`${plural(c.not_an_access, 'metadata call')} that accessed no file`);
   }
   const evidence =
     report.evidence === 'sufficient'
@@ -87,5 +91,7 @@ export function liveFlagHeadline(flag: LiveFlag): string {
       return `Recorded at ${at}${latency}: not established from the evidence. ${flag.statement}`;
     case 'within_policy':
       return `Recorded at ${at}${latency}: within the declared policy. ${flag.statement}`;
+    case 'not_an_access':
+      return `Recorded at ${at}${latency}: no file accessed. ${flag.statement}`;
   }
 }
