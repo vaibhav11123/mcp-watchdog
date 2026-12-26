@@ -1,0 +1,604 @@
+{
+  "workOrder": "M010",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m010",
+  "metricSource": "generated",
+  "provesCause": false,
+  "label": "not a cause",
+  "sourceStudy": "docs/engineering/field-study/field-study-2026-12-18.json",
+  "subsetRule": "Fixed npm servers from the 2026-12-18 study that installed and later answered: first four first-pass answers and first four reprobe answers, by id.",
+  "subset": [
+    {
+      "id": "reg-000",
+      "name": "agency.extremely/agency",
+      "registryType": "npm",
+      "package": "@extremely-agency/mcp",
+      "version": "0.1.1",
+      "historicalVerdict": "answered"
+    },
+    {
+      "id": "reg-001",
+      "name": "ai.achurch/church",
+      "registryType": "npm",
+      "package": "mcp-church",
+      "version": "1.0.3",
+      "historicalVerdict": "answered-on-reprobe"
+    },
+    {
+      "id": "reg-011",
+      "name": "ai.chainhilt/wallet",
+      "registryType": "npm",
+      "package": "chainhilt",
+      "version": "0.0.4",
+      "historicalVerdict": "answered"
+    },
+    {
+      "id": "reg-013",
+      "name": "ai.confs/confs-ai",
+      "registryType": "npm",
+      "package": "confs-ai",
+      "version": "1.1.1",
+      "historicalVerdict": "answered"
+    },
+    {
+      "id": "reg-017",
+      "name": "ai.foreverlearning/conversations",
+      "registryType": "npm",
+      "package": "@foreverlearning/conversations-mcp",
+      "version": "0.1.22",
+      "historicalVerdict": "answered-on-reprobe"
+    },
+    {
+      "id": "reg-018",
+      "name": "ai.getoptimal/optibot",
+      "registryType": "npm",
+      "package": "@optimalai/optibot-mcp",
+      "version": "1.4.1",
+      "historicalVerdict": "answered-on-reprobe"
+    },
+    {
+      "id": "reg-020",
+      "name": "ai.intodns/scanner",
+      "registryType": "npm",
+      "package": "intodns-mcp",
+      "version": "1.11.3",
+      "historicalVerdict": "answered-on-reprobe"
+    },
+    {
+      "id": "reg-026",
+      "name": "ai.memegician/memegician",
+      "registryType": "npm",
+      "package": "memegician-mcp",
+      "version": "1.1.0",
+      "historicalVerdict": "answered"
+    }
+  ],
+  "launch": "installed-binary",
+  "installs": [
+    {
+      "id": "reg-000",
+      "package": "@extremely-agency/mcp",
+      "version": "0.1.1",
+      "ok": true,
+      "ms": 620,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-000"
+    },
+    {
+      "id": "reg-001",
+      "package": "mcp-church",
+      "version": "1.0.3",
+      "ok": true,
+      "ms": 2238,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-001"
+    },
+    {
+      "id": "reg-011",
+      "package": "chainhilt",
+      "version": "0.0.4",
+      "ok": true,
+      "ms": 638,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-011"
+    },
+    {
+      "id": "reg-013",
+      "package": "confs-ai",
+      "version": "1.1.1",
+      "ok": true,
+      "ms": 391,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-013"
+    },
+    {
+      "id": "reg-017",
+      "package": "@foreverlearning/conversations-mcp",
+      "version": "0.1.22",
+      "ok": true,
+      "ms": 1196,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-017"
+    },
+    {
+      "id": "reg-018",
+      "package": "@optimalai/optibot-mcp",
+      "version": "1.4.1",
+      "ok": true,
+      "ms": 2262,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-018"
+    },
+    {
+      "id": "reg-020",
+      "package": "intodns-mcp",
+      "version": "1.11.3",
+      "ok": true,
+      "ms": 1617,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-020"
+    },
+    {
+      "id": "reg-026",
+      "package": "memegician-mcp",
+      "version": "1.1.0",
+      "ok": true,
+      "ms": 408,
+      "prefix": "/agent/repos/mcp-watchdog/.m010-work/reg-026"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "timeout-45-concurrency-1",
+      "timeoutMs": 45000,
+      "concurrency": 1,
+      "rows": [
+        {
+          "id": "reg-000",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-000/node_modules/@extremely-agency/mcp/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 31,
+          "ms": 62,
+          "answered": true
+        },
+        {
+          "id": "reg-001",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-001/node_modules/mcp-church/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 11,
+          "ms": 880,
+          "answered": true
+        },
+        {
+          "id": "reg-011",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-011/node_modules/chainhilt/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 6,
+          "ms": 199,
+          "answered": true
+        },
+        {
+          "id": "reg-013",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-013/node_modules/confs-ai/bin/confs-ai.mjs"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 9,
+          "ms": 524,
+          "answered": true
+        },
+        {
+          "id": "reg-017",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-017/node_modules/@foreverlearning/conversations-mcp/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 7,
+          "ms": 166,
+          "answered": true
+        },
+        {
+          "id": "reg-018",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-018/node_modules/@optimalai/optibot-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 22,
+          "ms": 192,
+          "answered": true
+        },
+        {
+          "id": "reg-020",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-020/node_modules/intodns-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 45,
+          "ms": 142,
+          "answered": true
+        },
+        {
+          "id": "reg-026",
+          "conditionId": "timeout-45-concurrency-1",
+          "timeoutMs": 45000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-026/node_modules/memegician-mcp/bin/memegician-mcp.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 5,
+          "ms": 1164,
+          "answered": true
+        }
+      ]
+    },
+    {
+      "id": "timeout-45-concurrency-8",
+      "timeoutMs": 45000,
+      "concurrency": 8,
+      "rows": [
+        {
+          "id": "reg-000",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-000/node_modules/@extremely-agency/mcp/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 31,
+          "ms": 53,
+          "answered": true
+        },
+        {
+          "id": "reg-001",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-001/node_modules/mcp-church/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 11,
+          "ms": 960,
+          "answered": true
+        },
+        {
+          "id": "reg-011",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-011/node_modules/chainhilt/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 6,
+          "ms": 418,
+          "answered": true
+        },
+        {
+          "id": "reg-013",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-013/node_modules/confs-ai/bin/confs-ai.mjs"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 9,
+          "ms": 625,
+          "answered": true
+        },
+        {
+          "id": "reg-017",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-017/node_modules/@foreverlearning/conversations-mcp/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 7,
+          "ms": 385,
+          "answered": true
+        },
+        {
+          "id": "reg-018",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-018/node_modules/@optimalai/optibot-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 22,
+          "ms": 359,
+          "answered": true
+        },
+        {
+          "id": "reg-020",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-020/node_modules/intodns-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 45,
+          "ms": 267,
+          "answered": true
+        },
+        {
+          "id": "reg-026",
+          "conditionId": "timeout-45-concurrency-8",
+          "timeoutMs": 45000,
+          "concurrency": 8,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-026/node_modules/memegician-mcp/bin/memegician-mcp.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 5,
+          "ms": 1125,
+          "answered": true
+        }
+      ]
+    },
+    {
+      "id": "timeout-15-concurrency-1",
+      "timeoutMs": 15000,
+      "concurrency": 1,
+      "rows": [
+        {
+          "id": "reg-000",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-000/node_modules/@extremely-agency/mcp/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 31,
+          "ms": 31,
+          "answered": true
+        },
+        {
+          "id": "reg-001",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-001/node_modules/mcp-church/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 11,
+          "ms": 668,
+          "answered": true
+        },
+        {
+          "id": "reg-011",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-011/node_modules/chainhilt/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 6,
+          "ms": 201,
+          "answered": true
+        },
+        {
+          "id": "reg-013",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-013/node_modules/confs-ai/bin/confs-ai.mjs"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 9,
+          "ms": 476,
+          "answered": true
+        },
+        {
+          "id": "reg-017",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-017/node_modules/@foreverlearning/conversations-mcp/dist/cli.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 7,
+          "ms": 162,
+          "answered": true
+        },
+        {
+          "id": "reg-018",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-018/node_modules/@optimalai/optibot-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 22,
+          "ms": 202,
+          "answered": true
+        },
+        {
+          "id": "reg-020",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-020/node_modules/intodns-mcp/dist/index.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 45,
+          "ms": 140,
+          "answered": true
+        },
+        {
+          "id": "reg-026",
+          "conditionId": "timeout-15-concurrency-1",
+          "timeoutMs": 15000,
+          "concurrency": 1,
+          "launch": {
+            "command": "/home/ubuntu/.nvm/versions/node/v24.24.0/bin/node",
+            "args": [
+              "/agent/repos/mcp-watchdog/.m010-work/reg-026/node_modules/memegician-mcp/bin/memegician-mcp.js"
+            ],
+            "kind": "installed-binary"
+          },
+          "state": "healthy",
+          "toolCount": 5,
+          "ms": 1456,
+          "answered": true
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "concurrency-split",
+      "held": {
+        "timeoutMs": 45000
+      },
+      "changed": "concurrency",
+      "left": "timeout-45-concurrency-1",
+      "right": "timeout-45-concurrency-8"
+    },
+    {
+      "id": "timeout-split",
+      "held": {
+        "concurrency": 1
+      },
+      "changed": "timeoutMs",
+      "left": "timeout-15-concurrency-1",
+      "right": "timeout-45-concurrency-1"
+    }
+  ],
+  "counts": {
+    "subset": 8,
+    "installed": 8,
+    "timeout45Concurrency1Answered": 8,
+    "timeout45Concurrency8Answered": 8,
+    "timeout15Concurrency1Answered": 8,
+    "timeout45Concurrency1Timeouts": 0,
+    "timeout45Concurrency8Timeouts": 0,
+    "timeout15Concurrency1Timeouts": 0
+  }
+}

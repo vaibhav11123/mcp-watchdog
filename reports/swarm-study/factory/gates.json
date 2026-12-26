@@ -2744,6 +2744,37 @@
           "path": "reports/swarm-study/field-study-split.json",
           "field": "provesCause",
           "equals": false
+        },
+        {
+          "name": "m010_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m010_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m010_binary_launch",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "launch",
+          "equals": "installed-binary"
+        },
+        {
+          "name": "m010_recompute_from_rows",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m010.ts",
+            "--check"
+          ]
         }
       ]
     },

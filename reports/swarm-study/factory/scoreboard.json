@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M010 field-study split",
+  "next_single_action": "M017 effectiveness pilot",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -123,7 +123,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M022.json"
     },
-    "M010": { "status": "pending" },
+    "M010": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M010.json"
+    },
     "M017": { "status": "pending" },
     "M024": { "status": "pending" },
     "Station3": { "status": "pending" },

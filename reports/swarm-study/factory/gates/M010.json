@@ -1,0 +1,50 @@
+{
+  "id": "M010",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M022",
+    "field_study_split",
+    "field_study_not_causal",
+    "m010_generated",
+    "m010_machine",
+    "m010_binary_launch",
+    "m010_recompute_from_rows",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M022",
+      "passed": true
+    },
+    {
+      "name": "field_study_split",
+      "passed": true
+    },
+    {
+      "name": "field_study_not_causal",
+      "passed": true
+    },
+    {
+      "name": "m010_generated",
+      "passed": true
+    },
+    {
+      "name": "m010_machine",
+      "passed": true
+    },
+    {
+      "name": "m010_binary_launch",
+      "passed": true
+    },
+    {
+      "name": "m010_recompute_from_rows",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

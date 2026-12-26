@@ -25,6 +25,8 @@ mcp-watchdog-test/vendored/**/filesystem-repo/
 .m014-work/
 # M015 intervention scratch under the workspace so Gemini Roots can write
 .m015-work/
+# M010 field-study install prefixes
+.m010-work/
 
 # Local env / secrets — never commit
 .env
