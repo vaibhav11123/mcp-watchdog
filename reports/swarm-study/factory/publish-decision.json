@@ -115,7 +115,7 @@
   "publishSet": [
     {
       "path": "docs/engineering/swarm-study/RESULTS.md",
-      "sha256": "3f72184e98ec0475ccbcb0a414b26513e34b74ec467295908aae1daad72535e7"
+      "sha256": "9fb7b9c8050dc2f617f8292f1b4616e11bee8e0686fa5133e2e211f670d22575"
     },
     {
       "path": "reports/swarm-study/figures/claim-ledger.csv",
@@ -151,15 +151,15 @@
     },
     {
       "path": "reports/swarm-study/investigation.html",
-      "sha256": "48af87c1929d9065bdea33e8006459b1d24589fa1cafbebee2072520508076e5"
+      "sha256": "193de58d770857c86ecb562d7332076d69554771061d77f6a58085edacb2d88e"
     },
     {
       "path": "reports/swarm-study/investigation/manifest.json",
-      "sha256": "b126a630d59cfc6fc80c9bedfd932740b018a0adb1e49ece534111979d454200"
+      "sha256": "e6e130a83167fdbfe8c8fef9fd9a6c458e14b51461d4a08199c1a946790f50b8"
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-01.svg",
-      "sha256": "447b01d991578e658069e8683642d4d4420650560bd4ab7311e7ceffe13ac8b4"
+      "sha256": "dbecc15f79fd8951f0a0bf1d975af204164adec2847b90e4c33aad0c5f7a4110"
     },
     {
       "path": "reports/swarm-study/investigation/recording/frames/frame-02.svg",
@@ -199,15 +199,15 @@
     },
     {
       "path": "reports/swarm-study/investigation/recording/recording.json",
-      "sha256": "5a0efa9a201c3e246051ebc4080ad4319084c6bb1cdbce3bd3d156681cf41bc7"
+      "sha256": "669019cbfea43cadca2d605e7f08dac58186586c485d82e443f170d9b9181456"
     },
     {
       "path": "reports/swarm-study/investigation/recording/render.json",
-      "sha256": "aa4fd8417abb923801f29ac22cc70e9e2073a075a11dbc06f399c20ef819d2da"
+      "sha256": "34fbf8dcd12e49743d28ce8e1622484b0c134763e3d73c2d27be508789f37a9f"
     },
     {
       "path": "reports/swarm-study/investigation/recording/reproduction.webm",
-      "sha256": "0af4605b1b301627c7a4010353d1b4610bc2d911cd678a31fbf4d1cc2c087af4"
+      "sha256": "1ad2cd0866161f9db1c9a6d19a6189720de35ae4fb3b90dcd73258687d5f6fa4"
     },
     {
       "path": "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json",
@@ -267,7 +267,7 @@
     },
     {
       "surface": "video",
-      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s reproduction recording rendered from the packets",
+      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s generated evidence replay rendered from the packets",
       "needs": "publish decision only"
     },
     {
