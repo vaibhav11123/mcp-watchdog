@@ -130,6 +130,34 @@ class NotificationLatch {
 }
 
 /**
+ * Waits for the refresh a notification started to settle, at most `timeoutMs`. The scenarios
+ * release a held `tools/list` only after it, so the stale list lands last.
+ */
+async function settled(
+  refresh: Promise<unknown> | null,
+  timeoutMs: number,
+): Promise<'done' | 'none' | 'timeout'> {
+  if (!refresh) {
+    return 'none';
+  }
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => resolve('timeout'), timeoutMs);
+  });
+  try {
+    return await Promise.race([
+      refresh.then(
+        () => 'done' as const,
+        () => 'done' as const,
+      ),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Run Scenario B over real stdio JSON-RPC between `@modelcontextprotocol/sdk`
  * Client and Watchdog's barrier aggregator (or Guard proxy).
  */
@@ -233,15 +261,13 @@ export async function runTsSdkScenarioB(opts: {
     touchBarrier(barrierDir, FS_BARRIER.register);
     step('registeredAck', await waitForBarrier(barrierDir, FS_BARRIER.registeredAck, 5_000));
     step('list_changed', (await notifications.waitFor(1, 5_000)) ? 'handled' : 'timeout');
+    step('refresh', await settled(notifyPromise, 5_000));
     touchBarrier(barrierDir, FS_BARRIER.releaseHold);
 
     const initialResponseTools = await initialListPromise;
     step('initialList', `[${initialResponseTools.join(',')}]`);
     if (notifyPromise) {
       await notifyPromise;
-      step('refresh', 'done');
-    } else {
-      step('refresh', 'none');
     }
     if (barrierExists(barrierDir, FS_BARRIER.holdTimedOut)) {
       step('hold', 'timed out');
@@ -653,6 +679,8 @@ async function runLiveStdioClassD(repoRoot: string): Promise<LiveStdioClassCheck
       touchBarrier(bDir, FS_BARRIER.registerDelta);
       await waitForBarrier(bDir, FS_BARRIER.deltaRegisteredAck, 5_000);
       await notifications.waitFor(2, 5_000);
+      // The guard shares one in-flight reconcile, which waits on the held list #2.
+      if (!guarded) await settled(pendingRefreshes[1] ?? null, 5_000);
       touchBarrier(bDir, FS_BARRIER.releaseHold2);
       await Promise.all(pendingRefreshes);
 
@@ -744,6 +772,7 @@ async function runLiveStdioClassE(repoRoot: string): Promise<LiveStdioClassCheck
       touchBarrier(bDir, FS_BARRIER.removeBeta);
       await waitForBarrier(bDir, FS_BARRIER.removedBetaAck, 5_000);
       await notifications.waitFor(1, 5_000);
+      await settled(refreshPromise, 5_000);
       touchBarrier(bDir, FS_BARRIER.releaseHold);
       await p1;
       if (refreshPromise) await refreshPromise;
