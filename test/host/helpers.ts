@@ -46,6 +46,15 @@ export function delay(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** Repo checkout under test; the workspace folder is a temp copy outside it. */
+export function extensionRoot(): string {
+  const ext = vscode.extensions.getExtension(EXT_ID);
+  if (!ext) {
+    throw new Error(`Extension ${EXT_ID} not found`);
+  }
+  return ext.extensionPath;
+}
+
 export async function activateWatchdog(): Promise<McpWatchdogApi> {
   const ext = vscode.extensions.getExtension(EXT_ID);
   if (!ext) {
@@ -64,7 +73,7 @@ export async function setupEchoOnlyHost(
   opts: { requireApproval: boolean },
 ): Promise<void> {
   const cfg = vscode.workspace.getConfiguration('mcpWatchdog');
-  // Workspace target writes mcp-watchdog-test/.vscode/settings.json (window-scoped setting).
+  // Workspace target writes .vscode/settings.json in the temp workspace copy (window-scoped setting).
   await cfg.update('requireApproval', opts.requireApproval, vscode.ConfigurationTarget.Workspace);
   // Ensure the configuration service has applied the write before any reload.
   await delay(300);

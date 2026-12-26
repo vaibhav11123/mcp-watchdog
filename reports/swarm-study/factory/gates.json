@@ -899,7 +899,8 @@
             "reliability-bench",
             "--",
             "--host",
-            "all"
+            "all",
+            "--check"
           ]
         }
       ]

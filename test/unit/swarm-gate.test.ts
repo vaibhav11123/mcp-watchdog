@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -182,5 +183,70 @@ describe('swarm gate failures', () => {
     expect(
       evaluate('console.log(JSON.stringify({ recordingReencoded: true })); process.exit(1)').passed,
     ).toBe(false);
+  });
+});
+
+describe('swarm gate hermetic validation', () => {
+  function gitInit(root: string): void {
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+        cwd: root,
+        stdio: 'ignore',
+      });
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'fixture');
+  }
+
+  function commandSpec(script: string): GateSpec {
+    const spec = completeFixtureSpec();
+    return {
+      ...spec,
+      gates: {
+        ...spec.gates,
+        G000: {
+          predecessors: [],
+          predicates: [{ name: 'cmd', kind: 'command', argv: [process.execPath, '-e', script] }],
+        },
+      },
+    };
+  }
+
+  function fixtureRepo(script: string): string {
+    const root = makeRoot();
+    writeCompleteFixture(root);
+    writeJson(root, 'reports/swarm-study/factory/gates.json', commandSpec(script));
+    fs.writeFileSync(path.join(root, 'tracked.txt'), 'committed\n');
+    gitInit(root);
+    return root;
+  }
+
+  it('fails a gate whose validation rewrites a tracked file', () => {
+    const root = fixtureRepo('require("fs").writeFileSync("tracked.txt", "rewritten\\n")');
+    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(1);
+    const written = JSON.parse(
+      fs.readFileSync(path.join(root, 'reports/swarm-study/factory/gates/G000.json'), 'utf8'),
+    ) as { failingReasons: string[] };
+    expect(written.failingReasons.join('\n')).toContain(
+      'validation modified the working tree: tracked.txt',
+    );
+  });
+
+  it('fails --all when validation leaves an untracked file', () => {
+    const root = fixtureRepo('require("fs").writeFileSync("stray.json", "{}")');
+    expect(runSwarmGate(['--all'], { repoRoot: root })).toBe(1);
+    const all = JSON.parse(
+      fs.readFileSync(path.join(root, 'reports/swarm-study/factory/gates/all.json'), 'utf8'),
+    ) as { failingReasons: string[] };
+    expect(all.failingReasons.join('\n')).toContain('stray.json');
+  });
+
+  it('passes when validation only writes outside the tree and the gate writes its results', () => {
+    const root = fixtureRepo(
+      'const fs=require("fs"),os=require("os"),p=require("path");fs.writeFileSync(p.join(fs.mkdtempSync(p.join(os.tmpdir(),"gate-")),"x"),"1")',
+    );
+    fs.writeFileSync(path.join(root, 'tracked.txt'), 'dirty before the run\n');
+    expect(runSwarmGate(['--all'], { repoRoot: root })).toBe(0);
+    expect(runSwarmGate(['--id', 'G000'], { repoRoot: root })).toBe(0);
   });
 });

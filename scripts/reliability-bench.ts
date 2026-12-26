@@ -13,6 +13,9 @@
  *   npm run reliability-bench -- --replay <schedule.json>
  *
  * Fixture-host results are NEVER a live Codex/Claude/Gemini finding.
+ *
+ * `--host ... --check` writes the pack and ledger under a fresh temp root instead
+ * of the repo, so gate validation never rewrites committed evidence.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -59,8 +62,12 @@ function goldName(host: HostKind): string {
   return 'gold-stale.json';
 }
 
-function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogRaceB>>): string {
-  const outDir = path.join(process.cwd(), 'reproductions', 'MCP-001');
+function writePack(
+  host: HostKind,
+  result: Awaited<ReturnType<typeof runCatalogRaceB>>,
+  root: string,
+): string {
+  const outDir = path.join(root, 'reproductions', 'MCP-001');
   fs.mkdirSync(outDir, { recursive: true });
   const suffix = suffixFor(host);
   const payload = JSON.stringify(result, null, 2);
@@ -80,7 +87,7 @@ function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogR
     JSON.stringify(result.observation, null, 2),
   );
 
-  const rawDir = path.join(process.cwd(), 'reports', 'raw');
+  const rawDir = path.join(root, 'reports', 'raw');
   fs.mkdirSync(rawDir, { recursive: true });
   fs.writeFileSync(path.join(rawDir, goldName(host)), payload);
   return outDir;
@@ -88,9 +95,10 @@ function writePack(host: HostKind, result: Awaited<ReturnType<typeof runCatalogR
 
 function appendKeepKill(
   result: Awaited<ReturnType<typeof runCatalogRaceB>>,
+  root: string,
   opts?: { reset?: boolean },
 ): void {
-  const ledgerPath = path.join(process.cwd(), 'reports', 'keep-kill-ledger.jsonl');
+  const ledgerPath = path.join(root, 'reports', 'keep-kill-ledger.jsonl');
   fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
   if (opts?.reset) fs.writeFileSync(ledgerPath, '');
   const rows = [result.policies.notifyOnly, result.policies.pollOnly, result.policies.hybrid].map(
@@ -115,11 +123,12 @@ function appendKeepKill(
 
 async function runOne(
   host: HostKind,
+  root: string,
   opts?: { resetLedger?: boolean; seed?: number },
 ): Promise<void> {
   const result = await runCatalogRaceB({ host, seed: opts?.seed ?? 92831 });
-  const outDir = writePack(host, result);
-  appendKeepKill(result, { reset: opts?.resetLedger === true });
+  const outDir = writePack(host, result, root);
+  appendKeepKill(result, root, { reset: opts?.resetLedger === true });
   process.stdout.write(
     `${JSON.stringify(
       {
@@ -165,7 +174,7 @@ async function runCard(cardId: string): Promise<void> {
   loadCardOrThrow(cardId);
   let first = true;
   for (const host of ALL_HOSTS) {
-    await runOne(host, { resetLedger: first, seed: 92831 });
+    await runOne(host, process.cwd(), { resetLedger: first, seed: 92831 });
     first = false;
   }
 }
@@ -620,15 +629,18 @@ async function main(): Promise<void> {
   }
   const idx = process.argv.indexOf('--host');
   const parsed = parseHost(idx >= 0 ? process.argv[idx + 1] : 'all');
+  const root = process.argv.includes('--check')
+    ? fs.mkdtempSync(path.join(os.tmpdir(), 'reliability-bench-check-'))
+    : process.cwd();
   if (parsed === 'all') {
     let first = true;
     for (const host of ALL_HOSTS) {
-      await runOne(host, { resetLedger: first });
+      await runOne(host, root, { resetLedger: first });
       first = false;
     }
     return;
   }
-  await runOne(parsed, { resetLedger: true });
+  await runOne(parsed, root, { resetLedger: true });
 }
 
 main().catch((err) => {

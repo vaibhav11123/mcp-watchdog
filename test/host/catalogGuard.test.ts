@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { activateWatchdog, delay, setupEchoOnlyHost } from './helpers';
+import { activateWatchdog, delay, extensionRoot, setupEchoOnlyHost } from './helpers';
 
 suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
   test('routes stdio MCP server via Watchdog Catalog Guard provider: stable tool call + Scenario B gamma + clean disable', async function () {
@@ -19,7 +19,7 @@ suite('Workstream D4 Real-Host Catalog Guard Integration', () => {
 
     const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     assert.ok(workspaceRoot, 'Expected workspace folder');
-    const repoRoot = path.resolve(workspaceRoot, '..');
+    const repoRoot = extensionRoot();
     const fixtureScript = path.join(
       repoRoot,
       'mcp-watchdog-test',
