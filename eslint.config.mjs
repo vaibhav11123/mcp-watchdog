@@ -14,6 +14,8 @@ export default tseslint.config(
       'packages/detection-harness/src/**/*.ts',
       'scripts/reliability-bench.ts',
       'scripts/swarm-gate.ts',
+      'scripts/swarm-measure.ts',
+      'scripts/factory-dev.ts',
       'scripts/swarm-verify.ts',
       'scripts/swarm-preflight.ts',
       'scripts/swarm-bench.ts',
