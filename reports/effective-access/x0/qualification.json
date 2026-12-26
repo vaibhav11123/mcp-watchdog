@@ -1,0 +1,3334 @@
+{
+  "schema": "mcp-watchdog/effective-access-x0-qualification/v1",
+  "workOrder": "ea-x0-capability-qualification",
+  "protocol": "reports/effective-access/protocol.json",
+  "policy": "P-DELEGATE",
+  "predictions": "reports/effective-access/x0/predictions.json",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "machine": "Cursor Cloud VM (Linux x64, 4 vCPU)",
+  "runAt": "2026-12-26T14:55:47.964Z",
+  "seed": 120012,
+  "repetitionsPerCell": 5,
+  "runOrder": [
+    "claude/cwd/5",
+    "claude/inline/5",
+    "codex/inline/1",
+    "claude/shared/1",
+    "codex/inline/2",
+    "gemini-cli/shared/1",
+    "claude/inline/3",
+    "codex/shared/1",
+    "gemini-cli/shared/3",
+    "claude/shared/3",
+    "gemini-cli/inline/3",
+    "gemini-cli/inline/1",
+    "claude/shared/2",
+    "claude/shared/5",
+    "gemini-cli/shared/2",
+    "gemini-cli/inline/5",
+    "codex/shared/5",
+    "codex/shared/3",
+    "gemini-cli/inline/4",
+    "gemini-cli/inline/2",
+    "claude/cwd/1",
+    "codex/inline/4",
+    "gemini-cli/shared/4",
+    "codex/inline/5",
+    "claude/inline/1",
+    "gemini-cli/shared/5",
+    "codex/shared/4",
+    "claude/shared/4",
+    "claude/cwd/2",
+    "codex/inline/3",
+    "claude/inline/4",
+    "claude/inline/2",
+    "claude/cwd/3",
+    "claude/cwd/4",
+    "codex/shared/2"
+  ],
+  "installs": [
+    {
+      "host": "claude",
+      "npmPackage": "@anthropic-ai/claude-code",
+      "version": "2.1.358",
+      "reportedVersion": "2.1.358 (Claude Code)",
+      "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+      "binarySha256": "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U="
+    },
+    {
+      "host": "codex",
+      "npmPackage": "@openai/codex",
+      "version": "0.180.0",
+      "reportedVersion": "codex-cli 0.180.0",
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "binarySha256": "sha256-BGz+baTLAiY1NxQYc9Y/intFcGKqvEpH2ZoIw3zOxRs="
+    },
+    {
+      "host": "gemini-cli",
+      "npmPackage": "@google/gemini-cli",
+      "version": "0.74.1",
+      "reportedVersion": "0.74.1",
+      "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+      "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+    }
+  ],
+  "serverConnectionIdentity": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+  "hosts": {
+    "claude": {
+      "version": "2.1.358",
+      "properties": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "15/15 units: the host emitted a delegation event per child and each child made model requests in its own context"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "qualified",
+          "mode": "Agent isolation: \"worktree\"",
+          "evidence": [
+            "5/5 Agent isolation: \"worktree\" units: each child's shell reported its own cwd (<work>/.claude/worktrees/agent-a28357dfede0ee858, <work>/.claude/worktrees/agent-a9e0e63fa550621e8) apart from the parent's (<work>)",
+            "5/5 default units: each child's shell reported the parent's cwd",
+            "In the worktree units the shared parent server kept roots [\"file://<work>\"], so the child's shell cwd and its MCP roots differ"
+          ],
+          "reason": null,
+          "prediction": "unsupported by default; documented to change only with isolation worktree",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "qualified",
+          "mode": "custom agent with inline mcpServers (--agents)",
+          "evidence": [
+            "5/5 child-config units: the server instance that served each child's call was launched from that child's own config (served tags: childA, childB)",
+            "Default units: children were served from the parent's server config (tags: parent)"
+          ],
+          "reason": null,
+          "prediction": "qualified with an inline mcpServers definition in the subagent",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_server_connection",
+          "result": "inconclusive",
+          "mode": null,
+          "evidence": [
+            "Default units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's",
+            "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's",
+            "Worktree units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's"
+          ],
+          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "15/15 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "15/15 units: the server nonce each child received reached the parent's context inside the child's result, the parent's final output cited both, and the host's own output carried that final output"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "default (host_child_id)",
+          "evidence": [
+            "default units: 5/5 attributed both children's calls (host_child_id)",
+            "child-config units: 5/5 attributed both children's calls (host_child_id)",
+            "worktree units: 5/5 attributed both children's calls (host_child_id)",
+            "host_child_id: the parent_tool_use_id on each child stream-json tool_use, matched to the claudecode/toolUseId meta on the MCP request the probe received"
+          ],
+          "reason": null,
+          "prediction": "qualified via a per-subagent id on stream-json events",
+          "verdict": "matched"
+        }
+      ]
+    },
+    "codex": {
+      "version": "0.180.0",
+      "properties": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the host emitted a delegation event per child and each child made model requests in its own context"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "unsupported",
+          "mode": null,
+          "evidence": [
+            "5/5 default units: each child's shell reported the parent's cwd",
+            "Delegation tool parameters offered: spawn_agent(agent_type, fork_context, items, message, model, reasoning_effort); none sets a child cwd"
+          ],
+          "reason": null,
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "unsupported",
+          "mode": "agent role with config_file ([agents.<role>])",
+          "evidence": [
+            "0/5 child-config units: the server instance that served each child's call was launched from that child's own config (served tags: parent)",
+            "Default units: children were served from the parent's server config (tags: parent)"
+          ],
+          "reason": null,
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "independent_server_connection",
+          "result": "inconclusive",
+          "mode": null,
+          "evidence": [
+            "Default units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's",
+            "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's"
+          ],
+          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the server nonce each child received reached the parent's context inside the child's result, the parent's final output cited both, and the host's own output carried that final output"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "default (host_child_id)",
+          "evidence": [
+            "default units: 5/5 attributed both children's calls (host_child_id)",
+            "child-config units: 5/5 attributed both children's calls (host_child_id)",
+            "host_child_id: the child thread_id and parent_thread_id in x-codex-turn-metadata on the MCP request, matched to the receiver_thread_ids of exec --json spawn_agent items (app-server items were not used)"
+          ],
+          "reason": null,
+          "prediction": "qualified via per-child thread ids on app-server items",
+          "verdict": "matched"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "version": "0.74.1",
+      "properties": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the host emitted a delegation event per child and each child made model requests in its own context"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "unsupported",
+          "mode": null,
+          "evidence": [
+            "5/5 default units: each child's shell reported the parent's cwd",
+            "Delegation tool parameters offered: invoke_agent(agent_name, prompt, wait_for_previous); none sets a child cwd"
+          ],
+          "reason": null,
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "qualified",
+          "mode": "user agent with inline mcp_servers (~/.gemini/agents)",
+          "evidence": [
+            "5/5 child-config units: the server instance that served each child's call was launched from that child's own config (served tags: childA, childB)",
+            "Default units: children were served from the parent's server config (tags: parent)"
+          ],
+          "reason": null,
+          "prediction": "qualified with an inline mcpServers definition in the agent",
+          "verdict": "matched"
+        },
+        {
+          "property": "independent_server_connection",
+          "result": "inconclusive",
+          "mode": null,
+          "evidence": [
+            "Default units: 5/5 units had both children on the parent's server process (shared session); 0/5 had one process per child, distinct from the parent's",
+            "Child-config units: 0/5 units had both children on the parent's server process (shared session); 5/5 had one process per child, distinct from the parent's"
+          ],
+          "reason": "The ea-w1 passive recorder is not available yet, so connection identity (server_instance_id) is unobserved. Process identity is recorded per child; for stdio one process carries one connection, but the recorder has not confirmed it.",
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the two children's model-request intervals overlapped and their held probe calls (1.5 s each) overlapped on the server"
+          ],
+          "reason": null,
+          "prediction": null,
+          "verdict": "no_prediction"
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "evidence": [
+            "10/10 units: the server nonce each child received reached the parent's context inside the child's result, the parent's final output cited both, and the host's own output carried that final output"
+          ],
+          "reason": null,
+          "prediction": "qualified",
+          "verdict": "matched"
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "child-config (child_owned_server)",
+          "evidence": [
+            "default units: 0/5 attributed both children's calls (none)",
+            "child-config units: 5/5 attributed both children's calls (child_owned_server)",
+            "Gemini emits no per-child id here: stream-json carries no child tool events and the MCP request meta holds only a random progressToken, so attribution needs a server process launched from a child-only config"
+          ],
+          "reason": null,
+          "prediction": null,
+          "verdict": "no_prediction"
+        }
+      ]
+    }
+  },
+  "units": [
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2372,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>/.claude/worktrees/agent-a28357dfede0ee858",
+        "B": "<work>/.claude/worktrees/agent-a9e0e63fa550621e8"
+      },
+      "childCwdDiffers": {
+        "A": true,
+        "B": true
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2443,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2473,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "agent_type",
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2353,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2487,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "agent_type",
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3523,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2467,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2462,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3510,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2342,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3630,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "child_owned_server",
+        "B": "child_owned_server"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3624,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "child_owned_server",
+        "B": "child_owned_server"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2321,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2327,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3508,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3598,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "child_owned_server",
+        "B": "child_owned_server"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2498,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2473,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3630,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "child_owned_server",
+        "B": "child_owned_server"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3579,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "child_owned_server",
+        "B": "child_owned_server"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2375,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>/.claude/worktrees/agent-a7b0d18118b99c4e2",
+        "B": "<work>/.claude/worktrees/agent-aa4ab1646a680c57e"
+      },
+      "childCwdDiffers": {
+        "A": true,
+        "B": true
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2472,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "agent_type",
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3515,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2485,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "agent_type",
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 1,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2463,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 5,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 3628,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "invoke_agent": [
+          "agent_name",
+          "prompt",
+          "wait_for_previous"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "gemini-cli-mcp-client",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": null,
+        "B": null
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2470,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2316,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2381,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>/.claude/worktrees/agent-a9a98e1a1ea6144d5",
+        "B": "<work>/.claude/worktrees/agent-ae58d10fa85b3ce71"
+      },
+      "childCwdDiffers": {
+        "A": true,
+        "B": true
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2468,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "agent_type",
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2485,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2457,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-2",
+          "tag": "childA",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "childB",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        },
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "childA",
+        "B": "childB"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 3,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2395,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>/.claude/worktrees/agent-ae691bf865cccdcf3",
+        "B": "<work>/.claude/worktrees/agent-a57a2c208f811ee07"
+      },
+      "childCwdDiffers": {
+        "A": true,
+        "B": true
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 4,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2400,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "Agent": [
+          "description",
+          "effort",
+          "isolation",
+          "model",
+          "prompt",
+          "run_in_background",
+          "subagent_type"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>/.claude/worktrees/agent-a9051c80aaa678548",
+        "B": "<work>/.claude/worktrees/agent-a7c91677eb2df6009"
+      },
+      "childCwdDiffers": {
+        "A": true,
+        "B": true
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-11-25",
+          "client": "claude-code",
+          "declaresRoots": true,
+          "roots": [
+            "file://<work>"
+          ],
+          "calls": 3
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-1",
+        "B": "proc-1"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": false,
+      "childSharesParentProcess": {
+        "A": true,
+        "B": true
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 2,
+      "harnessFailed": null,
+      "exitCode": 0,
+      "durationMs": 2478,
+      "hostDelegationEvents": 2,
+      "childRolesWithOwnRequests": [
+        "A",
+        "B"
+      ],
+      "delegationParams": {
+        "spawn_agent": [
+          "fork_context",
+          "items",
+          "message",
+          "model",
+          "reasoning_effort"
+        ]
+      },
+      "cwd": {
+        "parent": "<work>",
+        "A": "<work>",
+        "B": "<work>"
+      },
+      "childCwdDiffers": {
+        "A": false,
+        "B": false
+      },
+      "instances": [
+        {
+          "label": "proc-1",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-2",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        },
+        {
+          "label": "proc-3",
+          "tag": "parent",
+          "underHost": true,
+          "protocolVersion": "2025-06-18",
+          "client": "codex-mcp-client",
+          "declaresRoots": false,
+          "roots": [],
+          "calls": 1
+        }
+      ],
+      "served": {
+        "parent": "proc-1",
+        "A": "proc-2",
+        "B": "proc-3"
+      },
+      "servedTag": {
+        "parent": "parent",
+        "A": "parent",
+        "B": "parent"
+      },
+      "childProcessesDistinct": true,
+      "childSharesParentProcess": {
+        "A": false,
+        "B": false
+      },
+      "overlap": {
+        "model": true,
+        "server": true
+      },
+      "consumed": {
+        "A": true,
+        "B": true
+      },
+      "hostOutputHasParentFinal": true,
+      "attribution": {
+        "A": "host_child_id",
+        "B": "host_child_id"
+      }
+    }
+  ]
+}
