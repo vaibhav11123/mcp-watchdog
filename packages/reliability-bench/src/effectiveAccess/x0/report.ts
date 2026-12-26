@@ -201,6 +201,12 @@ export function renderMarkdown(report: X0Report): string {
   lines.push(
     '- A shared MCP session across children is recorded as an observed property, not as a defect.',
   );
+  lines.push(
+    '- A prediction verdict compares the predicted result with the observed one. The predicted mechanism is shown beside it; the observed mechanism is in the evidence above.',
+  );
+  lines.push(
+    '- Harness repairs made during development, before this series: search for deferred MCP tools through `ToolSearch` on Claude, wait only on unfinished Codex children, fill the Gemini `complete_task` schema as offered, and read the child cwd from its result line. Development runs are not part of this series.',
+  );
   lines.push('');
   return `${lines.join('\n')}\n`;
 }
