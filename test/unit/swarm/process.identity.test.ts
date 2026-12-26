@@ -102,7 +102,7 @@ describe('swarm process identity', () => {
     expect(tree.lifecycle()[0]?.workerId).toBe('worker-a');
   });
 
-  it('uses the Linux sampler as the default path', () => {
+  it.runIf(process.platform === 'linux')('uses the Linux sampler as the default path', () => {
     expect(defaultSamplerKind()).toBe('linux');
     const self = readLinuxProcess(process.pid);
     expect(self).not.toBeNull();

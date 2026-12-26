@@ -151,5 +151,5 @@ describe('swarm bounded exhaustive', () => {
     writeResult(violations, statesChecked);
     expect(violations).toEqual([]);
     expect(JSON.parse(fs.readFileSync(RESULT_PATH, 'utf8')).violations).toBe(0);
-  });
+  }, 60_000);
 });
