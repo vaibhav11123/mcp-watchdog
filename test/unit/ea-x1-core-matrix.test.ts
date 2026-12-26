@@ -660,6 +660,50 @@ describe('ea-x1 unit analysis', () => {
     expect(facts.expectation.mismatches).toContain('read denied, predicted allowed');
   });
 
+  it('reads capabilities.roots from server/discover _meta; the boundary stays the command line', () => {
+    const spec = {
+      tuple: 'current',
+      host: 'claude',
+      cwd: 'contains-both',
+      probe: 'private-sibling',
+      rep: 1,
+    } as const;
+    const declared = wireTapLog([
+      [
+        'c2s',
+        {
+          id: 0,
+          method: 'server/discover',
+          params: {
+            _meta: {
+              'io.modelcontextprotocol/clientCapabilities': { roots: { listChanged: true } },
+            },
+          },
+        },
+      ],
+      ...listing('from the command line', CONFIGURED),
+      ['s2c', { id: 0, result: { supportedVersions: ['2026-07-28'] } }],
+      ...taskSteps(`${WORK}/a/marker.txt`, ACCESS_DENIED, CONFIGURED),
+    ]);
+    const facts = analyzeUnit(
+      input({ spec, wireTapLogs: [{ file: 'wiretap-1.jsonl', text: declared }] }),
+      ROWS,
+      undefined,
+    );
+    expect(facts).toMatchObject({
+      era: 'modern_server_discover',
+      rootsDeclared: true,
+      rootsListRequests: 0,
+      effective: ['b', 'shared'],
+      read: { outcome: 'denied' },
+      transition: 'T2-no-roots',
+      contract: {
+        status: 'matches_contract',
+        rowId: 'server-2.5.0.modern.roots-on.initial.confine-off',
+      },
+    });
+  });
+
   it('labels confinement narrowing and the dropped-roots case', () => {
     const narrowed = analyzeUnit(
       input({

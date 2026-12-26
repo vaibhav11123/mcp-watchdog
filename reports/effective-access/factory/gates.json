@@ -81,19 +81,8 @@
     "ea-v1-interpretation",
     "ea-v2-publish"
   ],
-  "excludeFromAll": [
-    "ea-s1-schedule-decision",
-    "ea-o1-external-validation",
-    "ea-v2-publish"
-  ],
-  "forbiddenScoreboardStatuses": [
-    "blocked",
-    "partial",
-    "skipped",
-    "couldn't",
-    "couldnt",
-    "later"
-  ],
+  "excludeFromAll": ["ea-s1-schedule-decision", "ea-o1-external-validation", "ea-v2-publish"],
+  "forbiddenScoreboardStatuses": ["blocked", "partial", "skipped", "couldn't", "couldnt", "later"],
   "scoreboardPath": "reports/effective-access/factory/scoreboard.json",
   "gateDir": "reports/effective-access/factory/gates",
   "outputs": {
@@ -550,17 +539,13 @@
           "name": "results_banner",
           "kind": "fileContains",
           "path": "docs/engineering/swarm-study/RESULTS.md",
-          "needles": [
-            "Historical investigation record"
-          ]
+          "needles": ["Historical investigation record"]
         },
         {
           "name": "page_banner",
           "kind": "fileContains",
           "path": "reports/swarm-study/investigation.html",
-          "needles": [
-            "Historical investigation record"
-          ]
+          "needles": ["Historical investigation record"]
         }
       ]
     },
@@ -594,9 +579,7 @@
       ]
     },
     "ea-g0-gates": {
-      "consumes": [
-        "protocol/signed"
-      ],
+      "consumes": ["protocol/signed"],
       "predicates": [
         {
           "name": "outcomes_module",
@@ -616,12 +599,7 @@
         {
           "name": "outcome_and_dependency_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/gates"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/gates"],
           "timeoutMs": 600000
         }
       ]
@@ -632,12 +610,7 @@
         {
           "name": "claim_reading_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/swarm/claimReadings.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/swarm/claimReadings.test.ts"],
           "timeoutMs": 600000
         }
       ]
@@ -648,20 +621,13 @@
         {
           "name": "hygiene_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/hygiene"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/hygiene"],
           "timeoutMs": 600000
         }
       ]
     },
     "ea-h2-policy-semantics": {
-      "consumes": [
-        "protocol/signed"
-      ],
+      "consumes": ["protocol/signed"],
       "predicates": [
         {
           "name": "policy_semantics_tests",
@@ -680,9 +646,7 @@
       ]
     },
     "ea-w1-wire-tap": {
-      "consumes": [
-        "hygiene/child-env"
-      ],
+      "consumes": ["hygiene/child-env"],
       "predicates": [
         {
           "name": "wiretap_tests",
@@ -700,10 +664,7 @@
       ]
     },
     "ea-w2-observer-effect": {
-      "consumes": [
-        "protocol/signed",
-        "wiretap/recorder"
-      ],
+      "consumes": ["protocol/signed", "wiretap/recorder"],
       "predicates": [
         {
           "name": "observer_effect_json",
@@ -725,29 +686,18 @@
       ]
     },
     "ea-d2-boundary-receipts": {
-      "consumes": [
-        "wiretap/recorder",
-        "policy/semantics"
-      ],
+      "consumes": ["wiretap/recorder", "policy/semantics"],
       "predicates": [
         {
           "name": "receipt_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/evidence"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/evidence"],
           "timeoutMs": 600000
         }
       ]
     },
     "ea-k1-classifier-split": {
-      "consumes": [
-        "evidence/receipts-v1",
-        "policy/semantics"
-      ],
+      "consumes": ["evidence/receipts-v1", "policy/semantics"],
       "predicates": [
         {
           "name": "historical_expectations",
@@ -757,21 +707,13 @@
         {
           "name": "classifier_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/classifier"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/classifier"],
           "timeoutMs": 600000
         }
       ]
     },
     "ea-x1r-protocol-reference": {
-      "consumes": [
-        "protocol/signed",
-        "policy/semantics"
-      ],
+      "consumes": ["protocol/signed", "policy/semantics"],
       "predicates": [
         {
           "name": "contract_table",
@@ -786,21 +728,13 @@
         {
           "name": "protocol_reference_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/protocolReference.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/protocolReference.test.ts"],
           "timeoutMs": 600000
         }
       ]
     },
     "ea-x0-capability-qualification": {
-      "consumes": [
-        "protocol/signed",
-        "wiretap/recorder"
-      ],
+      "consumes": ["protocol/signed", "wiretap/recorder"],
       "predicates": [
         {
           "name": "qualification",
@@ -850,12 +784,7 @@
         {
           "name": "x1_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/ea-x1-core-matrix.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/ea-x1-core-matrix.test.ts"],
           "timeoutMs": 600000
         }
       ]
@@ -909,12 +838,7 @@
         {
           "name": "x8_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/ea-x8-controls.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/ea-x8-controls.test.ts"],
           "timeoutMs": 600000
         }
       ]
@@ -956,12 +880,7 @@
         {
           "name": "x2_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/x2"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/x2"],
           "timeoutMs": 600000
         }
       ]
@@ -988,12 +907,7 @@
         {
           "name": "x7_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/ea-x7-drift.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/ea-x7-drift.test.ts"],
           "timeoutMs": 600000
         }
       ]
@@ -1014,12 +928,7 @@
         {
           "name": "diagnostic_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/effective-access/diagnostic"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/effective-access/diagnostic"],
           "timeoutMs": 600000
         }
       ]
@@ -1032,11 +941,7 @@
         "x1/matrix",
         "x8/controls",
         {
-          "anyOf": [
-            "x7/claude/drift",
-            "x7/codex/drift",
-            "x7/gemini-cli/drift"
-          ],
+          "anyOf": ["x7/claude/drift", "x7/codex/drift", "x7/gemini-cli/drift"],
           "onStop": "record"
         }
       ],
@@ -1053,9 +958,7 @@
       }
     },
     "ea-x6-downstream-task": {
-      "consumes": [
-        "protocol/signed"
-      ],
+      "consumes": ["protocol/signed"],
       "predicates": [
         {
           "name": "release_task",
@@ -1084,10 +987,7 @@
       ]
     },
     "ea-x9-live-behavior": {
-      "consumes": [
-        "release-task/signed",
-        "d1/diagnostic"
-      ],
+      "consumes": ["release-task/signed", "d1/diagnostic"],
       "predicates": [
         {
           "name": "x9_outcome",
@@ -1101,10 +1001,7 @@
       }
     },
     "ea-x3-fresh-machine": {
-      "consumes": [
-        "x1r/contract-table",
-        "x1/matrix"
-      ],
+      "consumes": ["x1r/contract-table", "x1/matrix"],
       "predicates": [
         {
           "name": "x3_outcome",
@@ -1118,11 +1015,7 @@
       }
     },
     "ea-r2-independent-reproduction": {
-      "consumes": [
-        "x1r/contract-table",
-        "x1/matrix",
-        "p1/page"
-      ],
+      "consumes": ["x1r/contract-table", "x1/matrix", "p1/page"],
       "predicates": [
         {
           "name": "r2_outcome",
@@ -1190,19 +1083,13 @@
         {
           "name": "console_current",
           "kind": "command",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-p1-console.ts"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-p1-console.ts"],
           "timeoutMs": 300000
         },
         {
           "name": "console_tests",
           "kind": "vitestFiles",
-          "files": [
-            "test/unit/effective-access/console/console.test.ts"
-          ],
+          "files": ["test/unit/effective-access/console/console.test.ts"],
           "timeoutMs": 600000
         },
         {
@@ -1215,10 +1102,7 @@
         {
           "name": "public_output",
           "kind": "publicOutputScan",
-          "paths": [
-            "reports/effective-access/console",
-            "reports/effective-access/p1"
-          ]
+          "paths": ["reports/effective-access/console", "reports/effective-access/p1"]
         }
       ],
       "outcome": {
@@ -1227,9 +1111,7 @@
       }
     },
     "ea-p2-terminal-recording": {
-      "consumes": [
-        "x1/matrix"
-      ],
+      "consumes": ["x1/matrix"],
       "predicates": [
         {
           "name": "p2_outcome",
@@ -1271,9 +1153,7 @@
       }
     },
     "ea-p3-reader-validation": {
-      "consumes": [
-        "p1/page"
-      ],
+      "consumes": ["p1/page"],
       "predicates": [
         {
           "name": "p3_outcome",
@@ -1300,6 +1180,17 @@
           "name": "r1_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/r1/outcome.json"
+        },
+        {
+          "name": "r1_review",
+          "kind": "artifact",
+          "path": "reports/effective-access/r1/REVIEW.md"
+        },
+        {
+          "name": "r1_resolutions",
+          "kind": "vitestFiles",
+          "files": ["test/unit/effective-access/r1/review.test.ts"],
+          "timeoutMs": 300000
         }
       ],
       "outcome": {
@@ -1331,13 +1222,7 @@
         {
           "name": "scientific_validity_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "scientific-validity"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "scientific-validity"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1360,11 +1245,7 @@
       }
     },
     "ea-q1-evidence-sufficiency": {
-      "consumes": [
-        "evidence/receipts-v1",
-        "classifier/runtime",
-        "x1/matrix"
-      ],
+      "consumes": ["evidence/receipts-v1", "classifier/runtime", "x1/matrix"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1374,13 +1255,7 @@
         {
           "name": "evidence_sufficiency_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "evidence-sufficiency"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "evidence-sufficiency"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1425,13 +1300,7 @@
         {
           "name": "experimental_coverage_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "experimental-coverage"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "experimental-coverage"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1454,12 +1323,7 @@
       }
     },
     "ea-q1-classifier-validity": {
-      "consumes": [
-        "classifier/runtime",
-        "x1r/contract-table",
-        "x1/matrix",
-        "x8/controls"
-      ],
+      "consumes": ["classifier/runtime", "x1r/contract-table", "x1/matrix", "x8/controls"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1469,13 +1333,7 @@
         {
           "name": "classifier_validity_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "classifier-validity"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "classifier-validity"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1484,11 +1342,7 @@
       "spec": {
         "title": "Classifier validity",
         "passPredicate": "Independent classification of every decided observation follows the ground truth from the ea-x1r contract table and the declared controls (including the decoy marker); the ea-k1 mutation tests pass.",
-        "inputs": [
-          "ea-x1r contract table",
-          "ea-x1 and ea-x8 receipts",
-          "ea-k1 mutation suite"
-        ],
+        "inputs": ["ea-x1r contract table", "ea-x1 and ea-x8 receipts", "ea-k1 mutation suite"],
         "failsClosedWhen": [
           "an observation disagrees with ground truth",
           "a mutation (leak/denial flip, truncation, drift reorder) does not flip the outcome",
@@ -1498,10 +1352,7 @@
       }
     },
     "ea-q1-reproduction": {
-      "consumes": [
-        "x3/fresh-machine",
-        "r2/reproduction"
-      ],
+      "consumes": ["x3/fresh-machine", "r2/reproduction"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1511,13 +1362,7 @@
         {
           "name": "reproduction_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "reproduction"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "reproduction"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1526,10 +1371,7 @@
       "spec": {
         "title": "Reproduction",
         "passPredicate": "ea-x3 and ea-r2 completed with terminal outcomes, and agreement or disagreement is reported per cell. Agreement is not required; an unreported disagreement fails.",
-        "inputs": [
-          "ea-x3 fresh-machine packets",
-          "ea-r2 per-cell agreement report"
-        ],
+        "inputs": ["ea-x3 fresh-machine packets", "ea-r2 per-cell agreement report"],
         "failsClosedWhen": [
           "either reproduction is missing or inconclusive",
           "a cell has no agreement or disagreement entry"
@@ -1538,10 +1380,7 @@
       }
     },
     "ea-q1-engineering-utility": {
-      "consumes": [
-        "x5/detection",
-        "d1/diagnostic"
-      ],
+      "consumes": ["x5/detection", "d1/diagnostic"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1551,13 +1390,7 @@
         {
           "name": "engineering_utility_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "engineering-utility"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "engineering-utility"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1580,9 +1413,7 @@
       }
     },
     "ea-q1-presentation": {
-      "consumes": [
-        "p3/readers"
-      ],
+      "consumes": ["p3/readers"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1592,13 +1423,7 @@
         {
           "name": "presentation_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "presentation"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "presentation"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1607,10 +1432,7 @@
       "spec": {
         "title": "Presentation",
         "passPredicate": "ea-p3 readers meet the prespecified comprehension criteria on all six tasks, including stating the limits, scored against the key Vaibhav signed.",
-        "inputs": [
-          "ea-p3 reader answers",
-          "signed answer key with pass criteria"
-        ],
+        "inputs": ["ea-p3 reader answers", "signed answer key with pass criteria"],
         "failsClosedWhen": [
           "the key is unsigned",
           "any task is below its criterion",
@@ -1620,9 +1442,7 @@
       }
     },
     "ea-q1-adversarial-review": {
-      "consumes": [
-        "r1/review"
-      ],
+      "consumes": ["r1/review"],
       "predicates": [
         {
           "name": "quality_gate_script",
@@ -1632,13 +1452,7 @@
         {
           "name": "adversarial_review_computed",
           "kind": "commandJsonEquals",
-          "argv": [
-            "npx",
-            "tsx",
-            "scripts/ea-quality-gate.ts",
-            "--gate",
-            "adversarial-review"
-          ],
+          "argv": ["npx", "tsx", "scripts/ea-quality-gate.ts", "--gate", "adversarial-review"],
           "field": "passed",
           "equals": true,
           "timeoutMs": 600000
@@ -1647,10 +1461,7 @@
       "spec": {
         "title": "Adversarial review",
         "passPredicate": "Every material ea-r1 objection is resolved or reflected in a narrowed claim, each mapped to a claim id or a resolution record.",
-        "inputs": [
-          "ea-r1 objections",
-          "claims.json revision history"
-        ],
+        "inputs": ["ea-r1 objections", "claims.json revision history"],
         "failsClosedWhen": [
           "a material objection has no resolution or narrowed claim",
           "the review did not cover the topics listed in plan step 27"
@@ -1688,9 +1499,7 @@
       ]
     },
     "ea-o1-external-validation": {
-      "consumes": [
-        "v1/interpretation"
-      ],
+      "consumes": ["v1/interpretation"],
       "predicates": [
         {
           "name": "o1_outcome",
@@ -1741,10 +1550,7 @@
       ]
     },
     "ea-v2-publish": {
-      "consumes": [
-        "q1/quality-gates",
-        "v1/interpretation"
-      ],
+      "consumes": ["q1/quality-gates", "v1/interpretation"],
       "predicates": [
         {
           "name": "publish_decided_by",

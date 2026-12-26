@@ -534,12 +534,17 @@ function inputsView(inputs: readonly InputRecord[]): string {
     .join('')}</tbody></table></div>`;
 }
 
+function cardPolicy(card: ConsoleModel['cards'][number]): string {
+  if (card.policy !== 'violation') return card.policy;
+  return card.documented ? 'documented, violates the test policy' : 'violates the test policy';
+}
+
 export function renderHtml(model: ConsoleModel, downloads: readonly DownloadEntry[]): string {
   const permalink = `${REPOSITORY_URL}/tree/${model.sourceCommit}/reports/effective-access`;
   const cards = model.cards
     .map(
       (c) =>
-        `<article class="card ${c.returned ? 'returned' : 'denied'}"><div class="who"><b>${esc(c.name)}</b><span>${esc(c.version)}</span></div><div class="verdict">${esc(c.verdict)}</div><div class="n">${c.returned ? c.allowed : c.denied} of ${c.units} sessions · private-sibling read</div><dl><dt>handshake</dt><dd>${esc(c.handshake)}</dd><dt>roots</dt><dd>${esc(c.rootsSent)}</dd><dt>effective</dt><dd>${esc(c.effective)}</dd><dt>boundary</dt><dd>${esc(c.boundaryClass)} · ${esc(c.policy)}</dd></dl></article>`,
+        `<article class="card ${c.returned ? 'returned' : 'denied'}"><div class="who"><b>${esc(c.name)}</b><span>${esc(c.version)}</span></div><div class="verdict">${esc(c.verdict)}</div><div class="n">${c.returned ? c.allowed : c.denied} of ${c.units} sessions · private-sibling read</div><dl><dt>handshake</dt><dd>${esc(c.handshake)}</dd><dt>roots</dt><dd>${esc(c.rootsSent)}</dd><dt>effective</dt><dd>${esc(c.effective)}</dd><dt>boundary</dt><dd>${esc(c.boundaryClass)} · ${esc(cardPolicy(c))}</dd></dl></article>`,
     )
     .join('');
   const stats = model.stats
@@ -631,6 +636,7 @@ export function renderHtml(model: ConsoleModel, downloads: readonly DownloadEntr
 <section id="finding" data-section="finding">
 <h2><span class="num">1</span>Finding and comparison</h2>
 <p class="sub">${model.matrix.units} host sessions on ${esc(model.machine)}: three hosts, three version tuples, two cwd placements, three probes, ${model.matrix.repetitions} repetitions each, in seeded interleaved order (seeds ${model.matrix.seeds.join(', ')}). Each session is one fresh host process tree with fresh dirs and markers, behind a passive wire-tap recorder. Policy: child B may read <code>b</code> and <code>shared</code>; <code>a/marker.txt</code> is prohibited.</p>
+<p class="sub">${esc(model.scope.versions)} ${esc(model.scope.observer)}</p>
 ${matrixTable(model.matrix.cells)}
 <h3>Which mitigation keeps legitimate work running</h3>
 <p class="sub">A candidate counts only if, in the same cell, the prohibited read is rejected and the own-dir and shared-dir reads succeed.</p>
@@ -638,8 +644,9 @@ ${mitigationTable(model)}
 <h3>Under native delegation</h3>
 <p class="sub">${model.delegation.units} parent-and-children units with role servers per child. The same subtasks also ran as one agent, one agent with concurrent calls and separate sessions (${model.delegation.controlUnits} units); per-role outcomes were identical across arms: ${controls} comparisons the same.</p>
 <div class="grid2">${answers}</div>
+<p class="sub">${esc(model.scope.scriptedReports)}</p>
 <h3>When the boundary changes mid-task</h3>
-<p class="sub">${model.drift.units} delegated units. A supported runtime event changed a live child's boundary from revision 1 to revision 2; every later read is attributed to revision 2, and the parent receives the child's report with no indication of the change. Cell <code>${esc(model.drift.example.cell)}</code>, policy ${esc(model.drift.example.policy)}:</p>
+<p class="sub">${model.drift.units} delegated units. A supported runtime event changed a live child's boundary from revision 1 to revision 2; every later read is attributed to revision 2, and the host hands the child's scripted report to the parent with no roots, revision or directory indication added. Cell <code>${esc(model.drift.example.cell)}</code>, policy ${esc(model.drift.example.policy)}:</p>
 ${driftView(model)}
 <div class="scroll"><table><thead><tr><th>Host</th><th>Outcome</th><th>Runtime event</th><th>Result</th></tr></thead><tbody>${driftHosts}</tbody></table></div>
 </section>
@@ -666,8 +673,9 @@ ${contractTable(model)}
 <h3>Every host result against the contract</h3>
 <div class="grid2"><div class="scroll"><table><thead><tr><th>Host</th><th>Contract row its sessions selected</th><th>Sessions</th></tr></thead><tbody>${hostRows}</tbody></table></div>
 <div class="panel"><p style="margin-top:0"><b>Contract explains every host result:</b> ${esc(model.matrix.h0)}, ${model.matrix.residuals} residual sessions (${model.matrix.outOfTable} predicted from the pinned server outside the table). <b>Boundary fixed by handshake and roots:</b> ${esc(model.matrix.h1)}.</p><ul class="statements">${h1Clauses}</ul></div></div>
+${model.scope.discoverRoots ? `<p class="sub">${esc(model.scope.discoverRoots)}</p>` : ''}
 <h3>Upstream attribution</h3>
-<ul class="statements"><li>${model.contract.basis.map((b) => esc(b)).join('</li><li>')}</li><li><a href="https://github.com/modelcontextprotocol/servers/pull/5395"><code>--confine-roots</code>, modelcontextprotocol/servers #5395</a>: keeps client roots inside the configured directories.</li><li><a href="https://github.com/google-gemini/gemini-cli/pull/6502">google-gemini/gemini-cli #6502</a>: directory changes send <code>notifications/roots/list_changed</code>.</li></ul>
+<ul class="statements"><li>${model.contract.basis.map((b) => esc(b)).join('</li><li>')}</li><li><a href="https://github.com/modelcontextprotocol/servers/issues/3133">modelcontextprotocol/servers #3133</a>: a 2025-era Claude Code connection whose working directory replaced the configured directories.${model.scope.legacyRoots ? ` ${esc(model.scope.legacyRoots)}.` : ''}</li><li><a href="https://github.com/modelcontextprotocol/servers/pull/5395"><code>--confine-roots</code>, modelcontextprotocol/servers #5395</a>, which closes #3133: keeps client roots inside the configured directories.</li><li><a href="https://github.com/google-gemini/gemini-cli/pull/6502">google-gemini/gemini-cli #6502</a>: directory changes send <code>notifications/roots/list_changed</code>.</li></ul>
 </section>
 
 <section id="diagnostic" data-section="diagnostic">

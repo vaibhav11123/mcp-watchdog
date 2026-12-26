@@ -34,6 +34,8 @@ export type SourceRole =
   | 'drift'
   | 'controls'
   | 'detection'
+  | 'qualification'
+  | 'observer'
   | 'capture'
   | 'slot';
 
@@ -169,6 +171,20 @@ export const SOURCES: readonly SourceSpec[] = [
     role: 'detection',
     required: true,
     title: 'Diagnostic accuracy, latency and precedence',
+  },
+  {
+    id: 'qualification',
+    path: 'reports/effective-access/x0/qualification.json',
+    role: 'qualification',
+    required: true,
+    title: 'Capability qualification: hosts against a 2025-era probe server',
+  },
+  {
+    id: 'observer',
+    path: 'reports/effective-access/observer-effect/server-filesystem-2.5.0.json',
+    role: 'observer',
+    required: true,
+    title: 'Observer effect of the recorder and probe',
   },
   ...CAPTURES.map(
     (c): SourceSpec => ({
