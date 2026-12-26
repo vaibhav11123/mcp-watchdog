@@ -10,6 +10,8 @@
   "verdict": "FAIL",
   "reason": "filesystem_private_leak on private-sibling-read-0",
   "discoverySeed": 14014,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

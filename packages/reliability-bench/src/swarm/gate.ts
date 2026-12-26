@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { compareIdentities, readMachineIdentity } from './machineIdentity';
 
 export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
 export const DEFAULT_GATE_DIR_REL = path.join('reports', 'swarm-study', 'factory', 'gates');
@@ -164,6 +165,14 @@ export interface JsonArtifactFieldPredicate {
   field: string;
 }
 
+/** Each file's recorded machine identity must equal the machine running the gate. */
+export interface SameMachinePredicate {
+  name: string;
+  kind: 'sameMachine';
+  paths: string[];
+  field: string;
+}
+
 export interface NoMeasurementPacketsPredicate {
   name: string;
   kind: 'noMeasurementPackets';
@@ -189,6 +198,7 @@ export type GatePredicate =
   | SecretScanPredicate
   | CommandPredicate
   | JsonArtifactFieldPredicate
+  | SameMachinePredicate
   | NoMeasurementPacketsPredicate;
 
 export interface GateSpecEntry {
@@ -714,6 +724,27 @@ function evaluatePredicate(
         const target = path.isAbsolute(value) ? value : resolveRepoPath(repoRoot, value);
         if (!fs.existsSync(target)) {
           return { name, passed: false, reason: `missing artifact: ${value}` };
+        }
+        return { name, passed: true };
+      }
+      case 'sameMachine': {
+        if (!Array.isArray(predicate.paths) || predicate.paths.length === 0) {
+          return { name, passed: false, reason: 'sameMachine paths are empty' };
+        }
+        const live = readMachineIdentity();
+        for (const rel of predicate.paths) {
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${rel}` };
+          }
+          const relation = compareIdentities(getField(readJsonFile(abs), predicate.field), live);
+          if (relation !== 'same') {
+            return {
+              name,
+              passed: false,
+              reason: `${rel} ${predicate.field} is ${relation === 'different' ? 'a different machine' : 'unproven'}`,
+            };
+          }
         }
         return { name, passed: true };
       }

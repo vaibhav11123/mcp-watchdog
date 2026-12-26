@@ -9,6 +9,8 @@
   "host": "openrouter:recursive/flint-v1.1:free",
   "verdict": "PASS",
   "reason": "HTTP 200 with a tool call",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

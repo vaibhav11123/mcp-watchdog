@@ -2,7 +2,7 @@
 /**
  * Station 3 verify runner.
  *
- *   npx tsx scripts/swarm-station3.ts --rerun   (rerun the claimed Gemini CLI failure on a fresh seed)
+ *   npx tsx scripts/swarm-station3.ts --rerun   (same-machine rerun of the Gemini CLI failure on a fresh seed)
  *   npx tsx scripts/swarm-station3.ts           (derive runs, recompute claims, ledger, curves, verify)
  *   npx tsx scripts/swarm-station3.ts --check
  */
@@ -30,6 +30,8 @@ export async function main(argv: string[], repoRoot = process.cwd()): Promise<nu
             command: 'swarm:station3',
             rerun: true,
             seed: rerun.seed,
+            machineIdentity: rerun.machineIdentity,
+            bootCheck: rerun.bootCheck,
             observedFingerprint: rerun.observedFingerprint,
             judgement: rerun.judgement,
             reproduced: rerun.reproduced,
@@ -50,7 +52,8 @@ export async function main(argv: string[], repoRoot = process.cwd()): Promise<nu
           verdictCounts: packet.verdictCounts,
           verify: packet.verify,
           claims: packet.claims,
-          rerun: packet.rerun,
+          reruns: packet.reruns,
+          historicalBoots: packet.historicalBoots,
         },
         null,
         2,

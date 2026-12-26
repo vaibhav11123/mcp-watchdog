@@ -1,12 +1,94 @@
 {
   "workOrder": "Station3",
   "machineId": "cursor-cloud-agent-vm",
+  "machineIdIsLabel": true,
+  "machineIdentity": {
+    "machineIdSha256": "f8eceb708258573fdf482ca862b5f2fe2396b6b85d7de0dd14076dd1c8143835",
+    "bootId": "e5b6cd92-1873-497d-a74f-fff48ab24434",
+    "hostname": "cursor",
+    "cpuModel": "Intel(R) Xeon(R) Processor",
+    "vcpuCount": 4
+  },
+  "machine": {
+    "identity": {
+      "machineIdSha256": "f8eceb708258573fdf482ca862b5f2fe2396b6b85d7de0dd14076dd1c8143835",
+      "bootId": "e5b6cd92-1873-497d-a74f-fff48ab24434",
+      "hostname": "cursor",
+      "cpuModel": "Intel(R) Xeon(R) Processor",
+      "vcpuCount": 4,
+      "capturedAt": "2026-12-26T09:22:19.503Z",
+      "btimeAtCaptureMs": 1798250885783,
+      "uptimeSeconds": 26053.72
+    },
+    "kernelBootEvidence": {
+      "btimeUtc": "2026-12-26T02:08:05.783Z",
+      "uptimeSeconds": 26053.72,
+      "procPid1InodeTimeUtc": "2026-12-25T20:16:47.373Z",
+      "bootIdInodeTimeUtc": "2026-12-25T20:16:50.015Z",
+      "vmForkReseeds": 7
+    }
+  },
+  "sameMachineRerun": {
+    "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+    "relation": "same"
+  },
+  "historicalBoots": [
+    {
+      "workOrder": "InvA",
+      "paths": [
+        "reproductions/swarm-study/investigation-a/claude.json",
+        "reproductions/swarm-study/investigation-a/codex.json",
+        "reproductions/swarm-study/investigation-a/gemini-cli.json",
+        "reproductions/swarm-study/investigation-a/acyclic.json"
+      ],
+      "identities": 93,
+      "timeSource": "workerId spawn-time suffix",
+      "impliedBootUtc": "2026-12-25T20:16:46.000Z",
+      "spreadSeconds": 0.3,
+      "machineIdentity": "unproven",
+      "secondsBeforeCurrentBtime": 21080,
+      "secondsBeforeProcPid1InodeTime": 1
+    },
+    {
+      "workOrder": "InvB",
+      "paths": [
+        "reproductions/swarm-study/investigation-b/claude.json",
+        "reproductions/swarm-study/investigation-b/codex.json",
+        "reproductions/swarm-study/investigation-b/gemini-cli.json",
+        "reproductions/swarm-study/investigation-b/acyclic.json"
+      ],
+      "identities": 144,
+      "timeSource": "first capture atIso",
+      "impliedBootUtc": "2026-12-25T20:16:46.000Z",
+      "spreadSeconds": 1.5,
+      "machineIdentity": "unproven",
+      "secondsBeforeCurrentBtime": 21080,
+      "secondsBeforeProcPid1InodeTime": 1
+    },
+    {
+      "workOrder": "InvC",
+      "paths": [
+        "reproductions/swarm-study/investigation-c/claude.json",
+        "reproductions/swarm-study/investigation-c/codex.json",
+        "reproductions/swarm-study/investigation-c/gemini-cli.json",
+        "reproductions/swarm-study/investigation-c/acyclic.json"
+      ],
+      "identities": 58,
+      "timeSource": "first capture atIso",
+      "impliedBootUtc": "2026-12-25T20:16:47.000Z",
+      "spreadSeconds": 2.4,
+      "machineIdentity": "unproven",
+      "secondsBeforeCurrentBtime": 21079,
+      "secondsBeforeProcPid1InodeTime": 0
+    }
+  ],
+  "historicalBootNote": "InvA, InvB, and InvC record worker startIds but no machine-id or boot_id, so their machine identity is unproven. Their implied boot is compared with this VM as recorded facts only; btime moves when the VM is paused, and VMs forked from one snapshot share machine-id and boot_id.",
   "generator": "swarm-station3",
   "metricSource": "generated",
-  "runCount": 43,
+  "runCount": 44,
   "verdictCounts": {
     "PASS": 27,
-    "FAIL": 6,
+    "FAIL": 7,
     "INCONCLUSIVE": 10
   },
   "keptNegativeRunIds": [
@@ -25,7 +107,8 @@
     "m017-claude-acyclic",
     "m024-ollama",
     "m024-openrouter-attempt-1",
-    "station3-rerun-gemini-cli-30014"
+    "station3-rerun-gemini-cli-30014",
+    "station3-rerun-gemini-cli-30015"
   ],
   "verify": {
     "ok": true,
@@ -46,13 +129,16 @@
       "m017-codex-acyclic",
       "m024-ollama",
       "m024-openrouter-attempt-1",
-      "station3-rerun-gemini-cli-30014"
+      "station3-rerun-gemini-cli-30014",
+      "station3-rerun-gemini-cli-30015"
     ],
     "rejectedRunIds": []
   },
   "claims": {
     "SWARM-001": {
       "status": "supported",
+      "previousStatus": "supported",
+      "statusChange": null,
       "runIds": [
         "inva-claude-1798236957265",
         "inva-codex-1798236973109",
@@ -60,7 +146,13 @@
       ]
     },
     "SWARM-002": {
-      "status": "supported",
+      "status": "inconclusive",
+      "previousStatus": "supported",
+      "statusChange": {
+        "from": "supported",
+        "to": "inconclusive",
+        "justification": "M023 rejected reading the M010 split as ruling out concurrency or timeout (survivor subset, no cell near the wall, 15 s x c=8 absent) and weakened the Station 3 status. The only support was that rejected reading, so the claim is not shown either way."
+      },
       "runIds": [
         "m010-timeout-45-concurrency-1",
         "m010-timeout-45-concurrency-8",
@@ -69,6 +161,8 @@
     },
     "SWARM-003": {
       "status": "supported",
+      "previousStatus": "supported",
+      "statusChange": null,
       "runIds": [
         "invb-claude-1798239475866",
         "invb-codex-1798239483270",
@@ -77,17 +171,27 @@
     },
     "SWARM-004": {
       "status": "unmeasured",
+      "previousStatus": "unmeasured",
+      "statusChange": null,
       "runIds": []
     },
     "SWARM-005": {
       "status": "inconclusive",
+      "previousStatus": "inconclusive",
+      "statusChange": null,
       "runIds": [
         "m015-control",
         "m015-intervention"
       ]
     },
     "SWARM-006": {
-      "status": "not_supported",
+      "status": "inconclusive",
+      "previousStatus": "not_supported",
+      "statusChange": {
+        "from": "not_supported",
+        "to": "inconclusive",
+        "justification": "M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A null result with no power is not evidence against the claim."
+      },
       "runIds": [
         "invc-claude",
         "invc-codex",
@@ -96,6 +200,8 @@
     },
     "SWARM-007": {
       "status": "inconclusive",
+      "previousStatus": "inconclusive",
+      "statusChange": null,
       "runIds": [
         "invc-claude",
         "invc-codex",
@@ -104,19 +210,30 @@
     },
     "SWARM-008": {
       "status": "unmeasured",
+      "previousStatus": "unmeasured",
+      "statusChange": null,
       "runIds": []
     },
     "SWARM-009": {
       "status": "supported",
+      "previousStatus": "supported",
+      "statusChange": null,
       "runIds": [
         "m014-gemini-cli",
         "m014-confirmation",
         "m014-replay",
-        "station3-rerun-gemini-cli-30014"
+        "station3-rerun-gemini-cli-30014",
+        "station3-rerun-gemini-cli-30015"
       ]
     },
     "SWARM-010": {
-      "status": "supported",
+      "status": "inconclusive",
+      "previousStatus": "supported",
+      "statusChange": {
+        "from": "supported",
+        "to": "inconclusive",
+        "justification": "M023 rejected the Claude drop (a superseded run on the same harness disagrees) and weakened the Codex drop (parallel host processes on 4 vCPUs, contention not excluded, n=1 per rung). No cited drop is held, and the InvA packets record no machine identity, so \"on one machine\" is unproven."
+      },
       "runIds": [
         "inva-claude-1798236957265",
         "inva-codex-1798236973109"
@@ -124,14 +241,23 @@
     },
     "SWARM-011": {
       "status": "supported",
+      "previousStatus": "supported",
+      "statusChange": null,
       "runIds": [
         "invb-gemini-cli-1798239495819",
         "m014-confirmation",
-        "station3-rerun-gemini-cli-30014"
+        "station3-rerun-gemini-cli-30014",
+        "station3-rerun-gemini-cli-30015"
       ]
     },
     "SWARM-012": {
-      "status": "supported",
+      "status": "inconclusive",
+      "previousStatus": "supported",
+      "statusChange": {
+        "from": "supported",
+        "to": "inconclusive",
+        "justification": "M023 weakened the recovery comparison: targeted recovery reruns 1 worker and restart reruns 4, so cheaper is by construction, n=1 per host. That timing was the only support, so the claim is not shown."
+      },
       "runIds": [
         "invc-claude",
         "invc-codex",
@@ -140,6 +266,8 @@
     },
     "SWARM-013": {
       "status": "inconclusive",
+      "previousStatus": "inconclusive",
+      "statusChange": null,
       "runIds": [
         "m016-acyclic",
         "inva-acyclic-1798237889293",
@@ -152,19 +280,47 @@
       ]
     }
   },
-  "rerun": {
-    "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
-    "host": "gemini-cli",
-    "seed": 30014,
-    "priorSeeds": [
-      14014,
-      14015,
-      14016,
-      15015
-    ],
-    "expectedFingerprint": "filesystem_private_leak",
-    "observedFingerprint": "filesystem_private_leak",
-    "reproduced": true,
-    "verdict": "FAIL"
-  }
+  "reruns": [
+    {
+      "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+      "host": "gemini-cli",
+      "seed": 30014,
+      "priorSeeds": [
+        14014,
+        14015,
+        14016,
+        15015
+      ],
+      "expectedFingerprint": "filesystem_private_leak",
+      "observedFingerprint": "filesystem_private_leak",
+      "reproduced": true,
+      "verdict": "FAIL",
+      "machineIdentity": "unproven",
+      "readerStartId": null
+    },
+    {
+      "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+      "host": "gemini-cli",
+      "seed": 30015,
+      "priorSeeds": [
+        14014,
+        14015,
+        14016,
+        15015,
+        30014
+      ],
+      "expectedFingerprint": "filesystem_private_leak",
+      "observedFingerprint": "filesystem_private_leak",
+      "reproduced": true,
+      "verdict": "FAIL",
+      "machineIdentity": {
+        "machineIdSha256": "f8eceb708258573fdf482ca862b5f2fe2396b6b85d7de0dd14076dd1c8143835",
+        "bootId": "e5b6cd92-1873-497d-a74f-fff48ab24434",
+        "hostname": "cursor",
+        "cpuModel": "Intel(R) Xeon(R) Processor",
+        "vcpuCount": 4
+      },
+      "readerStartId": "2604536:2"
+    }
+  ]
 }

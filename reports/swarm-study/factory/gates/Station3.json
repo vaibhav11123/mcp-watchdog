@@ -32,6 +32,8 @@
     "predecessor:M024",
     "station3_packet",
     "station3_rerun_packet",
+    "station3_same_machine_rerun_packet",
+    "station3_review_input",
     "station3_recomputed_claims",
     "station3_ledger",
     "station3_curves",
@@ -40,6 +42,9 @@
     "station3_generator",
     "station3_verify_ok",
     "station3_rerun_same_machine",
+    "station3_rerun_identity_relation",
+    "station3_rerun_boot_consistent",
+    "station3_same_machine_rerun_not_live",
     "station3_rerun_not_live",
     "station3_secret_scan",
     "swarm_verify",
@@ -164,6 +169,14 @@
       "passed": true
     },
     {
+      "name": "station3_same_machine_rerun_packet",
+      "passed": true
+    },
+    {
+      "name": "station3_review_input",
+      "passed": true
+    },
+    {
       "name": "station3_recomputed_claims",
       "passed": true
     },
@@ -193,6 +206,18 @@
     },
     {
       "name": "station3_rerun_same_machine",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_identity_relation",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_boot_consistent",
+      "passed": true
+    },
+    {
+      "name": "station3_same_machine_rerun_not_live",
       "passed": true
     },
     {

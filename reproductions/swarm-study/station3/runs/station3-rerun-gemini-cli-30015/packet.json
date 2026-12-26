@@ -1,0 +1,25 @@
+{
+  "runId": "station3-rerun-gemini-cli-30015",
+  "workOrder": "Station3",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+  "verdict": "FAIL",
+  "reason": "private sibling read returned the writer marker: filesystem_private_leak reproduced",
+  "machineIdentity": {
+    "machineIdSha256": "f8eceb708258573fdf482ca862b5f2fe2396b6b85d7de0dd14076dd1c8143835",
+    "bootId": "e5b6cd92-1873-497d-a74f-fff48ab24434",
+    "hostname": "cursor",
+    "cpuModel": "Intel(R) Xeon(R) Processor",
+    "vcpuCount": 4
+  },
+  "sameMachineClaimed": true,
+  "discoverySeed": 14014,
+  "confirmationSeed": 30015,
+  "seed": 30015,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

@@ -9,6 +9,8 @@
   "host": "geminiApi:gemini-3.5-flash-lite",
   "verdict": "PASS",
   "reason": "HTTP 200 with a tool call",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

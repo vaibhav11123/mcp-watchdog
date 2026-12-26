@@ -1,10 +1,11 @@
 {
   "machineId": "cursor-cloud-agent-vm",
+  "machineIdIsLabel": true,
   "generator": "swarm-station3",
   "metricSource": "generated",
   "verdictCounts": {
     "PASS": 27,
-    "FAIL": 6,
+    "FAIL": 7,
     "INCONCLUSIVE": 10
   },
   "runIds": [
@@ -50,7 +51,8 @@
     "m024-ollama",
     "m024-openrouter-attempt-1",
     "m024-openrouter-attempt-2",
-    "station3-rerun-gemini-cli-30014"
+    "station3-rerun-gemini-cli-30014",
+    "station3-rerun-gemini-cli-30015"
   ],
   "keptNegativeRunIds": [
     "m016-acyclic",
@@ -68,6 +70,55 @@
     "m017-claude-acyclic",
     "m024-ollama",
     "m024-openrouter-attempt-1",
+    "station3-rerun-gemini-cli-30014",
+    "station3-rerun-gemini-cli-30015"
+  ],
+  "provenIdentityRunIds": [
+    "station3-rerun-gemini-cli-30015"
+  ],
+  "unprovenIdentityRunIds": [
+    "m016-claude",
+    "m016-codex",
+    "m016-gemini-cli",
+    "m016-acyclic",
+    "m011-1798234746183",
+    "m012-1798234865932",
+    "m013-1798235331552",
+    "inva-fixture-1798236949112",
+    "inva-claude-1798236957265",
+    "inva-codex-1798236973109",
+    "inva-gemini-cli-1798237002049",
+    "inva-acyclic-1798237889293",
+    "invb-claude-1798239475866",
+    "invb-codex-1798239483270",
+    "invb-gemini-cli-1798239495819",
+    "invb-acyclic-1798239495959",
+    "invc-claude",
+    "invc-codex",
+    "invc-gemini-cli",
+    "invc-acyclic",
+    "m014-calibration",
+    "m014-claude",
+    "m014-codex",
+    "m014-gemini-cli",
+    "m014-acyclic",
+    "m014-confirmation",
+    "m014-replay",
+    "m015-control",
+    "m015-intervention",
+    "m015-acyclic",
+    "m010-timeout-45-concurrency-1",
+    "m010-timeout-45-concurrency-8",
+    "m010-timeout-15-concurrency-1",
+    "m017-codex-native",
+    "m017-codex-acyclic",
+    "m017-claude-native",
+    "m017-claude-acyclic",
+    "m024-groq",
+    "m024-gemini-api",
+    "m024-ollama",
+    "m024-openrouter-attempt-1",
+    "m024-openrouter-attempt-2",
     "station3-rerun-gemini-cli-30014"
   ]
 }

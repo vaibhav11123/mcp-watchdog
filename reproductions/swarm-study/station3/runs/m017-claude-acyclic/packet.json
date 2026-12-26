@@ -9,6 +9,8 @@
   "sourcePath": "reports/swarm-study/pilot.json",
   "verdict": "INCONCLUSIVE",
   "reason": "0 completed, 0 failed, 10 cannot run of 10",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

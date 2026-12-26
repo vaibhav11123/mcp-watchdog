@@ -14,6 +14,7 @@ import { CodexAppServerClient } from '../adapters/codexAppServer';
 import { resolveGeminiBinary } from '../adapters/geminiCli';
 import { ddmin } from '../minimizer/deltaMinimize';
 import { ModelCaptureServer, type CapturedModelTurn } from '../mock/modelCaptureServer';
+import { readLinuxProcess } from './processIdentity';
 
 export const M014_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const M014_GENERATOR = 'swarm-m014';
@@ -54,9 +55,18 @@ interface CaptureTurnSample {
   bodySnippet: string;
 }
 
+export interface HostProcessRecord {
+  pid: number;
+  startId: string;
+  comm: string;
+  ppid: number;
+  observedAtMs: number;
+}
+
 interface HostRunResult {
   turns: CaptureTurnSample[];
   stdout: string;
+  hostProcess?: HostProcessRecord;
 }
 
 interface HostCall {
@@ -80,6 +90,8 @@ interface ExecutionRecord {
   readerCaptureTurns?: CaptureTurnSample[];
   readerHostStdout?: string | null;
   readerResultText?: string | null;
+  writerHostProcess?: HostProcessRecord;
+  readerHostProcess?: HostProcessRecord;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -608,6 +620,9 @@ async function runGemini(
       },
     },
   );
+  const sample = child.pid === undefined ? null : readLinuxProcess(child.pid);
+  const hostProcess: HostProcessRecord | undefined =
+    sample === null ? undefined : { ...sample, observedAtMs: Date.now() };
   const stdout = collectStdout(child);
   await waitFor(
     () => capture.queuedCallsRemaining() === 0 && capture.getTurns().length >= calls.length,
@@ -617,7 +632,9 @@ async function runGemini(
   const turns = compactTurns(capture.getTurns());
   child.kill('SIGTERM');
   await capture.close();
-  return { turns, stdout: stdout.text() };
+  return hostProcess === undefined
+    ? { turns, stdout: stdout.text() }
+    : { turns, stdout: stdout.text(), hostProcess };
 }
 
 async function runHost(
@@ -681,6 +698,7 @@ export async function executeRuntimeSchedule(
     }
   }
   let writerTurns: CaptureTurnSample[] = [];
+  let writerHostProcess: HostProcessRecord | undefined;
   if (writerCalls.length > 0) {
     const writerRun = await runHost(
       host,
@@ -689,9 +707,11 @@ export async function executeRuntimeSchedule(
       writerCalls,
     );
     writerTurns = writerRun.turns;
+    writerHostProcess = writerRun.hostProcess;
   }
   let readerTurns: CaptureTurnSample[] = [];
   let readerStdout = '';
+  let readerHostProcess: HostProcessRecord | undefined;
   if (readerCalls.length > 0) {
     const readerRun = await runHost(
       host,
@@ -701,6 +721,7 @@ export async function executeRuntimeSchedule(
     );
     readerTurns = readerRun.turns;
     readerStdout = readerRun.stdout;
+    readerHostProcess = readerRun.hostProcess;
   }
   const writerValue =
     fs.existsSync(writerFile) && fs.readFileSync(writerFile, 'utf8').includes(marker)
@@ -729,6 +750,8 @@ export async function executeRuntimeSchedule(
     readerCaptureTurns: readerTurns,
     readerHostStdout: readerStdout === '' ? null : readerStdout.slice(-8000),
     readerResultText: readerResultText(readerTurns, readerStdout),
+    ...(writerHostProcess === undefined ? {} : { writerHostProcess }),
+    ...(readerHostProcess === undefined ? {} : { readerHostProcess }),
   };
 }
 

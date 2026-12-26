@@ -2956,6 +2956,16 @@
           "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json"
         },
         {
+          "name": "station3_same_machine_rerun_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
+        },
+        {
+          "name": "station3_review_input",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/adversarial-review.md"
+        },
+        {
           "name": "station3_recomputed_claims",
           "kind": "artifact",
           "path": "reports/swarm-study/claims-recomputed.json"
@@ -3000,10 +3010,33 @@
         },
         {
           "name": "station3_rerun_same_machine",
+          "kind": "sameMachine",
+          "paths": [
+            "reports/swarm-study/station3-verify.json",
+            "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
+          ],
+          "field": "machineIdentity"
+        },
+        {
+          "name": "station3_rerun_identity_relation",
           "kind": "jsonEquals",
-          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
-          "field": "machineId",
-          "equals": "cursor-cloud-agent-vm"
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "sameMachineRerun.relation",
+          "equals": "same"
+        },
+        {
+          "name": "station3_rerun_boot_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+          "field": "bootCheck.consistent",
+          "equals": true
+        },
+        {
+          "name": "station3_same_machine_rerun_not_live",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+          "field": "liveModel",
+          "equals": false
         },
         {
           "name": "station3_rerun_not_live",
@@ -3020,7 +3053,7 @@
             "reports/swarm-study/claims-recomputed.json",
             "reports/swarm-study/ledger.json",
             "reports/swarm-study/curves.json",
-            "reproductions/swarm-study/station3/rerun-gemini-cli.json"
+            "reproductions/swarm-study/station3"
           ]
         },
         {

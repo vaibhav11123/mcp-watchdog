@@ -9,6 +9,8 @@
   "sourcePath": "reproductions/swarm-study/investigation-b/acyclic.json",
   "verdict": "INCONCLUSIVE",
   "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

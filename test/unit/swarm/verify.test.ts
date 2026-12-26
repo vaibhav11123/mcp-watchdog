@@ -10,6 +10,15 @@ const VERIFY_MODULE = path.resolve(
   '../../../packages/reliability-bench/src/swarm/verify.ts',
 );
 
+const MACHINE_A = {
+  machineIdSha256: 'a'.repeat(64),
+  bootId: 'boot-a',
+  hostname: 'cursor',
+  cpuModel: 'Intel(R) Xeon(R) Processor',
+  vcpuCount: 4,
+};
+const MACHINE_B = { ...MACHINE_A, bootId: 'boot-b' };
+
 function honestInput() {
   return {
     claims: [
@@ -141,6 +150,78 @@ describe('swarm verify', () => {
     expect(result.reasons.join(' ')).toMatch(/inconclusive run run-fail/);
   });
 
+  it('rejects a curve whose recorded machine identities differ', () => {
+    const input = honestInput();
+    input.curves = [
+      { machineIds: ['cursor-cloud-agent-vm'], machineIdentities: [MACHINE_A, MACHINE_B] },
+    ] as typeof input.curves;
+    const result = verifySwarm(input);
+    expect(result.ok).toBe(false);
+    expect(result.reasons.join('\n')).toMatch(/machine identities differ/);
+  });
+
+  it('rejects a same-machine curve with an unproven identity and accepts a proven one', () => {
+    const input = honestInput();
+    input.curves = [
+      {
+        machineIds: ['cursor-cloud-agent-vm'],
+        machineIdentities: ['unproven', MACHINE_A],
+        sameMachineClaimed: true,
+      },
+    ] as typeof input.curves;
+    expect(verifySwarm(input).reasons.join('\n')).toMatch(/same machine with unproven/);
+    input.curves = [
+      {
+        machineIds: ['cursor-cloud-agent-vm'],
+        machineIdentities: [MACHINE_A, { ...MACHINE_A }],
+        sameMachineClaimed: true,
+      },
+    ] as typeof input.curves;
+    expect(verifySwarm(input).ok).toBe(true);
+  });
+
+  it('rejects a run packet that claims the same machine without a proven identity', () => {
+    const input = honestInput();
+    input.packets = [
+      { ...input.packets[0]!, machineIdentity: 'unproven', sameMachineClaimed: true },
+    ] as typeof input.packets;
+    expect(verifySwarm(input).reasons.join('\n')).toMatch(
+      /run-fail claims the same machine with an unproven identity/,
+    );
+  });
+
+  it('rejects a supported same-machine claim over unproven or mixed identities', () => {
+    const base = honestInput();
+    const packet = (runId: string, machineIdentity: unknown) => ({
+      ...base.packets[0]!,
+      runId,
+      verdict: 'PASS',
+      machineIdentity,
+    });
+    const claim = {
+      id: 'SWARM-010',
+      status: 'supported',
+      runIds: ['run-a', 'run-b'],
+      metricSource: 'generated',
+      generator: 'swarm-station3',
+      sameMachine: true,
+    };
+    const judge = (a: unknown, b: unknown, sameMachine = true) =>
+      verifySwarm({
+        ...base,
+        claims: [{ ...claim, sameMachine }],
+        packets: [packet('run-a', a), packet('run-b', b)],
+        ledgerRunIds: [],
+      });
+    expect(judge('unproven', MACHINE_A).reasons.join('\n')).toMatch(
+      /same machine claimed with unproven machine identity/,
+    );
+    expect(judge(MACHINE_A, MACHINE_B, false).reasons.join('\n')).toMatch(
+      /mixed machine identities/,
+    );
+    expect(judge(MACHINE_A, { ...MACHINE_A }).ok).toBe(true);
+  });
+
   it('keeps the verifier importable without the vscode module', () => {
     const source = fs.readFileSync(VERIFY_MODULE, 'utf8');
     expect(source).not.toMatch(/from ['"]vscode['"]/);
@@ -202,7 +283,14 @@ describe('swarm verify CLI disk inputs', () => {
     expect(input.claims.map((claim) => claim.id)).toEqual(['SWARM-001']);
     expect(input.packets.map((packet) => packet.runId)).toEqual(['run-fail']);
     expect(input.ledgerRunIds).toEqual(['run-fail']);
-    expect(input.curves).toEqual([{ machineIds: ['cursor-cloud-agent-vm'] }]);
+    expect(input.curves).toEqual([
+      {
+        id: undefined,
+        machineIds: ['cursor-cloud-agent-vm'],
+        machineIdentities: [],
+        sameMachineClaimed: false,
+      },
+    ]);
     expect(input.texts.join('\n')).toMatch(/not a general effectiveness/);
     expect(swarmVerifyMain([], root)).toBe(0);
   });
@@ -353,6 +441,13 @@ describe('swarm verify CLI disk inputs', () => {
       },
     });
     expect(loadDefaultInput(root).claims[0]!.status).toBe('supported');
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('runs the Station 3 recompute once any Station 3 artifact exists', () => {
+    const root = makeStudyRoot();
+    expect(swarmVerifyMain([], root)).toBe(0);
+    writeJson(root, 'reports/swarm-study/station3-verify.json', { workOrder: 'Station3' });
     expect(swarmVerifyMain([], root)).toBe(1);
   });
 

@@ -1,23 +1,50 @@
 /**
  * Station 3 verify. Importable without the vscode module.
  * Derives one run packet per measured run, recomputes every claim from the
- * source packets, keeps failed and inconclusive runs in the ledger, and
- * reruns one claimed failure on the same machine with a fresh seed.
+ * source packets and the M023 adversarial review, keeps failed and
+ * inconclusive runs in the ledger, and reruns one claimed failure on this
+ * machine with a fresh seed and a recorded machine identity.
+ *
+ * `machineId` is a constant label, not an identity. Runs whose source
+ * packets record no machine identity are `unproven`, never the same machine.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveGeminiBinary } from '../adapters/geminiCli';
 import { executeRuntimeSchedule, type M014Schedule } from './discoverM014';
+import {
+  compareIdentities,
+  identityOf,
+  impliedBootMs,
+  isMachineIdentity,
+  readMachineIdentity,
+  UNPROVEN,
+  type MachineIdentityRecord,
+  type RecordedIdentity,
+} from './machineIdentity';
 import { verifySwarm, type VerifyInput, type VerifyResult } from './verify';
 
 export const STATION3_MACHINE_ID = 'cursor-cloud-agent-vm';
 export const STATION3_GENERATOR = 'swarm-station3';
-export const STATION3_RERUN_SEED = 30014;
-export const STATION3_PRIOR_SEEDS: readonly number[] = [14014, 14015, 14016, 15015];
+export const STATION3_FIRST_RERUN_SEED = 30014;
+export const STATION3_RERUN_SEED = 30015;
+export const STATION3_PRIOR_SEEDS: readonly number[] = [
+  14014,
+  14015,
+  14016,
+  15015,
+  STATION3_FIRST_RERUN_SEED,
+];
+/** Implied boot from the rerun reader's startId must match btime at capture. */
+export const STATION3_BOOT_TOLERANCE_MS = 2000;
 
 const PACKET_REL = 'reports/swarm-study/station3-verify.json';
 const RERUN_REL = 'reproductions/swarm-study/station3/rerun-gemini-cli.json';
+export const SAME_MACHINE_RERUN_REL =
+  'reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json';
+export const REVIEW_REL = 'reports/swarm-study/factory/adversarial-review.md';
 const RUNS_REL = 'reproductions/swarm-study/station3/runs';
 const FROZEN_CLAIMS_REL = 'reports/swarm-study/claims.json';
 export const RECOMPUTED_CLAIMS_REL = 'reports/swarm-study/claims-recomputed.json';
@@ -63,20 +90,83 @@ export interface Station3Run {
   sourcePath: string;
   verdict: RunVerdict;
   reason: string;
+  machineIdentity: RecordedIdentity;
+  sameMachineClaimed: boolean;
   discoverySeed?: number;
   confirmationSeed?: number;
   seed?: number;
 }
 
+export interface ReviewFinding {
+  finding: string;
+  verdict: string;
+}
+
+export interface StatusChange {
+  from: ClaimStatus;
+  to: ClaimStatus;
+  justification: string;
+}
+
 export interface Station3Claim {
   status: ClaimStatus;
+  previousStatus: ClaimStatus;
+  statusChange: StatusChange | null;
   statement: string;
   runIds: string[];
   metricSource: 'generated';
   generator: string;
   reason: string;
+  sameMachine: boolean;
+  reviewFindings: ReviewFinding[];
   evidence: Record<string, unknown>;
 }
+
+/** Statuses pushed at ebdfd8e, before the M023 review. */
+export const STATION3_PREVIOUS_STATUS: Readonly<Record<string, ClaimStatus>> = {
+  'SWARM-001': 'supported',
+  'SWARM-002': 'supported',
+  'SWARM-003': 'supported',
+  'SWARM-004': 'unmeasured',
+  'SWARM-005': 'inconclusive',
+  'SWARM-006': 'not_supported',
+  'SWARM-007': 'inconclusive',
+  'SWARM-008': 'unmeasured',
+  'SWARM-009': 'supported',
+  'SWARM-010': 'supported',
+  'SWARM-011': 'supported',
+  'SWARM-012': 'supported',
+  'SWARM-013': 'inconclusive',
+};
+
+export const REVIEW_FINDINGS = {
+  invaClaude: 'InvA Claude counterproductive at concurrency 8',
+  invaCodex: 'InvA Codex counterproductive at concurrency 8',
+  invaGemini: 'InvA Gemini CLI explicit negative through 16',
+  leak: 'InvB/M014 Gemini CLI private filesystem leak',
+  denial: 'InvB/M014 Claude and Codex private filesystem denial',
+  surfaces: 'InvB other surfaces isolated or sharing as configured',
+  m014: 'M014 discover, minimize, confirm, replay',
+  m015: 'M015 `--confine-roots` removes the Gemini CLI leak',
+  throughput: 'M022 `throughputChange.improved: true`',
+  resource: 'M022 `resourceChange.increased: false`',
+  blast: 'InvC blast radius 0 versus control 0',
+  reclamation: 'InvC reclamation 250 ms, 0 surviving owned processes',
+  codexCancel: 'InvC Codex cancel `observed`',
+  claudeCancel: 'InvC Claude cancel `unsupported`',
+  recovery: 'InvC targeted recovery cheaper than restart',
+  split: 'M010 split labelled not a cause',
+  pilot: 'M017 scripted-model pilot',
+  acyclic: 'Acyclic cannot-run, every work order',
+  rerun: 'Station 3 Gemini CLI rerun on seed 30014',
+  swarm010: 'Station 3 SWARM-010 `supported`',
+  swarm006: 'Station 3 SWARM-006 `not_supported`',
+  swarm002and012: 'Station 3 SWARM-002 and SWARM-012 `supported`',
+} as const;
+
+type FindingKey = keyof typeof REVIEW_FINDINGS;
+export type ReviewVerdicts = Record<FindingKey, string>;
+type VerdictClass = 'held' | 'weakened' | 'rejected';
 
 type Json = Record<string, unknown>;
 
@@ -125,8 +215,63 @@ function machineOf(packet: Json, rel: string): string {
   return machineId;
 }
 
-function run(fields: Omit<Station3Run, 'reason'> & { reason?: string }): Station3Run {
-  return { ...fields, reason: fields.reason ?? '' };
+function run(
+  fields: Omit<Station3Run, 'reason' | 'machineIdentity' | 'sameMachineClaimed'> & {
+    reason?: string;
+    machineIdentity?: RecordedIdentity;
+    sameMachineClaimed?: boolean;
+  },
+): Station3Run {
+  return {
+    ...fields,
+    reason: fields.reason ?? '',
+    machineIdentity: fields.machineIdentity ?? UNPROVEN,
+    sameMachineClaimed: fields.sameMachineClaimed ?? false,
+  };
+}
+
+/** Summary rows of the M023 review, `| Finding | Verdict |`. */
+export function parseReviewVerdicts(markdown: string): ReviewVerdicts {
+  const start = markdown.indexOf('\n## Summary');
+  if (start < 0) {
+    throw new Error('adversarial review has no Summary section');
+  }
+  const next = markdown.indexOf('\n## ', start + 1);
+  const section = markdown.slice(start, next < 0 ? undefined : next);
+  const rows = new Map<string, string>();
+  for (const line of section.split('\n')) {
+    const match = /^\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/.exec(line);
+    if (match && match[1] !== 'Finding' && !/^-+$/.test(match[1]!)) {
+      rows.set(match[1]!, match[2]!);
+    }
+  }
+  const verdicts = {} as ReviewVerdicts;
+  for (const [key, finding] of Object.entries(REVIEW_FINDINGS) as Array<[FindingKey, string]>) {
+    const verdict = rows.get(finding);
+    if (verdict === undefined) {
+      throw new Error(`adversarial review has no verdict for "${finding}"`);
+    }
+    verdictClass(verdict);
+    verdicts[key] = verdict;
+  }
+  return verdicts;
+}
+
+function verdictClass(verdict: string): VerdictClass {
+  for (const label of ['rejected', 'weakened', 'held'] as const) {
+    if (verdict.startsWith(label)) {
+      return label;
+    }
+  }
+  throw new Error(`review verdict "${verdict}" is not held, weakened, or rejected`);
+}
+
+export function readReviewVerdicts(repoRoot: string): ReviewVerdicts {
+  const abs = path.join(repoRoot, REVIEW_REL);
+  if (!fs.existsSync(abs)) {
+    throw new Error(`missing ${REVIEW_REL}`);
+  }
+  return parseReviewVerdicts(fs.readFileSync(abs, 'utf8'));
 }
 
 function qualificationRuns(repoRoot: string): Station3Run[] {
@@ -557,23 +702,108 @@ function m024Runs(repoRoot: string): Station3Run[] {
   return runs;
 }
 
-function rerunRun(repoRoot: string): Station3Run {
-  const rerun = readSource(repoRoot, RERUN_REL);
+function rerunRun(repoRoot: string, rel: string): Station3Run {
+  const rerun = readSource(repoRoot, rel);
   const seed = num(rerun.seed);
+  const recorded = isMachineIdentity(rerun.machineIdentity);
   return run({
     runId: `station3-rerun-gemini-cli-${String(seed)}`,
     workOrder: 'Station3',
     host: 'gemini-cli',
     kind: 'runtime',
     label: 'Gemini CLI',
-    machineId: machineOf(rerun, RERUN_REL),
+    machineId: machineOf(rerun, rel),
     source: 'native-runtime',
-    sourcePath: RERUN_REL,
+    sourcePath: rel,
     verdict: rerun.verdict as RunVerdict,
     reason: String(rerun.outcome),
+    machineIdentity: recorded ? identityOf(rerun.machineIdentity) : UNPROVEN,
+    sameMachineClaimed: recorded,
     discoverySeed: num(rerun.discoverySeed),
     confirmationSeed: seed,
     seed,
+  });
+}
+
+function rerunRunIds(runs: Station3Run[]): { first: string; sameMachine: string } {
+  const pick = (rel: string): string => {
+    const match = runs.find((row) => row.sourcePath === rel);
+    if (!match) {
+      throw new Error(`missing rerun run for ${rel}`);
+    }
+    return match.runId;
+  };
+  return { first: pick(RERUN_REL), sameMachine: pick(SAME_MACHINE_RERUN_REL) };
+}
+
+export interface HistoricalBoot {
+  workOrder: string;
+  paths: string[];
+  identities: number;
+  timeSource: string;
+  impliedBootUtc: string;
+  spreadSeconds: number;
+  machineIdentity: typeof UNPROVEN;
+}
+
+function identityTimes(value: unknown, out: Array<{ startId: string; atMs: number }>): void {
+  if (Array.isArray(value)) {
+    value.forEach((item) => identityTimes(item, out));
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  const startId = str(rec(value.identity).startId);
+  if (startId !== undefined) {
+    const suffix = /-(\d{13})$/.exec(String(value.workerId ?? ''));
+    const firstTurn = arr(value.captureTurns)
+      .map(rec)
+      .find((turn) => str(turn.atIso));
+    const atMs = suffix
+      ? Number(suffix[1])
+      : firstTurn
+        ? Date.parse(String(firstTurn.atIso))
+        : undefined;
+    if (atMs !== undefined && Number.isFinite(atMs)) {
+      out.push({ startId, atMs });
+    }
+  }
+  Object.values(value).forEach((child) => identityTimes(child, out));
+}
+
+/**
+ * Boot time implied by each recorded worker startId and its spawn wall time.
+ * This places InvA, InvB, and InvC on one kernel boot. It is not a machine
+ * identity: no machine-id or boot_id was recorded, so it stays unproven.
+ */
+export function deriveHistoricalBoots(repoRoot: string): HistoricalBoot[] {
+  return [
+    ['InvA', 'investigation-a', 'workerId spawn-time suffix'],
+    ['InvB', 'investigation-b', 'first capture atIso'],
+    ['InvC', 'investigation-c', 'first capture atIso'],
+  ].map(([workOrder, dir, timeSource]) => {
+    const paths = ALL_HOSTS.map((host) => `reproductions/swarm-study/${dir}/${host}.json`).filter(
+      (rel) => fs.existsSync(path.join(repoRoot, rel)),
+    );
+    const times: Array<{ startId: string; atMs: number }> = [];
+    for (const rel of paths) {
+      identityTimes(readSource(repoRoot, rel), times);
+    }
+    if (times.length === 0) {
+      throw new Error(`${workOrder} records no worker startId with a wall time`);
+    }
+    const boots = times.map((row) => impliedBootMs(row.startId, row.atMs)).sort((a, b) => a - b);
+    const median = boots[Math.floor(boots.length / 2)]!;
+    return {
+      workOrder: workOrder!,
+      paths,
+      identities: boots.length,
+      timeSource: timeSource!,
+      impliedBootUtc: new Date(Math.round(median / 1000) * 1000).toISOString(),
+      spreadSeconds: Math.round((boots[boots.length - 1]! - boots[0]!) / 100) / 10,
+      machineIdentity: UNPROVEN,
+    };
   });
 }
 
@@ -589,7 +819,8 @@ export function deriveStation3Runs(repoRoot: string): Station3Run[] {
     ...m010Runs(repoRoot),
     ...m017Runs(repoRoot),
     ...m024Runs(repoRoot),
-    rerunRun(repoRoot),
+    rerunRun(repoRoot, RERUN_REL),
+    rerunRun(repoRoot, SAME_MACHINE_RERUN_REL),
   ];
   const ids = new Set<string>();
   for (const row of runs) {
@@ -624,32 +855,57 @@ function firstCounterproductive(steps: Json[]): number | null {
   return null;
 }
 
-function claim(
-  id: string,
-  status: ClaimStatus,
-  runIds: string[],
-  reason: string,
-  evidence: Record<string, unknown>,
-): [string, Station3Claim] {
-  return [
-    id,
-    {
-      status,
-      statement: FROZEN_CLAIMS[id]!,
-      runIds,
-      metricSource: 'generated',
-      generator: STATION3_GENERATOR,
-      reason,
-      evidence,
-    },
-  ];
+interface ClaimReview {
+  findings: FindingKey[];
+  justification?: string;
+  sameMachine?: boolean;
 }
 
 export function deriveStation3Claims(
   repoRoot: string,
   runs: Station3Run[],
+  review: ReviewVerdicts = readReviewVerdicts(repoRoot),
 ): Record<string, Station3Claim> {
   const byId = new Map(runs.map((row) => [row.runId, row]));
+  const cls = (key: FindingKey): VerdictClass => verdictClass(review[key]);
+  const claim = (
+    id: string,
+    status: ClaimStatus,
+    runIds: string[],
+    reason: string,
+    evidence: Record<string, unknown>,
+    reviewed: ClaimReview = { findings: [] },
+  ): [string, Station3Claim] => {
+    const previousStatus = STATION3_PREVIOUS_STATUS[id]!;
+    if (status !== previousStatus && !reviewed.justification) {
+      throw new Error(
+        `claim ${id} changed from ${previousStatus} to ${status} without a justification`,
+      );
+    }
+    return [
+      id,
+      {
+        status,
+        previousStatus,
+        statusChange:
+          status === previousStatus
+            ? null
+            : { from: previousStatus, to: status, justification: reviewed.justification! },
+        statement: FROZEN_CLAIMS[id]!,
+        runIds,
+        metricSource: 'generated',
+        generator: STATION3_GENERATOR,
+        reason,
+        sameMachine: reviewed.sameMachine ?? false,
+        reviewFindings: reviewed.findings.map((key) => ({
+          finding: REVIEW_FINDINGS[key],
+          verdict: review[key],
+        })),
+        evidence,
+      },
+    ];
+  };
+  const reruns = rerunRunIds(runs);
   const runIdOf = (prefix: string, host: string): string => {
     const match = runs.find((row) => row.workOrder === prefix && row.host === host);
     if (!match) {
@@ -697,14 +953,19 @@ export function deriveStation3Claims(
   const c8 = num(counts.timeout45Concurrency8Answered);
   const t15 = num(counts.timeout15Concurrency1Answered);
   const concurrencyAlone = c1 !== undefined && c1 === c8;
+  const splitRulingOutRejected = /ruling out concurrency or timeout is rejected/.test(review.split);
+  const splitWeakened = splitRulingOutRejected || cls('swarm002and012') !== 'held';
+  const splitSupported = split.provesCause === false && concurrencyAlone && !splitWeakened;
   rows.push(
     claim(
       'SWARM-002',
-      split.provesCause === false && concurrencyAlone ? 'supported' : 'inconclusive',
+      splitSupported ? 'supported' : 'inconclusive',
       ids(runs, (row) => row.workOrder === 'M010'),
-      concurrencyAlone
-        ? 'changing concurrency alone from 1 to 8 at 45 s did not change the answered count on the fixed installed subset; this does not prove a cause'
-        : 'changing concurrency alone changed the answered count; the split needs another variable held',
+      splitWeakened
+        ? 'the split is labelled not a cause, but it has no power to separate concurrency from timeout: the subset kept only servers that answered, every cell answered with probes far below the timeout wall, and the original 15 s at concurrency 8 cell was not run'
+        : concurrencyAlone
+          ? 'changing concurrency alone from 1 to 8 at 45 s did not change the answered count on the fixed installed subset; this does not prove a cause'
+          : 'changing concurrency alone changed the answered count; the split needs another variable held',
       {
         subset: num(counts.subset),
         timeout45Concurrency1Answered: c1,
@@ -712,6 +973,11 @@ export function deriveStation3Claims(
         timeout15Concurrency1Answered: t15,
         provesCause: split.provesCause,
         label: split.label,
+      },
+      {
+        findings: ['split', 'swarm002and012'],
+        justification:
+          'M023 rejected reading the M010 split as ruling out concurrency or timeout (survivor subset, no cell near the wall, 15 s x c=8 absent) and weakened the Station 3 status. The only support was that rejected reading, so the claim is not shown either way.',
       },
     ),
   );
@@ -738,6 +1004,7 @@ export function deriveStation3Claims(
       HOSTS.map((host) => runIdOf('InvB', host)),
       `the sibling reader result differed between private and shared configuration on ${sharingChanged.length} host-surface pairs`,
       { changedPairs: sharingChanged.length, pairs: sharingChanged },
+      { findings: ['leak', 'denial', 'surfaces'] },
     ),
   );
 
@@ -757,14 +1024,16 @@ export function deriveStation3Claims(
   const throughput = rec(compare.throughputChange);
   const removed =
     intervention.leakRemoved === true && compare.previousFailureStillReproduces === false;
-  const costMeasured = resource.measured === true && throughput.measured === true;
+  const throughputAccepted = throughput.measured === true && cls('throughput') !== 'rejected';
+  const resourceAccepted = resource.measured === true && cls('resource') !== 'rejected';
+  const costMeasured = throughputAccepted && resourceAccepted;
   rows.push(
     claim(
       'SWARM-005',
       removed && costMeasured ? 'supported' : removed ? 'inconclusive' : 'not_supported',
       ['m015-control', 'm015-intervention'],
       removed && !costMeasured
-        ? 'the roots-confinement intervention removed the leak, but the resource cost was not measured on either arm, so the cost cannot be shown'
+        ? 'the roots-confinement intervention removed the leak, but its cost is not shown: resource was not measured on either arm, and the throughput figure scores a zero baseline against one reader duration, which M023 rejected'
         : removed
           ? 'the intervention removed the leak with resource and throughput cost measured'
           : 'the intervention did not remove the leak',
@@ -775,9 +1044,11 @@ export function deriveStation3Claims(
         baselinePeakRssKib: resource.baselinePeakRssKib ?? null,
         candidatePeakRssKib: resource.candidatePeakRssKib ?? null,
         throughputMeasured: throughput.measured,
+        throughputAccepted,
         baselineUsefulGoodput: throughput.baselineUsefulGoodput ?? null,
         candidateUsefulGoodput: throughput.candidateUsefulGoodput ?? null,
       },
+      { findings: ['m015', 'throughput', 'resource'] },
     ),
   );
 
@@ -800,25 +1071,36 @@ export function deriveStation3Claims(
   });
   const invcIds = HOSTS.map((host) => runIdOf('InvC', host));
   const spread = invc.some((row) => (row.blastRadius ?? 0) > (row.controlBlastRadius ?? 0));
+  const zeroPower = cls('blast') !== 'held' || cls('swarm006') !== 'held';
   rows.push(
     claim(
       'SWARM-006',
-      spread ? 'supported' : 'not_supported',
+      spread ? 'supported' : zeroPower ? 'inconclusive' : 'not_supported',
       invcIds,
       spread
         ? 'an injected fault changed or stalled an independent sibling beyond the matched control'
-        : 'on this workload the injected fault reached no independent sibling beyond the matched control on any qualified runtime',
+        : zeroPower
+          ? 'blast radius 0 against a control of 0 comes from siblings that share no process, server, or file with the failed resource and start after the kill; with no coupling path the test cannot detect spread'
+          : 'on this workload the injected fault reached no independent sibling beyond the matched control on any qualified runtime',
       {
+        couplingPathTested: false,
         hosts: invc.map(({ host, blastRadius, controlBlastRadius }) => ({
           host,
           blastRadius,
           controlBlastRadius,
         })),
       },
+      {
+        findings: ['blast', 'swarm006'],
+        justification:
+          'M023 weakened the InvC blast radius to a zero-power test: 0 against a control of 0 with no coupling path. A null result with no power is not evidence against the claim.',
+      },
     ),
   );
 
-  const abandoned = invc.some((row) => (row.survivingOwnedProcessCount ?? 0) > 0);
+  const reclamationRejected = cls('reclamation') === 'rejected';
+  const abandoned =
+    !reclamationRejected && invc.some((row) => (row.survivingOwnedProcessCount ?? 0) > 0);
   rows.push(
     claim(
       'SWARM-007',
@@ -826,9 +1108,12 @@ export function deriveStation3Claims(
       invcIds,
       abandoned
         ? 'an owned process survived the grace period after the fault'
-        : 'no owned process survived the grace period, but cancel was observed only where the host offered and used a cancel tool, and tool-catalog change was not measured',
+        : reclamationRejected
+          ? 'the 250 ms and 0 surviving figures time the harness SIGKILL of its own fault server, not host reclamation; retained-process liveness has no matched control; cancel was observed only on Codex; tool-catalog change was not measured'
+          : 'no owned process survived the grace period, but cancel was observed only where the host offered and used a cancel tool, and tool-catalog change was not measured',
       {
         catalogChangeMeasured: false,
+        hostReclamationMeasured: !reclamationRejected,
         hosts: invc.map(
           ({ host, survivingOwnedProcessCount, timeToReclamationMs, cancelStatus }) => ({
             host,
@@ -838,6 +1123,7 @@ export function deriveStation3Claims(
           }),
         ),
       },
+      { findings: ['reclamation', 'codexCancel', 'claudeCancel'] },
     ),
   );
 
@@ -854,23 +1140,27 @@ export function deriveStation3Claims(
   const witness = readSource(repoRoot, WITNESS_REL);
   const replay = readSource(repoRoot, 'reports/swarm-study/replay.json');
   const rerun = readSource(repoRoot, RERUN_REL);
-  const rerunId = runs.find((row) => row.workOrder === 'Station3')!.runId;
+  const sameMachineRerun = readSource(repoRoot, SAME_MACHINE_RERUN_REL);
+  const rerunsReproduced = rerun.reproduced === true && sameMachineRerun.reproduced === true;
   const confirmed = rec(witness.confirmation).reproduced === true;
   const chain =
     witness.found === true &&
     witness.fingerprintPreserved === true &&
     confirmed &&
     witness.discoverySeed !== witness.confirmationSeed &&
-    replay.status === 'replayed';
+    replay.status === 'replayed' &&
+    cls('m014') === 'held';
   rows.push(
     claim(
       'SWARM-009',
-      chain && rerun.reproduced === true ? 'supported' : chain ? 'inconclusive' : 'not_supported',
-      chain ? ['m014-gemini-cli', 'm014-confirmation', 'm014-replay', rerunId] : [],
-      chain && rerun.reproduced === true
-        ? 'found on the discovery seed, minimized with the fingerprint preserved, confirmed on a fresh seed, replayed, and reproduced again by the Station 3 rerun on another fresh seed'
+      chain && rerunsReproduced ? 'supported' : chain ? 'inconclusive' : 'not_supported',
+      chain
+        ? ['m014-gemini-cli', 'm014-confirmation', 'm014-replay', reruns.first, reruns.sameMachine]
+        : [],
+      chain && rerunsReproduced
+        ? 'found on the discovery seed, minimized with the fingerprint preserved, confirmed and replayed, and reproduced by both Station 3 reruns on fresh seeds; confirmation and reruns repeat one fixed schedule, so they are reproductions, not independent samples'
         : chain
-          ? 'the M014 chain held, but the Station 3 rerun on a fresh seed did not reproduce the fingerprint'
+          ? 'the M014 chain held, but a Station 3 rerun on a fresh seed did not reproduce the fingerprint'
           : 'the discovery chain is incomplete',
       {
         fingerprint: witness.fingerprint,
@@ -881,9 +1171,10 @@ export function deriveStation3Claims(
         minimizedLength: witness.minimizedLength,
         fingerprintPreserved: witness.fingerprintPreserved,
         replayStatus: replay.status,
-        rerunSeed: rerun.seed,
-        rerunReproduced: rerun.reproduced,
+        rerunSeeds: [rerun.seed, sameMachineRerun.seed],
+        rerunsReproduced: [rerun.reproduced, sameMachineRerun.reproduced],
       },
+      { findings: ['m014', 'rerun'] },
     ),
   );
 
@@ -902,20 +1193,44 @@ export function deriveStation3Claims(
       );
     }
   }
+  const hostFinding: Record<string, FindingKey> = {
+    claude: 'invaClaude',
+    codex: 'invaCodex',
+    'gemini-cli': 'invaGemini',
+  };
   const counterHosts = counter.filter((row) => row.recomputed !== null);
+  const heldCounterHosts = counterHosts.filter((row) => cls(hostFinding[row.host]!) === 'held');
+  const counterIds = counterHosts.map((row) => runIdOf('InvA', row.host));
+  const counterIdentities = counterIds.map((runId) => byId.get(runId)!.machineIdentity);
+  const oneMachineProven =
+    counterIdentities.length > 0 &&
+    counterIdentities.every((value) => compareIdentities(counterIdentities[0], value) === 'same');
+  const counterSupported = heldCounterHosts.length > 0 && oneMachineProven;
   rows.push(
     claim(
       'SWARM-010',
-      counterHosts.length > 0 ? 'supported' : 'not_supported',
-      counterHosts.map((row) => runIdOf('InvA', row.host)),
-      counterHosts.length > 0
-        ? `useful goodput fell at a higher rung on ${counterHosts.map((row) => row.host).join(' and ')} on one machine`
-        : 'useful goodput never fell at a higher rung',
+      counterSupported ? 'supported' : counterHosts.length > 0 ? 'inconclusive' : 'not_supported',
+      counterIds,
+      counterSupported
+        ? `useful goodput fell at a higher rung on ${heldCounterHosts.map((row) => row.host).join(' and ')} on one proven machine`
+        : counterHosts.length > 0
+          ? `useful goodput fell at a higher rung on ${counterHosts.map((row) => row.host).join(' and ')}, but no drop survives review (${counterHosts.map((row) => `${row.host}: ${review[hostFinding[row.host]!]}`).join('; ')}) and the runs record no machine identity, so one machine is unproven`
+          : 'useful goodput never fell at a higher rung',
       {
+        oneMachineProven,
+        machineIdentity: oneMachineProven ? 'same' : UNPROVEN,
+        trialsPerRung: 1,
         hosts: counter.map(({ host, recomputed }) => ({
           host,
           counterproductiveConcurrency: recomputed,
+          review: review[hostFinding[host]!],
         })),
+      },
+      {
+        findings: ['invaClaude', 'invaCodex', 'invaGemini', 'swarm010'],
+        sameMachine: true,
+        justification:
+          'M023 rejected the Claude drop (a superseded run on the same harness disagrees) and weakened the Codex drop (parallel host processes on 4 vCPUs, contention not excluded, n=1 per rung). No cited drop is held, and the InvA packets record no machine identity, so "on one machine" is unproven.',
       },
     ),
   );
@@ -926,14 +1241,23 @@ export function deriveStation3Claims(
   rows.push(
     claim(
       'SWARM-011',
-      isolationFails.length > 0 ? 'supported' : 'not_supported',
+      isolationFails.length > 0 && cls('leak') === 'held' ? 'supported' : 'not_supported',
       isolationFails.length > 0
-        ? [...isolationFails.map((row) => row.runId), 'm014-confirmation', rerunId]
+        ? [
+            ...isolationFails.map((row) => row.runId),
+            'm014-confirmation',
+            reruns.first,
+            reruns.sameMachine,
+          ]
         : HOSTS.map((host) => runIdOf('InvB', host)),
       isolationFails.length > 0
         ? `a private sibling read returned the writer value: ${isolationFails.map((row) => `${row.host} (${row.reason})`).join('; ')}`
         : 'no private surface leaked on any qualified runtime',
-      { failingHosts: isolationFails.map((row) => row.host) },
+      {
+        failingHosts: isolationFails.map((row) => row.host),
+        scope: 'private directories inside the Gemini CLI workspace, scripted model',
+      },
+      { findings: ['leak', 'denial', 'rerun'] },
     ),
   );
 
@@ -941,14 +1265,17 @@ export function deriveStation3Claims(
     (row) =>
       row.targetedRecoveryWallMs !== undefined && row.wholeWorkflowRestartWallMs !== undefined,
   );
+  const recoveryHeld = cls('recovery') === 'held' && cls('swarm002and012') === 'held';
   rows.push(
     claim(
       'SWARM-012',
-      recoveryMeasured ? 'supported' : 'inconclusive',
+      recoveryMeasured && recoveryHeld ? 'supported' : 'inconclusive',
       invcIds,
-      recoveryMeasured
+      recoveryMeasured && recoveryHeld
         ? 'targeted recovery and whole-workflow restart were both timed on every qualified runtime'
-        : 'a recovery arm was not timed',
+        : recoveryMeasured
+          ? 'both arms were timed, but targeted recovery reruns 1 worker against 4 for a restart, so it is cheaper by construction, with one run each; the two-sided statement is not tested by that timing'
+          : 'a recovery arm was not timed',
       {
         hosts: invc.map(
           ({ host, targetedRecoveryWallMs, wholeWorkflowRestartWallMs, targetedCheaper }) => ({
@@ -958,6 +1285,13 @@ export function deriveStation3Claims(
             targetedCheaper,
           }),
         ),
+        workersRepeatedTargeted: 1,
+        workersRepeatedRestart: 4,
+      },
+      {
+        findings: ['recovery', 'swarm002and012'],
+        justification:
+          'M023 weakened the recovery comparison: targeted recovery reruns 1 worker and restart reruns 4, so cheaper is by construction, n=1 per host. That timing was the only support, so the claim is not shown.',
       },
     ),
   );
@@ -977,6 +1311,7 @@ export function deriveStation3Claims(
         acyclicInconclusive: acyclicIds.filter((id) => byId.get(id)!.verdict === 'INCONCLUSIVE')
           .length,
       },
+      { findings: ['pilot', 'acyclic'] },
     ),
   );
 
@@ -992,6 +1327,10 @@ export function deriveStation3Curves(repoRoot: string): Json[] {
       kind: str(packet.kind) ?? 'runtime',
       runId: str(packet.runId) ?? `inva-${host}`,
       machineIds: [machineOf(packet, host)],
+      machineIdentities: [
+        isMachineIdentity(packet.machineIdentity) ? identityOf(packet.machineIdentity) : UNPROVEN,
+      ],
+      sameMachineClaimed: false,
       x: 'concurrency',
       y: 'usefulGoodput',
       points: ladder(repoRoot, host).map((step) => ({
@@ -1031,12 +1370,69 @@ function claimsFile(claims: Record<string, Station3Claim>): Json {
 function ledgerFile(runs: Station3Run[]): Json {
   return {
     machineId: STATION3_MACHINE_ID,
+    machineIdIsLabel: true,
     generator: STATION3_GENERATOR,
     metricSource: 'generated',
     verdictCounts: verdictCounts(runs),
     runIds: runs.map((row) => row.runId),
     keptNegativeRunIds: ids(runs, (row) => row.verdict !== 'PASS'),
+    provenIdentityRunIds: ids(runs, (row) => isMachineIdentity(row.machineIdentity)),
+    unprovenIdentityRunIds: ids(runs, (row) => !isMachineIdentity(row.machineIdentity)),
   };
+}
+
+export interface KernelBootEvidence {
+  btimeUtc: string;
+  uptimeSeconds: number;
+  procPid1InodeTimeUtc: string | null;
+  bootIdInodeTimeUtc: string | null;
+  vmForkReseeds: number | null;
+}
+
+export interface Station3Machine {
+  identity: MachineIdentityRecord;
+  kernelBootEvidence: KernelBootEvidence;
+}
+
+function inodeTime(file: string): string | null {
+  try {
+    return fs.statSync(file).mtime.toISOString();
+  } catch {
+    return null;
+  }
+}
+
+function vmForkReseeds(): number | null {
+  const result = spawnSync('dmesg', [], { encoding: 'utf8' });
+  if (result.status !== 0 || typeof result.stdout !== 'string') {
+    return null;
+  }
+  return result.stdout.split('\n').filter((line) => /virtual machine fork/i.test(line)).length;
+}
+
+export function readStation3Machine(): Station3Machine {
+  const identity = readMachineIdentity();
+  return {
+    identity,
+    kernelBootEvidence: {
+      btimeUtc: new Date(identity.btimeAtCaptureMs).toISOString(),
+      uptimeSeconds: identity.uptimeSeconds,
+      procPid1InodeTimeUtc: inodeTime('/proc/1'),
+      bootIdInodeTimeUtc: inodeTime('/proc/sys/kernel/random/boot_id'),
+      vmForkReseeds: vmForkReseeds(),
+    },
+  };
+}
+
+function bootFacts(machine: Station3Machine, boots: HistoricalBoot[]): Json[] {
+  const evidence = machine.kernelBootEvidence;
+  const seconds = (from: string, to: string | null): number | null =>
+    to === null ? null : Math.round((Date.parse(to) - Date.parse(from)) / 1000);
+  return boots.map((boot) => ({
+    ...boot,
+    secondsBeforeCurrentBtime: seconds(boot.impliedBootUtc, evidence.btimeUtc),
+    secondsBeforeProcPid1InodeTime: seconds(boot.impliedBootUtc, evidence.procPid1InodeTimeUtc),
+  }));
 }
 
 function curvesFile(curves: Json[]): Json {
@@ -1049,16 +1445,46 @@ function rejectedRuns(result: VerifyResult, runs: Station3Run[]): string[] {
     .filter((runId) => result.reasons.some((reason) => reason.includes(runId)));
 }
 
+function rerunSummary(rel: string, rerun: Json): Json {
+  return {
+    path: rel,
+    host: rerun.host,
+    seed: rerun.seed,
+    priorSeeds: rerun.priorSeeds,
+    expectedFingerprint: rerun.expectedFingerprint,
+    observedFingerprint: rerun.observedFingerprint,
+    reproduced: rerun.reproduced,
+    verdict: rerun.verdict,
+    machineIdentity: isMachineIdentity(rerun.machineIdentity)
+      ? identityOf(rerun.machineIdentity)
+      : UNPROVEN,
+    readerStartId: rec(rec(rerun.execution).readerHostProcess).startId ?? null,
+  };
+}
+
 function stationPacket(
   runs: Station3Run[],
   claims: Record<string, Station3Claim>,
   result: VerifyResult,
   rerun: Json,
+  sameMachineRerun: Json,
+  machine: Station3Machine,
+  boots: HistoricalBoot[],
 ): Json {
   const negative = ids(runs, (row) => row.verdict !== 'PASS');
   return {
     workOrder: 'Station3',
     machineId: STATION3_MACHINE_ID,
+    machineIdIsLabel: true,
+    machineIdentity: identityOf(machine.identity),
+    machine,
+    sameMachineRerun: {
+      path: SAME_MACHINE_RERUN_REL,
+      relation: compareIdentities(machine.identity, sameMachineRerun.machineIdentity),
+    },
+    historicalBoots: bootFacts(machine, boots),
+    historicalBootNote:
+      'InvA, InvB, and InvC record worker startIds but no machine-id or boot_id, so their machine identity is unproven. Their implied boot is compared with this VM as recorded facts only; btime moves when the VM is paused, and VMs forked from one snapshot share machine-id and boot_id.',
     generator: STATION3_GENERATOR,
     metricSource: 'generated',
     runCount: runs.length,
@@ -1071,27 +1497,42 @@ function stationPacket(
       rejectedRunIds: rejectedRuns(result, runs),
     },
     claims: Object.fromEntries(
-      Object.entries(claims).map(([id, row]) => [id, { status: row.status, runIds: row.runIds }]),
+      Object.entries(claims).map(([id, row]) => [
+        id,
+        {
+          status: row.status,
+          previousStatus: row.previousStatus,
+          statusChange: row.statusChange,
+          runIds: row.runIds,
+        },
+      ]),
     ),
-    rerun: {
-      path: RERUN_REL,
-      host: rerun.host,
-      seed: rerun.seed,
-      priorSeeds: rerun.priorSeeds,
-      expectedFingerprint: rerun.expectedFingerprint,
-      observedFingerprint: rerun.observedFingerprint,
-      reproduced: rerun.reproduced,
-      verdict: rerun.verdict,
-    },
+    reruns: [
+      rerunSummary(RERUN_REL, rerun),
+      rerunSummary(SAME_MACHINE_RERUN_REL, sameMachineRerun),
+    ],
   };
+}
+
+function checkInvALadders(repoRoot: string): void {
+  for (const host of ['fixture', ...ALL_HOSTS]) {
+    const rel = `reproductions/swarm-study/investigation-a/${host}.json`;
+    const packet = readSource(repoRoot, rel);
+    if (packet.canRunDelegation !== true) {
+      continue;
+    }
+    same(`InvA ${host} ladder versus samples.steps`, packet.ladder, rec(packet.samples).steps);
+  }
 }
 
 export function buildStation3(
   repoRoot: string,
   loadVerifyInput: (repoRoot: string) => VerifyInput,
 ): Json {
+  checkInvALadders(repoRoot);
   const runs = deriveStation3Runs(repoRoot);
   const claims = deriveStation3Claims(repoRoot, runs);
+  const machine = readStation3Machine();
   const runsRoot = path.join(repoRoot, RUNS_REL);
   fs.rmSync(runsRoot, { recursive: true, force: true });
   for (const row of runs) {
@@ -1101,7 +1542,15 @@ export function buildStation3(
   writeJson(path.join(repoRoot, LEDGER_REL), ledgerFile(runs));
   writeJson(path.join(repoRoot, CURVES_REL), curvesFile(deriveStation3Curves(repoRoot)));
   const result = verifySwarm(loadVerifyInput(repoRoot));
-  const packet = stationPacket(runs, claims, result, readSource(repoRoot, RERUN_REL));
+  const packet = stationPacket(
+    runs,
+    claims,
+    result,
+    readSource(repoRoot, RERUN_REL),
+    readSource(repoRoot, SAME_MACHINE_RERUN_REL),
+    machine,
+    deriveHistoricalBoots(repoRoot),
+  );
   writeJson(path.join(repoRoot, PACKET_REL), packet);
   return packet;
 }
@@ -1219,6 +1668,7 @@ export async function rerunStation3(
     throw new Error('Gemini CLI is not installed on this machine');
   }
   const schedule = witness.schedule as M014Schedule;
+  const machineIdentity = readMachineIdentity();
   const startedAt = new Date().toISOString();
   const execution = (await executeRuntimeSchedule(
     repoRoot,
@@ -1233,6 +1683,7 @@ export async function rerunStation3(
   const outcome = rerunOutcome(execution, judgement, expected);
   const packet = {
     workOrder: 'Station3',
+    sameMachineClaimed: true,
     kind: 'runtime',
     source: 'native-runtime',
     fixture: false,
@@ -1241,7 +1692,11 @@ export async function rerunStation3(
     model: 'capture-server',
     liveModel: false,
     machineId: STATION3_MACHINE_ID,
+    machineIdIsLabel: true,
     witnessMachineId: witness.machineId,
+    machineIdentity,
+    witnessMachineIdentity: UNPROVEN,
+    bootCheck: bootCheck(machineIdentity, rec(execution.readerHostProcess)),
     generator: STATION3_GENERATOR,
     metricSource: 'generated',
     witnessPath: WITNESS_REL,
@@ -1260,8 +1715,42 @@ export async function rerunStation3(
     outcome: outcome.outcome,
     execution,
   };
-  writeJson(path.join(repoRoot, RERUN_REL), packet);
+  writeJson(path.join(repoRoot, SAME_MACHINE_RERUN_REL), packet);
   return packet;
+}
+
+interface BootCheck {
+  readerPid: number | null;
+  readerStartId: string | null;
+  readerObservedAtMs: number | null;
+  impliedBootMs: number | null;
+  btimeAtCaptureMs: number;
+  deltaMs: number | null;
+  toleranceMs: number;
+  consistent: boolean;
+}
+
+/** The rerun reader's startId must place it on the boot whose identity was recorded. */
+function bootCheck(identity: unknown, reader: Json): BootCheck {
+  const startId = str(reader.startId) ?? null;
+  const observedAtMs = num(reader.observedAtMs) ?? null;
+  const btimeAtCaptureMs = num(rec(identity).btimeAtCaptureMs) ?? Number.NaN;
+  const implied =
+    startId !== null && /^\d+:\d+$/.test(startId) && observedAtMs !== null
+      ? Math.round(impliedBootMs(startId, observedAtMs))
+      : null;
+  const deltaMs = implied === null ? null : Math.abs(implied - btimeAtCaptureMs);
+  return {
+    readerPid: num(reader.pid) ?? null,
+    readerStartId: startId,
+    readerObservedAtMs: observedAtMs,
+    impliedBootMs: implied,
+    btimeAtCaptureMs,
+    deltaMs,
+    toleranceMs: STATION3_BOOT_TOLERANCE_MS,
+    consistent:
+      deltaMs !== null && Number.isFinite(deltaMs) && deltaMs <= STATION3_BOOT_TOLERANCE_MS,
+  };
 }
 
 function same(label: string, actual: unknown, expected: unknown): void {
@@ -1270,18 +1759,16 @@ function same(label: string, actual: unknown, expected: unknown): void {
   }
 }
 
-function checkRerun(repoRoot: string): void {
-  const rerun = readSource(repoRoot, RERUN_REL);
+function checkRerun(repoRoot: string, rel: string, priorSeeds: readonly number[]): Json {
+  const rerun = readSource(repoRoot, rel);
   const witness = readSource(repoRoot, WITNESS_REL);
   const seed = num(rerun.seed);
   if (seed === undefined) {
     throw new Error('rerun seed is missing');
   }
-  const prior = [
-    ...STATION3_PRIOR_SEEDS,
-    num(witness.discoverySeed),
-    num(witness.confirmationSeed),
-  ].filter((value): value is number => value !== undefined);
+  const prior = [...priorSeeds, num(witness.discoverySeed), num(witness.confirmationSeed)].filter(
+    (value): value is number => value !== undefined,
+  );
   if (prior.includes(seed)) {
     throw new Error('rerun reused a prior seed');
   }
@@ -1314,15 +1801,54 @@ function checkRerun(repoRoot: string): void {
     [outcome.verdict, outcome.reproduced, outcome.judgesAgree, outcome.outcome],
   );
   same('rerun observed fingerprint', rerun.observedFingerprint, execution.fingerprint);
+  return rerun;
+}
+
+function checkSameMachineRerun(repoRoot: string, machineIdentity: unknown): void {
+  const rerun = checkRerun(repoRoot, SAME_MACHINE_RERUN_REL, STATION3_PRIOR_SEEDS);
+  if (rerun.sameMachineClaimed !== true) {
+    throw new Error('same-machine rerun does not claim the same machine');
+  }
+  if (!isMachineIdentity(rerun.machineIdentity)) {
+    throw new Error('same-machine rerun has an unproven machine identity');
+  }
+  if (compareIdentities(rerun.machineIdentity, machineIdentity) !== 'same') {
+    throw new Error('same-machine rerun identity differs from the Station 3 machine identity');
+  }
+  const execution = rec(rerun.execution);
+  const reader = rec(execution.readerHostProcess);
+  const writer = rec(execution.writerHostProcess);
+  if (num(reader.pid) === undefined || !/^\d+:\d+$/.test(String(reader.startId))) {
+    throw new Error('same-machine rerun reader has no pid and startId');
+  }
+  if (num(writer.pid) === undefined || writer.pid === reader.pid) {
+    throw new Error('same-machine rerun writer and reader are not separate processes');
+  }
+  const check = bootCheck(rerun.machineIdentity, reader);
+  same('same-machine rerun boot check', rerun.bootCheck, check);
+  if (!check.consistent) {
+    throw new Error('same-machine rerun reader startId does not place it on the recorded boot');
+  }
 }
 
 export function checkStation3(
   repoRoot: string,
   loadVerifyInput: (repoRoot: string) => VerifyInput,
 ): void {
-  checkRerun(repoRoot);
+  checkRerun(repoRoot, RERUN_REL, STATION3_PRIOR_SEEDS.slice(0, -1));
+  const packet = readSource(repoRoot, PACKET_REL);
+  if (!isMachineIdentity(packet.machineIdentity)) {
+    throw new Error('Station 3 packet has no machine identity');
+  }
+  checkSameMachineRerun(repoRoot, packet.machineIdentity);
+  checkInvALadders(repoRoot);
   const runs = deriveStation3Runs(repoRoot);
   const claims = deriveStation3Claims(repoRoot, runs);
+  for (const row of runs) {
+    if (row.sameMachineClaimed && !isMachineIdentity(row.machineIdentity)) {
+      throw new Error(`run ${row.runId} claims the same machine with an unproven identity`);
+    }
+  }
 
   const runsRoot = path.join(repoRoot, RUNS_REL);
   const onDisk = fs.existsSync(runsRoot)
@@ -1385,10 +1911,21 @@ export function checkStation3(
     [...result.visibleFailedRunIds].sort(),
     ids(runs, (row) => row.verdict !== 'PASS').sort(),
   );
-  const packet = readSource(repoRoot, PACKET_REL);
+  const machine = rec(packet.machine) as unknown as Station3Machine;
+  if (compareIdentities(machine.identity, packet.machineIdentity) !== 'same') {
+    throw new Error('Station 3 packet machine identity is inconsistent');
+  }
   same(
     'station 3 packet',
     packet,
-    stationPacket(runs, claims, result, readSource(repoRoot, RERUN_REL)),
+    stationPacket(
+      runs,
+      claims,
+      result,
+      readSource(repoRoot, RERUN_REL),
+      readSource(repoRoot, SAME_MACHINE_RERUN_REL),
+      machine,
+      deriveHistoricalBoots(repoRoot),
+    ),
   );
 }

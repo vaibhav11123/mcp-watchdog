@@ -9,6 +9,8 @@
   "host": "groq:openai/gpt-oss-120b",
   "verdict": "PASS",
   "reason": "HTTP 200 with a tool call",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

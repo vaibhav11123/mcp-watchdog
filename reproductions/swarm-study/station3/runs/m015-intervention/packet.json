@@ -10,6 +10,8 @@
   "verdict": "PASS",
   "reason": "confineRoots true: 1 schedules executed without a violation",
   "seed": 15015,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

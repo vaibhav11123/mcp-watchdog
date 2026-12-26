@@ -9,6 +9,8 @@
   "host": "openrouter:prime-intellect/intellect-4:free",
   "verdict": "INCONCLUSIVE",
   "reason": "stopped on HTTP 429",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

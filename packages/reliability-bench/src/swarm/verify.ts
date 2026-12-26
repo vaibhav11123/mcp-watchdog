@@ -3,8 +3,13 @@
  * Fail closed on unsupported claims, reused confirmation seeds, mixed-machine
  * curves, mislabelled pilots, impossibility claims, and simulation labelled as
  * a runtime finding. Authentic failed runs stay visible.
+ *
+ * `machineId` is a label. Same machine is judged on recorded machine
+ * identities: two different proven identities are mixed, and a same-machine
+ * claim over any unproven identity is rejected.
  */
 
+import { isMachineIdentity, seriesRelation } from './machineIdentity';
 import {
   confirmationSeedDiffers,
   negativeResultVisible,
@@ -19,6 +24,7 @@ export interface VerifyClaim {
   runIds?: string[];
   metricSource?: string;
   generator?: string;
+  sameMachine?: boolean;
 }
 
 export interface VerifyPacket {
@@ -30,13 +36,22 @@ export interface VerifyPacket {
   discoverySeed?: number;
   confirmationSeed?: number;
   source?: string;
+  machineIdentity?: unknown;
+  sameMachineClaimed?: boolean;
+}
+
+export interface VerifyCurve {
+  id?: string;
+  machineIds: string[];
+  machineIdentities?: unknown[];
+  sameMachineClaimed?: boolean;
 }
 
 export interface VerifyInput {
   claims: VerifyClaim[];
   packets: VerifyPacket[];
   ledgerRunIds: string[];
-  curves: Array<{ machineIds: string[] }>;
+  curves: VerifyCurve[];
   texts: string[];
 }
 
@@ -93,6 +108,18 @@ export function verifySwarm(input: VerifyInput): VerifyResult {
       if (!singleMachineSeries(machines)) {
         reasons.push(`unsupported claim ${claim.id}: mixed-machine series`);
       }
+      const identities = claim.runIds.map(
+        (runId) => input.packets.find((packet) => packet.runId === runId)?.machineIdentity,
+      );
+      const relation = seriesRelation(identities);
+      if (relation === 'different') {
+        reasons.push(`unsupported claim ${claim.id}: mixed machine identities`);
+      }
+      if (claim.sameMachine === true && relation !== 'same') {
+        reasons.push(
+          `unsupported claim ${claim.id}: same machine claimed with ${relation} machine identity`,
+        );
+      }
       const inconclusive = claim.runIds.filter(
         (runId) =>
           input.packets.find((packet) => packet.runId === runId)?.verdict === 'INCONCLUSIVE',
@@ -113,6 +140,9 @@ export function verifySwarm(input: VerifyInput): VerifyResult {
     ) {
       reasons.push(`discovery seed reused as confirmation seed for ${packet.runId}`);
     }
+    if (packet.sameMachineClaimed === true && !isMachineIdentity(packet.machineIdentity)) {
+      reasons.push(`run ${packet.runId} claims the same machine with an unproven identity`);
+    }
     if (packet.source === 'simulateProtocolTrace' && packet.label === 'runtime') {
       reasons.push(`simulateProtocolTrace result labelled as a runtime finding: ${packet.runId}`);
     }
@@ -131,8 +161,17 @@ export function verifySwarm(input: VerifyInput): VerifyResult {
   }
 
   for (const curve of input.curves) {
+    const label = curve.id === undefined ? '' : ` ${curve.id}`;
     if (!singleMachineSeries(curve.machineIds)) {
-      reasons.push('mixed-machine curve');
+      reasons.push(`mixed-machine curve${label}`);
+    }
+    const identities = curve.machineIdentities ?? [];
+    const relation = seriesRelation(identities);
+    if (relation === 'different') {
+      reasons.push(`mixed-machine curve${label}: machine identities differ`);
+    }
+    if (curve.sameMachineClaimed === true && relation !== 'same') {
+      reasons.push(`curve${label} claims the same machine with ${relation} machine identity`);
     }
   }
 

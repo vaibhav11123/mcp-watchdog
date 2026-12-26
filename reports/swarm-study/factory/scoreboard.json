@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M023 adversarial review",
+  "next_single_action": "Coordinator acceptance of Station 3 repair and M023; M018 not started",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -143,7 +143,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/Station3.json"
     },
-    "M023": { "status": "pending" },
+    "M023": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M023.json"
+    },
     "M018": { "status": "pending" },
     "M019": { "status": "pending" },
     "M020": {

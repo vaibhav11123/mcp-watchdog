@@ -1,0 +1,30 @@
+{
+  "id": "M023",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M024",
+    "adversarial_review",
+    "review_names_required_topics",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M024",
+      "passed": true
+    },
+    {
+      "name": "adversarial_review",
+      "passed": true
+    },
+    {
+      "name": "review_names_required_topics",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

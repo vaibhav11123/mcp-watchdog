@@ -9,6 +9,8 @@
   "sourcePath": "reports/swarm-study/field-study-split.json",
   "verdict": "PASS",
   "reason": "8 of 8 answered at timeout 15000 ms, concurrency 1",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

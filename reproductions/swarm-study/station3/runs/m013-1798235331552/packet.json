@@ -9,6 +9,8 @@
   "sourcePath": "reproductions/swarm-study/calibration/fault-injection.json",
   "verdict": "PASS",
   "reason": "blast radius 0 versus control 0",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

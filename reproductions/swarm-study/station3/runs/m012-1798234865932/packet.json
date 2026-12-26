@@ -9,6 +9,8 @@
   "sourcePath": "reproductions/swarm-study/calibration/isolation.json",
   "verdict": "PASS",
   "reason": "private held, sharing recorded, seeded leak detected",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

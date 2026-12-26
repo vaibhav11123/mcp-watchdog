@@ -5,14 +5,18 @@
  *   npm run swarm:verify
  *
  * Loads claims, packets, ledger, curves, and study texts from disk.
- * Missing required inputs fail closed.
+ * Missing required inputs fail closed. Once any Station 3 artifact exists,
+ * verify also runs the full Station 3 recompute, so a deleted or edited
+ * Station 3 file cannot fall back to the frozen ledger.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { REQUIRED_PACKET_FILES } from '../packages/reliability-bench/src/swarm/packet';
+import { checkStation3 } from '../packages/reliability-bench/src/swarm/station3Verify';
 import {
   verifySwarm,
   type VerifyClaim,
+  type VerifyCurve,
   type VerifyInput,
   type VerifyPacket,
 } from '../packages/reliability-bench/src/swarm/verify';
@@ -88,6 +92,7 @@ function loadClaims(repoRoot: string): VerifyClaim[] {
         : undefined,
       metricSource: typeof row.metricSource === 'string' ? row.metricSource : undefined,
       generator: typeof row.generator === 'string' ? row.generator : undefined,
+      sameMachine: row.sameMachine === true,
     };
   });
 }
@@ -127,6 +132,8 @@ function packetFromRecord(parsed: Record<string, unknown>, runId: string): Verif
     discoverySeed: optionalNumber(parsed.discoverySeed),
     confirmationSeed: optionalNumber(parsed.confirmationSeed),
     source: optionalString(parsed.source),
+    machineIdentity: parsed.machineIdentity,
+    sameMachineClaimed: parsed.sameMachineClaimed === true,
   };
 }
 
@@ -254,7 +261,7 @@ function loadLedger(repoRoot: string): string[] {
   return parsed.runIds.filter((item): item is string => typeof item === 'string');
 }
 
-function loadCurves(repoRoot: string): Array<{ machineIds: string[] }> {
+function loadCurves(repoRoot: string): VerifyCurve[] {
   const curvesPath = path.join(repoRoot, 'reports', 'swarm-study', 'curves.json');
   requireFile(curvesPath, 'reports/swarm-study/curves.json');
   const parsed = readJson(curvesPath);
@@ -266,9 +273,22 @@ function loadCurves(repoRoot: string): Array<{ machineIds: string[] }> {
       failLoad(`curves[${index}] is missing machineIds`);
     }
     return {
+      id: optionalString(curve.id),
       machineIds: curve.machineIds.filter((item): item is string => typeof item === 'string'),
+      machineIdentities: Array.isArray(curve.machineIdentities) ? curve.machineIdentities : [],
+      sameMachineClaimed: curve.sameMachineClaimed === true,
     };
   });
+}
+
+const STATION3_ARTIFACTS = [
+  ['reports', 'swarm-study', 'station3-verify.json'],
+  ['reports', 'swarm-study', 'claims-recomputed.json'],
+  ['reproductions', 'swarm-study', 'station3'],
+] as const;
+
+export function station3Present(repoRoot: string): boolean {
+  return STATION3_ARTIFACTS.some((parts) => fs.existsSync(path.join(repoRoot, ...parts)));
 }
 
 function loadTexts(repoRoot: string): string[] {
@@ -307,6 +327,10 @@ export function main(argv: string[], repoRoot = process.cwd()): number {
         process.stderr.write(`${reason}\n`);
       }
       return 1;
+    }
+    if (inputFlag < 0 && station3Present(repoRoot)) {
+      checkStation3(repoRoot, loadDefaultInput);
+      process.stdout.write('station 3 recompute passed\n');
     }
     process.stdout.write('swarm verify passed\n');
     return 0;

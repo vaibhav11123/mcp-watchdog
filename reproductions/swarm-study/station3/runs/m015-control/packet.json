@@ -10,6 +10,8 @@
   "verdict": "FAIL",
   "reason": "confineRoots false: filesystem_private_leak on undefined",
   "seed": 15015,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "generator": "swarm-station3",
   "metricSource": "generated"
 }

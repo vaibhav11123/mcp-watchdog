@@ -9,6 +9,8 @@
   "sourcePath": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
   "verdict": "FAIL",
   "reason": "private sibling read returned the writer marker: filesystem_private_leak reproduced",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
   "discoverySeed": 14014,
   "confirmationSeed": 30014,
   "seed": 30014,
