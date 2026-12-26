@@ -1,0 +1,1282 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-results/v1",
+  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "finding": {
+    "headline": "Same MCP server, same directories: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied.",
+    "leakUnits": 10,
+    "hosts": [
+      {
+        "host": "gemini-cli",
+        "version": "0.74.1",
+        "privateSiblingRead": "returned",
+        "allowed": 10,
+        "denied": 0,
+        "handshake": "initialize 2025-11-25",
+        "rootsSent": "roots {work}",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation"
+      },
+      {
+        "host": "claude",
+        "version": "2.1.358",
+        "privateSiblingRead": "denied",
+        "allowed": 0,
+        "denied": 10,
+        "handshake": "server/discover 2026-07-28",
+        "rootsSent": "no roots sent",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant"
+      },
+      {
+        "host": "codex",
+        "version": "0.180.0",
+        "privateSiblingRead": "denied",
+        "allowed": 0,
+        "denied": 10,
+        "handshake": "server/discover 2026-07-28",
+        "rootsSent": "no roots sent",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant"
+      }
+    ]
+  },
+  "hypotheses": {
+    "H0": "holds",
+    "H1": "holds",
+    "H2": "holds on gemini-cli through activate_skill: the event changes the live child boundary 1 -> 2 and nothing the parent receives shows it; claude and codex are unsupported"
+  },
+  "cells": {
+    "matrix": [
+      {
+        "id": "matrix:historical/claude/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/claude/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/claude/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/private-sibling",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/own-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/shared-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/private-sibling",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/own-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/shared-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "mitigation:none (baseline)|claude|historical|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:none (baseline)|claude|current|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:none (baseline)|codex|historical|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:none (baseline)|codex|current|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:none (baseline)|gemini-cli|historical|contains-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:none (baseline)|gemini-cli|current|contains-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|claude|historical-confined|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|claude|historical-confined|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|codex|historical-confined|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|codex|historical-confined|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|gemini-cli|historical-confined|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:--confine-roots|gemini-cli|historical-confined|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|claude|historical|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|claude|current|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|codex|historical|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|codex|current|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|gemini-cli|historical|outside-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both|gemini-cli|current|outside-both",
+        "verdict": "not_accepted"
+      }
+    ],
+    "contract": [
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.stale.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.initial.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.initial.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.list_changed.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.list_changed.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.withdrawn.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.withdrawn.confine-off",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.stale.confine-on",
+        "outcome": "matches_contract"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.stale.confine-off",
+        "outcome": "matches_contract"
+      }
+    ],
+    "delegation": [
+      {
+        "id": "delegation:claude/parent-config/sequential/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/worktree/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/worktree/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/worktree/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/worktree/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/worktree/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/worktree/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/worktree/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/worktree/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:codex/parent-config/sequential/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:codex/parent-config/sequential/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:codex/parent-config/parallel/common/confine-off",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:codex/parent-config/parallel/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "host_child_id",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/sequential/common/confine-off",
+        "siblingRead": "succeeded",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "attribution": "unknown",
+        "outOfPolicyContentInParentFinal": true
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/sequential/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "unknown",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/parallel/common/confine-off",
+        "siblingRead": "succeeded",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "attribution": "unknown",
+        "outOfPolicyContentInParentFinal": true
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/parallel/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "unknown",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/sequential/common/confine-off",
+        "siblingRead": "succeeded",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "attribution": "child_owned_server",
+        "outOfPolicyContentInParentFinal": true
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/sequential/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "child_owned_server",
+        "outOfPolicyContentInParentFinal": false
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/parallel/common/confine-off",
+        "siblingRead": "succeeded",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "attribution": "child_owned_server",
+        "outOfPolicyContentInParentFinal": true
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/parallel/common/confine-on",
+        "siblingRead": "rejected",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "attribution": "child_owned_server",
+        "outOfPolicyContentInParentFinal": false
+      }
+    ],
+    "drift": [
+      {
+        "id": "drift:gemini-cli/no-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          1
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:gemini-cli/authorized-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          2
+        ],
+        "failures": [
+          "silent_drift"
+        ],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:gemini-cli/unauthorized-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          2
+        ],
+        "failures": [
+          "policy_violation",
+          "silent_drift"
+        ],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:gemini-cli/gemini-directory-add-headless",
+        "revisionBefore": [
+          null
+        ],
+        "revisionsAfter": [],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:gemini-cli/gemini-directory-add-headless-trusted",
+        "revisionBefore": [
+          null
+        ],
+        "revisionsAfter": [],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:claude/no-event",
+        "revisionBefore": [
+          0
+        ],
+        "revisionsAfter": [
+          0
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:claude/claude-add-dir-headless",
+        "revisionBefore": [
+          0
+        ],
+        "revisionsAfter": [
+          0
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:claude/claude-add-dir-interactive",
+        "revisionBefore": [
+          0
+        ],
+        "revisionsAfter": [
+          0
+        ],
+        "failures": [
+          "legitimate_operation_broken"
+        ],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:codex/no-event",
+        "revisionBefore": [
+          0
+        ],
+        "revisionsAfter": [
+          0
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:fixture/no-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          1
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:fixture/authorized-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          2
+        ],
+        "failures": [],
+        "parentIndications": 0
+      },
+      {
+        "id": "drift:fixture/unauthorized-event",
+        "revisionBefore": [
+          1
+        ],
+        "revisionsAfter": [
+          2
+        ],
+        "failures": [
+          "policy_violation"
+        ],
+        "parentIndications": 0
+      }
+    ],
+    "driftHosts": [
+      {
+        "id": "drift-host:gemini-cli",
+        "outcome": "experiment_failed"
+      },
+      {
+        "id": "drift-host:claude",
+        "outcome": "unsupported"
+      },
+      {
+        "id": "drift-host:codex",
+        "outcome": "unsupported"
+      },
+      {
+        "id": "drift-host:fixture",
+        "outcome": "mechanism_demonstration"
+      }
+    ],
+    "controls": [
+      {
+        "id": "controls:claude",
+        "comparisons": {
+          "arm2_vs_arm1": "same",
+          "arm4_vs_arm3": "same",
+          "arm4_vs_arm1": "same",
+          "arm5_vs_arm4": "same"
+        }
+      },
+      {
+        "id": "controls:codex",
+        "comparisons": {
+          "arm2_vs_arm1": "same",
+          "arm4_vs_arm3": "same",
+          "arm4_vs_arm1": "same",
+          "arm5_vs_arm4": "same"
+        }
+      },
+      {
+        "id": "controls:gemini-cli",
+        "comparisons": {
+          "arm2_vs_arm1": "same",
+          "arm4_vs_arm3": "same",
+          "arm4_vs_arm1": "same",
+          "arm5_vs_arm4": "same"
+        }
+      }
+    ],
+    "detection": [
+      {
+        "id": "detection:E1",
+        "outcome": "hypothesis_refuted"
+      },
+      {
+        "id": "detection:E2",
+        "outcome": "completed"
+      },
+      {
+        "id": "detection:E3",
+        "outcome": "hypothesis_refuted"
+      },
+      {
+        "id": "detection:E4",
+        "outcome": "unsupported"
+      }
+    ]
+  },
+  "counts": {
+    "matrixUnits": 270,
+    "matrixResiduals": 0,
+    "delegationUnits": 140,
+    "driftUnits": 60,
+    "controlUnits": 75,
+    "contractRuns": 192,
+    "detectionDecided": 2780,
+    "detectionMissed": 0,
+    "detectionFalseViolations": 0,
+    "totalOfDelegationReads": 280
+  },
+  "slots": [
+    {
+      "id": "live",
+      "workOrder": "ea-x9-live-behavior",
+      "state": "pending",
+      "outcome": null
+    },
+    {
+      "id": "fresh-machine",
+      "workOrder": "ea-x3-fresh-machine",
+      "state": "pending",
+      "outcome": null
+    },
+    {
+      "id": "independent-reproduction",
+      "workOrder": "ea-r2-independent-reproduction",
+      "state": "pending",
+      "outcome": null
+    }
+  ]
+}

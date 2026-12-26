@@ -1,0 +1,128 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
+  "html": "reports/effective-access/console/index.html",
+  "htmlSri": "sha256-K1sj2NNakOCjQlQg64PyEqF9kMHzA7Ox2JbacUaVgBI=",
+  "viewport": "1280x720",
+  "browser": "Google Chrome 156.0.8078.47",
+  "mode": "headless",
+  "guards": [
+    {
+      "id": "h1_bottom_max_200",
+      "passed": true,
+      "measured": {
+        "h1Bottom": 133
+      }
+    },
+    {
+      "id": "host_cards_in_first_screen",
+      "passed": true,
+      "measured": {
+        "cards": 3,
+        "lowestBottom": 434
+      }
+    },
+    {
+      "id": "caveat_in_first_screen",
+      "passed": true,
+      "measured": {
+        "caveatBottom": 506
+      }
+    },
+    {
+      "id": "no_horizontal_scroll",
+      "passed": true,
+      "measured": {
+        "desktop": {
+          "width": 1280,
+          "scrollWidth": 1280
+        },
+        "phone": {
+          "width": 390,
+          "scrollWidth": 390
+        }
+      }
+    },
+    {
+      "id": "no_console_errors",
+      "passed": true,
+      "measured": {
+        "errors": 0
+      }
+    },
+    {
+      "id": "no_external_requests",
+      "passed": true,
+      "measured": {
+        "requests": 0
+      }
+    }
+  ],
+  "interactions": {
+    "traceInitial": "36 / 47",
+    "traceInitialLabel": "result \u00b7 b/marker.txt content returned",
+    "traceBack": "36 / 47",
+    "afterSelected": "true",
+    "afterLabel": "result \u00b7 b/marker.txt access denied",
+    "claudeLabel": "result \u00b7 b/marker.txt access denied",
+    "claudeAttribution": "observed \u00b7 Child A. The host stamps each request with the delegating child id, matched to the delegation event.",
+    "ledgerRefuted": "34 shown",
+    "ledgerAll": "224 shown"
+  },
+  "screenshots": [
+    {
+      "name": "01-first-screen.png",
+      "what": "first screen: finding, host cards, track and caveat line",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "02-finding.png",
+      "what": "comparison matrix and mitigation verdicts",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "03-delegation-drift.png",
+      "what": "delegation answers and the boundary drift timeline",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "04-trace-before.png",
+      "what": "trace replay, Gemini CLI before mitigation: the sibling read outside policy",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "05-trace-after.png",
+      "what": "trace replay, Gemini CLI with --confine-roots: the sibling read denied",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "06-root-cause.png",
+      "what": "protocol contract table and host rows",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "07-diagnostic.png",
+      "what": "diagnostic output before and after mitigation",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "08-reproduce.png",
+      "what": "reproduce steps",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "09-downloads.png",
+      "what": "further results and downloads",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "10-appendix-ledger.png",
+      "what": "appendix ledger filtered to refuted predictions",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "11-phone-first-screen.png",
+      "what": "first screen at 390x844",
+      "viewport": "390x844"
+    }
+  ]
+}

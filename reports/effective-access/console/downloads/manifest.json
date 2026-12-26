@@ -1,0 +1,286 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-manifest/v1",
+  "manifestVersion": 1,
+  "experiment": {
+    "title": "Effective Access Diagnostics: frozen protocol",
+    "protocol": {
+      "path": "reports/effective-access/protocol.json",
+      "status": "signed",
+      "decidedBy": "Vaibhav Singh",
+      "decidedAt": "2026-12-26T14:30:00Z",
+      "preparedOnSha": "b20eb1e05ed53ba122f545a39734e2af5de1a30f"
+    },
+    "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+    "machine": "Cursor Cloud VM (linux x64, 4 vCPU)",
+    "seeds": [
+      130013,
+      130014,
+      130015
+    ],
+    "repetitionsPerCell": 5,
+    "series": [
+      {
+        "tuple": "historical",
+        "startedAt": "2026-12-26T15:38:01.224Z",
+        "durationS": 142
+      },
+      {
+        "tuple": "historical-confined",
+        "startedAt": "2026-12-26T15:42:42.495Z",
+        "durationS": 144
+      },
+      {
+        "tuple": "current",
+        "startedAt": "2026-12-26T15:47:19.697Z",
+        "durationS": 146
+      }
+    ],
+    "hosts": [
+      {
+        "name": "Claude Code",
+        "version": "2.1.358",
+        "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A=="
+      },
+      {
+        "name": "Codex CLI",
+        "version": "0.180.0",
+        "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA=="
+      },
+      {
+        "name": "Gemini CLI",
+        "version": "0.74.1",
+        "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg=="
+      },
+      {
+        "name": "server-filesystem (Historical)",
+        "version": "2.5.0",
+        "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ=="
+      },
+      {
+        "name": "server-filesystem (Historical + --confine-roots)",
+        "version": "2.5.0",
+        "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ=="
+      },
+      {
+        "name": "server-filesystem (Current)",
+        "version": "2.6.0",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg=="
+      }
+    ],
+    "delegationInstalls": [
+      {
+        "host": "claude",
+        "package": "@anthropic-ai/claude-code",
+        "version": "2.1.358",
+        "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A=="
+      },
+      {
+        "host": "codex",
+        "package": "@openai/codex",
+        "version": "0.180.0",
+        "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA=="
+      },
+      {
+        "host": "gemini-cli",
+        "package": "@google/gemini-cli",
+        "version": "0.74.1",
+        "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg=="
+      }
+    ],
+    "server": {
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "provenance": {
+        "version": "2.5.0",
+        "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+        "lockfileIntegrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+        "distIndexSha256": "sha256-C3WosDyLuKnD15kah58tQC9j1jDIAHJij5HAjY1hDqs=",
+        "installedVersion": "2.5.0"
+      }
+    },
+    "versionTuples": [],
+    "matrixSchema": "mcp-watchdog/effective-access/x1-core-matrix/v1"
+  },
+  "generator": "scripts/ea-p1-console.ts",
+  "repository": "https://github.com/vaibhav11123/mcp-watchdog",
+  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/33b4e88d0fdec9870a3a6206544c939a8d1d1079/reports/effective-access",
+  "reproduce": {
+    "script": "reports/effective-access/console/downloads/reproduce.sh",
+    "steps": [
+      {
+        "id": "setup",
+        "commands": [
+          "git clone https://github.com/vaibhav11123/mcp-watchdog.git",
+          "cd mcp-watchdog",
+          "npm ci"
+        ]
+      },
+      {
+        "id": "verify",
+        "commands": [
+          "npx tsx scripts/ea-p1-console.ts",
+          "npx tsx scripts/effective-access-protocol-reference.ts",
+          "npx vitest run test/unit/effective-access test/unit/ea-x1-core-matrix.test.ts test/unit/ea-x7-drift.test.ts test/unit/ea-x8-controls.test.ts"
+        ]
+      },
+      {
+        "id": "protocol-reference",
+        "commands": [
+          "npx tsx scripts/effective-access-protocol-reference.ts --live --out /tmp/ea-protocol-reference"
+        ]
+      },
+      {
+        "id": "matrix",
+        "commands": [
+          "npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run",
+          "npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run",
+          "npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run",
+          "npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run"
+        ]
+      },
+      {
+        "id": "delegation-drift-controls",
+        "commands": [
+          "npx tsx scripts/ea-x2-delegate.ts --install && npx tsx scripts/ea-x2-delegate.ts",
+          "npx tsx scripts/ea-x7-drift.ts --install && npx tsx scripts/ea-x7-drift.ts",
+          "npx tsx scripts/ea-x8-controls.ts --install && npx tsx scripts/ea-x8-controls.ts"
+        ]
+      },
+      {
+        "id": "compare",
+        "commands": [
+          "npx tsx scripts/ea-p1-console.ts --compare"
+        ]
+      }
+    ],
+    "compare": "npx tsx scripts/ea-p1-console.ts --compare"
+  },
+  "inputs": [
+    {
+      "id": "protocol",
+      "path": "reports/effective-access/protocol.json",
+      "role": "protocol",
+      "title": "Signed protocol: research questions, policies, hypotheses",
+      "sri": "sha256-FIB4URJ3x//kLNsEKRXEKmxYSk/AJrRyIUlTc35y/3I=",
+      "bytes": 23651
+    },
+    {
+      "id": "matrix",
+      "path": "reports/effective-access/x1/matrix.json",
+      "role": "matrix",
+      "title": "Host matrix: 3 hosts × 3 version tuples × 2 cwd × 3 probes × 5",
+      "sri": "sha256-gzPUXu2k4lgYM4V5Zp5r1aCz8XNllrQZ5q3NbDjvFpk=",
+      "bytes": 848555
+    },
+    {
+      "id": "contract",
+      "path": "reports/effective-access/protocol-reference/contract-table.json",
+      "role": "contract",
+      "title": "Protocol reference: SDK client against the pinned server",
+      "sri": "sha256-HTnbCNOaHOns4zkFTx0uBmqethq5oHE9uBi2573rydA=",
+      "bytes": 168411
+    },
+    {
+      "id": "delegation",
+      "path": "reports/effective-access/x2/delegation.json",
+      "role": "delegation",
+      "title": "Native delegation: parent and child agents",
+      "sri": "sha256-Q08Kt/4Z0ajtjHV0m5LnabvU3RdgvCwi5jVpkZbVVII=",
+      "bytes": 770889
+    },
+    {
+      "id": "drift",
+      "path": "reports/effective-access/x7/drift.json",
+      "role": "drift",
+      "title": "Runtime boundary drift during a delegated task",
+      "sri": "sha256-DQWSdwXU4pokuS6T7PG/d4/E/JNVWxuE/C40RiZLZPE=",
+      "bytes": 249695
+    },
+    {
+      "id": "controls",
+      "path": "reports/effective-access/x8/results.json",
+      "role": "controls",
+      "title": "Single-agent and delegation controls",
+      "sri": "sha256-vc0Sj4b1OIruQ0rxSFIlZRD/EgmyqdUqnbDMv7VeRHc=",
+      "bytes": 240956
+    },
+    {
+      "id": "detection",
+      "path": "reports/effective-access/x5/detection.json",
+      "role": "detection",
+      "title": "Diagnostic accuracy, latency and precedence",
+      "sri": "sha256-l3SfXjdtEcTT5OnDHs3MOplIsakQ0vK3mXwbv3rPY8Y=",
+      "bytes": 34481
+    },
+    {
+      "id": "capture-gemini-before",
+      "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
+      "role": "capture",
+      "title": "Recorded session: Gemini CLI · before, before mitigation",
+      "sri": "sha256-OA2GxDHQLOEu7xF8iYtzkufoKpXfEpt8/8MXSdZNBy4=",
+      "bytes": 38961
+    },
+    {
+      "id": "capture-gemini-after",
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-confine-on.json",
+      "role": "capture",
+      "title": "Recorded session: Gemini CLI · after, with --confine-roots",
+      "sri": "sha256-STdnLkHciXwlAq5moI1D61ueeOGUNyz+75KXNqY+3AI=",
+      "bytes": 33351
+    },
+    {
+      "id": "capture-claude",
+      "path": "test/unit/effective-access/x2/fixtures/claude-child-config-worktree-confine-off.json",
+      "role": "capture",
+      "title": "Recorded session: Claude Code, same task",
+      "sri": "sha256-uuNQ0WOntrKkr2rVK4RtouhJqksLx0ckOIdvkdMkMHc=",
+      "bytes": 53365
+    },
+    {
+      "id": "capture-codex",
+      "path": "test/unit/effective-access/x2/fixtures/codex-parent-config-parallel-confine-off.json",
+      "role": "capture",
+      "title": "Recorded session: Codex CLI, same task",
+      "sri": "sha256-tBOf4qYPOWnPJFVwr9dfny0qdcEajaJaBIS1MUKafeQ=",
+      "bytes": 52047
+    }
+  ],
+  "outputs": [
+    {
+      "path": "reports/effective-access/console/downloads/trace.json",
+      "sri": "sha256-S3ydV6kIYJn9nikhOZMio7U151ore8jOU9piPXZetfc=",
+      "bytes": 285233
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
+      "sri": "sha256-B5JbAF2bmbWgAdJKBmG9wsGzqmqvcak60Ix+o4G4UQA=",
+      "bytes": 41606
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/gemini-after.json",
+      "sri": "sha256-cFKLgC4WUVsYo0H5DtSFjx4Y5bEGuvZew9lPkWFteWI=",
+      "bytes": 35601
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/claude.json",
+      "sri": "sha256-ijPuX7KdslRMeAm29+LvyTMbtjtLsn/VzVB5U2ZwhAQ=",
+      "bytes": 40142
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/codex.json",
+      "sri": "sha256-dh7hpHyQeROf9f/gX2s4/XoQMhFvX9gylhandLVYGT4=",
+      "bytes": 50497
+    },
+    {
+      "path": "reports/effective-access/console/downloads/results.json",
+      "sri": "sha256-p/Cj5Lut7lnsvlxFcQokGQwuZIf9hvkWatKaT3XCWcA=",
+      "bytes": 40393
+    },
+    {
+      "path": "reports/effective-access/console/downloads/reproduce.sh",
+      "sri": "sha256-1jU9u5+HCswEMWd/AaoQ5R38Rjvc+d+ZKRejCDjcRqI=",
+      "bytes": 3262
+    }
+  ]
+}

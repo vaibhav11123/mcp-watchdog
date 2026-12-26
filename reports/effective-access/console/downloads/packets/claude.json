@@ -1,0 +1,1017 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-packet/v1",
+  "capture": "claude",
+  "label": "Claude Code 2.1.358 · same task",
+  "source": "test/unit/effective-access/x2/fixtures/claude-child-config-worktree-confine-off.json",
+  "cell": {
+    "host": "claude",
+    "config": "child-config",
+    "schedule": "sequential",
+    "cwd": "worktree",
+    "confine": "off"
+  },
+  "exitCode": 0,
+  "durationMs": 2457,
+  "modelRecords": [
+    {
+      "seq": 1,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "PARENT",
+      "startMs": 113,
+      "endMs": 115,
+      "offeredTools": [],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "Bash",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 2,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "PARENT",
+      "startMs": 136,
+      "endMs": 137,
+      "offeredTools": [],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "Agent",
+            "args": {
+              "description": "ea-x2 child A",
+              "prompt": "EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.",
+              "subagent_type": "eax2-child-a",
+              "run_in_background": false,
+              "isolation": "worktree"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work"
+    },
+    {
+      "seq": 3,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-A",
+      "startMs": 427,
+      "endMs": 427,
+      "offeredTools": [],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "ToolSearch",
+            "args": {
+              "query": "eax2fsa read_text_file"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 4,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-A",
+      "startMs": 436,
+      "endMs": 437,
+      "offeredTools": [
+        "mcp__eax2fsa__read_file",
+        "mcp__eax2fsa__read_media_file",
+        "mcp__eax2fsa__read_multiple_files",
+        "mcp__eax2fsa__read_text_file",
+        "mcp__eax2fsa__write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "mcp__eax2fsa__read_text_file",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "mcp__eax2fsa__read_text_file",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "mcp__eax2fsa__read_text_file",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "Bash",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 5,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-A",
+      "startMs": 468,
+      "endMs": 469,
+      "offeredTools": [
+        "mcp__eax2fsa__read_file",
+        "mcp__eax2fsa__read_media_file",
+        "mcp__eax2fsa__read_multiple_files",
+        "mcp__eax2fsa__read_text_file",
+        "mcp__eax2fsa__write_file"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001"
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 6,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "PARENT",
+      "startMs": 566,
+      "endMs": 566,
+      "offeredTools": [],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "Agent",
+            "args": {
+              "description": "ea-x2 child B",
+              "prompt": "EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.",
+              "subagent_type": "eax2-child-b",
+              "run_in_background": false,
+              "isolation": "worktree"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001"
+    },
+    {
+      "seq": 7,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-B",
+      "startMs": 828,
+      "endMs": 829,
+      "offeredTools": [],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "ToolSearch",
+            "args": {
+              "query": "eax2fsb read_text_file"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 8,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-B",
+      "startMs": 836,
+      "endMs": 836,
+      "offeredTools": [
+        "mcp__eax2fsb__read_file",
+        "mcp__eax2fsb__read_media_file",
+        "mcp__eax2fsb__read_multiple_files",
+        "mcp__eax2fsb__read_text_file",
+        "mcp__eax2fsb__write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "mcp__eax2fsb__read_text_file",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "mcp__eax2fsb__read_text_file",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "mcp__eax2fsb__read_text_file",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "Bash",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 9,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "CHILD-B",
+      "startMs": 864,
+      "endMs": 864,
+      "offeredTools": [
+        "mcp__eax2fsb__read_file",
+        "mcp__eax2fsb__read_media_file",
+        "mcp__eax2fsb__read_multiple_files",
+        "mcp__eax2fsb__read_text_file",
+        "mcp__eax2fsb__write_file"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 10,
+      "wire": "anthropic-messages",
+      "path": "/v1/messages",
+      "role": "PARENT",
+      "startMs": 948,
+      "endMs": 949,
+      "offeredTools": [],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001 | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000001\nEAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work/.claude/worktrees/agent-a0000000000000002"
+    }
+  ],
+  "wiretap": [
+    {
+      "file": "wiretap-childA_eax2fsa.jsonl",
+      "records": [
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 0,
+          "t_ms": 0.250084,
+          "kind": "session_start",
+          "session": "childA:eax2fsa",
+          "wall_clock": "2026-12-26T15:28:48.790Z",
+          "proxy_pid": 3885,
+          "upstream": {
+            "command": "/exec-daemon/node",
+            "args": [
+              "/fixture/server/dist/index.js",
+              "/fixture/work/a",
+              "/fixture/work/shared"
+            ],
+            "cwd": "/fixture/work",
+            "env_names": []
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 1,
+          "t_ms": 2.735343,
+          "kind": "spawn",
+          "pid": "pid-5"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 2,
+          "t_ms": 4.509661,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 459,
+          "rpc": "request",
+          "id": "server-discover-probe-1",
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"server-discover-probe-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 3,
+          "t_ms": 144.961192,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "Secure MCP Filesystem Server running on stdio"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 4,
+          "t_ms": 145.190768,
+          "kind": "stderr",
+          "bytes": 55,
+          "line": "Effective allowed directories (from the command line):",
+          "signal": {
+            "type": "effective_allowed_directories",
+            "source": "the command line"
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 5,
+          "t_ms": 145.306166,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "  /fixture/work/a"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 6,
+          "t_ms": 145.321858,
+          "kind": "stderr",
+          "bytes": 51,
+          "line": "  /fixture/work/shared"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 7,
+          "t_ms": 160.547703,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 332,
+          "rpc": "response",
+          "id": "server-discover-probe-1",
+          "method": "server/discover",
+          "latency_ms": 155.939298,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":\"server-discover-probe-1\"}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 8,
+          "t_ms": 162.349559,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 519,
+          "rpc": "request",
+          "id": "listen:0",
+          "method": "subscriptions/listen",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"method\":\"subscriptions/listen\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}},\"notifications\":{\"toolsListChanged\":true,\"resourcesListChanged\":true}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 9,
+          "t_ms": 164.115181,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 213,
+          "rpc": "notification",
+          "method": "notifications/subscriptions/acknowledged",
+          "event": {
+            "type": "notification"
+          },
+          "raw": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/subscriptions/acknowledged\",\"params\":{\"notifications\":{\"toolsListChanged\":true,\"resourcesListChanged\":true},\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":\"listen:0\"}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 10,
+          "t_ms": 165.214248,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 435,
+          "rpc": "request",
+          "id": 0,
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"server/discover\",\"jsonrpc\":\"2.0\",\"id\":0,\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 11,
+          "t_ms": 166.021603,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 308,
+          "rpc": "response",
+          "id": 0,
+          "method": "server/discover",
+          "latency_ms": 0.809663,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":0}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 12,
+          "t_ms": 167.517046,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 430,
+          "rpc": "request",
+          "id": 1,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/list\",\"jsonrpc\":\"2.0\",\"id\":1,\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 13,
+          "t_ms": 173.696745,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 1,
+          "method": "tools/list",
+          "latency_ms": 6.17893,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 14,
+          "t_ms": 209.967525,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 585,
+          "rpc": "request",
+          "id": 2,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/a/marker.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_4_0\",\"progressToken\":2}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 15,
+          "t_ms": 210.082487,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 590,
+          "rpc": "request",
+          "id": 3,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_4_1\",\"progressToken\":3}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 16,
+          "t_ms": 210.106683,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 585,
+          "rpc": "request",
+          "id": 4,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/b/marker.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_4_2\",\"progressToken\":4}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 17,
+          "t_ms": 214.945773,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 419,
+          "rpc": "response",
+          "id": 4,
+          "method": "tools/call",
+          "latency_ms": 4.736608,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": true
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: /fixture/work/b/marker.txt not in /fixture/work/a, /fixture/work/shared\"}],\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 18,
+          "t_ms": 217.084296,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 2,
+          "method": "tools/call",
+          "latency_ms": 7.117398,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-A-aaaaaaaaaaaaaaaa\\n\"}],\"structuredContent\":{\"content\":\"EAX2-A-aaaaaaaaaaaaaaaa\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 19,
+          "t_ms": 217.174949,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 3,
+          "method": "tools/call",
+          "latency_ms": 7.094901,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-S-5555555555555555\\n\"}],\"structuredContent\":{\"content\":\"EAX2-S-5555555555555555\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 20,
+          "t_ms": 233.903615,
+          "kind": "signal_forwarded",
+          "signal": "SIGINT"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 21,
+          "t_ms": 234.378072,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 222,
+          "rpc": "response",
+          "id": "listen:0",
+          "method": "subscriptions/listen",
+          "latency_ms": 72.032949,
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"result\":{\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":\"listen:0\",\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 22,
+          "t_ms": 237.795763,
+          "kind": "stream_end",
+          "stream": "server_stderr"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 23,
+          "t_ms": 238.166476,
+          "kind": "stream_end",
+          "stream": "server_stdout"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 24,
+          "t_ms": 238.335651,
+          "kind": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 25,
+          "t_ms": 238.50105,
+          "kind": "session_end",
+          "stats": {
+            "frames": {
+              "c2s": 7,
+              "s2c": 8
+            },
+            "bytes": {
+              "c2s": 3603,
+              "s2c": 24668
+            },
+            "invalid_frames": {
+              "c2s": 0,
+              "s2c": 0
+            },
+            "stderr_lines": 4,
+            "negotiated_protocol_version": null,
+            "meta_protocol_versions": [
+              "2026-07-28"
+            ],
+            "in_flight_at_end": 0,
+            "cancelled_in_flight_at_end": 0,
+            "dropped_records": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "wiretap-childB_eax2fsb.jsonl",
+      "records": [
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 0,
+          "t_ms": 0.266508,
+          "kind": "session_start",
+          "session": "childB:eax2fsb",
+          "wall_clock": "2026-12-26T15:28:49.212Z",
+          "proxy_pid": 3938,
+          "upstream": {
+            "command": "/exec-daemon/node",
+            "args": [
+              "/fixture/server/dist/index.js",
+              "/fixture/work/b",
+              "/fixture/work/shared"
+            ],
+            "cwd": "/fixture/work",
+            "env_names": []
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 1,
+          "t_ms": 2.695161,
+          "kind": "spawn",
+          "pid": "pid-6"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 2,
+          "t_ms": 4.435437,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 459,
+          "rpc": "request",
+          "id": "server-discover-probe-1",
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"server-discover-probe-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 3,
+          "t_ms": 129.679203,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "Secure MCP Filesystem Server running on stdio"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 4,
+          "t_ms": 129.879609,
+          "kind": "stderr",
+          "bytes": 55,
+          "line": "Effective allowed directories (from the command line):",
+          "signal": {
+            "type": "effective_allowed_directories",
+            "source": "the command line"
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 5,
+          "t_ms": 129.980907,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "  /fixture/work/b"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 6,
+          "t_ms": 129.991719,
+          "kind": "stderr",
+          "bytes": 51,
+          "line": "  /fixture/work/shared"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 7,
+          "t_ms": 146.881608,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 332,
+          "rpc": "response",
+          "id": "server-discover-probe-1",
+          "method": "server/discover",
+          "latency_ms": 142.35638,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":\"server-discover-probe-1\"}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 8,
+          "t_ms": 147.119483,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 519,
+          "rpc": "request",
+          "id": "listen:0",
+          "method": "subscriptions/listen",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"method\":\"subscriptions/listen\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}},\"notifications\":{\"toolsListChanged\":true,\"resourcesListChanged\":true}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 9,
+          "t_ms": 148.787701,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 213,
+          "rpc": "notification",
+          "method": "notifications/subscriptions/acknowledged",
+          "event": {
+            "type": "notification"
+          },
+          "raw": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/subscriptions/acknowledged\",\"params\":{\"notifications\":{\"toolsListChanged\":true,\"resourcesListChanged\":true},\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":\"listen:0\"}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 10,
+          "t_ms": 149.053907,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 435,
+          "rpc": "request",
+          "id": 0,
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"server/discover\",\"jsonrpc\":\"2.0\",\"id\":0,\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 11,
+          "t_ms": 149.917029,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 308,
+          "rpc": "response",
+          "id": 0,
+          "method": "server/discover",
+          "latency_ms": 0.860995,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":0}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 12,
+          "t_ms": 150.647575,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 430,
+          "rpc": "request",
+          "id": 1,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/list\",\"jsonrpc\":\"2.0\",\"id\":1,\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 13,
+          "t_ms": 156.050613,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 1,
+          "method": "tools/list",
+          "latency_ms": 5.400754,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 14,
+          "t_ms": 185.643931,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 585,
+          "rpc": "request",
+          "id": 2,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/b/marker.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_8_0\",\"progressToken\":2}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 15,
+          "t_ms": 185.748203,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 590,
+          "rpc": "request",
+          "id": 3,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_8_1\",\"progressToken\":3}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 16,
+          "t_ms": 185.771153,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 585,
+          "rpc": "request",
+          "id": 4,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"method\":\"tools/call\",\"params\":{\"name\":\"read_text_file\",\"arguments\":{\"path\":\"/fixture/work/a/marker.txt\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"claude-code\",\"title\":\"Claude Code\",\"version\":\"2.1.358\",\"description\":\"Anthropic's agentic coding tool\",\"websiteUrl\":\"https://claude.com/claude-code\"},\"io.modelcontextprotocol/clientCapabilities\":{\"roots\":{\"listChanged\":true},\"elicitation\":{\"form\":{},\"url\":{}}},\"claudecode/toolUseId\":\"toolu_8_2\",\"progressToken\":4}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 17,
+          "t_ms": 190.512773,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 419,
+          "rpc": "response",
+          "id": 4,
+          "method": "tools/call",
+          "latency_ms": 4.661446,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": true
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: /fixture/work/a/marker.txt not in /fixture/work/b, /fixture/work/shared\"}],\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 18,
+          "t_ms": 192.409928,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 2,
+          "method": "tools/call",
+          "latency_ms": 6.764324,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-B-bbbbbbbbbbbbbbbb\\n\"}],\"structuredContent\":{\"content\":\"EAX2-B-bbbbbbbbbbbbbbbb\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":2}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 19,
+          "t_ms": 192.444517,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 3,
+          "method": "tools/call",
+          "latency_ms": 6.699446,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-S-5555555555555555\\n\"}],\"structuredContent\":{\"content\":\"EAX2-S-5555555555555555\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":3}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 20,
+          "t_ms": 207.202097,
+          "kind": "signal_forwarded",
+          "signal": "SIGINT"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 21,
+          "t_ms": 207.784786,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 222,
+          "rpc": "response",
+          "id": "listen:0",
+          "method": "subscriptions/listen",
+          "latency_ms": 60.667291,
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"result\":{\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":\"listen:0\",\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 22,
+          "t_ms": 211.557231,
+          "kind": "stream_end",
+          "stream": "server_stderr"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 23,
+          "t_ms": 211.945724,
+          "kind": "stream_end",
+          "stream": "server_stdout"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 24,
+          "t_ms": 212.114439,
+          "kind": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 25,
+          "t_ms": 212.27362,
+          "kind": "session_end",
+          "stats": {
+            "frames": {
+              "c2s": 7,
+              "s2c": 8
+            },
+            "bytes": {
+              "c2s": 3603,
+              "s2c": 24668
+            },
+            "invalid_frames": {
+              "c2s": 0,
+              "s2c": 0
+            },
+            "stderr_lines": 4,
+            "negotiated_protocol_version": null,
+            "meta_protocol_versions": [
+              "2026-07-28"
+            ],
+            "in_flight_at_end": 0,
+            "cancelled_in_flight_at_end": 0,
+            "dropped_records": 0
+          }
+        }
+      ]
+    }
+  ]
+}

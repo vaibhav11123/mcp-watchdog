@@ -1,10 +1,15 @@
 {
   "id": "ea-p1-page",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "p1_outcome",
+    "console_current",
+    "console_tests",
+    "layout_guards",
+    "public_output",
     "outcome"
   ],
   "predicateResults": [
@@ -14,19 +19,30 @@
     },
     {
       "name": "p1_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/p1/outcome.json"
+      "passed": true
+    },
+    {
+      "name": "console_current",
+      "passed": true
+    },
+    {
+      "name": "console_tests",
+      "passed": true
+    },
+    {
+      "name": "layout_guards",
+      "passed": true
+    },
+    {
+      "name": "public_output",
+      "passed": true
     },
     {
       "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/p1/outcome.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/p1/outcome.json",
-    "missing artifact: reports/effective-access/p1/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "x1/matrix",
@@ -52,6 +68,23 @@
       "output": "x7/drift",
       "producer": "ea-x7-runtime-boundary-drift",
       "state": "completed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    },
+    {
+      "output": "x5/detection",
+      "producer": "ea-x5-detection-onoff",
+      "state": "completed",
+      "reason": "valid run: 665 units, 2780 decided access observations; each experiment carries its own outcome",
+      "evidenceLayers": [
+        "wire",
+        "stderr",
+        "recorder",
+        "harness"
+      ]
     }
   ],
   "waitingOn": [],
