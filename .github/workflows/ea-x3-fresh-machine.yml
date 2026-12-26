@@ -1,0 +1,39 @@
+# Effective Access ea-x3: fresh-machine rerun of ea-x1r and the signed ea-x1
+# subset (reports/effective-access/x3/plan.json). Deterministic track: scripted
+# model on localhost, mock credentials, no secret, no spend. Manual dispatch
+# only, from the default branch; it is not part of the CI gate.
+name: Effective access fresh machine (ea-x3)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ea-x3-fresh-machine
+  cancel-in-progress: false
+
+jobs:
+  fresh-machine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - run: npm ci
+      - name: Run ea-x1r and the signed ea-x1 subset
+        run: npx tsx scripts/ea-x3-fresh-machine.ts --out "$RUNNER_TEMP/ea-x3"
+      - name: Upload sanitized packets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ea-x3-packets-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ea-x3/packets
+          if-no-files-found: warn
+          retention-days: 90

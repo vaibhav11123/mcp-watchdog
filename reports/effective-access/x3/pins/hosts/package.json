@@ -1,0 +1,10 @@
+{
+  "name": "ea-x3-hosts",
+  "private": true,
+  "description": "ea-x3 host CLI pins: the version tuple every ea-x1 series recorded (reports/effective-access/x1/matrix.json)",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358",
+    "@google/gemini-cli": "0.74.1",
+    "@openai/codex": "0.180.0"
+  }
+}

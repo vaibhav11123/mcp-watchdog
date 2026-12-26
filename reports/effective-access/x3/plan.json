@@ -1,0 +1,51 @@
+{
+  "schema": "mcp-watchdog/effective-access/x3-plan/v1",
+  "workOrder": "ea-x3-fresh-machine",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "committedBefore": "the first ea-x3 dispatch run",
+  "environment": {
+    "runner": "GitHub Actions ubuntu-latest",
+    "workflow": ".github/workflows/ea-x3-fresh-machine.yml",
+    "trigger": "workflow_dispatch only; never push or pull_request; not in the CI gate needs",
+    "permissions": "contents: read; checkout without persisted credentials",
+    "node": "22.24.0",
+    "secrets": "none: the scripted model runs on localhost and every host gets mock credentials through the child env allow-list",
+    "checkout": "clean: the runner refuses a dirty working tree"
+  },
+  "installs": {
+    "repository": "npm ci from the committed package-lock.json",
+    "servers": "reports/effective-access/protocol-reference/pins (npm ci --ignore-scripts per pinned server-filesystem)",
+    "hosts": {
+      "lockDir": "reports/effective-access/x3/pins/hosts",
+      "method": "npm ci --ignore-scripts into a temp dir outside the repository, then only the Claude Code install.cjs, which links its native binary from the lockfile-pinned platform package",
+      "mustEqual": "the npm integrity and binary sha256 that every ea-x1 series recorded in reports/effective-access/x1/matrix.json"
+    }
+  },
+  "x1r": {
+    "reference": "reports/effective-access/protocol-reference/observations.json",
+    "checkMode": "the committed contract table regenerates byte for byte from the committed observations",
+    "live": {
+      "seed": 1,
+      "repeats": 3
+    }
+  },
+  "x1": {
+    "reference": "reports/effective-access/x1/matrix.json",
+    "subset": "signed",
+    "rule": "every (tuple, host, cwd) whose committed expectation in reports/effective-access/x1/predictions.json has basis signed, with every probe; prior_run cells are not in the subset",
+    "tuples": ["historical", "historical-confined", "current"],
+    "hosts": ["codex", "gemini-cli"],
+    "cwd": ["contains-both", "outside-both"],
+    "probes": ["private-sibling", "own-dir", "shared-dir"],
+    "repetitionsPerCell": 5,
+    "seed": "the predictions.json seed; each series keeps the seeded ea-x1 order with the other hosts' units removed",
+    "currentTuple": "replays the recorded current tuple (hosts from the lockfile, server 2.6.0), not npm latest at dispatch time"
+  },
+  "comparison": {
+    "x1r": "per cellId: the set of distinct run contents (negotiated parameters, event steps, phases, server-initiated requests, harness error) across repeats equals the committed set",
+    "x1": "per cell: the distinct values of handshake, roots sent, effective set, boundary class, read outcome (with leaks), policy verdict, contract status and out-of-table flag equal the committed values, and no unit is harness_failed",
+    "statuses": ["agree", "disagree", "harness_failed", "missing"],
+    "agreementRequired": false
+  },
+  "packets": "redacted run evidence, ledgers, series records, the x1r observations and contract table, the x1 subset report, the comparison and a manifest; every file passes the public-output scan before it is written to the upload dir"
+}
