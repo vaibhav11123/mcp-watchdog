@@ -103,8 +103,8 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/33b4e88d0fdec9870a3a6206544c939a8d1d1079/reports/effective-access",
+  "sourceCommit": "5d601fd2adf1ea2550bc270120160e1c61ccad59",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/5d601fd2adf1ea2550bc270120160e1c61ccad59/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
@@ -260,12 +260,20 @@
       "title": "Recorded session: Codex CLI, same task",
       "sri": "sha256-tBOf4qYPOWnPJFVwr9dfny0qdcEajaJaBIS1MUKafeQ=",
       "bytes": 52047
+    },
+    {
+      "id": "slot-independent-reproduction",
+      "path": "reports/effective-access/r2/outcome.json",
+      "role": "slot",
+      "title": "Independent reproduction",
+      "sri": "sha256-Wkhn7wNZstDML/Bhr3Uf4S1hwi0MC4xpzKl5xUi2CXw=",
+      "bytes": 40584
     }
   ],
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-S3ydV6kIYJn9nikhOZMio7U151ore8jOU9piPXZetfc=",
+      "sri": "sha256-R/bCts8dfieU5Q5VasiXraavd+NOcXVQMC8Oz0LLCUc=",
       "bytes": 285233
     },
     {
@@ -290,12 +298,12 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-G+xVKqh4xPamukNkJH2yEZgeQKsSYTEC6Q0jeWJrU6g=",
-      "bytes": 40426
+      "sri": "sha256-8RFZSLl9bnhhZ2KjAklC/8ymzoEgelW1hb0N/0HYa5Y=",
+      "bytes": 40434
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-1jU9u5+HCswEMWd/AaoQ5R38Rjvc+d+ZKRejCDjcRqI=",
+      "sri": "sha256-APMUe5Bu7GzzpdR/Or6upLw/6bzszoxV0pP3o99a+XU=",
       "bytes": 3262
     }
   ]
