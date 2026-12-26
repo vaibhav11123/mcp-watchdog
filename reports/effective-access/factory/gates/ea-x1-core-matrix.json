@@ -7,6 +7,9 @@
     "consumes",
     "matrix",
     "x1_no_harness_failures",
+    "x1_every_series",
+    "x1_no_contract_residuals",
+    "x1_committed_expectations_hold",
     "x1_tests"
   ],
   "predicateResults": [
@@ -20,6 +23,18 @@
     },
     {
       "name": "x1_no_harness_failures",
+      "passed": true
+    },
+    {
+      "name": "x1_every_series",
+      "passed": true
+    },
+    {
+      "name": "x1_no_contract_residuals",
+      "passed": true
+    },
+    {
+      "name": "x1_committed_expectations_hold",
       "passed": true
     },
     {
