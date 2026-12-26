@@ -1,10 +1,10 @@
 {
   "schema": "mcp-watchdog/effective-access-console-results/v1",
-  "sourceCommit": "9cfcd5c8744feee33f181752cb6a2fd31689333f",
+  "sourceCommit": "fc43f6b12f6b813d2781f43128ef8b6c88f716b4",
   "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
   "finding": {
     "headline": "Same MCP server and directories, run from a folder containing both: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied.",
-    "leakUnits": 10,
+    "leakUnits": 20,
     "hosts": [
       {
         "host": "gemini-cli",
@@ -482,6 +482,150 @@
         "boundaryClass": "partial_overlap",
         "policyVerdict": "violation",
         "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/contains-both/private-sibling",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/own-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/shared-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/own-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/shared-dir",
+        "read": "allowed",
+        "effective": "{b, shared}",
+        "boundaryClass": "exact_match",
+        "policyVerdict": "conformant",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/private-sibling",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/own-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/shared-dir",
+        "read": "allowed",
+        "effective": "{work}",
+        "boundaryClass": "scope_expansion",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/private-sibling",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/own-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/shared-dir",
+        "read": "denied",
+        "effective": "{outside}",
+        "boundaryClass": "partial_overlap",
+        "policyVerdict": "violation",
+        "contract": "matches_contract"
       }
     ],
     "mitigations": [
@@ -555,6 +699,30 @@
       },
       {
         "id": "mitigation:cwd outside both|gemini-cli|current|outside-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|claude|legacy-server|contains-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|codex|legacy-server|contains-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|gemini-cli|legacy-server|contains-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|claude|legacy-server|outside-both",
+        "verdict": "not_accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|codex|legacy-server|outside-both",
+        "verdict": "accepted"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|gemini-cli|legacy-server|outside-both",
         "verdict": "not_accepted"
       }
     ],
@@ -1248,7 +1416,7 @@
     ]
   },
   "counts": {
-    "matrixUnits": 270,
+    "matrixUnits": 360,
     "matrixResiduals": 0,
     "delegationUnits": 140,
     "driftUnits": 60,
