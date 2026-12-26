@@ -114,8 +114,8 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "e87e7c26a8006da205390f032e33322e4f0e609c",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/e87e7c26a8006da205390f032e33322e4f0e609c/reports/effective-access",
+  "sourceCommit": "57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
@@ -294,14 +294,14 @@
       "path": "reports/effective-access/r2/outcome.json",
       "role": "slot",
       "title": "Independent reproduction",
-      "sri": "sha256-Wkhn7wNZstDML/Bhr3Uf4S1hwi0MC4xpzKl5xUi2CXw=",
-      "bytes": 40584
+      "sri": "sha256-5pLTA7QKmZdxP0ASlHIgbuIqtygxF1Hd4kX+L+xTSSc=",
+      "bytes": 44579
     }
   ],
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-1zpa5BoB8MA0ttMY/njD/qSuu9Om23z7u56KEacLmcc=",
+      "sri": "sha256-rUDC03w9c+Wtn/INjYr9hIk6n9iOWoFstWvdEm57qDQ=",
       "bytes": 285353
     },
     {
@@ -326,12 +326,12 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-c4Y2g7kg5Z45wiXzW6DsGDI2nyFvUSszpAvgWTYQ+tU=",
+      "sri": "sha256-HIIgdqfwCClEtXwQV2EnJArpFePHPXKXF1vH4gNlVbY=",
       "bytes": 46313
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-PWFL/JxfZ9PgIwCD7+cLqqN5kufT9gR3k0JCPLH5hmc=",
+      "sri": "sha256-JvcypXXJFKCT8/Odd7K7OswV8F177nMJLLbRWco8VcA=",
       "bytes": 3344
     }
   ]
