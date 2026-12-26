@@ -9,6 +9,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { childEnv } from '../hygiene/childEnv';
+import { killTree } from './exec';
 import { resolveClaudeBinary, runClaudeCodeScenario } from '../adapters/claudeCode';
 import { resolveCodexBinary, runCodexModelScenario } from '../adapters/codex';
 import { resolveGeminiBinary, runGeminiCliScenario } from '../adapters/geminiCli';
@@ -531,10 +532,18 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
   if (binary === null) {
     throw new Error('missing host: acyclic');
   }
+  // The npm `acyclic` is a node launcher whose child is the native server, so
+  // the server runs in its own process group and is stopped as a group.
   const child = spawn(binary.path, ['mcp'], {
     env: childEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
   }) as ChildProcessWithoutNullStreams;
+  const stop = (): void => {
+    if (child.pid !== undefined) {
+      killTree(child.pid, 'SIGTERM');
+    }
+  };
   const buffer = { text: '' };
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk: string) => {
@@ -587,7 +596,7 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
       }
     }
     child.stdin.end();
-    child.kill('SIGTERM');
+    stop();
     await new Promise((resolve) => setTimeout(resolve, 300));
     const processExitSeen = identitySample !== null && (await identityGone(identitySample));
     const cancelEvidence = cancelEvidenceFrom({
@@ -638,9 +647,7 @@ export async function qualifyAcyclic(repoRoot: string): Promise<QualificationPac
       ],
     };
   } finally {
-    if (!child.killed) {
-      child.kill('SIGTERM');
-    }
+    stop();
   }
 }
 

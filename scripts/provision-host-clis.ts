@@ -11,7 +11,8 @@
  * sha256 against the ea-x1 record. An install that already matches is kept, so
  * a rebuild never upgrades a host inside a series. ROOT/bin holds one link per
  * CLI; ROOT/<lockfile sha>/install-record.json holds the binary records.
- * Acyclic has no npm package and is not provisioned here.
+ * Acyclic (npm @acyclic-labs/plugin) is provisioned by `.cursor/cloud-install.sh`
+ * from a sha256-pinned registry tarball, not from this lockfile.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -127,7 +128,7 @@ export async function main(
   for (const host of record.hosts) {
     log(`  ${HOST_PACKAGES[host.host].bin} ${host.reportedVersion} ${host.binarySha256}`);
   }
-  log(`  links: ${path.join(root, 'bin')}; acyclic: not provisioned (no npm package)`);
+  log(`  links: ${path.join(root, 'bin')}; acyclic: provisioned by cloud-install.sh`);
   return 0;
 }
 
