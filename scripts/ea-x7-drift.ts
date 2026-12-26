@@ -201,7 +201,8 @@ export async function main(
   const reps = Number(argValue(argv, '--reps') ?? '5');
   const only = argValue(argv, '--only')?.split(',');
   const installs = installRecords(hostsDir);
-  const servers = installPinnedServers(
+  const servers = await installPinnedServers(
+    repoRoot,
     path.join(repoRoot, 'reports', 'effective-access', 'protocol-reference', 'pins'),
     serversDir,
     (line) => process.stdout.write(`${line}\n`),

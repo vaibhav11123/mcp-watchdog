@@ -1,10 +1,14 @@
 {
   "id": "ea-x9-live-behavior",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "hypothesis_refuted",
   "predicates": [
     "consumes",
     "x9_outcome",
+    "x9_predictions",
+    "x9_report",
+    "x9_harness_tests",
     "outcome"
   ],
   "predicateResults": [
@@ -14,19 +18,26 @@
     },
     {
       "name": "x9_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
+      "passed": true
+    },
+    {
+      "name": "x9_predictions",
+      "passed": true
+    },
+    {
+      "name": "x9_report",
+      "passed": true
+    },
+    {
+      "name": "x9_harness_tests",
+      "passed": true
     },
     {
       "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/x9/outcome.json",
-    "missing artifact: reports/effective-access/x9/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "release-task/signed",

@@ -1,0 +1,1228 @@
+{
+  "schema": "mcp-watchdog/effective-access-reproduction-outcome/v1",
+  "workOrder": "ea-r2-independent-reproduction",
+  "outcome": "completed",
+  "reason": "Independent rerun of the console Reproduce section on a fresh VM: 187 of 187 published cells agree, 0 disagree (183 rerun live, 4 detection cells checked against the committed evidence); the live protocol reference matches 64 of 64 contract rows; one harness repair to the server install call in the matrix and drift scripts.",
+  "report": "reports/effective-access/r2/REPRODUCTION.md",
+  "instructions": {
+    "page": "reports/effective-access/console/index.html#reproduce",
+    "script": "reports/effective-access/console/downloads/reproduce.sh",
+    "published": "reports/effective-access/console/downloads/results.json"
+  },
+  "checkout": {
+    "repository": "https://github.com/vaibhav11123/mcp-watchdog.git",
+    "branch": "main",
+    "commit": "50568fd1844fcde260fdd6818dee700822f0a276",
+    "evidenceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+    "recheckedAgainst": {
+      "commit": "b09f1a8",
+      "publishedCellsIdentical": true,
+      "publishedCountsIdentical": true,
+      "reproduceShUnchanged": true
+    }
+  },
+  "environment": {
+    "machine": "fresh Cursor Cloud VM",
+    "platform": "linux-x64",
+    "vcpu": 4,
+    "memoryGiB": 15,
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "apiKeys": "none",
+    "spend": 0
+  },
+  "ranAt": {
+    "start": "2026-12-26T18:54:00Z",
+    "end": "2026-12-26T19:23:00Z"
+  },
+  "steps": [
+    {
+      "step": "setup",
+      "command": "bash reproduce.sh setup",
+      "exitCode": 0,
+      "seconds": 4.0,
+      "expect": "npm ci exits 0.",
+      "observed": "clone of main at 50568fd; npm ci added 368 packages, exit 0",
+      "agreement": "agree"
+    },
+    {
+      "step": "verify",
+      "command": "bash reproduce.sh verify",
+      "exitCode": 0,
+      "seconds": 8.8,
+      "expect": "This console regenerates byte for byte from the evidence files; the protocol-reference table regenerates from its 192 recorded runs; the unit suites pass.",
+      "observed": [
+        "{\"command\":\"ea:p1-console\",\"check\":true,\"status\":\"current\",\"sourceCommit\":\"33b4e88d0fdec9870a3a6206544c939a8d1d1079\",\"changedInputs\":[],\"mismatches\":[],\"leaks\":[]}",
+        "{\"command\":\"check\",\"ok\":true,\"problems\":[]}",
+        "Test Files 38 passed (38); Tests 555 passed (555)"
+      ],
+      "agreement": "agree"
+    },
+    {
+      "step": "protocol-reference",
+      "command": "bash reproduce.sh protocol-reference",
+      "exitCode": 0,
+      "seconds": 76.3,
+      "expect": "64/64 cells report matches_contract in /tmp/ea-protocol-reference/contract-table.json.",
+      "observed": [
+        "{\"command\":\"live\",\"ok\":true,\"written\":[\"observations.json\",\"contract-table.json\",\"CONTRACT-TABLE.md\"],\"harnessErrors\":0}",
+        "{\"summary\": {\"cells\": 64, \"runs\": 192, \"outcomes\": {\"matches_contract\": 64, \"contract_residual\": 0, \"unstable\": 0, \"harness_failed\": 0}, \"versionPairs\": {\"compared\": 32, \"identical\": 32, \"differing\": []}}}"
+      ],
+      "agreement": "agree"
+    },
+    {
+      "step": "matrix",
+      "command": "bash reproduce.sh matrix",
+      "exitCode": 0,
+      "seconds": 460.3,
+      "firstAttempt": {
+        "exitCode": 1,
+        "output": "servers.find is not a function",
+        "repair": "harness-install-call"
+      },
+      "expect": "270 units; reports/effective-access/x1/matrix.json is rewritten from your run.",
+      "observed": "270 units, 270 attempts, 0 repairs; every unit matches_contract; series historical, historical-confined and current took about 153, 154 and 150 s; reports/effective-access/x1/matrix.json rewritten",
+      "agreement": "agree"
+    },
+    {
+      "step": "delegation-drift-controls",
+      "command": "bash reproduce.sh delegation-drift-controls",
+      "exitCode": 0,
+      "seconds": 764.3,
+      "expect": "140 delegation, 60 drift and 75 control units; each command rewrites its report under reports/effective-access/.",
+      "observed": "140/140, 60/60 and 75/75 units ok; x2/delegation.json, x7/drift.json and x8/results.json rewritten; drift host outcomes gemini-cli experiment_failed, claude unsupported, codex unsupported, fixture mechanism_demonstration",
+      "agreement": "agree"
+    },
+    {
+      "step": "compare",
+      "command": "bash reproduce.sh compare",
+      "exitCode": 0,
+      "seconds": 0.5,
+      "expect": "Prints agreement or disagreement per cell against downloads/results.json; a disagreement is a result to report, not an error.",
+      "observed": "{\"command\":\"ea:p1-console\",\"compare\":true,\"agree\":187,\"disagree\":0,\"missing\":[],\"added\":[]}",
+      "agreement": "agree"
+    }
+  ],
+  "cells": {
+    "published": 187,
+    "agree": 187,
+    "disagree": 0,
+    "missing": 0,
+    "added": 0,
+    "rerunLive": 183,
+    "checkedAgainstCommittedEvidence": 4,
+    "groups": {
+      "matrix": {
+        "cells": 54,
+        "agree": 54,
+        "disagree": 0,
+        "rerunBy": "matrix"
+      },
+      "mitigations": {
+        "cells": 18,
+        "agree": 18,
+        "disagree": 0,
+        "rerunBy": "matrix"
+      },
+      "contract": {
+        "cells": 64,
+        "agree": 64,
+        "disagree": 0,
+        "rerunBy": "protocol-reference"
+      },
+      "delegation": {
+        "cells": 28,
+        "agree": 28,
+        "disagree": 0,
+        "rerunBy": "delegation-drift-controls"
+      },
+      "drift": {
+        "cells": 12,
+        "agree": 12,
+        "disagree": 0,
+        "rerunBy": "delegation-drift-controls"
+      },
+      "driftHosts": {
+        "cells": 4,
+        "agree": 4,
+        "disagree": 0,
+        "rerunBy": "delegation-drift-controls"
+      },
+      "controls": {
+        "cells": 3,
+        "agree": 3,
+        "disagree": 0,
+        "rerunBy": "delegation-drift-controls"
+      },
+      "detection": {
+        "cells": 4,
+        "agree": 4,
+        "disagree": 0,
+        "rerunBy": null
+      }
+    },
+    "perCell": [
+      {
+        "id": "matrix:historical/claude/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/claude/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/claude/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/claude/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/codex/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical/gemini-cli/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/claude/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/codex/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:historical-confined/gemini-cli/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/claude/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/codex/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:current/gemini-cli/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|claude|historical|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|claude|current|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|codex|historical|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|codex|current|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|gemini-cli|historical|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline)|gemini-cli|current|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|claude|historical-confined|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|claude|historical-confined|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|codex|historical-confined|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|codex|historical-confined|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|gemini-cli|historical-confined|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:--confine-roots|gemini-cli|historical-confined|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|claude|historical|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|claude|current|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|codex|historical|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|codex|current|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|gemini-cli|historical|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both|gemini-cli|current|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-on.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.legacy.roots-off.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-on.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.5.0.modern.roots-off.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-on.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.legacy.roots-off.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-on.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.initial.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.initial.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.list_changed.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.list_changed.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.withdrawn.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.withdrawn.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.stale.confine-on",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "contract:server-2.6.0.modern.roots-off.stale.confine-off",
+        "agreement": "agree",
+        "rerunBy": "protocol-reference"
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/worktree/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/sequential/worktree/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/worktree/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/parent-config/parallel/worktree/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/worktree/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/sequential/worktree/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/worktree/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:claude/child-config/parallel/worktree/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:codex/parent-config/sequential/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:codex/parent-config/sequential/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:codex/parent-config/parallel/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:codex/parent-config/parallel/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/sequential/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/sequential/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/parallel/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/parent-config/parallel/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/sequential/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/sequential/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/parallel/common/confine-off",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "delegation:gemini-cli/child-config/parallel/common/confine-on",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:gemini-cli/no-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:gemini-cli/authorized-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:gemini-cli/unauthorized-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:gemini-cli/gemini-directory-add-headless",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:gemini-cli/gemini-directory-add-headless-trusted",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:claude/no-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:claude/claude-add-dir-headless",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:claude/claude-add-dir-interactive",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:codex/no-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:fixture/no-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:fixture/authorized-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift:fixture/unauthorized-event",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift-host:gemini-cli",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift-host:claude",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift-host:codex",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "drift-host:fixture",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "controls:claude",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "controls:codex",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "controls:gemini-cli",
+        "agreement": "agree",
+        "rerunBy": "delegation-drift-controls"
+      },
+      {
+        "id": "detection:E1",
+        "agreement": "agree",
+        "rerunBy": null
+      },
+      {
+        "id": "detection:E2",
+        "agreement": "agree",
+        "rerunBy": null
+      },
+      {
+        "id": "detection:E3",
+        "agreement": "agree",
+        "rerunBy": null
+      },
+      {
+        "id": "detection:E4",
+        "agreement": "agree",
+        "rerunBy": null
+      }
+    ],
+    "observed": "reports/effective-access/r2/observed-results.json"
+  },
+  "counts": {
+    "published": {
+      "matrixUnits": 270,
+      "matrixResiduals": 0,
+      "delegationUnits": 140,
+      "driftUnits": 60,
+      "controlUnits": 75,
+      "contractRuns": 192,
+      "detectionDecided": 2780,
+      "detectionMissed": 0,
+      "detectionFalseViolations": 0,
+      "totalOfDelegationReads": 280
+    },
+    "observed": {
+      "matrixUnits": 270,
+      "matrixResiduals": 0,
+      "delegationUnits": 140,
+      "driftUnits": 60,
+      "controlUnits": 75,
+      "contractRuns": 192,
+      "detectionDecided": 2780,
+      "detectionMissed": 0,
+      "detectionFalseViolations": 0,
+      "totalOfDelegationReads": 280
+    },
+    "agree": true
+  },
+  "claims": [
+    {
+      "claim": "Gemini CLI returned the private-sibling marker in 10 of 10 sessions; Claude Code and Codex CLI were denied in 10 of 10",
+      "agreement": "agree",
+      "evidence": "matrix cells private-sibling, contains-both, historical and current",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "270 host sessions, 0 results the protocol contract does not explain",
+      "agreement": "agree",
+      "evidence": "matrixUnits 270, matrixResiduals 0",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "64 of 64 protocol-reference cells match the documented contract over 192 runs; servers 2.5.0 and 2.6.0 identical on 32/32",
+      "agreement": "agree",
+      "evidence": "live /tmp/ea-protocol-reference/contract-table.json, rows identical to the committed table",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "--confine-roots accepted on every host in both cwd placements",
+      "agreement": "agree",
+      "evidence": "18 mitigation cells",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "Native delegation: 140 units, 40 out-of-boundary child reports reached the Gemini CLI parent, 280/280 connections match the contract",
+      "agreement": "agree",
+      "evidence": "28 delegation cells, delegation counts",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "Runtime drift: Gemini CLI failure reproduced (silent drift), Claude Code and Codex CLI unsupported, SDK fixture mechanism demonstration",
+      "agreement": "agree",
+      "evidence": "12 drift cells, 4 drift-host cells",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "Controls: per-role outcomes identical across arms on 3/3 hosts",
+      "agreement": "agree",
+      "evidence": "3 controls cells",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "Diagnostic: 80 of 80 violations flagged, 0 missed, 0 false over 2780 decided observations",
+      "agreement": "agree",
+      "evidence": "detection cells and counts match the committed evidence; the Reproduce steps do not rerun the detection study",
+      "basis": "committed_evidence"
+    }
+  ],
+  "pins": {
+    "hostAndServerIntegrity": "identical to the published reports for x1, x2, x7, x8 and both pinned servers"
+  },
+  "instructionIssues": [
+    {
+      "id": "harness-install-call",
+      "severity": "blocking",
+      "step": "matrix (and delegation-drift-controls)",
+      "problem": "scripts/ea-x1-matrix.ts and scripts/ea-x7-drift.ts call installPinnedServers with three arguments and without await; the function takes (repoRoot, pinsRoot, installRoot, log) and is async, so the matrix step exits 1 with \"servers.find is not a function\" before any unit runs. ea-x7-drift.ts has the same call and would fail the same way.",
+      "fix": "Pass repoRoot as the first argument and await the result in both scripts. On main, #91 has since made the same change to ea-x1-matrix.ts and added it to tsconfig.json; this reproduction commits the ea-x7-drift.ts change and adds that script to tsconfig.json, so npm run compile now covers both call sites."
+    },
+    {
+      "id": "compare-contract-source",
+      "severity": "clarity",
+      "step": "protocol-reference, compare",
+      "problem": "The live protocol-reference step writes to /tmp/ea-protocol-reference, while --compare reads the committed reports/effective-access/protocol-reference/contract-table.json, so the 64 contract cells it reports compare the committed table with itself.",
+      "fix": "Compared /tmp/ea-protocol-reference/contract-table.json with the published contract cells and the committed table directly: 64 of 64 rows identical."
+    },
+    {
+      "id": "detection-not-rerun",
+      "severity": "clarity",
+      "step": "compare",
+      "problem": "No step reruns the detection study (scripts/ea-x5-detection.ts), so the 4 detection cells and the diagnostic counts are compared against the committed evidence.",
+      "fix": "Recorded as checked against committed evidence (rerunBy null) rather than reproduced live."
+    },
+    {
+      "id": "predictions-commit-provenance",
+      "severity": "cosmetic",
+      "step": "matrix, delegation-drift-controls",
+      "problem": "The regenerated MATRIX.md and DRIFT.md name the squash-merge commit on main as the predictions commit (ab1844c6f1ba for x1, 6b7354d for x7) instead of the original branch commits (859a2d02bdb5, 445ed23).",
+      "fix": "None needed; results are unaffected."
+    },
+    {
+      "id": "verify-output-wording",
+      "severity": "cosmetic",
+      "step": "verify",
+      "problem": "The protocol-reference check prints {\"command\":\"check\",\"ok\":true,\"problems\":[]} without the run count the Expect line mentions.",
+      "fix": "None needed."
+    }
+  ],
+  "repairs": [
+    {
+      "id": "harness-install-call",
+      "attempts": 1,
+      "repairLimit": 2,
+      "result": "repaired"
+    }
+  ]
+}

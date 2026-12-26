@@ -993,6 +993,27 @@
           "name": "x9_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/x9/outcome.json"
+        },
+        {
+          "name": "x9_predictions",
+          "kind": "artifact",
+          "path": "reports/effective-access/x9/predictions.json"
+        },
+        {
+          "name": "x9_report",
+          "kind": "artifact",
+          "path": "reports/effective-access/x9/live.json"
+        },
+        {
+          "name": "x9_harness_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/effective-access/x9"
+          ],
+          "timeoutMs": 600000
         }
       ],
       "outcome": {
@@ -1007,6 +1028,41 @@
           "name": "x3_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/x3/outcome.json"
+        },
+        {
+          "name": "x3_comparison",
+          "kind": "artifact",
+          "path": "reports/effective-access/x3/run/comparison.json"
+        },
+        {
+          "name": "x3_manifest",
+          "kind": "artifact",
+          "path": "reports/effective-access/x3/run/manifest.json"
+        },
+        {
+          "name": "x3_checkout_clean",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x3/run/manifest.json",
+          "field": "checkoutClean",
+          "equals": true
+        },
+        {
+          "name": "x3_no_harness_failures",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/x3/outcome.json",
+          "field": "harnessFailures",
+          "equals": 0
+        },
+        {
+          "name": "x3_public_output",
+          "kind": "publicOutputScan",
+          "paths": ["reports/effective-access/x3"]
+        },
+        {
+          "name": "x3_tests",
+          "kind": "vitestFiles",
+          "files": ["test/unit/effective-access/x3/freshMachine.test.ts"],
+          "timeoutMs": 600000
         }
       ],
       "outcome": {
@@ -1138,12 +1194,7 @@
         {
           "name": "p2_tests",
           "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
-            "test/unit/ea-p2-terminal-recording.test.ts"
-          ],
+          "argv": ["npx", "vitest", "run", "test/unit/ea-p2-terminal-recording.test.ts"],
           "timeoutMs": 600000
         }
       ],

@@ -1,0 +1,25 @@
+{
+  "schema": "mcp-watchdog/effective-access-x9-qualification/v1",
+  "routes": [
+    {
+      "route": "groq",
+      "label": "Codex CLI 0.180.0 with model openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "httpStatus": 400,
+      "toolCallReturned": false,
+      "checkedAt": "2026-12-26T18:38:14.777Z",
+      "outcome": "unsupported",
+      "reason": "no tool call returned through the Responses wire (1 request(s), first HTTP 400: invalid JSON body)"
+    },
+    {
+      "route": "openrouter",
+      "label": "Codex CLI 0.180.0 with model z-ai/glm-5.3:free",
+      "model": "z-ai/glm-5.3:free",
+      "httpStatus": 429,
+      "toolCallReturned": false,
+      "checkedAt": "2026-12-26T18:38:15.585Z",
+      "outcome": "inconclusive",
+      "reason": "HTTP 429 on the first request; stopped, no retry (1 request(s) sent)"
+    }
+  ]
+}
