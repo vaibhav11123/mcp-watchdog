@@ -152,6 +152,8 @@ export interface DetectionReport {
       breakdown: Record<string, number>;
     }>;
     liveOfflineDisagreements: number;
+    /** Decided observations the diagnosis left at an indeterminate boundary, by cell shape, with access agreement. */
+    indeterminateBoundary: Array<{ shape: string; n: number; accessAgrees: number }>;
     criteria: CriterionCheck[];
     predictions: PredictionCheck[];
     outcome: ExperimentOutcome;
@@ -454,6 +456,24 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
     (n, s) => n + (s.summary?.disagreements.length ?? 0),
     0,
   );
+  const unitByKey = new Map(scored.map((u) => [`${u.series}#${u.index}`, u]));
+  const shapes = new Map<string, { n: number; accessAgrees: number }>();
+  for (const o of decided) {
+    if (o.offline?.boundary_class !== 'indeterminate') continue;
+    const u = unitByKey.get(`${o.series}#${o.unit}`);
+    const f = u?.reference?.factors;
+    const shape = f
+      ? `${f.era}, roots ${f.rootsCapability}, ${f.rootsEvent}`
+      : `${o.series}: ${u?.cell ?? 'unknown cell'}`;
+    const cur = shapes.get(shape) ?? { n: 0, accessAgrees: 0 };
+    shapes.set(shape, {
+      n: cur.n + 1,
+      accessAgrees: cur.accessAgrees + (o.offline.access === o.truth.access ? 1 : 0),
+    });
+  }
+  const indeterminateBoundary = [...shapes.entries()]
+    .map(([shape, v]) => ({ shape, ...v }))
+    .sort((a, b) => a.shape.localeCompare(b.shape));
   const missingSummaries = logScores.filter((s) => s.summary === null).length;
   const residuals = access.filter((o) => o.truth.residual).length;
   const maxGroupUnknown = Math.max(0, ...groups.map((g) => g.unknown.rate ?? 0));
@@ -772,6 +792,7 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
       layerRemoval,
       mutations,
       liveOfflineDisagreements,
+      indeterminateBoundary,
       criteria: e1Criteria,
       predictions: e1Predictions,
       outcome: e1Outcome.outcome,
@@ -946,6 +967,18 @@ export function renderDetectionMarkdown(r: DetectionReport): string {
       )}. Live/offline disagreements in the proxy summaries: ${r.e1.liveOfflineDisagreements}.`,
   );
   lines.push('');
+  if (r.e1.indeterminateBoundary.length > 0) {
+    lines.push(
+      `Boundary left indeterminate (revision unknown, access still decided): ${r.e1.indeterminateBoundary
+        .map((s) => `${s.shape} ${s.n} (access agrees ${s.accessAgrees}/${s.n})`)
+        .join('; ')}.${
+        r.e1.indeterminateBoundary.every((s) => s.shape.startsWith('modern_server_discover'))
+          ? ' In 2026-07-28 sessions the server ignores `notifications/roots/list_changed`; the wire shows the notification but not that no refresh follows, so the diagnosis abstains on the revision instead of guessing.'
+          : ''
+      }`,
+    );
+    lines.push('');
+  }
   lines.push('### Layer removal');
   lines.push('');
   lines.push(

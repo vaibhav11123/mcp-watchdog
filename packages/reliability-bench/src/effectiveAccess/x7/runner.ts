@@ -21,7 +21,7 @@ import {
   getDefaultEnvironment,
 } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { ListRootsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { hookedTap, notifyModelRequest } from '../runHooks';
+import { hookedTap, notifyModelRequest } from '../x0/runHooks';
 import { ScriptedModelServer } from '../x0/scriptedModel';
 import { extractRequestView } from '../x0/wire';
 import type { TapLog, UnitInput, X7Cell, X7Subject } from './analyze';

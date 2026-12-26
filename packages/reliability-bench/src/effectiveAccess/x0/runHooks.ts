@@ -5,7 +5,7 @@
  * exactly as before. Importable without the vscode module.
  */
 
-import type { RequestView, WireKind } from './x0/wire';
+import type { RequestView, WireKind } from './wire';
 
 export type HookedRunner = 'x1' | 'x7' | 'x8';
 

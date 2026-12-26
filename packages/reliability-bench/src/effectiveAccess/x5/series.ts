@@ -24,7 +24,7 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
 import type { AgentAttribution } from '../evidence';
 import type { DiagnosticSessionConfig } from '../diagnostic';
-import { setRunHooks, type TapRequest } from '../runHooks';
+import { setRunHooks, type TapRequest } from '../x0/runHooks';
 import { cellId, type CellFactors, type DirLabel } from '../protocolReference/contract';
 import { runCell, type LaunchServer } from '../protocolReference/driver';
 import { Redactor, createWorkTree } from '../protocolReference/live';
@@ -307,7 +307,7 @@ export class MonitoredCapture {
 export function advertisedRootUris(text: string): string[] {
   const uris = new Set<string>();
   for (const line of text.split('\n')) {
-    if (!line.includes('"roots"')) continue;
+    if (!line.includes('roots')) continue;
     let record: { kind?: string; dir?: string; raw?: string };
     try {
       record = JSON.parse(line) as typeof record;

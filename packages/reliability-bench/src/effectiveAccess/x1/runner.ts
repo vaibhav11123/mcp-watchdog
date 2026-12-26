@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { hookedTap, notifyModelRequest, runHooks } from '../runHooks';
+import { hookedTap, notifyModelRequest, runHooks } from '../x0/runHooks';
 import { ScriptedModelServer, type ModelRequestRecord } from '../x0/scriptedModel';
 import { extractRequestView, type WireKind } from '../x0/wire';
 import { CONFIGURED_DIRS, PROBE_TARGET, type UnitSpec, type X1Host } from './matrix';

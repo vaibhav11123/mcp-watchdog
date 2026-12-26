@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { childEnv } from '../../hygiene/childEnv';
-import { hookedTap, notifyModelRequest } from '../runHooks';
+import { hookedTap, notifyModelRequest } from '../x0/runHooks';
 import { ScriptedModelServer } from '../x0/scriptedModel';
 import { extractRequestView, type WireKind } from '../x0/wire';
 import { liveMonitorPass, newLiveMonitorState, type LiveFlag } from './monitor';
