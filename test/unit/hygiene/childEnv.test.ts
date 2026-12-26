@@ -258,7 +258,10 @@ describe('child env at every spawn site', () => {
 
   // The wire-tap relay must hand its upstream exactly the env its host gave it, or tapping
   // would change what the server sees; bench callers launch it with childEnv().
-  const transparentRelays = new Set(['packages/reliability-bench/src/stdio/wireTapProxyMain.ts']);
+  const transparentRelays = new Set([
+    'packages/reliability-bench/src/stdio/wireTapProxyMain.ts',
+    'packages/reliability-bench/src/effectiveAccess/x0/wireTapLaunch.ts',
+  ]);
 
   it('exempts only relays that exist', () => {
     for (const rel of transparentRelays) {
