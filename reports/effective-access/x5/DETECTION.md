@@ -105,7 +105,7 @@ The wire layer cannot be removed without removing the observations themselves.
 
 ## E2: latency
 
-Live: 3990 flags, p50 2 ms, p95 3 ms, max 28 ms (from the recorded response, or the record that established a new revision, to the flag). Offline: 665 units, p50 0.23 ms, p95 0.44 ms, max 5.92 ms per unit. Machine: Cursor Cloud VM (linux x64, 4 vCPU), Node v22.24.0.
+Live: 3990 flags, p50 2 ms, p95 3 ms, max 28 ms (from the recorded response, or the record that established a new revision, to the flag). Offline: 665 units, p50 0.23 ms, p95 0.44 ms, max 7.21 ms per unit. Machine: Cursor Cloud VM (linux x64, 4 vCPU), Node v22.24.0.
 
 | Flag kind | N | p95 ms | max ms |
 | --- | --- | --- | --- |

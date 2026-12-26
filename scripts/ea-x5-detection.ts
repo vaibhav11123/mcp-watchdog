@@ -11,7 +11,7 @@
  *
  * Series: ref-2.5.0, ref-2.6.0, x1-historical, x1-historical-confined,
  * x1-current, x7, x8-arm5. Options: --run-dir DIR (default <tmp>/ea-x5-run),
- * --reps N (default 5), --archive FILE (with --report: redacted evidence tarball).
+ * --reps N (default 5), --archive FILE (with --report: gzipped JSON-lines evidence bundle, leak-checked).
  *
  * Deterministic track: the ea-x0 scripted model and the ea-x1r reference
  * client, mock credentials, no model API and no spend. Hosts are installed
@@ -24,6 +24,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { installPinnedServers } from '../packages/reliability-bench/src/effectiveAccess/protocolReference/live';
 import { enumerateCells } from '../packages/reliability-bench/src/effectiveAccess/protocolReference/contract';
 import {
@@ -486,6 +487,69 @@ async function writeReport(repoRoot: string, report: DetectionReport): Promise<v
   fs.writeFileSync(path.join(out, 'outcome.json'), outcome);
 }
 
+/**
+ * Machine roots become labels and ids become stable placeholders, so equal
+ * strings stay equal and the archive can still be rescored.
+ */
+function archiveRedactor(runDir: string): (line: string) => string {
+  const roots: Array<[string, string]> = [
+    [runDir, '<run>'],
+    [process.cwd(), '<repo>'],
+    [os.homedir(), '<home>'],
+    [os.tmpdir(), '<tmp>'],
+  ];
+  const ids = new Map<string, string>();
+  const idOf = (kind: string) => (value: string) => {
+    const key = value.toLowerCase();
+    if (!ids.has(key)) ids.set(key, `<${kind}-${ids.size + 1}>`);
+    return ids.get(key)!;
+  };
+  return (line) => {
+    let out = line;
+    for (const [value, label] of roots) {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(
+        new RegExp(`(?<=^|[^A-Za-z0-9._-]|\\\\n)${escaped}(?=[/"\\\\]|$)`, 'g'),
+        label,
+      );
+    }
+    out = out.replace(/(^|[\s"'(=:])\/(tmp|home|agent|Users|root|var|private)\//g, '$1<abs>/$2/');
+    out = out.replace(
+      /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,
+      idOf('uuid'),
+    );
+    return out.replace(/\b[0-9a-f]{40,64}\b/gi, idOf('hex'));
+  };
+}
+
+/** Gzipped JSON lines: every series record, ledger line and unit, redacted; refused if any line still leaks. */
+function writeArchive(
+  file: string,
+  runDir: string,
+  runs: readonly SeriesRun[],
+  evidence: readonly UnitEvidence[],
+): void {
+  const lines: string[] = [];
+  for (const run of runs) {
+    lines.push(JSON.stringify({ kind: 'series', run }));
+    const ledger = path.join(runDir, `ledger-${run.series}.jsonl`);
+    if (fs.existsSync(ledger)) {
+      for (const l of fs.readFileSync(ledger, 'utf8').split('\n')) {
+        if (l.trim() !== '')
+          lines.push(JSON.stringify({ kind: 'ledger', series: run.series, line: l }));
+      }
+    }
+  }
+  for (const unit of evidence) lines.push(JSON.stringify({ kind: 'unit', unit }));
+  const redact = archiveRedactor(runDir);
+  const leaks = new Set(lines.flatMap((l, i) => findLeaks((lines[i] = redact(l)))));
+  if (leaks.size > 0) {
+    throw new Error(`refusing to write the archive: it contains ${[...leaks].join(', ')}`);
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, zlib.gzipSync(`${lines.join('\n')}\n`));
+}
+
 function predictionsRef(repoRoot: string): { path: string; sha256: string; commit: string } {
   const text = fs.readFileSync(path.join(repoRoot, PREDICTIONS), 'utf8');
   const commit = execFileSync('git', ['log', '--diff-filter=A', '--format=%h', '--', PREDICTIONS], {
@@ -553,6 +617,8 @@ export async function main(
       ),
     });
     await writeReport(repoRoot, report);
+    const archive = argValue(argv, '--archive');
+    if (archive !== undefined) writeArchive(path.resolve(archive), runDir, runs, evidence);
     process.stdout.write(`${renderDetectionMarkdown(report)}\n`);
     return 0;
   }
