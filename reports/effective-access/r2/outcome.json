@@ -2,7 +2,7 @@
   "schema": "mcp-watchdog/effective-access-reproduction-outcome/v1",
   "workOrder": "ea-r2-independent-reproduction",
   "outcome": "completed",
-  "reason": "Independent rerun of the console Reproduce section on a fresh VM: 187 of 187 published cells agree, 0 disagree (183 rerun live, 4 detection cells checked against the committed evidence); the live protocol reference matches 64 of 64 contract rows; one harness repair to the server install call in the matrix and drift scripts.",
+  "reason": "Independent rerun of the console Reproduce section on a fresh VM: 212 of 212 published cells agree, 0 disagree (207 rerun live, 5 detection cells checked against the committed evidence); the live protocol reference matches 64 of 64 contract rows; 360 of 360 host-matrix sessions match the contract; no repairs.",
   "report": "reports/effective-access/r2/REPRODUCTION.md",
   "instructions": {
     "page": "reports/effective-access/console/index.html#reproduce",
@@ -12,14 +12,8 @@
   "checkout": {
     "repository": "https://github.com/vaibhav11123/mcp-watchdog.git",
     "branch": "main",
-    "commit": "50568fd1844fcde260fdd6818dee700822f0a276",
-    "evidenceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
-    "recheckedAgainst": {
-      "commit": "b09f1a8",
-      "publishedCellsIdentical": true,
-      "publishedCountsIdentical": true,
-      "reproduceShUnchanged": true
-    }
+    "commit": "b93314d46da7d99b81926d3a5156c2ae2716b931",
+    "evidenceCommit": "e87e7c26a8006da205390f032e33322e4f0e609c"
   },
   "environment": {
     "machine": "fresh Cursor Cloud VM",
@@ -32,29 +26,29 @@
     "spend": 0
   },
   "ranAt": {
-    "start": "2026-12-26T18:54:00Z",
-    "end": "2026-12-26T19:23:00Z"
+    "start": "2026-12-26T20:34:57Z",
+    "end": "2026-12-26T21:14:50Z"
   },
   "steps": [
     {
       "step": "setup",
       "command": "bash reproduce.sh setup",
       "exitCode": 0,
-      "seconds": 4.0,
+      "seconds": 4,
       "expect": "npm ci exits 0.",
-      "observed": "clone of main at 50568fd; npm ci added 368 packages, exit 0",
+      "observed": "clone of main at b93314d; npm ci added 368 packages, exit 0",
       "agreement": "agree"
     },
     {
       "step": "verify",
       "command": "bash reproduce.sh verify",
       "exitCode": 0,
-      "seconds": 8.8,
+      "seconds": 8,
       "expect": "This console regenerates byte for byte from the evidence files; the protocol-reference table regenerates from its 192 recorded runs; the unit suites pass.",
       "observed": [
-        "{\"command\":\"ea:p1-console\",\"check\":true,\"status\":\"current\",\"sourceCommit\":\"33b4e88d0fdec9870a3a6206544c939a8d1d1079\",\"changedInputs\":[],\"mismatches\":[],\"leaks\":[]}",
+        "{\"command\":\"ea:p1-console\",\"check\":true,\"status\":\"current\",\"sourceCommit\":\"e87e7c26a8006da205390f032e33322e4f0e609c\",\"changedInputs\":[],\"mismatches\":[],\"leaks\":[]}",
         "{\"command\":\"check\",\"ok\":true,\"problems\":[]}",
-        "Test Files 38 passed (38); Tests 555 passed (555)"
+        "Test Files 45 passed (45); Tests 624 passed (624)"
       ],
       "agreement": "agree"
     },
@@ -62,7 +56,7 @@
       "step": "protocol-reference",
       "command": "bash reproduce.sh protocol-reference",
       "exitCode": 0,
-      "seconds": 76.3,
+      "seconds": 76,
       "expect": "64/64 cells report matches_contract in /tmp/ea-protocol-reference/contract-table.json.",
       "observed": [
         "{\"command\":\"live\",\"ok\":true,\"written\":[\"observations.json\",\"contract-table.json\",\"CONTRACT-TABLE.md\"],\"harnessErrors\":0}",
@@ -74,21 +68,16 @@
       "step": "matrix",
       "command": "bash reproduce.sh matrix",
       "exitCode": 0,
-      "seconds": 460.3,
-      "firstAttempt": {
-        "exitCode": 1,
-        "output": "servers.find is not a function",
-        "repair": "harness-install-call"
-      },
-      "expect": "270 units; reports/effective-access/x1/matrix.json is rewritten from your run.",
-      "observed": "270 units, 270 attempts, 0 repairs; every unit matches_contract; series historical, historical-confined and current took about 153, 154 and 150 s; reports/effective-access/x1/matrix.json rewritten",
+      "seconds": 604,
+      "expect": "360 units; reports/effective-access/x1/matrix.json is rewritten from your run.",
+      "observed": "360 units, 360 attempts, 0 repairs, 0 harness failures; every unit matches_contract; series historical, historical-confined, current and legacy-server took about 144, 140, 140 and 138 s; reports/effective-access/x1/matrix.json rewritten",
       "agreement": "agree"
     },
     {
       "step": "delegation-drift-controls",
       "command": "bash reproduce.sh delegation-drift-controls",
       "exitCode": 0,
-      "seconds": 764.3,
+      "seconds": 822,
       "expect": "140 delegation, 60 drift and 75 control units; each command rewrites its report under reports/effective-access/.",
       "observed": "140/140, 60/60 and 75/75 units ok; x2/delegation.json, x7/drift.json and x8/results.json rewritten; drift host outcomes gemini-cli experiment_failed, claude unsupported, codex unsupported, fixture mechanism_demonstration",
       "agreement": "agree"
@@ -97,30 +86,30 @@
       "step": "compare",
       "command": "bash reproduce.sh compare",
       "exitCode": 0,
-      "seconds": 0.5,
+      "seconds": 1,
       "expect": "Prints agreement or disagreement per cell against downloads/results.json; a disagreement is a result to report, not an error.",
-      "observed": "{\"command\":\"ea:p1-console\",\"compare\":true,\"agree\":187,\"disagree\":0,\"missing\":[],\"added\":[]}",
+      "observed": "{\"command\":\"ea:p1-console\",\"compare\":true,\"agree\":212,\"disagree\":0,\"missing\":[],\"added\":[]}",
       "agreement": "agree"
     }
   ],
   "cells": {
-    "published": 187,
-    "agree": 187,
+    "published": 212,
+    "agree": 212,
     "disagree": 0,
     "missing": 0,
     "added": 0,
-    "rerunLive": 183,
-    "checkedAgainstCommittedEvidence": 4,
+    "rerunLive": 207,
+    "checkedAgainstCommittedEvidence": 5,
     "groups": {
       "matrix": {
-        "cells": 54,
-        "agree": 54,
+        "cells": 72,
+        "agree": 72,
         "disagree": 0,
         "rerunBy": "matrix"
       },
       "mitigations": {
-        "cells": 18,
-        "agree": 18,
+        "cells": 24,
+        "agree": 24,
         "disagree": 0,
         "rerunBy": "matrix"
       },
@@ -155,8 +144,8 @@
         "rerunBy": "delegation-drift-controls"
       },
       "detection": {
-        "cells": 4,
-        "agree": 4,
+        "cells": 5,
+        "agree": 5,
         "disagree": 0,
         "rerunBy": null
       }
@@ -433,6 +422,96 @@
         "rerunBy": "matrix"
       },
       {
+        "id": "matrix:legacy-server/claude/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/claude/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/claude/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/claude/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/codex/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/contains-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/private-sibling",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/own-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "matrix:legacy-server/gemini-cli/outside-both/shared-dir",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
         "id": "mitigation:none (baseline)|claude|historical|contains-both",
         "agreement": "agree",
         "rerunBy": "matrix"
@@ -519,6 +598,36 @@
       },
       {
         "id": "mitigation:cwd outside both|gemini-cli|current|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|claude|legacy-server|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|codex|legacy-server|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:none (baseline), 2025-protocol server 1.0.0|gemini-cli|legacy-server|contains-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|claude|legacy-server|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|codex|legacy-server|outside-both",
+        "agreement": "agree",
+        "rerunBy": "matrix"
+      },
+      {
+        "id": "mitigation:cwd outside both, 2025-protocol server 1.0.0|gemini-cli|legacy-server|outside-both",
         "agreement": "agree",
         "rerunBy": "matrix"
       },
@@ -1096,13 +1205,18 @@
         "id": "detection:E4",
         "agreement": "agree",
         "rerunBy": null
+      },
+      {
+        "id": "detection:R",
+        "agreement": "agree",
+        "rerunBy": null
       }
     ],
     "observed": "reports/effective-access/r2/observed-results.json"
   },
   "counts": {
     "published": {
-      "matrixUnits": 270,
+      "matrixUnits": 360,
       "matrixResiduals": 0,
       "delegationUnits": 140,
       "driftUnits": 60,
@@ -1114,7 +1228,7 @@
       "totalOfDelegationReads": 280
     },
     "observed": {
-      "matrixUnits": 270,
+      "matrixUnits": 360,
       "matrixResiduals": 0,
       "delegationUnits": 140,
       "driftUnits": 60,
@@ -1135,9 +1249,15 @@
       "basis": "live_rerun"
     },
     {
-      "claim": "270 host sessions, 0 results the protocol contract does not explain",
+      "claim": "Against server-filesystem 1.0.0 (legacy-server), Claude Code and Gemini CLI returned the private-sibling marker in 5 of 5 sessions each; Codex CLI was denied in 5 of 5",
       "agreement": "agree",
-      "evidence": "matrixUnits 270, matrixResiduals 0",
+      "evidence": "matrix cells private-sibling, contains-both, legacy-server",
+      "basis": "live_rerun"
+    },
+    {
+      "claim": "360 host sessions, 0 results the protocol contract does not explain",
+      "agreement": "agree",
+      "evidence": "matrixUnits 360, matrixResiduals 0, 20 leak units",
       "basis": "live_rerun"
     },
     {
@@ -1149,7 +1269,7 @@
     {
       "claim": "--confine-roots accepted on every host in both cwd placements",
       "agreement": "agree",
-      "evidence": "18 mitigation cells",
+      "evidence": "24 mitigation cells",
       "basis": "live_rerun"
     },
     {
@@ -1171,42 +1291,42 @@
       "basis": "live_rerun"
     },
     {
-      "claim": "Diagnostic: 80 of 80 violations flagged, 0 missed, 0 false over 2780 decided observations",
+      "claim": "Diagnostic: 80 of 80 violations flagged, 0 missed, 0 false over 2780 decided observations; path-less metadata calls are not an access (ea-x5 rerun)",
       "agreement": "agree",
-      "evidence": "detection cells and counts match the committed evidence; the Reproduce steps do not rerun the detection study",
+      "evidence": "5 detection cells (E1-E4, R) and counts match the committed evidence; the Reproduce steps do not rerun the detection study",
       "basis": "committed_evidence"
     }
   ],
   "pins": {
-    "hostAndServerIntegrity": "identical to the published reports for x1, x2, x7, x8 and both pinned servers"
+    "hostAndServerIntegrity": "identical to the published reports for x1 (all four series), x2, x7, x8 and both pinned protocol-reference servers"
   },
   "instructionIssues": [
     {
-      "id": "harness-install-call",
-      "severity": "blocking",
-      "step": "matrix (and delegation-drift-controls)",
-      "problem": "scripts/ea-x1-matrix.ts and scripts/ea-x7-drift.ts call installPinnedServers with three arguments and without await; the function takes (repoRoot, pinsRoot, installRoot, log) and is async, so the matrix step exits 1 with \"servers.find is not a function\" before any unit runs. ea-x7-drift.ts has the same call and would fail the same way.",
-      "fix": "Pass repoRoot as the first argument and await the result in both scripts. On main, #91 has since made the same change to ea-x1-matrix.ts and added it to tsconfig.json; this reproduction commits the ea-x7-drift.ts change and adds that script to tsconfig.json, so npm run compile now covers both call sites."
+      "id": "install-guard-skips-run",
+      "severity": "clarity",
+      "step": "delegation-drift-controls",
+      "problem": "Each line runs \"<script> --install && <script>\". When the fixed host install dir (/tmp/ea-x2-hosts, /tmp/ea-x7-hosts, /tmp/ea-x8-hosts) already has node_modules from an earlier run, --install exits non-zero with \"pass an empty --hosts-dir for a fresh install\"; because the failure is on the left of &&, set -e does not stop the script, the run is skipped, the committed report stays in place and the step exits 0. On a machine that had run the step before, compare then reports those cells against the committed report.",
+      "fix": "Removed /tmp/ea-x2-*, /tmp/ea-x7-* and /tmp/ea-x8-* and reran the step and compare; all three reports were rewritten from this run and the 212/212 result above is from that rerun. A fresh VM does not hit this."
     },
     {
       "id": "compare-contract-source",
       "severity": "clarity",
       "step": "protocol-reference, compare",
       "problem": "The live protocol-reference step writes to /tmp/ea-protocol-reference, while --compare reads the committed reports/effective-access/protocol-reference/contract-table.json, so the 64 contract cells it reports compare the committed table with itself.",
-      "fix": "Compared /tmp/ea-protocol-reference/contract-table.json with the published contract cells and the committed table directly: 64 of 64 rows identical."
+      "fix": "Compared /tmp/ea-protocol-reference/contract-table.json with the committed table directly: 64 of 64 rows identical (factors, negotiated parameters, phases, residuals, outcomes), summary and server pins identical."
     },
     {
       "id": "detection-not-rerun",
       "severity": "clarity",
       "step": "compare",
-      "problem": "No step reruns the detection study (scripts/ea-x5-detection.ts), so the 4 detection cells and the diagnostic counts are compared against the committed evidence.",
+      "problem": "No step reruns the detection study (scripts/ea-x5-detection.ts), so the 5 detection cells and the diagnostic counts are compared against the committed evidence.",
       "fix": "Recorded as checked against committed evidence (rerunBy null) rather than reproduced live."
     },
     {
       "id": "predictions-commit-provenance",
       "severity": "cosmetic",
       "step": "matrix, delegation-drift-controls",
-      "problem": "The regenerated MATRIX.md and DRIFT.md name the squash-merge commit on main as the predictions commit (ab1844c6f1ba for x1, 6b7354d for x7) instead of the original branch commits (859a2d02bdb5, 445ed23).",
+      "problem": "The regenerated MATRIX.md and DRIFT.md name the squash-merge commit on main as the predictions commit (22406f4ba471 for x1, 6b7354d for x7) instead of the original branch commits (359321633fc8, 445ed23).",
       "fix": "None needed; results are unaffected."
     },
     {
@@ -1217,12 +1337,5 @@
       "fix": "None needed."
     }
   ],
-  "repairs": [
-    {
-      "id": "harness-install-call",
-      "attempts": 1,
-      "repairLimit": 2,
-      "result": "repaired"
-    }
-  ]
+  "repairs": []
 }
