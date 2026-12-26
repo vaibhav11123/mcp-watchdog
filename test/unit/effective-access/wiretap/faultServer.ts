@@ -16,6 +16,8 @@
  *   exit_now { code }                      exit immediately, no reply
  *   crash_partial { code }                 write half a response, exit with code
  *
+ * A stdout write error (the host closed its end) exits with code 32.
+ *
  * FAULT_SERVER_TRACE: optional file; every stdin chunk and stdout write is
  * appended as `in <base64>` / `out <base64>` for byte-identity checks.
  */
@@ -212,6 +214,12 @@ function handle(msg: Record<string, unknown>): void {
     send({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
   }
 }
+
+// The host closed its end of stdout: report it and exit with a code only this path uses.
+process.stdout.on('error', (err: NodeJS.ErrnoException) => {
+  process.stderr.write(`stdout ${err.code ?? 'error'}\n`);
+  process.exit(32);
+});
 
 process.stdin.on('data', (chunk: Buffer) => {
   traceChunk('in', chunk);

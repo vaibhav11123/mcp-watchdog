@@ -89,6 +89,17 @@ export function startWireTapProxy(opts: WireTapProxyOptions): WireTapProxyHandle
   opts.clientIn.on('data', (chunk: Buffer | string) => recorder.observe('c2s', toBuffer(chunk)));
   opts.clientIn.on('end', () => recorder.endStream('client_stdin'));
 
+  // When the host stops reading, pipe() unpipes and pauses the server's stream, so a server
+  // still writing would block (synchronous pipe writes on Windows) instead of getting the EPIPE
+  // it gets without the proxy. Closing our read end hands the server that same broken pipe.
+  const mirrorHostLoss = (server: Readable | null) => () => {
+    if (server && !server.destroyed) server.destroy();
+  };
+  opts.clientOut.on('error', mirrorHostLoss(child.stdout));
+  opts.clientOut.on('close', mirrorHostLoss(child.stdout));
+  opts.clientErr.on('error', mirrorHostLoss(child.stderr));
+  opts.clientErr.on('close', mirrorHostLoss(child.stderr));
+
   child.stdout?.pipe(opts.clientOut, { end: false });
   child.stdout?.on('data', (chunk: Buffer) => recorder.observe('s2c', chunk));
   child.stdout?.on('end', () => recorder.endStream('server_stdout'));

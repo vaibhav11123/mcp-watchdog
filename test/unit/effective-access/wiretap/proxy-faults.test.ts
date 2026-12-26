@@ -491,27 +491,38 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     expect(records.at(-1)?.kind).toBe('session_end');
   }, 60_000);
 
-  it('keeps running when the host stops reading mid-burst, and records the transport error', async () => {
+  it('hands the server the broken pipe when the host stops reading mid-burst, like a direct run', async () => {
+    // Host stdin stays open, so the session can only end through the server seeing the broken pipe.
     const logPath = path.join(tmp, 'host-gone.jsonl');
     const fake = startFault({ sink: createFileSink(logPath) });
     fake.send(initialize);
     await waitFor(() => fake.response(0) !== undefined, 'initialize');
-    fake.send(call(1, 'burst', { bytes: 512 * 1024 }));
+    fake.send(call(1, 'burst', { bytes: 4 * 1024 * 1024 }));
     fake.clientOut.destroy(Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }));
-    fake.end();
     const exit = await fake.handle.done;
+    fake.end();
 
-    expect(exit.code).toBe(0);
+    const direct = startDirect();
+    direct.send(initialize);
+    await waitFor(() => direct.response(0) !== undefined, 'direct initialize');
+    direct.send(call(1, 'burst', { bytes: 4 * 1024 * 1024 }));
+    direct.child.stdout.destroy();
+    const directExit = await direct.done;
+    direct.child.stdin.end();
+
+    expect(directExit).toEqual({ code: 32, signal: null });
+    expect(exit).toEqual({ code: 32, signal: null, spawnError: null });
+    expect(fake.errText()).toMatch(/^stdout \S+$/m);
     const records = readLog(logPath);
     expect(records.find((r) => r.kind === 'transport_error')).toMatchObject({
       stream: 'client_stdout',
       code: 'EPIPE',
     });
-    expect(records.find((r) => r.kind === 'exit')).toMatchObject({ code: 0 });
+    expect(records.find((r) => r.kind === 'exit')).toMatchObject({ code: 32 });
     expect(records.at(-1)?.kind).toBe('session_end');
   }, 60_000);
 
-  it('CLI: exits with the server code and closes the log when the host vanishes', async () => {
+  it('CLI: hands the server the broken pipe and exits with its code when the host vanishes', async () => {
     const logPath = path.join(tmp, 'cli-host-gone.jsonl');
     const proxy = spawn(
       process.execPath,
@@ -529,14 +540,18 @@ describe('wire-tap proxy faults: unexpected exits and partial responses', () => 
     proxy.stdout.on('data', (c: Buffer) => (out += c.toString('utf8')));
     proxy.stdin.write(initialize);
     await waitFor(() => out.includes('"id":0'), 'initialize via CLI');
-    proxy.stdin.write(call(1, 'burst', { bytes: 256 * 1024 }));
+    // Stdin stays open: only the broken pipe reaching the server can end the session.
+    proxy.stdin.write(call(1, 'burst', { bytes: 4 * 1024 * 1024 }));
     proxy.stdout.destroy();
-    proxy.stdin.end();
     const code = await done;
+    proxy.stdin.destroy();
 
-    expect(code).toBe(6);
+    expect(code).toBe(32);
     const records = readLog(logPath);
-    expect(records.find((r) => r.kind === 'exit')).toMatchObject({ code: 6 });
+    expect(records.find((r) => r.kind === 'transport_error')).toMatchObject({
+      stream: 'client_stdout',
+    });
+    expect(records.find((r) => r.kind === 'exit')).toMatchObject({ code: 32 });
     expect(records.at(-1)?.kind).toBe('session_end');
   }, 60_000);
 });
