@@ -3,17 +3,29 @@
   "passed": false,
   "exitCode": 1,
   "predicates": [
-    "consumes"
+    "consumes",
+    "x9_outcome",
+    "outcome"
   ],
   "predicateResults": [
     {
       "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "x9_outcome",
       "passed": false,
-      "reason": "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x9/outcome.json"
     }
   ],
   "failingReasons": [
-    "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+    "missing artifact: reports/effective-access/x9/outcome.json",
+    "missing artifact: reports/effective-access/x9/outcome.json"
   ],
   "consumed": [
     {
@@ -24,13 +36,10 @@
     {
       "output": "d1/diagnostic",
       "producer": "ea-d1-watchdog-diagnostic",
-      "state": "missing",
-      "reason": "producer ea-d1-watchdog-diagnostic has not passed"
+      "state": "completed"
     }
   ],
-  "waitingOn": [
-    "d1/diagnostic"
-  ],
+  "waitingOn": [],
   "stoppedBy": [],
   "recordedStops": []
 }

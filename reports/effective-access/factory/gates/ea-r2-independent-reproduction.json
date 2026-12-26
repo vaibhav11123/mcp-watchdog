@@ -9,11 +9,11 @@
     {
       "name": "consumes",
       "passed": false,
-      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); p1/page (producer ea-p1-page has not passed)"
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed)"
     }
   ],
   "failingReasons": [
-    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); p1/page (producer ea-p1-page has not passed)"
+    "waiting on p1/page (producer ea-p1-page has not passed)"
   ],
   "consumed": [
     {
@@ -24,8 +24,7 @@
     {
       "output": "x1/matrix",
       "producer": "ea-x1-core-matrix",
-      "state": "missing",
-      "reason": "producer ea-x1-core-matrix has not passed"
+      "state": "completed"
     },
     {
       "output": "p1/page",
@@ -35,7 +34,6 @@
     }
   ],
   "waitingOn": [
-    "x1/matrix",
     "p1/page"
   ],
   "stoppedBy": [],

@@ -9,18 +9,17 @@
     {
       "name": "consumes",
       "passed": false,
-      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+      "reason": "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
     }
   ],
   "failingReasons": [
-    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+    "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
   ],
   "consumed": [
     {
       "output": "x1/matrix",
       "producer": "ea-x1-core-matrix",
-      "state": "missing",
-      "reason": "producer ea-x1-core-matrix has not passed"
+      "state": "completed"
     },
     {
       "output": "x8/controls",
@@ -30,14 +29,12 @@
     {
       "output": "x2/delegation",
       "producer": "ea-x2-native-delegation",
-      "state": "missing",
-      "reason": "producer ea-x2-native-delegation has not passed"
+      "state": "completed"
     },
     {
       "output": "x7/drift",
       "producer": "ea-x7-runtime-boundary-drift",
-      "state": "missing",
-      "reason": "producer ea-x7-runtime-boundary-drift has not passed"
+      "state": "completed"
     },
     {
       "output": "x5/detection",
@@ -53,9 +50,6 @@
     }
   ],
   "waitingOn": [
-    "x1/matrix",
-    "x2/delegation",
-    "x7/drift",
     "x5/detection",
     "x9/live"
   ],

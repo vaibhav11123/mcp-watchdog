@@ -9,11 +9,11 @@
     {
       "name": "consumes",
       "passed": false,
-      "reason": "waiting on p1/page (producer ea-p1-page has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed)"
     }
   ],
   "failingReasons": [
-    "waiting on p1/page (producer ea-p1-page has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+    "waiting on p1/page (producer ea-p1-page has not passed)"
   ],
   "consumed": [
     {
@@ -25,20 +25,16 @@
     {
       "output": "x1/matrix",
       "producer": "ea-x1-core-matrix",
-      "state": "missing",
-      "reason": "producer ea-x1-core-matrix has not passed"
+      "state": "completed"
     },
     {
       "output": "x2/delegation",
       "producer": "ea-x2-native-delegation",
-      "state": "missing",
-      "reason": "producer ea-x2-native-delegation has not passed"
+      "state": "completed"
     }
   ],
   "waitingOn": [
-    "p1/page",
-    "x1/matrix",
-    "x2/delegation"
+    "p1/page"
   ],
   "stoppedBy": [],
   "recordedStops": []

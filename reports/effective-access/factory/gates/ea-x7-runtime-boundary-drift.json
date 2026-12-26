@@ -1,12 +1,12 @@
 {
   "id": "ea-x7-runtime-boundary-drift",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "drift",
-    "x7_tests",
-    "outcome"
+    "x7_tests"
   ],
   "predicateResults": [
     {
@@ -15,25 +15,14 @@
     },
     {
       "name": "drift",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x7/drift.json"
+      "passed": true
     },
     {
       "name": "x7_tests",
-      "passed": false,
-      "reason": "command exited 1"
-    },
-    {
-      "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x7/drift.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/x7/drift.json",
-    "command exited 1",
-    "missing artifact: reports/effective-access/x7/drift.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "protocol/signed",

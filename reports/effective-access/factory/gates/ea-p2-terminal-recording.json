@@ -3,29 +3,38 @@
   "passed": false,
   "exitCode": 1,
   "predicates": [
-    "consumes"
+    "consumes",
+    "p2_outcome",
+    "outcome"
   ],
   "predicateResults": [
     {
       "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "p2_outcome",
       "passed": false,
-      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/p2/outcome.json"
     }
   ],
   "failingReasons": [
-    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    "missing artifact: reports/effective-access/p2/outcome.json",
+    "missing artifact: reports/effective-access/p2/outcome.json"
   ],
   "consumed": [
     {
       "output": "x1/matrix",
       "producer": "ea-x1-core-matrix",
-      "state": "missing",
-      "reason": "producer ea-x1-core-matrix has not passed"
+      "state": "completed"
     }
   ],
-  "waitingOn": [
-    "x1/matrix"
-  ],
+  "waitingOn": [],
   "stoppedBy": [],
   "recordedStops": []
 }

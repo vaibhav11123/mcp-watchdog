@@ -1,11 +1,12 @@
 {
   "id": "ea-d1-watchdog-diagnostic",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
-    "d1_outcome",
-    "outcome"
+    "facade",
+    "diagnostic_tests"
   ],
   "predicateResults": [
     {
@@ -13,20 +14,15 @@
       "passed": true
     },
     {
-      "name": "d1_outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/d1/outcome.json"
+      "name": "facade",
+      "passed": true
     },
     {
-      "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/d1/outcome.json"
+      "name": "diagnostic_tests",
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/d1/outcome.json",
-    "missing artifact: reports/effective-access/d1/outcome.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "classifier/runtime",
@@ -41,6 +37,11 @@
     {
       "output": "x1r/contract-table",
       "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "wiretap/recorder",
+      "producer": "ea-w1-wire-tap",
       "state": "completed"
     }
   ],

@@ -3,17 +3,29 @@
   "passed": false,
   "exitCode": 1,
   "predicates": [
-    "consumes"
+    "consumes",
+    "quality_gate_script",
+    "classifier_validity_computed"
   ],
   "predicateResults": [
     {
       "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "quality_gate_script",
       "passed": false,
-      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+      "reason": "missing artifact: scripts/ea-quality-gate.ts"
+    },
+    {
+      "name": "classifier_validity_computed",
+      "passed": false,
+      "reason": "command exited 1"
     }
   ],
   "failingReasons": [
-    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    "missing artifact: scripts/ea-quality-gate.ts",
+    "command exited 1"
   ],
   "consumed": [
     {
@@ -29,8 +41,7 @@
     {
       "output": "x1/matrix",
       "producer": "ea-x1-core-matrix",
-      "state": "missing",
-      "reason": "producer ea-x1-core-matrix has not passed"
+      "state": "completed"
     },
     {
       "output": "x8/controls",
@@ -38,9 +49,7 @@
       "state": "completed"
     }
   ],
-  "waitingOn": [
-    "x1/matrix"
-  ],
+  "waitingOn": [],
   "stoppedBy": [],
   "recordedStops": []
 }

@@ -1,12 +1,13 @@
 {
   "id": "ea-x1-core-matrix",
-  "passed": false,
-  "exitCode": 1,
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
   "predicates": [
     "consumes",
     "matrix",
-    "x1_tests",
-    "outcome"
+    "x1_no_harness_failures",
+    "x1_tests"
   ],
   "predicateResults": [
     {
@@ -15,25 +16,18 @@
     },
     {
       "name": "matrix",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x1/matrix.json"
+      "passed": true
+    },
+    {
+      "name": "x1_no_harness_failures",
+      "passed": true
     },
     {
       "name": "x1_tests",
-      "passed": false,
-      "reason": "command exited 1"
-    },
-    {
-      "name": "outcome",
-      "passed": false,
-      "reason": "missing artifact: reports/effective-access/x1/matrix.json"
+      "passed": true
     }
   ],
-  "failingReasons": [
-    "missing artifact: reports/effective-access/x1/matrix.json",
-    "command exited 1",
-    "missing artifact: reports/effective-access/x1/matrix.json"
-  ],
+  "failingReasons": [],
   "consumed": [
     {
       "output": "protocol/signed",
