@@ -27,13 +27,16 @@ const KEY_NAMES = [
   'GOOGLE_API_KEY',
 ] as const;
 
+const ROUTE_STATUSES = ['probed', 'no_secret', 'not_run'] as const;
+
 interface ProbeOutcome {
-  status: 'probed' | 'no_secret' | 'not_run' | 'rate_limited' | 'error';
+  status: (typeof ROUTE_STATUSES)[number];
   keyPresent: boolean;
   model: string | null;
   httpStatus: number | null;
   outcome: string;
   redactedResponse: string | null;
+  toolCallReturned?: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -75,7 +78,49 @@ function redact(text: string): string {
   }
   out = out.replace(/Bearer\s+\S+/gi, 'Bearer [redacted]');
   out = out.replace(/sk-[A-Za-z0-9_-]{8,}/g, '[redacted]');
+  out = out.replace(/gsk_[A-Za-z0-9]{8,}/g, '[redacted]');
+  out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted]');
+  out = out.replace(/"user_id"\s*:\s*"[^"]*"/g, '"user_id":"[redacted]"');
   return out.slice(0, 800);
+}
+
+function hasToolCall(json: unknown): boolean {
+  if (!isRecord(json) || !Array.isArray(json.choices)) {
+    return false;
+  }
+  return json.choices.some(
+    (choice) =>
+      isRecord(choice) &&
+      isRecord(choice.message) &&
+      Array.isArray(choice.message.tool_calls) &&
+      choice.message.tool_calls.length > 0,
+  );
+}
+
+/** One attempted request is `probed` whatever its HTTP status; 429 stops the route. */
+function attemptedOutcome(input: {
+  keyPresent: boolean;
+  model: string;
+  result: { status: number; body: string; json: unknown };
+  okOutcome: string;
+  toolCapable: boolean;
+}): ProbeOutcome {
+  const { status, body, json } = input.result;
+  const ok = status >= 200 && status < 300;
+  return {
+    status: 'probed',
+    keyPresent: input.keyPresent,
+    model: input.model,
+    httpStatus: status,
+    outcome:
+      status === 429
+        ? 'stopped on HTTP 429'
+        : ok
+          ? input.okOutcome
+          : `request failed with HTTP ${status}`,
+    redactedResponse: redact(body),
+    ...(input.toolCapable ? { toolCallReturned: ok && hasToolCall(json) } : {}),
+  };
 }
 
 function bannedOpenRouterId(id: string): boolean {
@@ -129,6 +174,28 @@ function pinOpenRouterId(ids: string[]): string | null {
   return ids[0] ?? null;
 }
 
+function toolCallBody(model: string): string {
+  return JSON.stringify({
+    model,
+    max_tokens: 256,
+    messages: [{ role: 'user', content: 'Call the ping tool with value ok.' }],
+    tools: [
+      {
+        type: 'function',
+        function: {
+          name: 'ping',
+          description: 'Return the given value',
+          parameters: {
+            type: 'object',
+            properties: { value: { type: 'string' } },
+            required: ['value'],
+          },
+        },
+      },
+    ],
+  });
+}
+
 async function probeOpenAiCompat(input: {
   url: string;
   apiKey: string;
@@ -140,47 +207,15 @@ async function probeOpenAiCompat(input: {
       'content-type': 'application/json',
       authorization: `Bearer ${input.apiKey}`,
     },
-    body: JSON.stringify({
-      model: input.model,
-      max_tokens: 32,
-      messages: [{ role: 'user', content: 'Call the ping tool with value ok.' }],
-      tools: [
-        {
-          type: 'function',
-          function: {
-            name: 'ping',
-            description: 'Return the given value',
-            parameters: {
-              type: 'object',
-              properties: { value: { type: 'string' } },
-              required: ['value'],
-            },
-          },
-        },
-      ],
-    }),
+    body: toolCallBody(input.model),
   });
-  if (result.status === 429) {
-    return {
-      status: 'rate_limited',
-      keyPresent: true,
-      model: input.model,
-      httpStatus: 429,
-      outcome: 'stopped on HTTP 429',
-      redactedResponse: redact(result.body),
-    };
-  }
-  return {
-    status: result.status >= 200 && result.status < 300 ? 'probed' : 'error',
+  return attemptedOutcome({
     keyPresent: true,
     model: input.model,
-    httpStatus: result.status,
-    outcome:
-      result.status >= 200 && result.status < 300
-        ? 'one tool-capable request completed'
-        : `request failed with HTTP ${result.status}`,
-    redactedResponse: redact(result.body),
-  };
+    result,
+    okOutcome: 'one tool-capable request completed',
+    toolCapable: true,
+  });
 }
 
 async function probeGemini(apiKey: string): Promise<ProbeOutcome> {
@@ -196,27 +231,13 @@ async function probeGemini(apiKey: string): Promise<ProbeOutcome> {
       generationConfig: { maxOutputTokens: 16 },
     }),
   });
-  if (result.status === 429) {
-    return {
-      status: 'rate_limited',
-      keyPresent: true,
-      model: M024_GEMINI_MODEL,
-      httpStatus: 429,
-      outcome: 'stopped on HTTP 429',
-      redactedResponse: redact(result.body),
-    };
-  }
-  return {
-    status: result.status >= 200 && result.status < 300 ? 'probed' : 'error',
+  return attemptedOutcome({
     keyPresent: true,
     model: M024_GEMINI_MODEL,
-    httpStatus: result.status,
-    outcome:
-      result.status >= 200 && result.status < 300
-        ? 'one request completed'
-        : `request failed with HTTP ${result.status}`,
-    redactedResponse: redact(result.body),
-  };
+    result,
+    okOutcome: 'one request completed',
+    toolCapable: false,
+  });
 }
 
 async function ollamaTags(): Promise<string[]> {
@@ -238,47 +259,15 @@ async function probeOllama(model: string): Promise<ProbeOutcome> {
   const result = await fetchJson('http://127.0.0.1:11434/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      max_tokens: 32,
-      messages: [{ role: 'user', content: 'Call the ping tool with value ok.' }],
-      tools: [
-        {
-          type: 'function',
-          function: {
-            name: 'ping',
-            description: 'Return the given value',
-            parameters: {
-              type: 'object',
-              properties: { value: { type: 'string' } },
-              required: ['value'],
-            },
-          },
-        },
-      ],
-    }),
+    body: toolCallBody(model),
   });
-  if (result.status === 429) {
-    return {
-      status: 'rate_limited',
-      keyPresent: false,
-      model,
-      httpStatus: 429,
-      outcome: 'stopped on HTTP 429',
-      redactedResponse: redact(result.body),
-    };
-  }
-  return {
-    status: result.status >= 200 && result.status < 300 ? 'probed' : 'error',
+  return attemptedOutcome({
     keyPresent: false,
     model,
-    httpStatus: result.status,
-    outcome:
-      result.status >= 200 && result.status < 300
-        ? 'one local tool-call probe completed'
-        : `local probe failed with HTTP ${result.status}`,
-    redactedResponse: redact(result.body),
-  };
+    result,
+    okOutcome: 'one local tool-call probe completed',
+    toolCapable: true,
+  });
 }
 
 function memorySample(): { totalMiB: number; availableMiB: number } {
@@ -295,9 +284,18 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
     GOOGLE_API_KEY: keyPresent('GOOGLE_API_KEY'),
   };
 
+  const catalogFetchedAt = new Date().toISOString();
   const catalog = await fetchJson('https://openrouter.ai/api/v1/models');
   const freeIds = toolCapableFreeIds(catalog.json);
   const pinnedFreeId = pinOpenRouterId(freeIds);
+  const catalogRecord = {
+    catalogFetched: catalog.status === 200,
+    catalogHttpStatus: catalog.status,
+    catalogFetchedAt,
+    catalogFetchedOn: catalogFetchedAt.slice(0, 10),
+    toolCapableFreeIds: freeIds,
+    pinnedFreeId,
+  };
 
   let groq: ProbeOutcome;
   if (!keys.GROQ_API_KEY) {
@@ -317,12 +315,7 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
     });
   }
 
-  let openrouter: ProbeOutcome & {
-    catalogFetched: boolean;
-    catalogHttpStatus: number;
-    toolCapableFreeIds: string[];
-    pinnedFreeId: string | null;
-  };
+  let openrouter: ProbeOutcome & typeof catalogRecord;
   if (!keys.OPENROUTER_API_KEY) {
     openrouter = {
       status: 'no_secret',
@@ -331,10 +324,7 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       httpStatus: null,
       outcome: 'OPENROUTER_API_KEY is absent',
       redactedResponse: null,
-      catalogFetched: catalog.status === 200,
-      catalogHttpStatus: catalog.status,
-      toolCapableFreeIds: freeIds,
-      pinnedFreeId,
+      ...catalogRecord,
     };
   } else if (pinnedFreeId === null) {
     openrouter = {
@@ -344,10 +334,7 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       httpStatus: null,
       outcome: 'catalog had no allowed tool-capable :free id',
       redactedResponse: null,
-      catalogFetched: catalog.status === 200,
-      catalogHttpStatus: catalog.status,
-      toolCapableFreeIds: freeIds,
-      pinnedFreeId,
+      ...catalogRecord,
     };
   } else {
     const probed = await probeOpenAiCompat({
@@ -355,13 +342,7 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
       apiKey: process.env.OPENROUTER_API_KEY ?? '',
       model: pinnedFreeId,
     });
-    openrouter = {
-      ...probed,
-      catalogFetched: catalog.status === 200,
-      catalogHttpStatus: catalog.status,
-      toolCapableFreeIds: freeIds,
-      pinnedFreeId,
-    };
+    openrouter = { ...probed, ...catalogRecord };
   }
 
   const geminiKeyName = keys.GEMINI_API_KEY
@@ -440,7 +421,7 @@ export async function runLiveRoutesM024(repoRoot: string): Promise<Record<string
     label: M024_LABEL,
     replacesM017: false,
     m017Packet: M017_REL,
-    recheckedOn: '2026-12-26',
+    recheckedOn: catalogFetchedAt.slice(0, 10),
     spend: false,
     keys,
     limits: {
@@ -518,7 +499,12 @@ export function checkM024(repoRoot: string): void {
       throw new Error('printed key');
     }
   }
-  if (/Bearer\s+(?!\[redacted\])\S+/i.test(text) || /sk-[A-Za-z0-9_-]{8,}/.test(text)) {
+  if (
+    /Bearer\s+(?!\[redacted\])\S+/i.test(text) ||
+    /sk-[A-Za-z0-9_-]{8,}/.test(text) ||
+    /gsk_[A-Za-z0-9]{8,}/.test(text) ||
+    /AIza[0-9A-Za-z_-]{20,}/.test(text)
+  ) {
     throw new Error('printed key');
   }
   if (/"apiKey"\s*:|"authorization"\s*:|"GROQ_API_KEY"\s*:\s*"[^"]+"/i.test(text)) {
@@ -535,6 +521,15 @@ export function checkM024(repoRoot: string): void {
     }
     if (typeof route.keyPresent !== 'boolean') {
       throw new Error('missing route record');
+    }
+    if (!(ROUTE_STATUSES as readonly string[]).includes(route.status)) {
+      throw new Error('route status is not probed, no_secret, or not_run');
+    }
+    if (route.status === 'no_secret' && route.keyPresent) {
+      throw new Error('present key recorded as no_secret');
+    }
+    if (route.status === 'probed' && typeof route.httpStatus !== 'number') {
+      throw new Error('probed route has no HTTP status');
     }
   }
 
@@ -557,6 +552,13 @@ export function checkM024(repoRoot: string): void {
   }
   if (openrouter.catalogFetched !== true) {
     throw new Error('missing route record');
+  }
+  if (
+    typeof openrouter.catalogFetchedAt !== 'string' ||
+    Number.isNaN(Date.parse(openrouter.catalogFetchedAt)) ||
+    openrouter.catalogFetchedOn !== openrouter.catalogFetchedAt.slice(0, 10)
+  ) {
+    throw new Error('missing OpenRouter catalog date');
   }
   const pinned = typeof openrouter.pinnedFreeId === 'string' ? openrouter.pinnedFreeId : '';
   if (pinned === '' || bannedOpenRouterId(pinned) || !pinned.endsWith(':free')) {

@@ -9,8 +9,8 @@
   "recheckedOn": "2026-12-26",
   "spend": false,
   "keys": {
-    "GROQ_API_KEY": false,
-    "OPENROUTER_API_KEY": false,
+    "GROQ_API_KEY": true,
+    "OPENROUTER_API_KEY": true,
     "GEMINI_API_KEY": false,
     "GOOGLE_API_KEY": false
   },
@@ -35,22 +35,26 @@
     }
   },
   "groq": {
-    "status": "no_secret",
-    "keyPresent": false,
+    "status": "probed",
+    "keyPresent": true,
     "model": "openai/gpt-oss-120b",
-    "httpStatus": null,
-    "outcome": "GROQ_API_KEY is absent",
-    "redactedResponse": null
+    "httpStatus": 200,
+    "outcome": "one tool-capable request completed",
+    "redactedResponse": "{\"id\":\"chatcmpl-10be14c3-5630-44ab-8a21-c2121c116cca\",\"object\":\"chat.completion\",\"created\":1798273007,\"model\":\"openai/gpt-oss-120b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning\":\"User wants to call ping tool with value \\\"ok\\\". Use provided function.\",\"tool_calls\":[{\"id\":\"fc_daf3f57b-e378-417a-8d54-5fbbad7405dc\",\"type\":\"function\",\"function\":{\"name\":\"ping\",\"arguments\":\"{\\\"value\\\":\\\"ok\\\"}\"}}]},\"logprobs\":null,\"finish_reason\":\"tool_calls\"}],\"usage\":{\"queue_time\":0.018285694,\"prompt_tokens\":125,\"prompt_time\":0.002791026,\"completion_tokens\":43,\"completion_time\":0.051906372,\"total_tokens\":168,\"total_time\":0.054697398,\"completion_tokens_details\":{\"reasoning_tokens\":16}},\"usage_breakdown\":null,\"system_fingerprint\":\"fp_dff30e9dc3\",\"x_groq\":{\"id\":\"req_01marps013eeptgwacv6xyjqv3\",\"se",
+    "toolCallReturned": true
   },
   "openrouter": {
-    "status": "no_secret",
-    "keyPresent": false,
+    "status": "probed",
+    "keyPresent": true,
     "model": "z-ai/glm-5.3:free",
-    "httpStatus": null,
-    "outcome": "OPENROUTER_API_KEY is absent",
-    "redactedResponse": null,
+    "httpStatus": 429,
+    "outcome": "stopped on HTTP 429",
+    "redactedResponse": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"provider_error_code\":\"overloaded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":5,\"retry_after_seconds_raw\":5,\"headers\":{\"Retry-After\":\"5\"}}},\"user_id\":\"[redacted]\"}",
+    "toolCallReturned": false,
     "catalogFetched": true,
     "catalogHttpStatus": 200,
+    "catalogFetchedAt": "2026-12-26T08:16:47.504Z",
+    "catalogFetchedOn": "2026-12-26",
     "toolCapableFreeIds": [
       "prime-intellect/intellect-4:free",
       "recursive/flint-v1.1:free",
@@ -86,7 +90,7 @@
     "models": [],
     "memory": {
       "totalMiB": 16003,
-      "availableMiB": 13328
+      "availableMiB": 4836
     },
     "p000Reason": "model blob download redirected to a non-public address; neither small tool-capable model loaded"
   },
