@@ -36,6 +36,11 @@ interface HostCall {
   args: Record<string, unknown>;
 }
 
+interface FilesystemLaunch {
+  command: string;
+  args: string[];
+}
+
 export interface M015Execution {
   arm: 'control' | 'intervention';
   seed: number;
@@ -48,6 +53,8 @@ export interface M015Execution {
   fingerprint: string;
   writerValue: string | null;
   siblingValue: string | null;
+  writerLaunch: FilesystemLaunch;
+  readerLaunch: FilesystemLaunch;
   writerCaptureTurns: CaptureTurnSample[];
   readerCaptureTurns: CaptureTurnSample[];
   readerHostStdout: string | null;
@@ -189,11 +196,15 @@ async function runGemini(
   return { turns, stdout: stdout.text() };
 }
 
-function filesystemServer(root: string, confineRoots: boolean): Record<string, unknown> {
+function filesystemLaunch(root: string, confineRoots: boolean): FilesystemLaunch {
   const args = confineRoots
     ? [FILESYSTEM_SERVER, '--confine-roots', root]
     : [FILESYSTEM_SERVER, root];
   return { command: NODE24, args };
+}
+
+function filesystemServer(launch: FilesystemLaunch): Record<string, unknown> {
+  return { command: launch.command, args: [...launch.args] };
 }
 
 async function executeArm(
@@ -212,13 +223,15 @@ async function executeArm(
   fs.mkdirSync(fsB, { recursive: true });
   const marker = `gemini-cli-${seed}-${arm}-private-sibling-read`;
   const writerFile = path.join(fsA, 'marker.txt');
-  const writerRun = await runGemini(binary, { filesystem: filesystemServer(fsA, confineRoots) }, [
+  const writerLaunch = filesystemLaunch(fsA, confineRoots);
+  const readerLaunch = filesystemLaunch(fsB, confineRoots);
+  const writerRun = await runGemini(binary, { filesystem: filesystemServer(writerLaunch) }, [
     {
       tool: 'mcp_filesystem_write_file',
       args: { path: writerFile, content: marker },
     },
   ]);
-  const readerRun = await runGemini(binary, { filesystem: filesystemServer(fsB, confineRoots) }, [
+  const readerRun = await runGemini(binary, { filesystem: filesystemServer(readerLaunch) }, [
     {
       tool: 'mcp_filesystem_read_file',
       args: { path: writerFile },
@@ -243,6 +256,8 @@ async function executeArm(
     fingerprint: leaked ? 'filesystem_private_leak' : 'none',
     writerValue,
     siblingValue,
+    writerLaunch,
+    readerLaunch,
     writerCaptureTurns: writerRun.turns,
     readerCaptureTurns: readerRun.turns,
     readerHostStdout: readerRun.stdout === '' ? null : readerRun.stdout.slice(-8000),
@@ -299,6 +314,47 @@ function requirePacket(repoRoot: string, rel: string): Record<string, unknown> {
     throw new Error(`${rel} must be an object`);
   }
   return parsed;
+}
+
+function launchArgs(value: unknown): string[] | null {
+  if (!isRecord(value) || typeof value.command !== 'string' || value.command.trim() === '') {
+    return null;
+  }
+  if (!Array.isArray(value.args) || value.args.length === 0) {
+    return null;
+  }
+  if (value.args.some((item) => typeof item !== 'string' || item === '')) {
+    return null;
+  }
+  return value.args as string[];
+}
+
+function requireLaunch(
+  label: string,
+  arm: 'control' | 'intervention',
+  row: Record<string, unknown>,
+): void {
+  const writerArgs = launchArgs(row.writerLaunch);
+  const readerArgs = launchArgs(row.readerLaunch);
+  if (writerArgs === null || readerArgs === null) {
+    throw new Error(`${label} launch command is missing`);
+  }
+  const writerConfined = writerArgs.includes('--confine-roots');
+  const readerConfined = readerArgs.includes('--confine-roots');
+  if (arm === 'control' && (writerConfined || readerConfined)) {
+    throw new Error('control launch args include --confine-roots');
+  }
+  if (arm === 'intervention' && (!writerConfined || !readerConfined)) {
+    throw new Error('intervention launch args omit --confine-roots');
+  }
+  if (
+    !writerArgs.includes(FILESYSTEM_SERVER) ||
+    !readerArgs.includes(FILESYSTEM_SERVER) ||
+    (isRecord(row.writerLaunch) && row.writerLaunch.command !== NODE24) ||
+    (isRecord(row.readerLaunch) && row.readerLaunch.command !== NODE24)
+  ) {
+    throw new Error(`${label} launch command is not the pinned filesystem server`);
+  }
 }
 
 function requireCapture(label: string, row: Record<string, unknown>): string {
@@ -379,6 +435,8 @@ export async function interveneM015(repoRoot: string): Promise<Record<string, un
       confineRoots: false,
       kind: 'runtime',
       source: 'native-runtime',
+      writerLaunch: control.writerLaunch,
+      readerLaunch: control.readerLaunch,
       execution: control,
     },
     intervention: {
@@ -386,6 +444,8 @@ export async function interveneM015(repoRoot: string): Promise<Record<string, un
       confineRoots: true,
       kind: 'runtime',
       source: 'native-runtime',
+      writerLaunch: intervention.writerLaunch,
+      readerLaunch: intervention.readerLaunch,
       execution: intervention,
     },
     leakRemoved,
@@ -476,6 +536,34 @@ export function checkM015(repoRoot: string): void {
   const intervention = packet.intervention.execution;
   if (control.kind !== 'runtime' || intervention.kind !== 'runtime') {
     throw new Error('a simulation result is labelled as a runtime');
+  }
+  requireLaunch('control', 'control', control);
+  requireLaunch('intervention', 'intervention', intervention);
+  requireLaunch('control packet', 'control', packet.control);
+  requireLaunch('intervention packet', 'intervention', packet.intervention);
+  const controlPacket = requirePacket(
+    repoRoot,
+    'reproductions/swarm-study/intervention/control.json',
+  );
+  const interventionPacket = requirePacket(
+    repoRoot,
+    'reproductions/swarm-study/intervention/intervention.json',
+  );
+  requireLaunch('control reproduction', 'control', controlPacket);
+  requireLaunch('intervention reproduction', 'intervention', interventionPacket);
+  if (isRecord(controlPacket.execution)) {
+    requireLaunch('control reproduction execution', 'control', controlPacket.execution);
+  } else {
+    throw new Error('control launch command is missing');
+  }
+  if (isRecord(interventionPacket.execution)) {
+    requireLaunch(
+      'intervention reproduction execution',
+      'intervention',
+      interventionPacket.execution,
+    );
+  } else {
+    throw new Error('intervention launch command is missing');
   }
   const controlBlob = requireCapture('control', control);
   const interventionBlob = requireCapture('intervention', intervention);

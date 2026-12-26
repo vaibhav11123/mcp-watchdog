@@ -11,7 +11,9 @@ done: >
   architectural property: the pinned filesystem server now starts with
   --confine-roots so Gemini CLI Roots cannot replace the command-line
   allow-list. The matching control kept the default Roots replacement.
-  Both arms stored reader capture turns. The control capture still showed
+  Both arms stored the filesystem server command and args, including
+  whether --confine-roots was present, and kept the reader capture turns.
+  The control capture still showed
   the writer marker. The intervention capture showed Access denied and
   did not contain the writer marker. Acyclic comparison did not run:
   doctor failed platform-certification, and the packet stores that doctor
