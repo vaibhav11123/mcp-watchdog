@@ -38,7 +38,7 @@ const CACHEABLE_LAUNCHERS = new Set(['npm', 'npx', 'node', 'bash', 'tsx', 'xvfb-
 
 const ENV_ALLOW_LIST = ['CI', 'VSCODE_VERSION', 'LANG', 'LC_ALL', 'TZ', 'NODE_OPTIONS', 'PATH'];
 
-const RUNNER_SOURCES = ['gate.ts', 'gateCache.ts', 'exec.ts', 'worktree.ts'];
+const RUNNER_SOURCES = ['gate.ts', 'gateCache.ts', 'exec.ts', 'scheduler.ts', 'worktree.ts'];
 
 export interface CommandInputs {
   /** Repo-relative paths; a trailing `/` excludes a whole directory. */

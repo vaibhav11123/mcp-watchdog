@@ -469,11 +469,8 @@
         },
         {
           "name": "packet_schema_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/packet.schema.test.ts"
           ]
         }
@@ -491,11 +488,8 @@
         },
         {
           "name": "process_identity_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/process.identity.test.ts"
           ]
         }
@@ -513,11 +507,8 @@
         },
         {
           "name": "host_tools_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/host.tools.test.ts"
           ]
         }
@@ -545,11 +536,8 @@
         },
         {
           "name": "oracle_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/contracts.baseline.test.ts",
             "test/unit/swarm/contracts.defect.test.ts",
             "test/unit/swarm/contracts.sharing.test.ts"
@@ -592,11 +580,8 @@
         },
         {
           "name": "mutation_and_history_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/oracleMutations.test.ts",
             "test/unit/swarm/history.checker.test.ts"
           ]
@@ -620,11 +605,8 @@
         },
         {
           "name": "verify_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/verify.test.ts"
           ]
         }
@@ -702,11 +684,8 @@
         },
         {
           "name": "command_unit_tests_run",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/commands.test.ts"
           ]
         }
@@ -751,7 +730,10 @@
             "npm",
             "run",
             "test:unit"
-          ]
+          ],
+          "lock": "dist",
+          "cpu": 3,
+          "vitestReport": true
         },
         {
           "name": "build",
@@ -760,7 +742,8 @@
             "npm",
             "run",
             "build"
-          ]
+          ],
+          "lock": "dist"
         },
         {
           "name": "test_host",
@@ -771,7 +754,8 @@
             "npm",
             "run",
             "test:host"
-          ]
+          ],
+          "lock": "dist"
         },
         {
           "name": "secret_scan",
@@ -878,11 +862,8 @@
         },
         {
           "name": "proof_unit_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/invariants.induction.test.ts",
             "test/unit/swarm/packet.properties.test.ts",
             "test/unit/swarm/history.checker.test.ts",
@@ -3189,21 +3170,15 @@
         },
         {
           "name": "report_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/reportM018.test.ts"
           ]
         },
         {
           "name": "ledger_text_has_no_placeholders",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/station3.reasons.test.ts"
           ]
         },
@@ -3360,11 +3335,8 @@
         },
         {
           "name": "investigation_tests",
-          "kind": "command",
-          "argv": [
-            "npx",
-            "vitest",
-            "run",
+          "kind": "vitestFiles",
+          "files": [
             "test/unit/swarm/investigationM019.test.ts",
             "test/unit/swarm/investigationM019.firstScreen.test.ts"
           ]
