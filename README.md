@@ -312,6 +312,8 @@ Standalone packs under [`reproductions/`](./reproductions/) isolate barrier-cont
 
 Run offline pack: `bash reproductions/MCP-003/reproduce.sh`. Run live multi-client model-facing differential: `npm run reliability-bench -- --differential`.
 
+**Effective access investigation.** [`reports/effective-access/console/index.html`](./reports/effective-access/console/index.html) is a standalone page, generated from the committed evidence, showing that the same filesystem server and directories gave Gemini CLI the sibling's private file while Claude Code and Codex CLI were denied. It covers the comparison, a trace replay of recorded sessions before and after `--confine-roots`, the protocol contract behind it, Watchdog's effective-access diagnostic, and exact Reproduce steps with downloads. Regenerate with `npx tsx scripts/ea-p1-console.ts --write`; check with `npx tsx scripts/ea-p1-console.ts`.
+
 ## Detection harness: full output
 
 [`packages/detection-harness`](./packages/detection-harness/) runs Watchdog's own probes over a labelled corpus of MCP servers and prints a detection rate and a false-positive rate with the counts behind them. The corpus ships with the repo, the run needs no credentials and no other client installed, and the two upstream reproductions are its catalog seeds.

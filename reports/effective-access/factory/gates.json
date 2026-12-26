@@ -1171,6 +1171,14 @@
         {
           "output": "x7/drift",
           "onStop": "record"
+        },
+        {
+          "output": "x8/controls",
+          "onStop": "record"
+        },
+        {
+          "output": "x5/detection",
+          "onStop": "record"
         }
       ],
       "predicates": [
@@ -1178,6 +1186,39 @@
           "name": "p1_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/p1/outcome.json"
+        },
+        {
+          "name": "console_current",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-p1-console.ts"
+          ],
+          "timeoutMs": 300000
+        },
+        {
+          "name": "console_tests",
+          "kind": "vitestFiles",
+          "files": [
+            "test/unit/effective-access/console/console.test.ts"
+          ],
+          "timeoutMs": 600000
+        },
+        {
+          "name": "layout_guards",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/p1/outcome.json",
+          "field": "layoutGuards.passed",
+          "equals": true
+        },
+        {
+          "name": "public_output",
+          "kind": "publicOutputScan",
+          "paths": [
+            "reports/effective-access/console",
+            "reports/effective-access/p1"
+          ]
         }
       ],
       "outcome": {
