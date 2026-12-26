@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `swarm:gate` starts every command in the requested gates up front and runs them in parallel on one slot per CPU (`--jobs N` to change it; `--jobs 1` runs them one at a time in spec order). Commands that share build outputs (`test:unit`, `build`, `test:host`) run one at a time in spec order. The vitest file subsets of M003–M008, M009, M018 and M019 read their verdicts from the JSON report of the same run's `test:unit` instead of running the files again; a file missing from that report still runs on its own. Gate verdicts are unchanged; a failing subset now names the failed files instead of `command exited 1`.
 - Effective Access gates (`npm run ea:gate`, `reports/effective-access/factory/gates.json`): `swarm:gate` accepts `--spec` and dependency-aware specs. Every work order ends `completed` or with one of the five frozen outcome kinds, recorded in `gates/<id>.json`. Each gate declares the outputs it consumes (for example one host's qualified child MCP config from ea-x0); an `unsupported` or `inconclusive` input stops that branch with the same kind while independent branches continue, and `harness_failed` stays open until repaired, stopping after two failed repairs. The publication gate fails closed unless every evidence link behind a claim is terminal and not `inconclusive`, its evidence layers are present, and all eight quality gates pass; their specs are in `reports/effective-access/factory/QUALITY-GATES.md`. On the parallel runner, a gate that consumes outputs holds its commands until its inputs resolve to run; branches resolve concurrently, and `--id` schedules the producers it reads. The spec is `freshOnly`, so no Effective Access decision is ever served from the command cache.
 
+### Fixed
+
+- README: the page renders once, with the Field study section, instead of twice.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
