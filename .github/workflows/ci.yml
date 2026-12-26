@@ -14,21 +14,38 @@ permissions:
   contents: read
 
 jobs:
-  lint:
+  # Lint, the secret scan, integration and the docs walkthrough each take seconds, so they
+  # share one runner instead of paying checkout, setup-node and npm ci per job. Every check
+  # still runs when an earlier one fails; the job fails if any of them did.
+  checks:
+    name: lint, integration, docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: bash scripts/check-no-secrets.sh
       - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y ripgrep
-      - run: bash scripts/check-no-secrets.sh
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run compile
+      - id: install
+        if: ${{ !cancelled() }}
+        run: npm ci
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run compile
+      - id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run smoke
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-integration.mjs
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run verify-walkthrough
 
   # macOS hosted runners are currently capacity-starved: jobs sit queued with no
   # runner, then cancel after ~15m (zero steps) and fail the whole workflow —
@@ -48,22 +65,9 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      # Also covers test:cli-recovery (test/unit/cli), which is a subset of test:unit.
       - run: npm run test:unit
-      - run: npm run test:cli-recovery
       - run: npm run build
-
-  integration:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run smoke
-      - run: node scripts/test-integration.mjs
 
   host:
     runs-on: ubuntu-latest
@@ -96,23 +100,12 @@ jobs:
         env:
           VSCODE_VERSION: ${{ steps.vscode.outputs.version }}
 
-  docs-walkthrough:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run verify-walkthrough
-
   # Single required status check for branch protection. Do not put optional /
   # flaky OS legs (e.g. macos-latest) in `needs` — add them as separate jobs
   # with continue-on-error and leave them out of this gate until capacity is stable.
   ci:
     name: CI
-    needs: [lint, unit, integration, host, docs-walkthrough]
+    needs: [checks, unit, host]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -120,11 +113,9 @@ jobs:
         run: |
           set -euo pipefail
           results=(
-            "${{ needs.lint.result }}"
+            "${{ needs.checks.result }}"
             "${{ needs.unit.result }}"
-            "${{ needs.integration.result }}"
             "${{ needs.host.result }}"
-            "${{ needs.docs-walkthrough.result }}"
           )
           for r in "${results[@]}"; do
             if [[ "$r" != "success" ]]; then
