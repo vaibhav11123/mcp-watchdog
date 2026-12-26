@@ -22,7 +22,10 @@ import type {
   CellRow,
   X1Report,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x1/report';
-import { readLockedPackage } from '../../../../packages/reliability-bench/src/hygiene/pinnedInstall';
+import {
+  readLockedPackage,
+  sriSha256,
+} from '../../../../packages/reliability-bench/src/hygiene/pinnedInstall';
 import { scanPublicText } from '../../../../packages/reliability-bench/src/hygiene/publicOutput';
 import { machineLabel, parseArgs, sanitizeEvidence } from '../../../../scripts/ea-x3-fresh-machine';
 
@@ -278,5 +281,76 @@ describe('ea-x3 runner CLI', () => {
     });
     expect(label).toMatch(/^GitHub Actions ubuntu-latest \(ubuntu24 20261220\.1\) \(/);
     expect(machineLabel({})).toMatch(/^local machine \(/);
+  });
+});
+
+describe('ea-x3 registered run', () => {
+  type Summary = ReturnType<typeof summarize>;
+  const outcome = read<{
+    outcome: string;
+    harnessFailures: number;
+    report: string;
+    summary: { x1r: Summary; x1: Summary };
+    cells: { x1r: Record<string, string>; x1: Record<string, string> };
+  }>('reports/effective-access/x3/outcome.json');
+  const comparison = read<{
+    summary: { x1r: Summary; x1: Summary };
+    x1r: Array<{ key: string; status: string }>;
+    x1: Array<{ key: string; status: string }>;
+  }>('reports/effective-access/x3/run/comparison.json');
+  const manifest = read<{
+    commit: string;
+    checkoutClean: boolean;
+    secretNamedVariablesInRunnerEnv: string[];
+    plan: { sha256: string };
+  }>('reports/effective-access/x3/run/manifest.json');
+
+  it('reports agreement or disagreement for every cell', () => {
+    const committedX1r = read<{ observations: Array<{ cellId: string }> }>(
+      'reports/effective-access/protocol-reference/observations.json',
+    );
+    expect(Object.keys(outcome.cells.x1r).sort()).toEqual(
+      [...new Set(committedX1r.observations.map((o) => o.cellId))].sort(),
+    );
+    expect(Object.keys(outcome.cells.x1).sort()).toEqual(
+      subsetCellKeys(signedSubset(predictions)).sort(),
+    );
+    for (const part of ['x1r', 'x1'] as const) {
+      const statuses = Object.values(outcome.cells[part]);
+      for (const s of statuses) {
+        expect(['agree', 'disagree', 'harness_failed', 'missing']).toContain(s);
+      }
+      expect(outcome.summary[part]).toEqual(comparison.summary[part]);
+      expect(Object.fromEntries(comparison[part].map((r) => [r.key, r.status]))).toEqual(
+        outcome.cells[part],
+      );
+      expect(outcome.summary[part].agree).toBe(statuses.filter((s) => s === 'agree').length);
+    }
+    expect(outcome.harnessFailures).toBe(
+      outcome.summary.x1r.harnessFailed + outcome.summary.x1.harnessFailed,
+    );
+    expect(['inconclusive', 'harness_failed']).not.toContain(outcome.outcome);
+    expect(fs.existsSync(path.join(root, outcome.report))).toBe(true);
+  });
+
+  it('recomputes the ea-x1r comparison from the committed observations', () => {
+    const committed = read<{ observations: RunObservation[] }>(
+      'reports/effective-access/protocol-reference/observations.json',
+    );
+    const fresh = read<{ observations: RunObservation[] }>(
+      'reports/effective-access/x3/run/x1r/observations.json',
+    );
+    expect(
+      compareX1r(committed.observations, fresh.observations).map((r) => [r.key, r.status]),
+    ).toEqual(comparison.x1r.map((r) => [r.key, r.status]));
+  });
+
+  it('ran the committed plan from a clean checkout with no secret in the runner env', () => {
+    expect(manifest.commit).toMatch(/^[0-9a-f]{12}$/);
+    expect(manifest.checkoutClean).toBe(true);
+    expect(manifest.secretNamedVariablesInRunnerEnv).toEqual([]);
+    expect(manifest.plan.sha256).toBe(
+      sriSha256(path.join(root, 'reports/effective-access/x3/plan.json')),
+    );
   });
 });

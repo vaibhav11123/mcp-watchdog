@@ -2,8 +2,8 @@
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
   "outcome": "completed",
-  "reason": "console generated from 15 evidence files; every layout guard holds at 1280x720",
-  "sourceCommit": "fc43f6b12f6b813d2781f43128ef8b6c88f716b4",
+  "reason": "console generated from 16 evidence files; every layout guard holds at 1280x720",
+  "sourceCommit": "c5c79df688773c9f86f97e8dd97596f2f3228c57",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
     "passed": true,
@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 555
+          "lowestBottom": 532
         }
       },
       {
@@ -32,7 +32,7 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 647
+          "caveatBottom": 624
         }
       },
       {
@@ -78,8 +78,8 @@
     {
       "id": "fresh-machine",
       "workOrder": "ea-x3-fresh-machine",
-      "state": "pending",
-      "outcome": null
+      "state": "recorded",
+      "outcome": "completed"
     },
     {
       "id": "independent-reproduction",
@@ -95,7 +95,7 @@
     },
     {
       "path": "reports/effective-access/x1/matrix.json",
-      "sri": "sha256-fRG/GGzbB7/9I4JdG4GF4i4iL0hwm7zK7t2uHulOrTY="
+      "sri": "sha256-gzPUXu2k4lgYM4V5Zp5r1aCz8XNllrQZ5q3NbDjvFpk="
     },
     {
       "path": "reports/effective-access/protocol-reference/contract-table.json",
@@ -146,6 +146,10 @@
       "sri": "sha256-RHZ+46mZd0/m5I5/ObACLkQC7iCU+qjtX8uZ5UHRD7s="
     },
     {
+      "path": "reports/effective-access/x3/outcome.json",
+      "sri": "sha256-SP7hVNOypF5NgOEtmvhQLhhCP2ifrr/KhwN67Wx59UQ="
+    },
+    {
       "path": "reports/effective-access/r2/outcome.json",
       "sri": "sha256-Wkhn7wNZstDML/Bhr3Uf4S1hwi0MC4xpzKl5xUi2CXw="
     }
@@ -153,11 +157,11 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-9Hi4bC+c96OYc3yR743ZrpgezHYh+VLIrKdXz575RW0="
+      "sri": "sha256-Lde0F3jFR8EoRBlLe9s/Kovp+iUNvW/yTcqF9zD0wzo="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-C1DzPZHy/7V0L87YteRVo5JbHnOcXYzZLpcgID8VkE0="
+      "sri": "sha256-zO02VFH/UhILDU4PDnwM2JPRQvvO6Wi2Ybf2U4yVY2M="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
@@ -177,15 +181,15 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-3tUcL3v+LhzyU7J4Ipb0tLC59qZidxkTeJMgexE3Ifw="
+      "sri": "sha256-tbVc+N9YDqwYzPCulxWIUWc/KB1DrshO4WSY3stY44s="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-XPsH0VER5fT0ONh0fnzfZilnARfNn1ixlDm/x0BPPEY="
+      "sri": "sha256-vqkPjp9x3RQYdpCEiq+k2rWnKs6xrRy1SYOEOGJvIws="
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-vLWPdBj6hXjmYy0fldYf3BlEG70e49OI5zXeTxwLljM="
+      "sri": "sha256-PadZl05JsgpC83RDhHWfGEbqyNugqMXRRpK5Uvc+h0o="
     }
   ]
 }
