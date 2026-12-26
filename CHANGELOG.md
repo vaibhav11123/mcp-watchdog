@@ -21,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `swarm:gate` reuses a command predicate's stored pass when nothing it could read has changed. The key covers the command, its timeout, the committed and uncommitted files, the runner sources, the toolchain, an env allow-list and which secrets are present, never their values. Edits that only the gate runner reads (scoreboard, `CHECKPOINT.md`, gate results) do not invalidate the cache. Failures, host CLIs and measurements are never cached. `--fresh`, `CI=true` and any `freshOnly` gate (M020) run everything. `--audit-cache` reruns every command and fails closed, clearing the cache, if a stored pass disagrees. The cache lives in `.factory-cache/` (ignored by git).
 - `swarm:gate` starts every command in the requested gates up front and runs them in parallel on one slot per CPU (`--jobs N` to change it; `--jobs 1` runs them one at a time in spec order). Commands that share build outputs (`test:unit`, `build`, `test:host`) run one at a time in spec order. The vitest file subsets of M003–M008, M009, M018 and M019 read their verdicts from the JSON report of the same run's `test:unit` instead of running the files again; a file missing from that report still runs on its own. Gate verdicts are unchanged; a failing subset now names the failed files instead of `command exited 1`.
 
+### Fixed
+
+- README: the page renders once, with the Field study section, instead of twice.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
