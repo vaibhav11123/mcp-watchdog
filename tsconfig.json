@@ -48,7 +48,8 @@
     "scripts/effective-access-install-record.ts",
     "scripts/ea-x1-matrix.ts",
     "scripts/ea-p2-recording.ts",
-    "scripts/ea-x3-fresh-machine.ts"
+    "scripts/ea-x3-fresh-machine.ts",
+    "scripts/ea-x7-drift.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
