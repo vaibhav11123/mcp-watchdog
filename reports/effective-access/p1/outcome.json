@@ -3,7 +3,7 @@
   "workOrder": "ea-p1-page",
   "outcome": "completed",
   "reason": "console generated from 13 evidence files; every layout guard holds at 1280x720",
-  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+  "sourceCommit": "22809c4432a29ad8f9016720f44317db8d5fc915",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
     "passed": true,
@@ -145,11 +145,11 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-GVOd+zRfelMOcxM8hGkDGAw2hIkiOMlQQjfZXyQLBXY="
+      "sri": "sha256-CXSB8qSckjSHNW1njeZbFLS9SQxZA1rN100pyoTANBg="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-S3ydV6kIYJn9nikhOZMio7U151ore8jOU9piPXZetfc="
+      "sri": "sha256-jnp8xUsk5szhQv+BornQq4iUPkwUQuu0ANARJWWXM2g="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
@@ -169,15 +169,15 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-hb1U33SxcNd4jXAkqYSPFU+ncq4kSrfcBwHSbAYW8Zc="
+      "sri": "sha256-Z/QW/cYwCylQa9B4OpJr97+dEgLjzHf+Mqpym2aodsY="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-OeIpgUgYKJc78leAwVxqMhkgxqbQgE862VovmqmX7Vw="
+      "sri": "sha256-pqjNCcNFraaP8XB5drylyV1H+2aof4vkleBsgg6o6Og="
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-K8XJtSAf7sJJ271Ua+UuWAAJxjdWlgyEzDYCsjHLzRQ="
+      "sri": "sha256-ysBCzpw9n53pADVz0mDQyG2nq//cMD0bsQ9uk5iLtgQ="
     }
   ]
 }
