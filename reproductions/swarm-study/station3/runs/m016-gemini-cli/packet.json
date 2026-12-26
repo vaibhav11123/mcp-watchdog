@@ -1,0 +1,16 @@
+{
+  "runId": "m016-gemini-cli",
+  "workOrder": "M016",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/qualification/gemini-cli.json",
+  "verdict": "PASS",
+  "reason": "qualification scenario PASS",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

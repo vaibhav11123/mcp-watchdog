@@ -1,0 +1,9 @@
+# Generated swarm outputs are byte-compared and sha256-pinned; keep LF on every OS.
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.jpg binary
+*.webm binary
+*.mp4 binary
+*.vsix binary

@@ -1,0 +1,16 @@
+{
+  "workOrder": "M024",
+  "kind": "runtime",
+  "label": "live-route probe",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "live-route",
+  "sourcePath": "reports/swarm-study/factory/live-routes.json",
+  "runId": "m024-gemini-api",
+  "host": "geminiApi:gemini-3.5-flash-lite",
+  "verdict": "PASS",
+  "reason": "HTTP 200 with a tool call",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

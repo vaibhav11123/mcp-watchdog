@@ -1,0 +1,58 @@
+{
+  "ledger": "swarm-observatory",
+  "frozenAt": "M002",
+  "claims": {
+    "SWARM-001": {
+      "status": "unmeasured",
+      "statement": "concurrency can amplify MCP startup cost."
+    },
+    "SWARM-002": {
+      "status": "unmeasured",
+      "statement": "the 18 December 14-then-64 split does not by itself identify concurrency as the cause."
+    },
+    "SWARM-003": {
+      "status": "unmeasured",
+      "statement": "under a private-state contract, a sharing policy can change a worker-specific result."
+    },
+    "SWARM-004": {
+      "status": "unmeasured",
+      "statement": "a native host can retain MCP processes after the child task ends."
+    },
+    "SWARM-005": {
+      "status": "unmeasured",
+      "statement": "an alternative execution policy can remove a verified contract violation without hiding the cost."
+    },
+    "SWARM-006": {
+      "status": "unmeasured",
+      "statement": "an injected failure in one worker can spread to independent siblings."
+    },
+    "SWARM-007": {
+      "status": "unmeasured",
+      "statement": "cancellation or partial recovery can abandon owned resources or change the tool catalog."
+    },
+    "SWARM-008": {
+      "status": "unmeasured",
+      "statement": "a retry can violate the workload's declared idempotency."
+    },
+    "SWARM-009": {
+      "status": "unmeasured",
+      "statement": "discovery can find a contract violation that minimizes, confirms, and replays."
+    },
+    "SWARM-010": {
+      "status": "unmeasured",
+      "statement": "delegation can become counterproductive past a measured concurrency on one machine."
+    },
+    "SWARM-011": {
+      "status": "unmeasured",
+      "statement": "workspace or agent isolation can fail to isolate external tool state."
+    },
+    "SWARM-012": {
+      "status": "unmeasured",
+      "statement": "targeted recovery can cost less, or more, than restarting the whole workflow."
+    },
+    "SWARM-013": {
+      "status": "unmeasured",
+      "statement": "native delegation and Acyclic orchestration can differ on the same model, work, and MCP server."
+    }
+  }
+}

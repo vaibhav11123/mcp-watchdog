@@ -1,0 +1,110 @@
+{
+  "id": "P000",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:G000",
+    "executability_json",
+    "every_required_work_order_executable",
+    "claude_version_probe",
+    "codex_version_probe",
+    "gemini_cli_version_probe",
+    "acyclic_version_probe",
+    "claude_capture_server",
+    "codex_capture_server",
+    "gemini_cli_capture_server",
+    "openrouter_catalog",
+    "groq_key_boolean",
+    "openrouter_key_boolean",
+    "gemini_key_boolean",
+    "google_key_boolean",
+    "ollama_install_attempted",
+    "playwright_one_client",
+    "computer_use_screenshot",
+    "executability_secret_scan",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:G000",
+      "passed": true
+    },
+    {
+      "name": "executability_json",
+      "passed": true
+    },
+    {
+      "name": "every_required_work_order_executable",
+      "passed": true
+    },
+    {
+      "name": "claude_version_probe",
+      "passed": true
+    },
+    {
+      "name": "codex_version_probe",
+      "passed": true
+    },
+    {
+      "name": "gemini_cli_version_probe",
+      "passed": true
+    },
+    {
+      "name": "acyclic_version_probe",
+      "passed": true
+    },
+    {
+      "name": "claude_capture_server",
+      "passed": true
+    },
+    {
+      "name": "codex_capture_server",
+      "passed": true
+    },
+    {
+      "name": "gemini_cli_capture_server",
+      "passed": true
+    },
+    {
+      "name": "openrouter_catalog",
+      "passed": true
+    },
+    {
+      "name": "groq_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "openrouter_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "gemini_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "google_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "ollama_install_attempted",
+      "passed": true
+    },
+    {
+      "name": "playwright_one_client",
+      "passed": true
+    },
+    {
+      "name": "computer_use_screenshot",
+      "passed": true
+    },
+    {
+      "name": "executability_secret_scan",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

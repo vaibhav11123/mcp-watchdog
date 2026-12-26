@@ -45,6 +45,10 @@ export class CodexAppServerClient {
   private closed = false;
   readonly stderrChunks: string[] = [];
 
+  get pid(): number | undefined {
+    return this.child.pid;
+  }
+
   private constructor(child: ChildProcessWithoutNullStreams) {
     this.child = child;
     child.stderr.setEncoding('utf8');

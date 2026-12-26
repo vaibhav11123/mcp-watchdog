@@ -1,0 +1,17 @@
+{
+  "runId": "m015-intervention",
+  "workOrder": "M015",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "gemini-cli intervention",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/intervention/intervention.json",
+  "verdict": "PASS",
+  "reason": "confineRoots true: 1 schedules executed without a violation",
+  "seed": 15015,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

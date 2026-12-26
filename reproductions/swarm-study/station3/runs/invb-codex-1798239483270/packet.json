@@ -1,0 +1,16 @@
+{
+  "runId": "invb-codex-1798239483270",
+  "workOrder": "InvB",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-b/codex.json",
+  "verdict": "PASS",
+  "reason": "6 surfaces held",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

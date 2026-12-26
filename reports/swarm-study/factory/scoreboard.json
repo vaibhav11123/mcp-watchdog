@@ -1,0 +1,166 @@
+{
+  "board": "swarm-observatory-factory",
+  "issueABoard": "reports/factory/",
+  "next_single_action": "Vaibhav decides on M020 publication; M020 stays excluded from --all until then",
+  "workOrders": {
+    "G000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/G000.json"
+    },
+    "P000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/P000.json"
+    },
+    "M000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M000.json"
+    },
+    "M021": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M021.json"
+    },
+    "M001": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M001.json"
+    },
+    "M002": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M002.json"
+    },
+    "T000": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/T000.json"
+    },
+    "M003": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M003.json"
+    },
+    "M004": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M004.json"
+    },
+    "M005": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M005.json"
+    },
+    "M006": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M006.json"
+    },
+    "M007": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M007.json"
+    },
+    "M008": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M008.json"
+    },
+    "M009": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M009.json"
+    },
+    "M016": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M016.json"
+    },
+    "M011": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M011.json"
+    },
+    "M012": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M012.json"
+    },
+    "M013": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M013.json"
+    },
+    "InvA": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/InvA.json"
+    },
+    "InvB": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/InvB.json"
+    },
+    "InvC": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/InvC.json"
+    },
+    "M014": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M014.json"
+    },
+    "M015": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M015.json"
+    },
+    "M022": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M022.json"
+    },
+    "M010": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M010.json"
+    },
+    "M017": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M017.json"
+    },
+    "M024": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M024.json"
+    },
+    "Station3": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/Station3.json"
+    },
+    "M023": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M023.json"
+    },
+    "M018": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M018.json"
+    },
+    "M019": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M019.json"
+    },
+    "M020": {
+      "status": "pending",
+      "note": "Outside factory completion"
+    }
+  }
+}

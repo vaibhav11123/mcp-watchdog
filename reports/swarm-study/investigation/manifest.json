@@ -1,0 +1,255 @@
+{
+  "workOrder": "M019",
+  "generator": "swarm-m019",
+  "metricSource": "generated",
+  "html": "reports/swarm-study/investigation.html",
+  "firstScreen": "verified finding",
+  "finding": {
+    "claim": "SWARM-011",
+    "status": "supported",
+    "leakReview": "held (scoped)",
+    "denialReview": "held",
+    "leakedHosts": [
+      "gemini-cli"
+    ],
+    "deniedHosts": [
+      "claude",
+      "codex"
+    ],
+    "reproduced": 7,
+    "runs": 7
+  },
+  "publication": "pending Vaibhav",
+  "verify": {
+    "ok": true,
+    "m018Regenerates": true,
+    "inputsMatchM018": true
+  },
+  "citedRunIdsVerified": true,
+  "claims": {
+    "SWARM-001": "supported",
+    "SWARM-002": "inconclusive",
+    "SWARM-003": "supported",
+    "SWARM-004": "unmeasured",
+    "SWARM-005": "inconclusive",
+    "SWARM-006": "inconclusive",
+    "SWARM-007": "inconclusive",
+    "SWARM-008": "unmeasured",
+    "SWARM-009": "supported",
+    "SWARM-010": "inconclusive",
+    "SWARM-011": "supported",
+    "SWARM-012": "inconclusive",
+    "SWARM-013": "inconclusive"
+  },
+  "machineIdentity": {
+    "provenRunIds": [
+      "station3-rerun-gemini-cli-30015"
+    ]
+  },
+  "citedRunIds": [
+    "inva-acyclic-1798237889293",
+    "inva-claude-1798236957265",
+    "inva-codex-1798236973109",
+    "inva-fixture-1798236949112",
+    "inva-gemini-cli-1798237002049",
+    "invb-acyclic-1798239495959",
+    "invb-claude-1798239475866",
+    "invb-codex-1798239483270",
+    "invb-gemini-cli-1798239495819",
+    "invc-acyclic",
+    "invc-claude",
+    "invc-codex",
+    "invc-gemini-cli",
+    "m010-timeout-15-concurrency-1",
+    "m010-timeout-45-concurrency-1",
+    "m010-timeout-45-concurrency-8",
+    "m011-1798234746183",
+    "m012-1798234865932",
+    "m013-1798235331552",
+    "m014-acyclic",
+    "m014-calibration",
+    "m014-claude",
+    "m014-codex",
+    "m014-confirmation",
+    "m014-gemini-cli",
+    "m014-replay",
+    "m015-acyclic",
+    "m015-control",
+    "m015-intervention",
+    "m016-acyclic",
+    "m016-claude",
+    "m016-codex",
+    "m016-gemini-cli",
+    "m017-claude-acyclic",
+    "m017-claude-native",
+    "m017-codex-acyclic",
+    "m017-codex-native",
+    "m024-gemini-api",
+    "m024-groq",
+    "m024-ollama",
+    "m024-openrouter-attempt-1",
+    "m024-openrouter-attempt-2",
+    "station3-rerun-gemini-cli-30014",
+    "station3-rerun-gemini-cli-30015"
+  ],
+  "recording": {
+    "path": "reports/swarm-study/investigation/recording/reproduction.webm",
+    "sha256": "0af4605b1b301627c7a4010353d1b4610bc2d911cd678a31fbf4d1cc2c087af4",
+    "bytes": 307487,
+    "frames": 10,
+    "spec": "reports/swarm-study/investigation/recording/recording.json",
+    "render": "reports/swarm-study/investigation/recording/render.json"
+  },
+  "traces": [
+    "reports/swarm-study/investigation/traces/leak-rerun-30015.trace.json",
+    "reports/swarm-study/investigation/traces/m015-paired.trace.json",
+    "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json"
+  ],
+  "designSystem": {
+    "repository": "github.com/vaibhav11123/design-factory",
+    "commit": "ee7dab7d2409a712008e6cec61b6c137fb4c7c5f",
+    "source": "design-factory-source-2026-12-25.tgz",
+    "rules": "design-system/rules.md",
+    "tokens": "design-system/tokens.json",
+    "task": "design-system/tasks/project-detail.md",
+    "components": [
+      "hero-band (plain d1 heading)",
+      "project-block",
+      "footer-moment (reveal)"
+    ]
+  },
+  "lookcheck": {
+    "record": "reports/swarm-study/factory/m019-lookcheck/lookcheck.json",
+    "firstScreenScreenshot": "reports/swarm-study/factory/m019-lookcheck/desktop-first-screen.png"
+  },
+  "outputs": [
+    "reports/swarm-study/investigation.html",
+    "reports/swarm-study/investigation/manifest.json",
+    "reports/swarm-study/investigation/recording/frames/frame-01.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-02.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-03.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-04.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-05.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-06.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-07.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-08.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-09.svg",
+    "reports/swarm-study/investigation/recording/frames/frame-10.svg",
+    "reports/swarm-study/investigation/recording/recording.json",
+    "reports/swarm-study/investigation/recording/render.json",
+    "reports/swarm-study/investigation/recording/reproduction.webm",
+    "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json",
+    "reports/swarm-study/investigation/traces/leak-rerun-30015.trace.json",
+    "reports/swarm-study/investigation/traces/m015-paired.trace.json"
+  ],
+  "inputs": [
+    {
+      "path": "reports/swarm-study/claims-recomputed.json",
+      "sha256": "ac529312d646c6043f66b4cc14d3974f6dded933da4bd5d0c9964700b8c3ab16"
+    },
+    {
+      "path": "reports/swarm-study/figures/claim-ledger.svg",
+      "sha256": "b2b36e01d5b6fba798395facbd35dcbc5aefc921f01b1a18253520c1fdad6bda"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-goodput.svg",
+      "sha256": "e6740699e9412516b7011a36604723d9c3336c7765511853dbac3a738181919f"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-init-overhead.svg",
+      "sha256": "7b77eca58471525007b3d3f26203c3ce880513e4231ddaa193ba633b6e92d36e"
+    },
+    {
+      "path": "reports/swarm-study/figures/invb-isolation.svg",
+      "sha256": "206a758ccc38bf1e852ed42d832166389cf0d6bad5d97de308c9a3f77d14bc23"
+    },
+    {
+      "path": "reports/swarm-study/replay.json",
+      "sha256": "7ecd0ccbed75fcdb46b46a5708ff1b8e081b4c25b5fcd1bdc3f1ee6380b258e2"
+    },
+    {
+      "path": "reports/swarm-study/summary.json",
+      "sha256": "f5fa6b8555ba8851d17d111cb2ffa1e8043cf214c14c8981f338cfa4a5f2e64c"
+    },
+    {
+      "path": "reports/swarm-study/views/evidence.json",
+      "sha256": "378fb156fbd21fea9020fc24c0475502faa28fb30d8047d111e761c3cb8dca27"
+    },
+    {
+      "path": "reports/swarm-study/views/timeline.json",
+      "sha256": "ff1ed4b2e94026feff3da3a8f3313e87d41c37ad248b534015959211d26d41c8"
+    },
+    {
+      "path": "reports/swarm-study/views/topology.json",
+      "sha256": "b4ff22ad1202ed6936f63fe3dc0d02898f4bec529bfbd49f878dd6b6314e5144"
+    },
+    {
+      "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
+      "sha256": "041ec2c9e5e4666cfe6761aea90ff0b4831c1f8aa287986399fcc9d76b48e6a0"
+    },
+    {
+      "path": "reproductions/swarm-study/discovery/gemini-cli.json",
+      "sha256": "ef4e01cae78fdff07223382cb458c37ae93d7901d282b91ff9fbdd7e375bf15f"
+    },
+    {
+      "path": "reproductions/swarm-study/intervention/control.json",
+      "sha256": "9a6aa0dcee5de9d5200c6efe74ab4d0e516729815218618a29032ac5295158f6"
+    },
+    {
+      "path": "reproductions/swarm-study/intervention/intervention.json",
+      "sha256": "c17b585345dc4d30260a27e457ae00a3139364656171b3688510da8c1d52473a"
+    },
+    {
+      "path": "reproductions/swarm-study/investigation-b/claude.json",
+      "sha256": "ca251f5ff0836f88a545564510d04306e9a1c13e2d2a1bd2a9d5ea1ee176bc78"
+    },
+    {
+      "path": "reproductions/swarm-study/investigation-b/codex.json",
+      "sha256": "1f3b6cc91903e1fd1dc5db9ac3aa46b5f98004f82cacd519fce93cc2c9a4598a"
+    },
+    {
+      "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+      "sha256": "709745bacfbb410b750dece0eba2b76309e302b1652ae826f0eca0c0a5cc937e"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+      "sha256": "c5ca93ca72238ce24d732684b4fdce51abc99ba5610788ebd22b07b6d577f931"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+      "sha256": "541fab29f5e7fb188ff7889514bbf35bcdb7d8d193d993c425abcbccb84b1de3"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/invb-gemini-cli-1798239495819/packet.json",
+      "sha256": "19c798e1aecbb8909f677138557da83aec2fabe46255568dbe43fa50bc395659"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-confirmation/packet.json",
+      "sha256": "ebf1aaec6875afe0f4fbe2256aa29bbcfc2fcf07198aaa09ea66ce854f195a40"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-gemini-cli/packet.json",
+      "sha256": "6f7dbb49630b97dee9af1d35681132b8fbb5262d69beca321c8b7e8400b351ab"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m014-replay/packet.json",
+      "sha256": "aafd501c21eaf64f8f830299cdb71aa79d5b5d962a22e27b75e71174fcf45712"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/m015-control/packet.json",
+      "sha256": "7f0f1dde9daa5cc536d02b122bd7954081f5b19bd4ee7b8d93b55c8f13f2ea2e"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/station3-rerun-gemini-cli-30014/packet.json",
+      "sha256": "7575c72c7836b0a4bce1bf3eb7bb8fc1cf630c5a4f1ec5d000e891b9a5643789"
+    },
+    {
+      "path": "reproductions/swarm-study/station3/runs/station3-rerun-gemini-cli-30015/packet.json",
+      "sha256": "8bd6f5062c1396acc4dccc94b7449be6c40ad3eb2f103a45f45dec265acdba7d"
+    },
+    {
+      "path": "reproductions/swarm-study/witnesses/minimized-schedule.json",
+      "sha256": "c09221d2bc71720f53983c8087021670e1a27f2cc964a2594524e6ab9bf16a43"
+    }
+  ]
+}

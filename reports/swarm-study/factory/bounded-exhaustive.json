@@ -1,0 +1,14 @@
+{
+  "violations": 0,
+  "workers": [
+    1,
+    2,
+    3
+  ],
+  "maxScheduleLength": 6,
+  "processes": 2,
+  "pidReuse": true,
+  "injectedFaults": 1,
+  "statesChecked": 1102,
+  "counterexample": null
+}

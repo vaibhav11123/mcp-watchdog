@@ -1,0 +1,120 @@
+{
+  "id": "M009",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M008",
+    "lint",
+    "format_check",
+    "compile",
+    "test_unit",
+    "build",
+    "test_host",
+    "secret_scan",
+    "bounded_exhaustive",
+    "bounded_exhaustive_clean_or_stopped",
+    "induction_tests",
+    "property_tests",
+    "history_tests",
+    "mutation_tests",
+    "bounded_exhaustive_tests",
+    "induction_names_every_inv_s",
+    "induction_checks_init",
+    "induction_checks_every_legal_next",
+    "induction_illegal_step_fail_closed",
+    "proof_unit_tests",
+    "reliability_bench_host_all",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M008",
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "passed": true
+    },
+    {
+      "name": "format_check",
+      "passed": true
+    },
+    {
+      "name": "compile",
+      "passed": true
+    },
+    {
+      "name": "test_unit",
+      "passed": true
+    },
+    {
+      "name": "build",
+      "passed": true
+    },
+    {
+      "name": "test_host",
+      "passed": true
+    },
+    {
+      "name": "secret_scan",
+      "passed": true
+    },
+    {
+      "name": "bounded_exhaustive",
+      "passed": true
+    },
+    {
+      "name": "bounded_exhaustive_clean_or_stopped",
+      "passed": true
+    },
+    {
+      "name": "induction_tests",
+      "passed": true
+    },
+    {
+      "name": "property_tests",
+      "passed": true
+    },
+    {
+      "name": "history_tests",
+      "passed": true
+    },
+    {
+      "name": "mutation_tests",
+      "passed": true
+    },
+    {
+      "name": "bounded_exhaustive_tests",
+      "passed": true
+    },
+    {
+      "name": "induction_names_every_inv_s",
+      "passed": true
+    },
+    {
+      "name": "induction_checks_init",
+      "passed": true
+    },
+    {
+      "name": "induction_checks_every_legal_next",
+      "passed": true
+    },
+    {
+      "name": "induction_illegal_step_fail_closed",
+      "passed": true
+    },
+    {
+      "name": "proof_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "reliability_bench_host_all",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

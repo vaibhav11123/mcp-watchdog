@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="472" viewBox="0 0 720 472" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="80" y="28" font-size="15" font-weight="bold">InvA mean MCP initialization overhead by delegation concurrency</text>
+<line x1="80" y1="350" x2="550" y2="350" stroke="#333"/>
+<line x1="80" y1="50" x2="80" y2="350" stroke="#333"/>
+<line x1="76" y1="350.0" x2="550" y2="350.0" stroke="#e5e5e5"/>
+<text x="72" y="354.0" text-anchor="end">0</text>
+<line x1="76" y1="250.0" x2="550" y2="250.0" stroke="#e5e5e5"/>
+<text x="72" y="254.0" text-anchor="end">5000</text>
+<line x1="76" y1="150.0" x2="550" y2="150.0" stroke="#e5e5e5"/>
+<text x="72" y="154.0" text-anchor="end">10000</text>
+<line x1="76" y1="50.0" x2="550" y2="50.0" stroke="#e5e5e5"/>
+<text x="72" y="54.0" text-anchor="end">15000</text>
+<line x1="80.0" y1="350" x2="80.0" y2="354" stroke="#333"/>
+<text x="80.0" y="368" text-anchor="middle">1</text>
+<line x1="197.5" y1="350" x2="197.5" y2="354" stroke="#333"/>
+<text x="197.5" y="368" text-anchor="middle">2</text>
+<line x1="315.0" y1="350" x2="315.0" y2="354" stroke="#333"/>
+<text x="315.0" y="368" text-anchor="middle">4</text>
+<line x1="432.5" y1="350" x2="432.5" y2="354" stroke="#333"/>
+<text x="432.5" y="368" text-anchor="middle">8</text>
+<line x1="550.0" y1="350" x2="550.0" y2="354" stroke="#333"/>
+<text x="550.0" y="368" text-anchor="middle">16</text>
+<text x="315" y="390" text-anchor="middle">concurrency (parallel host processes)</text>
+<text x="22" y="200" text-anchor="middle" transform="rotate(-90 22 200)">mean initialization overhead (ms)</text>
+<polyline fill="none" stroke="#7a7a7a" stroke-width="2" points="80.0,346.9 197.5,346.9 315.0,345.7 432.5,342.8 550.0,336.5"/>
+<circle cx="80.0" cy="346.9" r="3.5" fill="#7a7a7a"/>
+<circle cx="197.5" cy="346.9" r="3.5" fill="#7a7a7a"/>
+<circle cx="315.0" cy="345.7" r="3.5" fill="#7a7a7a"/>
+<circle cx="432.5" cy="342.8" r="3.5" fill="#7a7a7a"/>
+<circle cx="550.0" cy="336.5" r="3.5" fill="#7a7a7a"/>
+<line x1="570" y1="60" x2="594" y2="60" stroke="#7a7a7a" stroke-width="2"/>
+<text x="600" y="64">fixture</text>
+<polyline fill="none" stroke="#c15f3c" stroke-width="2" points="80.0,341.8 197.5,340.3 315.0,334.9 432.5,318.6 550.0,289.6"/>
+<circle cx="80.0" cy="341.8" r="3.5" fill="#c15f3c"/>
+<circle cx="197.5" cy="340.3" r="3.5" fill="#c15f3c"/>
+<circle cx="315.0" cy="334.9" r="3.5" fill="#c15f3c"/>
+<circle cx="432.5" cy="318.6" r="3.5" fill="#c15f3c"/>
+<circle cx="550.0" cy="289.6" r="3.5" fill="#c15f3c"/>
+<line x1="570" y1="80" x2="594" y2="80" stroke="#c15f3c" stroke-width="2"/>
+<text x="600" y="84">claude</text>
+<polyline fill="none" stroke="#2f6db5" stroke-width="2" points="80.0,339.8 197.5,337.8 315.0,327.4 432.5,296.0 550.0,228.5"/>
+<circle cx="80.0" cy="339.8" r="3.5" fill="#2f6db5"/>
+<circle cx="197.5" cy="337.8" r="3.5" fill="#2f6db5"/>
+<circle cx="315.0" cy="327.4" r="3.5" fill="#2f6db5"/>
+<circle cx="432.5" cy="296.0" r="3.5" fill="#2f6db5"/>
+<circle cx="550.0" cy="228.5" r="3.5" fill="#2f6db5"/>
+<line x1="570" y1="100" x2="594" y2="100" stroke="#2f6db5" stroke-width="2"/>
+<text x="600" y="104">codex</text>
+<polyline fill="none" stroke="#2e8b57" stroke-width="2" points="80.0,315.7 197.5,312.2 315.0,289.1 432.5,236.8 550.0,149.5"/>
+<circle cx="80.0" cy="315.7" r="3.5" fill="#2e8b57"/>
+<circle cx="197.5" cy="312.2" r="3.5" fill="#2e8b57"/>
+<circle cx="315.0" cy="289.1" r="3.5" fill="#2e8b57"/>
+<circle cx="432.5" cy="236.8" r="3.5" fill="#2e8b57"/>
+<circle cx="550.0" cy="149.5" r="3.5" fill="#2e8b57"/>
+<line x1="570" y1="120" x2="594" y2="120" stroke="#2e8b57" stroke-width="2"/>
+<text x="600" y="124">gemini-cli</text>
+<text x="80" y="414" fill="#555">One trial per rung; no interval is available. Rungs run parallel host processes on one shared VM.</text>
+<text x="80" y="430" fill="#555">Machine identity unproven for every InvA run. No saturation point is drawn.</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "runId": "m014-calibration",
+  "workOrder": "M014",
+  "host": "fixture",
+  "kind": "calibration",
+  "label": "calibration",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "scripted-fixture",
+  "sourcePath": "reproductions/swarm-study/discovery/calibration.json",
+  "verdict": "PASS",
+  "reason": "8 schedules executed without a violation",
+  "discoverySeed": 14014,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

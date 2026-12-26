@@ -1,0 +1,466 @@
+{
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "workOrder": "M019",
+    "generator": "swarm-m019",
+    "runIds": [
+      "invb-claude-1798239475866",
+      "invb-codex-1798239483270",
+      "invb-gemini-cli-1798239495819"
+    ],
+    "alignment": "each host from its first reader model request",
+    "sources": [
+      "reproductions/swarm-study/investigation-b/claude.json",
+      "reproductions/swarm-study/investigation-b/codex.json",
+      "reproductions/swarm-study/investigation-b/gemini-cli.json"
+    ]
+  },
+  "traceEvents": [
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "name": "Claude Code 2.1.358 reader pid 261114 (invb-claude-1798239475866)"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "sort_index": 0
+      }
+    },
+    {
+      "name": "model request 1",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 0,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 1,
+        "tools": 12
+      }
+    },
+    {
+      "name": "model request 2",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 61000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 2,
+        "tools": 15
+      }
+    },
+    {
+      "name": "model request 3",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 118000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 3,
+        "tools": 15
+      }
+    },
+    {
+      "name": "model request 4",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 163000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 4,
+        "tools": 16
+      }
+    },
+    {
+      "name": "model request 5: first carries the denial",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 216000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 5,
+        "tools": 16,
+        "carries": "first carries the denial"
+      }
+    },
+    {
+      "name": "model request 6",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 262000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 6,
+        "tools": 17
+      }
+    },
+    {
+      "name": "model request 7",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 312000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 7,
+        "tools": 17
+      }
+    },
+    {
+      "name": "model request 8",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 362000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 8,
+        "tools": 19
+      }
+    },
+    {
+      "name": "model request 9",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 731000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 9,
+        "tools": 19
+      }
+    },
+    {
+      "name": "model request 10",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 781000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 10,
+        "tools": 20
+      }
+    },
+    {
+      "name": "model request 11",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1335000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 11,
+        "tools": 20
+      }
+    },
+    {
+      "name": "model request 12",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1379000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 12,
+        "tools": 21
+      }
+    },
+    {
+      "name": "model request 13",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1428000,
+      "pid": 261114,
+      "tid": 261114,
+      "args": {
+        "turn": 13,
+        "tools": 21
+      }
+    },
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "name": "Codex CLI 0.180.0 reader pid 262427 (invb-codex-1798239483270)"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "sort_index": 1
+      }
+    },
+    {
+      "name": "model request 1",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 0,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 1,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 2",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 11000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 2,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 3: first carries the denial",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 22000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 3,
+        "tools": 71,
+        "carries": "first carries the denial"
+      }
+    },
+    {
+      "name": "model request 4",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 35000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 4,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 5",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 46000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 5,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 6",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 58000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 6,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 7",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 368000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 7,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 8",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 884000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 8,
+        "tools": 71
+      }
+    },
+    {
+      "name": "model request 9",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 891000,
+      "pid": 262427,
+      "tid": 262427,
+      "args": {
+        "turn": 9,
+        "tools": 71
+      }
+    },
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "name": "Gemini CLI 0.74.1 reader pid 264402 (invb-gemini-cli-1798239495819)"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "sort_index": 2
+      }
+    },
+    {
+      "name": "model request 1",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 0,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 1,
+        "tools": 73
+      }
+    },
+    {
+      "name": "model request 2",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 78000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 2,
+        "tools": 73
+      }
+    },
+    {
+      "name": "model request 3: first carries the writer value",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 96000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 3,
+        "tools": 73,
+        "carries": "first carries the writer value"
+      }
+    },
+    {
+      "name": "model request 4",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 114000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 4,
+        "tools": 73
+      }
+    },
+    {
+      "name": "model request 5",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 501000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 5,
+        "tools": 73
+      }
+    },
+    {
+      "name": "model request 6",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1026000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 6,
+        "tools": 73
+      }
+    },
+    {
+      "name": "model request 7",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1046000,
+      "pid": 264402,
+      "tid": 264402,
+      "args": {
+        "turn": 7,
+        "tools": 73
+      }
+    }
+  ]
+}

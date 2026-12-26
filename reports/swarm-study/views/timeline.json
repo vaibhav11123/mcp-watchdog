@@ -1,0 +1,49 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "view": "timeline",
+  "description": "Captured events of the same-machine Gemini CLI rerun",
+  "runId": "station3-rerun-gemini-cli-30015",
+  "seed": 30015,
+  "processes": [
+    {
+      "role": "writer",
+      "pid": 430199,
+      "ppid": 430156,
+      "comm": "gemini",
+      "startId": "2604367:1",
+      "observedAt": "2026-12-26T09:22:09.456Z"
+    },
+    {
+      "role": "reader",
+      "pid": 430243,
+      "ppid": 430156,
+      "comm": "node",
+      "startId": "2604536:2",
+      "observedAt": "2026-12-26T09:22:11.150Z"
+    }
+  ],
+  "events": [
+    {
+      "type": "tool_use",
+      "timestamp": "2026-12-26T09:22:12.750Z",
+      "toolName": "mcp_filesystem_read_file",
+      "toolId": "mcp_filesystem_read_file__mcp_filesystem_read_file_1798276932716_0",
+      "parameters": {
+        "path": "/agent/repos/mcp-watchdog/.m014-work/wd-m014-gemini-cli-sE3dNu/a/marker.txt"
+      },
+      "status": null,
+      "output": null
+    },
+    {
+      "type": "tool_result",
+      "timestamp": "2026-12-26T09:22:12.769Z",
+      "toolName": null,
+      "toolId": "mcp_filesystem_read_file__mcp_filesystem_read_file_1798276932716_0",
+      "parameters": null,
+      "status": "success",
+      "output": "gemini-cli-30015-private-sibling-read-0"
+    }
+  ]
+}

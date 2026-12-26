@@ -1,0 +1,245 @@
+{
+  "id": "Station3",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:G000",
+    "predecessor:P000",
+    "predecessor:M000",
+    "predecessor:M021",
+    "predecessor:M001",
+    "predecessor:M002",
+    "predecessor:T000",
+    "predecessor:M003",
+    "predecessor:M004",
+    "predecessor:M005",
+    "predecessor:M006",
+    "predecessor:M007",
+    "predecessor:M008",
+    "predecessor:M009",
+    "predecessor:M016",
+    "predecessor:M011",
+    "predecessor:M012",
+    "predecessor:M013",
+    "predecessor:InvA",
+    "predecessor:InvB",
+    "predecessor:InvC",
+    "predecessor:M014",
+    "predecessor:M015",
+    "predecessor:M022",
+    "predecessor:M010",
+    "predecessor:M017",
+    "predecessor:M024",
+    "station3_packet",
+    "station3_rerun_packet",
+    "station3_same_machine_rerun_packet",
+    "station3_review_input",
+    "station3_recomputed_claims",
+    "station3_ledger",
+    "station3_curves",
+    "station3_machine",
+    "station3_generated",
+    "station3_generator",
+    "station3_verify_ok",
+    "station3_rerun_same_machine",
+    "station3_rerun_identity_relation",
+    "station3_rerun_boot_consistent",
+    "station3_same_machine_rerun_not_live",
+    "station3_rerun_not_live",
+    "station3_secret_scan",
+    "swarm_verify",
+    "station3_recompute_claims",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:G000",
+      "passed": true
+    },
+    {
+      "name": "predecessor:P000",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M000",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M021",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M001",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M002",
+      "passed": true
+    },
+    {
+      "name": "predecessor:T000",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M003",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M004",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M005",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M006",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M007",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M008",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M009",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M016",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M011",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M012",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M013",
+      "passed": true
+    },
+    {
+      "name": "predecessor:InvA",
+      "passed": true
+    },
+    {
+      "name": "predecessor:InvB",
+      "passed": true
+    },
+    {
+      "name": "predecessor:InvC",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M014",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M015",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M022",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M010",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M017",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M024",
+      "passed": true
+    },
+    {
+      "name": "station3_packet",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_packet",
+      "passed": true
+    },
+    {
+      "name": "station3_same_machine_rerun_packet",
+      "passed": true
+    },
+    {
+      "name": "station3_review_input",
+      "passed": true
+    },
+    {
+      "name": "station3_recomputed_claims",
+      "passed": true
+    },
+    {
+      "name": "station3_ledger",
+      "passed": true
+    },
+    {
+      "name": "station3_curves",
+      "passed": true
+    },
+    {
+      "name": "station3_machine",
+      "passed": true
+    },
+    {
+      "name": "station3_generated",
+      "passed": true
+    },
+    {
+      "name": "station3_generator",
+      "passed": true
+    },
+    {
+      "name": "station3_verify_ok",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_same_machine",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_identity_relation",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_boot_consistent",
+      "passed": true
+    },
+    {
+      "name": "station3_same_machine_rerun_not_live",
+      "passed": true
+    },
+    {
+      "name": "station3_rerun_not_live",
+      "passed": true
+    },
+    {
+      "name": "station3_secret_scan",
+      "passed": true
+    },
+    {
+      "name": "swarm_verify",
+      "passed": true
+    },
+    {
+      "name": "station3_recompute_claims",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

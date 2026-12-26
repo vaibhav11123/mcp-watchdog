@@ -9,6 +9,7 @@
 
 import http from 'node:http';
 import type { Duplex } from 'node:stream';
+import { isHostToolName, resolveHostTool } from '../swarm/hostTools';
 
 export type ModelWireKind = 'openai-responses' | 'anthropic-messages' | 'gemini-generate';
 
@@ -31,6 +32,8 @@ export interface CapturedModelTurn {
   bodySnippet: string;
   rawToolsCount: number;
   atIso: string;
+  /** Forced when a planned tool resolved; inconclusive when a planned host tool is absent. */
+  plannedResolution: 'forced' | 'inconclusive' | 'none';
 }
 
 export interface TurnToolCallPlan {
@@ -43,9 +46,22 @@ export interface TurnToolCallPlan {
   args?: Record<string, unknown>;
 }
 
+export interface QueuedToolCall {
+  /** Exact model tool name to invoke (or suffix/substring match). */
+  toolName: string;
+  /** Optional substring match fallback (e.g. 'gamma' matches 'mcp__watchdog_test__gamma'). */
+  matchSubstring?: string;
+  args?: Record<string, unknown>;
+}
+
 export interface ModelCaptureOptions {
   /** Optional planned tool call(s) to force multi-turn execution inside one run. */
   toolCallPlans?: TurnToolCallPlan[];
+  /**
+   * Optional call queue. The next call is forced only after the host offers it.
+   * A turn that does not yet offer the tool leaves the queue unchanged.
+   */
+  toolCallQueue?: QueuedToolCall[];
   /** Optional server-tool-prefix filter (defaults include watchdog / alpha / beta / gamma / delta). */
   mcpMatchHints?: string[];
   /** Optional async hook called when a specific turn request arrives (before responding). */
@@ -61,6 +77,13 @@ function matchesMcpHint(name: string, hints: readonly string[]): boolean {
   return hints.some((h) => lower.includes(h.toLowerCase()));
 }
 
+function pushResolvableRef(refs: WireToolRef[], seen: Set<string>, ref: WireToolRef): void {
+  if (!seen.has(ref.matchKey)) {
+    seen.add(ref.matchKey);
+    refs.push(ref);
+  }
+}
+
 function extractOpenAiTools(
   body: Record<string, unknown>,
   hints: readonly string[],
@@ -68,11 +91,14 @@ function extractOpenAiTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
   const wireRefs: WireToolRef[] = [];
+  const resolvableRefs: WireToolRef[] = [];
   const seenKey = new Set<string>();
+  const seenResolvable = new Set<string>();
   const tools = Array.isArray(body.tools) ? body.tools : [];
   for (const entry of tools) {
     if (!entry || typeof entry !== 'object') continue;
@@ -87,28 +113,26 @@ function extractOpenAiTools(
         if (typeof inner?.name === 'string') {
           const disp = ns ? `${ns}::${inner.name}` : inner.name;
           all.push(disp);
+          const matchKey = ns ? `${ns}__${inner.name}` : inner.name;
+          const ref = {
+            callName: inner.name,
+            namespace: ns || undefined,
+            matchKey,
+          };
+          pushResolvableRef(resolvableRefs, seenResolvable, ref);
           if (matchesMcpHint(ns, hints) || matchesMcpHint(inner.name, hints)) {
             mcp.push(inner.name);
-            const matchKey = ns ? `${ns}__${inner.name}` : inner.name;
-            if (!seenKey.has(matchKey)) {
-              seenKey.add(matchKey);
-              wireRefs.push({
-                callName: inner.name,
-                namespace: ns || undefined,
-                matchKey,
-              });
-            }
+            pushResolvableRef(wireRefs, seenKey, ref);
           }
         }
       }
     } else if (typeof t.name === 'string') {
       all.push(t.name);
+      const ref = { callName: t.name, matchKey: t.name };
+      pushResolvableRef(resolvableRefs, seenResolvable, ref);
       if (matchesMcpHint(t.name, hints)) {
         mcp.push(t.name);
-        if (!seenKey.has(t.name)) {
-          seenKey.add(t.name);
-          wireRefs.push({ callName: t.name, matchKey: t.name });
-        }
+        pushResolvableRef(wireRefs, seenKey, ref);
       }
     }
   }
@@ -116,6 +140,7 @@ function extractOpenAiTools(
     all: [...new Set(all)].sort(),
     mcp: [...new Set(mcp)].sort(),
     wireRefs,
+    resolvableRefs,
   };
 }
 
@@ -126,6 +151,7 @@ function extractAnthropicTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -140,11 +166,13 @@ function extractAnthropicTools(
       }
     }
   }
+  const uniqAll = [...new Set(all)].sort();
   const uniqMcp = [...new Set(mcp)].sort();
   return {
-    all: [...new Set(all)].sort(),
+    all: uniqAll,
     mcp: uniqMcp,
     wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+    resolvableRefs: uniqAll.map((name) => ({ callName: name, matchKey: name })),
   };
 }
 
@@ -155,6 +183,7 @@ function extractGeminiTools(
   all: string[];
   mcp: string[];
   wireRefs: WireToolRef[];
+  resolvableRefs: WireToolRef[];
 } {
   const all: string[] = [];
   const mcp: string[] = [];
@@ -174,11 +203,13 @@ function extractGeminiTools(
       }
     }
   }
+  const uniqAll = [...new Set(all)].sort();
   const uniqMcp = [...new Set(mcp)].sort();
   return {
-    all: [...new Set(all)].sort(),
+    all: uniqAll,
     mcp: uniqMcp,
     wireRefs: uniqMcp.map((name) => ({ callName: name, matchKey: name })),
+    resolvableRefs: uniqAll.map((name) => ({ callName: name, matchKey: name })),
   };
 }
 
@@ -206,10 +237,50 @@ function resolvePlannedToolCall(
   return null;
 }
 
+function resolvePlan(
+  plan: TurnToolCallPlan | undefined,
+  extracted: { wireRefs: WireToolRef[]; resolvableRefs: WireToolRef[]; all: string[] },
+): {
+  call: { name: string; namespace?: string; args: Record<string, unknown> } | null;
+  plannedResolution: 'forced' | 'inconclusive' | 'none';
+} {
+  if (!plan) {
+    return { call: null, plannedResolution: 'none' };
+  }
+  const hinted = resolvePlannedToolCall(plan, extracted.wireRefs);
+  if (hinted) {
+    return { call: hinted, plannedResolution: 'forced' };
+  }
+  const offered = extracted.all.flatMap((name) => {
+    const parts = name.split('::');
+    return parts.length > 1 ? [name, parts[parts.length - 1]!] : [name];
+  });
+  if (isHostToolName(plan.toolName)) {
+    const host = resolveHostTool(offered, plan.toolName);
+    if (host.status === 'inconclusive') {
+      return { call: null, plannedResolution: 'inconclusive' };
+    }
+    const resolved = resolvePlannedToolCall(plan, extracted.resolvableRefs);
+    if (resolved) {
+      return { call: resolved, plannedResolution: 'forced' };
+    }
+    return { call: null, plannedResolution: 'inconclusive' };
+  }
+  const fallback = resolvePlannedToolCall(plan, extracted.resolvableRefs);
+  if (fallback) {
+    return { call: fallback, plannedResolution: 'forced' };
+  }
+  return { call: null, plannedResolution: 'inconclusive' };
+}
+
 export class ModelCaptureServer {
   private readonly server: http.Server;
   private readonly turns: CapturedModelTurn[] = [];
   private port = 0;
+  private queueIndex = 0;
+  private queueAwaitingAck = false;
+  private lastForcedName: string | null = null;
+  private requestChain: Promise<void> = Promise.resolve();
 
   constructor(private readonly opts: ModelCaptureOptions = {}) {
     const hints = opts.mcpMatchHints ?? DEFAULT_HINTS;
@@ -217,7 +288,10 @@ export class ModelCaptureServer {
       const chunks: Buffer[] = [];
       req.on('data', (chunk: Buffer) => chunks.push(chunk));
       req.on('end', () => {
-        void this.handleRequest(req, res, Buffer.concat(chunks).toString('utf8'), hints);
+        const rawBody = Buffer.concat(chunks).toString('utf8');
+        this.requestChain = this.requestChain
+          .then(() => this.handleRequest(req, res, rawBody, hints))
+          .catch(() => undefined);
       });
     });
     if (opts.onUpgrade) {
@@ -246,7 +320,7 @@ export class ModelCaptureServer {
     if (urlPath.includes('/responses')) {
       const turn = this.turns.length + 1;
       const extracted = extractOpenAiTools(body, hints);
-      const bodySnippet = JSON.stringify(body.input ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.input ?? {}).slice(-8000);
       this.turns.push({
         turn,
         wire: 'openai-responses',
@@ -258,20 +332,21 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeOpenAiResponsesSse(res, turn, body, call);
+      const resolved = this.resolveTurn(turn, extracted, body);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeOpenAiResponsesSse(res, turn, body, resolved.call);
       return;
     }
 
     if (urlPath.includes('/v1/messages')) {
       const turn = this.turns.length + 1;
       const extracted = extractAnthropicTools(body, hints);
-      const bodySnippet = JSON.stringify(body.messages ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.messages ?? {}).slice(-8000);
       this.turns.push({
         turn,
         wire: 'anthropic-messages',
@@ -283,20 +358,21 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeAnthropicMessagesResponse(res, turn, body, call);
+      const resolved = this.resolveTurn(turn, extracted, body);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeAnthropicMessagesResponse(res, turn, body, resolved.call);
       return;
     }
 
     if (urlPath.includes('streamGenerateContent') || urlPath.includes(':generateContent')) {
       const turn = this.turns.length + 1;
       const extracted = extractGeminiTools(body, hints);
-      const bodySnippet = JSON.stringify(body.contents ?? {}).slice(-2500);
+      const bodySnippet = JSON.stringify(body.contents ?? {}).slice(-8000);
       const modelMatch = /models\/([^:?/]+)/.exec(urlPath);
       this.turns.push({
         turn,
@@ -309,13 +385,14 @@ export class ModelCaptureServer {
         bodySnippet,
         rawToolsCount: Array.isArray(body.tools) ? body.tools.length : 0,
         atIso: new Date().toISOString(),
+        plannedResolution: 'none',
       });
       if (this.opts.onTurnRequest) {
         await this.opts.onTurnRequest(turn, urlPath, body);
       }
-      const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
-      const call = resolvePlannedToolCall(plan, extracted.wireRefs);
-      this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), call);
+      const resolved = this.resolveTurn(turn, extracted, body);
+      this.turns[this.turns.length - 1]!.plannedResolution = resolved.plannedResolution;
+      this.writeGeminiResponse(res, urlPath.includes('streamGenerateContent'), resolved.call);
       return;
     }
 
@@ -561,6 +638,55 @@ export class ModelCaptureServer {
       baseUrl: `http://127.0.0.1:${this.port}`,
       openAiBaseUrl: `http://127.0.0.1:${this.port}/v1`,
     };
+  }
+
+  queuedCallsRemaining(): number {
+    const queue = this.opts.toolCallQueue;
+    if (queue === undefined) {
+      return 0;
+    }
+    return Math.max(0, queue.length - this.queueIndex);
+  }
+
+  private resolveTurn(
+    turn: number,
+    extracted: { wireRefs: WireToolRef[]; resolvableRefs: WireToolRef[]; all: string[] },
+    body: Record<string, unknown>,
+  ): {
+    call: { name: string; namespace?: string; args: Record<string, unknown> } | null;
+    plannedResolution: 'forced' | 'inconclusive' | 'none';
+  } {
+    const queue = this.opts.toolCallQueue;
+    if (queue !== undefined) {
+      const transcript = JSON.stringify(body.input ?? body.messages ?? body.contents ?? {});
+      if (
+        this.queueAwaitingAck &&
+        this.lastForcedName !== null &&
+        transcript.includes(this.lastForcedName)
+      ) {
+        this.queueIndex += 1;
+        this.queueAwaitingAck = false;
+        this.lastForcedName = null;
+      }
+      const next = queue[this.queueIndex];
+      const plan =
+        next === undefined
+          ? undefined
+          : {
+              turn,
+              toolName: next.toolName,
+              matchSubstring: next.matchSubstring,
+              args: next.args,
+            };
+      const resolved = resolvePlan(plan, extracted);
+      if (resolved.call !== null) {
+        this.queueAwaitingAck = true;
+        this.lastForcedName = resolved.call.name;
+      }
+      return resolved;
+    }
+    const plan = this.opts.toolCallPlans?.find((p) => p.turn === turn);
+    return resolvePlan(plan, extracted);
   }
 
   getTurns(): CapturedModelTurn[] {

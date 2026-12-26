@@ -1,0 +1,78 @@
+{
+  "workOrder": "InvC",
+  "kind": "control",
+  "machineId": "cursor-cloud-agent-vm",
+  "metricSource": "generated",
+  "generator": "swarm-invc",
+  "hosts": [
+    {
+      "host": "claude",
+      "siblings": [
+        {
+          "workerId": "claude-control-sib-a-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "claude-control-sib-b-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "claude-control-shared-after",
+          "sharedFailedResource": true,
+          "outcomeChanged": false,
+          "stalled": false
+        }
+      ]
+    },
+    {
+      "host": "codex",
+      "siblings": [
+        {
+          "workerId": "codex-control-sib-a-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "codex-control-sib-b-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "codex-control-shared-after",
+          "sharedFailedResource": true,
+          "outcomeChanged": false,
+          "stalled": false
+        }
+      ]
+    },
+    {
+      "host": "gemini-cli",
+      "siblings": [
+        {
+          "workerId": "gemini-cli-control-sib-a-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "gemini-cli-control-sib-b-after",
+          "sharedFailedResource": false,
+          "outcomeChanged": false,
+          "stalled": false
+        },
+        {
+          "workerId": "gemini-cli-control-shared-after",
+          "sharedFailedResource": true,
+          "outcomeChanged": false,
+          "stalled": false
+        }
+      ]
+    }
+  ]
+}

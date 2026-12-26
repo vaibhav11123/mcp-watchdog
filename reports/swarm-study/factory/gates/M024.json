@@ -1,0 +1,80 @@
+{
+  "id": "M024",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M015",
+    "predecessor:M016",
+    "predecessor:M017",
+    "predecessor:M022",
+    "predecessor:M010",
+    "live_routes",
+    "live_route_names",
+    "live_routes_secret_scan",
+    "m024_generated",
+    "m024_machine",
+    "m024_not_m017",
+    "m024_label",
+    "m024_recompute_routes",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M015",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M016",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M017",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M022",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M010",
+      "passed": true
+    },
+    {
+      "name": "live_routes",
+      "passed": true
+    },
+    {
+      "name": "live_route_names",
+      "passed": true
+    },
+    {
+      "name": "live_routes_secret_scan",
+      "passed": true
+    },
+    {
+      "name": "m024_generated",
+      "passed": true
+    },
+    {
+      "name": "m024_machine",
+      "passed": true
+    },
+    {
+      "name": "m024_not_m017",
+      "passed": true
+    },
+    {
+      "name": "m024_label",
+      "passed": true
+    },
+    {
+      "name": "m024_recompute_routes",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

@@ -1,0 +1,45 @@
+{
+  "id": "M000",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:P000",
+    "vm_preflight_json",
+    "cwd_not_users_path",
+    "preflight_fields",
+    "preflight_groq_boolean",
+    "preflight_secret_scan",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:P000",
+      "passed": true
+    },
+    {
+      "name": "vm_preflight_json",
+      "passed": true
+    },
+    {
+      "name": "cwd_not_users_path",
+      "passed": true
+    },
+    {
+      "name": "preflight_fields",
+      "passed": true
+    },
+    {
+      "name": "preflight_groq_boolean",
+      "passed": true
+    },
+    {
+      "name": "preflight_secret_scan",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "M007",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M006",
+    "package_script_swarm_verify",
+    "verify_tests",
+    "verify_unit_tests",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M006",
+      "passed": true
+    },
+    {
+      "name": "package_script_swarm_verify",
+      "passed": true
+    },
+    {
+      "name": "verify_tests",
+      "passed": true
+    },
+    {
+      "name": "verify_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

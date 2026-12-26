@@ -1,0 +1,18 @@
+{
+  "workOrder": "M022",
+  "role": "candidate",
+  "sourcePacket": "reproductions/swarm-study/intervention/intervention.json",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m022",
+  "metricSource": "generated",
+  "contracts": {
+    "filesystem_private_isolation": "held",
+    "filesystem_roots_confinement": "confined"
+  },
+  "failures": [],
+  "failureFingerprint": "none",
+  "reproduced": false,
+  "throughput": {
+    "usefulGoodput": 8.547008547008547
+  }
+}

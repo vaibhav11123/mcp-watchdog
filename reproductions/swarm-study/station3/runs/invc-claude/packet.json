@@ -1,0 +1,16 @@
+{
+  "runId": "invc-claude",
+  "workOrder": "InvC",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-c/claude.json",
+  "verdict": "PASS",
+  "reason": "blast radius 0 versus control 0; surviving owned 0",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

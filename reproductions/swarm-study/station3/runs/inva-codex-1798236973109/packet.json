@@ -1,0 +1,16 @@
+{
+  "runId": "inva-codex-1798236973109",
+  "workOrder": "InvA",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-a/codex.json",
+  "verdict": "PASS",
+  "reason": "5 clean rungs",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

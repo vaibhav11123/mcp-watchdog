@@ -1,0 +1,30 @@
+{
+  "id": "M005",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M004",
+    "host_tools_tests",
+    "host_tools_unit_tests",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M004",
+      "passed": true
+    },
+    {
+      "name": "host_tools_tests",
+      "passed": true
+    },
+    {
+      "name": "host_tools_unit_tests",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

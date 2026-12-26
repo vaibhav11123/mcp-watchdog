@@ -1,0 +1,265 @@
+{
+  "generator": "swarm-m019-lookcheck",
+  "html": "reports/swarm-study/investigation.html",
+  "htmlSha256": "48af87c1929d9065bdea33e8006459b1d24589fa1cafbebee2072520508076e5",
+  "browser": "Google Chrome 156.0.8078.47",
+  "mode": "headed on the VM display",
+  "firstScreenVisible": true,
+  "viewports": {
+    "desktop": {
+      "kind": "verified-finding",
+      "heroIsFirstSection": true,
+      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1Top": 151,
+      "h1Bottom": 562,
+      "viewportHeight": 900,
+      "scrollWidth": 1425,
+      "viewportWidth": 1425
+    },
+    "tablet": {
+      "kind": "verified-finding",
+      "heroIsFirstSection": true,
+      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1Top": 151,
+      "h1Bottom": 315,
+      "viewportHeight": 1024,
+      "scrollWidth": 752,
+      "viewportWidth": 752
+    },
+    "phone": {
+      "kind": "verified-finding",
+      "heroIsFirstSection": true,
+      "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
+      "h1Top": 221,
+      "h1Bottom": 425,
+      "viewportHeight": 844,
+      "scrollWidth": 374,
+      "viewportWidth": 374
+    }
+  },
+  "rules": {
+    "targetsUnder44": [],
+    "largestChoiceGroup": 7,
+    "breaks": 1,
+    "instructional": [],
+    "placeholders": [],
+    "externalRequests": []
+  },
+  "interactions": {
+    "replayFinal": "STEP 7 OF 7",
+    "replayReached": "true",
+    "flagTabSelected": "true",
+    "hostsPanelHidden": true,
+    "video": {
+      "duration": 33,
+      "width": 1280,
+      "height": 720,
+      "readyState": 4,
+      "playing": true
+    },
+    "traceDownload": [
+      "leak-rerun-30015.trace.json",
+      "m015-paired.trace.json",
+      "invb-filesystem-private.trace.json"
+    ],
+    "ledgerSupported": "4 OF 13 SHOWN",
+    "runsProven": "1 OF 44 SHOWN",
+    "provenRun": [
+      "station3-rerun-gemini-cli-30015"
+    ],
+    "runsSearchAcyclic": "8 OF 44 SHOWN"
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/desktop-first-screen.png",
+      "what": "first screen at 1440x900, headed Chrome on the VM display",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "5fef6d431d39969b84e8562f5e8c6f09aa14956d1c4568a043c5c9f05cb08f42"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/display-first-screen.png",
+      "what": "the whole VM display with the headed Chrome window",
+      "viewport": null,
+      "sha256": "b8cf92513af2cd46f5458a5c3715b21e068299628d79fb9580f6393732083e6a"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/replay-verdict.png",
+      "what": "execution replay stepped to the verdict",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "d02ff411e0bce6df938f5f4f40c4644901c7f3376004876de3f511b711dda6ef"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/compare-flag.png",
+      "what": "paired comparison, one host and one flag",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "735af7b13ace82e1b1c6b90a1d7f8e24965d03953883bfbaf9f0a523c6516627"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/compare-hosts.png",
+      "what": "paired comparison, three hosts and one probe",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4826448ffee2afb233c9df052f72158bd041a083f87356aa09bf969ea0f37b9e"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/reproduced.png",
+      "what": "the saturated reproduction field",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "f013bf8ff311e275ec240d7eb51c85603df2d6cb37c3f2421d1308fbbba42c78"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/recording.png",
+      "what": "the reproduction recording playing inside the page",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "b1b3b6f4f59c708efff3f05c5dba86481c1d7e48e340fa6932bcb098a9bf3ba7"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/figures.png",
+      "what": "the M018 figures embedded",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4124bb0a985c2cbddabac89d4eca1996826363a41f83eecda26b10eaf7fe8861"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/traces.png",
+      "what": "Perfetto traces as track views with their events",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "5c03b96e49816b00d67871afa944cc8cfba1ba4eb35a1634b4ade30e092d5b0f"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/ledger-supported.png",
+      "what": "claim ledger filtered to supported",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "b6f570203f3dea49b75268a8e455965cb9afd075e89b6dca75761b49de3e578b"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/runs-proven.png",
+      "what": "runs filtered to proven machine identity",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "9f690e28062dc2533eb9a76c1a07791eb423d328f5fbe162bc9098737df60533"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/footer.png",
+      "what": "footer moment with the sign-off",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "d9d43237f0fcc766913b969752b62940a0c65c52dc7626f91b98843d7bb402b9"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/tablet-first-screen.png",
+      "what": "first screen at 768x1024",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "009eeaad759750dec6060b852ed88606167b86fb56a892bd3c9aaa5225282110"
+    },
+    {
+      "path": "reports/swarm-study/factory/m019-lookcheck/phone-first-screen.png",
+      "what": "first screen at 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "e26f5f7e13ed49adbfa1179ee74bc0168a0d06be90a949b7dbf766980e857549"
+    }
+  ],
+  "designFactory": {
+    "commit": "ee7dab7d2409a712008e6cec61b6c137fb4c7c5f",
+    "root": "/tmp/df",
+    "build": "build/m019",
+    "sections": [
+      "finding",
+      "replay",
+      "compare",
+      "break",
+      "recording",
+      "figures",
+      "traces",
+      "ledger",
+      "runs",
+      "footer"
+    ],
+    "gateMjs": {
+      "command": "node pipeline/gate.mjs --build build/m019",
+      "exitCode": 1,
+      "passed": 13,
+      "failed": [
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4324 words (cf), limit 450"
+      ],
+      "checks": [
+        "PASS  ban_placeholder_assets         0 images, all resolve to real files",
+        "PASS  ban_layout_animation           5 transitions, none on a layout property",
+        "PASS  ban_cream_serif_combo          1 signals: serif body",
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4324 words (cf), limit 450",
+        "PASS  ban_decoration_over_type       no decorative layer declared above the type",
+        "PASS  ban_instructional_copy         no instructional copy",
+        "PASS  ban_default_type               display face declared: ui-sans-serif, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif",
+        "PASS  one_display_size               3 display-scale sizes in the cascade (limit 4): var(--d1) | var(--d2) | var(--d4)",
+        "PASS  palette_restraint              7 hex colours, 0 decorative gradients",
+        "PASS  footer_has_moment              footer is a reveal or a band",
+        "PASS  break_present_once             1 saturated field(s) on the page (must be exactly 1)",
+        "PASS  sections_one_idea              10 sections: finding -> replay -> compare -> break -> recording -> figures -> traces -> ledger -> runs -> footer",
+        "PASS  label_not_decoration           labels are mono only",
+        "PASS  composition_grammar            no composition declared (single-column build)"
+      ]
+    },
+    "gatePy": {
+      "command": "python3 design-system/gate.py --build build/m019 --no-shots",
+      "exitCode": 0,
+      "passed": 18,
+      "failed": [],
+      "checks": [
+        "PASS  no_horizontal_overflow@1440            scrollWidth 1440 vs viewport 1440",
+        "PASS  no_cropped_display_line@1440           no text run past the viewport or clipped mid-line",
+        "PASS  no_horizontal_overflow@768             scrollWidth 768 vs viewport 768",
+        "PASS  no_cropped_display_line@768            no text run past the viewport or clipped mid-line",
+        "PASS  no_horizontal_overflow@390             scrollWidth 390 vs viewport 390",
+        "PASS  no_cropped_display_line@390            no text run past the viewport or clipped mid-line",
+        "PASS  no_debug_text                          no debug strings in rendered text",
+        "PASS  no_colour_literals_outside_tokens      all colour comes from tokens",
+        "PASS  type_sizes_on_ramp                     8 sizes, all on the ramp",
+        "PASS  contrast_aa                            body and lede text pass AA",
+        "PASS  footer_wordmark                        inside viewport: true, overlap area with labels: 0px2",
+        "PASS  hero_band_complete                     no masked hero on this variant",
+        "PASS  header_clear_of_content                no header/content intersection at 390, 768, 1440",
+        "PASS  header_present                         visible at top: true, wordmark \"Swarm Observatory\", nav links: 7, view control: none",
+        "PASS  heading_face_declared                  10 display heading(s), all on a declared face",
+        "PASS  target_size_44                         all interactive targets at least 44x44",
+        "PASS  choices_per_group                      links per nav: [7] (max 7)",
+        "PASS  heading_is_largest                     every section heading is its largest type"
+      ]
+    }
+  }
+}

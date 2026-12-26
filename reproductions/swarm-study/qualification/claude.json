@@ -1,0 +1,63 @@
+{
+  "workOrder": "M016",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "binaryPath": "/home/ubuntu/.local/bin/claude",
+  "version": "2.1.358 (Claude Code)",
+  "hostPresent": true,
+  "captureServer": true,
+  "mockCredentials": true,
+  "observedTools": [
+    "Agent",
+    "Bash",
+    "DeferredToolPlaceholder",
+    "Edit",
+    "ListAgents",
+    "Read",
+    "ReportFindings",
+    "ScheduleWakeup",
+    "Skill",
+    "ToolSearch",
+    "Workflow",
+    "Write",
+    "mcp__watchdog_test__alpha",
+    "mcp__watchdog_test__beta",
+    "mcp__watchdog_test__gamma"
+  ],
+  "usedTools": [
+    "mcp__watchdog_test__gamma"
+  ],
+  "observation": {
+    "spawn": "observed",
+    "mcpChildren": "observed",
+    "cancel": "unsupported",
+    "processIdentity": "observed"
+  },
+  "cancelEvidence": {
+    "exercised": false,
+    "toolOffered": null,
+    "toolUsed": false,
+    "processExitSeen": true,
+    "usedTools": [
+      "mcp__watchdog_test__gamma"
+    ],
+    "basis": "none"
+  },
+  "cancelObservedFromProcessExitAlone": false,
+  "cancelObservationConsistent": true,
+  "processIdentity": {
+    "pid": 80492,
+    "startId": "452168:4"
+  },
+  "mcpChildCount": 2,
+  "scenarioVerdict": "PASS",
+  "notes": [
+    "Driven through the capture server with mock Anthropic credentials.",
+    "Native tool names include a non-bare Claude launch so Agent can be observed.",
+    "Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. A normal process exit is not a cancel.",
+    "Fixture calibration does not replace this native qualification."
+  ]
+}

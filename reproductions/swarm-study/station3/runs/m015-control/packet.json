@@ -1,0 +1,17 @@
+{
+  "runId": "m015-control",
+  "workOrder": "M015",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "gemini-cli control",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/intervention/control.json",
+  "verdict": "FAIL",
+  "reason": "confineRoots false: filesystem_private_leak on seed 15015",
+  "seed": 15015,
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

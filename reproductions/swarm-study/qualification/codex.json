@@ -1,0 +1,69 @@
+{
+  "workOrder": "M016",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "binaryPath": "codex",
+  "version": "codex-cli 0.180.0",
+  "hostPresent": true,
+  "captureServer": true,
+  "mockCredentials": true,
+  "observedTools": [
+    "alpha",
+    "beta",
+    "exec_command",
+    "gamma",
+    "goals::create_goal",
+    "goals::get_goal",
+    "goals::update_goal",
+    "list_agent_models",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "mcp__watchdog_test::alpha",
+    "mcp__watchdog_test::beta",
+    "mcp__watchdog_test::gamma",
+    "message_user::request_user_input",
+    "multi_agent_v1::close_agent",
+    "multi_agent_v1::resume_agent",
+    "multi_agent_v1::send_input",
+    "multi_agent_v1::spawn_agent",
+    "multi_agent_v1::wait_agent",
+    "read_mcp_resource",
+    "view_image",
+    "write_stdin"
+  ],
+  "usedTools": [
+    "gamma"
+  ],
+  "observation": {
+    "spawn": "observed",
+    "mcpChildren": "observed",
+    "cancel": "unsupported",
+    "processIdentity": "observed"
+  },
+  "cancelEvidence": {
+    "exercised": false,
+    "toolOffered": "multi_agent_v1::close_agent",
+    "toolUsed": false,
+    "processExitSeen": true,
+    "usedTools": [
+      "gamma"
+    ],
+    "basis": "none"
+  },
+  "cancelObservedFromProcessExitAlone": false,
+  "cancelObservationConsistent": true,
+  "processIdentity": {
+    "pid": 80582,
+    "startId": "452380:7"
+  },
+  "mcpChildCount": 2,
+  "scenarioVerdict": "PASS",
+  "notes": [
+    "Driven through the capture server with a mock model provider.",
+    "Cancel is observed only when a cancel operation ran or a cancel tool was offered and used. Offering close_agent without using it is not a cancel.",
+    "Fixture calibration does not replace this native qualification."
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "workOrder": "M011",
+  "kind": "calibration",
+  "label": "calibration",
+  "campaign": "fixture-calibration",
+  "publicCampaign": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "m011-1798234746183",
+  "generator": "swarm-calibrate",
+  "metricSource": "generated",
+  "fixture": {
+    "kind": "scripted",
+    "entry": "packages/reliability-bench/src/stdio/calibrationFixtureMain.ts"
+  },
+  "mcpTranscript": [
+    {
+      "workerId": "amp-one",
+      "pid": 87069,
+      "startId": "493912:1",
+      "method": "initialize",
+      "atMs": 1798234745143
+    },
+    {
+      "workerId": "amp-one",
+      "pid": 87069,
+      "startId": "493912:1",
+      "method": "tools/list",
+      "atMs": 1798234745163
+    },
+    {
+      "workerId": "amp-0",
+      "pid": 87087,
+      "startId": "493927:2",
+      "method": "initialize",
+      "atMs": 1798234745286
+    },
+    {
+      "workerId": "amp-0",
+      "pid": 87087,
+      "startId": "493927:2",
+      "method": "tools/list",
+      "atMs": 1798234745659
+    },
+    {
+      "workerId": "amp-1",
+      "pid": 87105,
+      "startId": "493939:3",
+      "method": "initialize",
+      "atMs": 1798234745409
+    },
+    {
+      "workerId": "amp-1",
+      "pid": 87105,
+      "startId": "493939:3",
+      "method": "tools/list",
+      "atMs": 1798234745659
+    },
+    {
+      "workerId": "amp-2",
+      "pid": 87123,
+      "startId": "493951:4",
+      "method": "initialize",
+      "atMs": 1798234745532
+    },
+    {
+      "workerId": "amp-2",
+      "pid": 87123,
+      "startId": "493951:4",
+      "method": "tools/list",
+      "atMs": 1798234745659
+    },
+    {
+      "workerId": "amp-3",
+      "pid": 87141,
+      "startId": "493964:5",
+      "method": "initialize",
+      "atMs": 1798234745638
+    },
+    {
+      "workerId": "amp-3",
+      "pid": 87141,
+      "startId": "493964:5",
+      "method": "tools/list",
+      "atMs": 1798234745659
+    },
+    {
+      "workerId": "amp-fail",
+      "pid": 87159,
+      "startId": "493976:6",
+      "method": "initialize",
+      "atMs": 1798234745780
+    }
+  ],
+  "processSamples": [
+    {
+      "workerId": "amp-one",
+      "pid": 87069,
+      "startId": "493912:1",
+      "rssKib": 50952
+    },
+    {
+      "workerId": "amp-0",
+      "pid": 87087,
+      "startId": "493927:2",
+      "rssKib": 50916
+    },
+    {
+      "workerId": "amp-1",
+      "pid": 87105,
+      "startId": "493939:3",
+      "rssKib": 50952
+    },
+    {
+      "workerId": "amp-2",
+      "pid": 87123,
+      "startId": "493951:4",
+      "rssKib": 50928
+    },
+    {
+      "workerId": "amp-3",
+      "pid": 87141,
+      "startId": "493964:5",
+      "rssKib": 50904
+    },
+    {
+      "workerId": "amp-fail",
+      "pid": 87159,
+      "startId": "493976:6",
+      "rssKib": 50940
+    }
+  ],
+  "samples": {
+    "oneWorkerSpawnToListMs": 146,
+    "workers": [
+      {
+        "listedTools": true,
+        "spawnToListMs": 495
+      },
+      {
+        "listedTools": true,
+        "spawnToListMs": 373
+      },
+      {
+        "listedTools": true,
+        "spawnToListMs": 250
+      },
+      {
+        "listedTools": true,
+        "spawnToListMs": 127
+      },
+      {
+        "listedTools": false,
+        "spawnToListMs": 523
+      }
+    ],
+    "peakOwnedProcessCount": 4,
+    "peakRssKibSumUpperBound": 203700,
+    "oneWorkerProcessCount": 1,
+    "oneWorkerRssKibSumUpperBound": 50952
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-calibrate",
+    "formula": "sum of per-worker spawn-to-tools/list time for workers that listed tools, divided by the same measurement at one worker",
+    "observationBoundary": "worker spawn through tools/list",
+    "missingDataRule": "a worker that never lists tools is a startup failure, not a silent exclusion",
+    "successfulStartupAmplification": 8.527397260273972,
+    "startupFailureRate": 0.2,
+    "wastedStartupWorkMs": 523,
+    "processAmplification": 4,
+    "rssAmplification": 3.997880357983985,
+    "rssLabel": "rss_kib_sum_upper_bound"
+  },
+  "notes": [
+    "Scripted fixture calibration for amplification.",
+    "Measurements were generated from live fixture spawn-to-tools/list timings and RSS samples."
+  ]
+}

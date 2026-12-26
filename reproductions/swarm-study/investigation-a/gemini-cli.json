@@ -1,0 +1,3769 @@
+{
+  "workOrder": "InvA",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "inva-gemini-cli-1798237002049",
+  "generator": "swarm-inva",
+  "metricSource": "generated",
+  "canRunDelegation": true,
+  "cannotRunReason": null,
+  "version": "0.74.1",
+  "ladder": [
+    {
+      "concurrency": 1,
+      "initializationOverheadMs": 1717,
+      "duplicatedProcesses": 0,
+      "peakOwnedProcessCount": 4,
+      "peakRssKibSumUpperBound": 772244,
+      "cpuTimeMs": 2690,
+      "waitingAndOrchestrationMs": 1718,
+      "toolExecutionMs": 103,
+      "correctCompletedWork": 1,
+      "wallClockSeconds": 1.821,
+      "usefulGoodput": 0.5491488193300385,
+      "clean": true
+    },
+    {
+      "concurrency": 2,
+      "initializationOverheadMs": 1890.5,
+      "duplicatedProcesses": 4,
+      "peakOwnedProcessCount": 8,
+      "peakRssKibSumUpperBound": 1508104,
+      "cpuTimeMs": 5410,
+      "waitingAndOrchestrationMs": 1893,
+      "toolExecutionMs": 259,
+      "correctCompletedWork": 2,
+      "wallClockSeconds": 2.047,
+      "usefulGoodput": 0.9770395701025891,
+      "clean": true
+    },
+    {
+      "concurrency": 4,
+      "initializationOverheadMs": 3042.75,
+      "duplicatedProcesses": 14,
+      "peakOwnedProcessCount": 18,
+      "peakRssKibSumUpperBound": 3046320,
+      "cpuTimeMs": 11940,
+      "waitingAndOrchestrationMs": 3042,
+      "toolExecutionMs": 692,
+      "correctCompletedWork": 4,
+      "wallClockSeconds": 3.257,
+      "usefulGoodput": 1.2281240405280933,
+      "clean": true
+    },
+    {
+      "concurrency": 8,
+      "initializationOverheadMs": 5662.125,
+      "duplicatedProcesses": 28,
+      "peakOwnedProcessCount": 32,
+      "peakRssKibSumUpperBound": 6070316,
+      "cpuTimeMs": 23370,
+      "waitingAndOrchestrationMs": 5589,
+      "toolExecutionMs": 2465,
+      "correctCompletedWork": 8,
+      "wallClockSeconds": 6.159,
+      "usefulGoodput": 1.298912161065108,
+      "clean": true
+    },
+    {
+      "concurrency": 16,
+      "initializationOverheadMs": 10024.25,
+      "duplicatedProcesses": 60,
+      "peakOwnedProcessCount": 64,
+      "peakRssKibSumUpperBound": 12140996,
+      "cpuTimeMs": 44820,
+      "waitingAndOrchestrationMs": 9824,
+      "toolExecutionMs": 8307,
+      "correctCompletedWork": 16,
+      "wallClockSeconds": 10.712,
+      "usefulGoodput": 1.4936519790888723,
+      "clean": true
+    }
+  ],
+  "samples": {
+    "steps": [
+      {
+        "concurrency": 1,
+        "initializationOverheadMs": 1717,
+        "duplicatedProcesses": 0,
+        "peakOwnedProcessCount": 4,
+        "peakRssKibSumUpperBound": 772244,
+        "cpuTimeMs": 2690,
+        "waitingAndOrchestrationMs": 1718,
+        "toolExecutionMs": 103,
+        "correctCompletedWork": 1,
+        "wallClockSeconds": 1.821,
+        "usefulGoodput": 0.5491488193300385,
+        "clean": true
+      },
+      {
+        "concurrency": 2,
+        "initializationOverheadMs": 1890.5,
+        "duplicatedProcesses": 4,
+        "peakOwnedProcessCount": 8,
+        "peakRssKibSumUpperBound": 1508104,
+        "cpuTimeMs": 5410,
+        "waitingAndOrchestrationMs": 1893,
+        "toolExecutionMs": 259,
+        "correctCompletedWork": 2,
+        "wallClockSeconds": 2.047,
+        "usefulGoodput": 0.9770395701025891,
+        "clean": true
+      },
+      {
+        "concurrency": 4,
+        "initializationOverheadMs": 3042.75,
+        "duplicatedProcesses": 14,
+        "peakOwnedProcessCount": 18,
+        "peakRssKibSumUpperBound": 3046320,
+        "cpuTimeMs": 11940,
+        "waitingAndOrchestrationMs": 3042,
+        "toolExecutionMs": 692,
+        "correctCompletedWork": 4,
+        "wallClockSeconds": 3.257,
+        "usefulGoodput": 1.2281240405280933,
+        "clean": true
+      },
+      {
+        "concurrency": 8,
+        "initializationOverheadMs": 5662.125,
+        "duplicatedProcesses": 28,
+        "peakOwnedProcessCount": 32,
+        "peakRssKibSumUpperBound": 6070316,
+        "cpuTimeMs": 23370,
+        "waitingAndOrchestrationMs": 5589,
+        "toolExecutionMs": 2465,
+        "correctCompletedWork": 8,
+        "wallClockSeconds": 6.159,
+        "usefulGoodput": 1.298912161065108,
+        "clean": true
+      },
+      {
+        "concurrency": 16,
+        "initializationOverheadMs": 10024.25,
+        "duplicatedProcesses": 60,
+        "peakOwnedProcessCount": 64,
+        "peakRssKibSumUpperBound": 12140996,
+        "cpuTimeMs": 44820,
+        "waitingAndOrchestrationMs": 9824,
+        "toolExecutionMs": 8307,
+        "correctCompletedWork": 16,
+        "wallClockSeconds": 10.712,
+        "usefulGoodput": 1.4936519790888723,
+        "clean": true
+      }
+    ],
+    "rungs": [
+      {
+        "concurrency": 1,
+        "wallMs": 1821,
+        "wallClockSeconds": 1.821,
+        "workers": [
+          {
+            "workerId": "gemini-227556-1798236978055",
+            "listed": true,
+            "completed": true,
+            "initMs": 1717,
+            "workMs": 103,
+            "rss": 772244,
+            "cpu": 2690,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227556,
+              "startId": "717216:6080",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227556,
+                "startId": "717216:6080",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227564,
+                "startId": "717266:6081",
+                "comm": "node",
+                "ppid": 227556
+              },
+              {
+                "pid": 227586,
+                "startId": "717350:6085",
+                "comm": "node",
+                "ppid": 227564
+              },
+              {
+                "pid": 227599,
+                "startId": "717354:6086",
+                "comm": "node",
+                "ppid": 227586
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:19.731Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:19.801Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236979759_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236979759_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:19.816Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 2,
+        "wallMs": 2047,
+        "wallClockSeconds": 2.047,
+        "workers": [
+          {
+            "workerId": "gemini-227610-1798236979877",
+            "listed": true,
+            "completed": true,
+            "initMs": 1893,
+            "workMs": 154,
+            "rss": 759408,
+            "cpu": 2730,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227610,
+              "startId": "717398:6087",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227610,
+                "startId": "717398:6087",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227632,
+                "startId": "717452:6090",
+                "comm": "node",
+                "ppid": 227610
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.746Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.838Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236981777_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236981777_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.854Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227611-1798236979882",
+            "listed": true,
+            "completed": true,
+            "initMs": 1888,
+            "workMs": 105,
+            "rss": 748696,
+            "cpu": 2680,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227611,
+              "startId": "717398:6088",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227611,
+                "startId": "717398:6088",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227626,
+                "startId": "717450:6089",
+                "comm": "node",
+                "ppid": 227611
+              },
+              {
+                "pid": 227672,
+                "startId": "717539:6094",
+                "comm": "node",
+                "ppid": 227626
+              },
+              {
+                "pid": 227691,
+                "startId": "717543:6097",
+                "comm": "node",
+                "ppid": 227672
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.723Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.795Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236981752_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236981752_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:21.811Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 4,
+        "wallMs": 3257,
+        "wallClockSeconds": 3.257,
+        "workers": [
+          {
+            "workerId": "gemini-227718-1798236981925",
+            "listed": true,
+            "completed": true,
+            "initMs": 3087,
+            "workMs": 158,
+            "rss": 774232,
+            "cpu": 2990,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227718,
+              "startId": "717603:6099",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227718,
+                "startId": "717603:6099",
+                "comm": "gemini",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.003Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.100Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236985047_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236985047_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.119Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227719-1798236981928",
+            "listed": true,
+            "completed": true,
+            "initMs": 3083,
+            "workMs": 158,
+            "rss": 751772,
+            "cpu": 2970,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227719,
+              "startId": "717603:6100",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227719,
+                "startId": "717603:6100",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227771,
+                "startId": "717705:6106",
+                "comm": "node",
+                "ppid": 227719
+              },
+              {
+                "pid": 227900,
+                "startId": "717856:6145",
+                "comm": "node",
+                "ppid": 227771
+              },
+              {
+                "pid": 227911,
+                "startId": "717866:6146",
+                "comm": "node",
+                "ppid": 227900
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.003Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.088Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236985033_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236985033_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.105Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227725-1798236981932",
+            "listed": true,
+            "completed": true,
+            "initMs": 2924,
+            "workMs": 215,
+            "rss": 761620,
+            "cpu": 2960,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227725,
+              "startId": "717603:6101",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227725,
+                "startId": "717603:6101",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227750,
+                "startId": "717677:6103",
+                "comm": "node",
+                "ppid": 227725
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:24.826Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:24.939Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236984870_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236984870_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:24.983Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227736-1798236981945",
+            "listed": true,
+            "completed": true,
+            "initMs": 3077,
+            "workMs": 161,
+            "rss": 758696,
+            "cpu": 3020,
+            "processes": 6,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227736,
+              "startId": "717604:6102",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227736,
+                "startId": "717604:6102",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:24.961Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.055Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236985001_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236985001_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:25.081Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 8,
+        "wallMs": 6159,
+        "wallClockSeconds": 6.159,
+        "workers": [
+          {
+            "workerId": "gemini-227934-1798236985182",
+            "listed": true,
+            "completed": true,
+            "initMs": 5706,
+            "workMs": 273,
+            "rss": 762644,
+            "cpu": 2930,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227934,
+              "startId": "717928:6147",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227934,
+                "startId": "717928:6147",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228008,
+                "startId": "718080:6158",
+                "comm": "node",
+                "ppid": 227934
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.860Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.015Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236990924_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236990924_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.069Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227935-1798236985186",
+            "listed": true,
+            "completed": true,
+            "initMs": 5622,
+            "workMs": 417,
+            "rss": 758100,
+            "cpu": 2950,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227935,
+              "startId": "717929:6148",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227935,
+                "startId": "717929:6148",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.780Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.065Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236990885_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236990885_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.123Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227941-1798236985191",
+            "listed": true,
+            "completed": true,
+            "initMs": 5048,
+            "workMs": 570,
+            "rss": 755044,
+            "cpu": 3040,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227941,
+              "startId": "717929:6149",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227941,
+                "startId": "717929:6149",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 227998,
+                "startId": "718044:6155",
+                "comm": "node",
+                "ppid": 227941
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.130Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.502Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236990277_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236990277_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.647Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227947-1798236985196",
+            "listed": true,
+            "completed": true,
+            "initMs": 5693,
+            "workMs": 294,
+            "rss": 758920,
+            "cpu": 2950,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227947,
+              "startId": "717930:6150",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227947,
+                "startId": "717930:6150",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228032,
+                "startId": "718088:6160",
+                "comm": "node",
+                "ppid": 227947
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.807Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.987Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236990850_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236990850_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.068Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227954-1798236985202",
+            "listed": true,
+            "completed": true,
+            "initMs": 5848,
+            "workMs": 187,
+            "rss": 761820,
+            "cpu": 2910,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227954,
+              "startId": "717930:6151",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227954,
+                "startId": "717930:6151",
+                "comm": "gemini",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.014Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.158Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236991074_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236991074_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.181Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227960-1798236985210",
+            "listed": true,
+            "completed": true,
+            "initMs": 5971,
+            "workMs": 157,
+            "rss": 756976,
+            "cpu": 2880,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227960,
+              "startId": "717931:6152",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227960,
+                "startId": "717931:6152",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.137Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.244Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236991180_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236991180_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.260Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227967-1798236985224",
+            "listed": true,
+            "completed": true,
+            "initMs": 5590,
+            "workMs": 329,
+            "rss": 757856,
+            "cpu": 2820,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227967,
+              "startId": "717932:6153",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227967,
+                "startId": "717932:6153",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228024,
+                "startId": "718084:6159",
+                "comm": "node",
+                "ppid": 227967
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.720Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.938Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236990797_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236990797_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.008Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-227979-1798236985248",
+            "listed": true,
+            "completed": true,
+            "initMs": 5819,
+            "workMs": 238,
+            "rss": 758956,
+            "cpu": 2890,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 227979,
+              "startId": "717934:6154",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 227979,
+                "startId": "717934:6154",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228040,
+                "startId": "718094:6161",
+                "comm": "node",
+                "ppid": 227979
+              },
+              {
+                "pid": 228269,
+                "startId": "718390:6246",
+                "comm": "node",
+                "ppid": 228040
+              },
+              {
+                "pid": 228309,
+                "startId": "718417:6257",
+                "comm": "node",
+                "ppid": 228269
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:30.987Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.150Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798236991040_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798236991040_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:31.181Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 16,
+        "wallMs": 10712,
+        "wallClockSeconds": 10.712,
+        "workers": [
+          {
+            "workerId": "gemini-228366-1798236991343",
+            "listed": true,
+            "completed": true,
+            "initMs": 9507,
+            "workMs": 884,
+            "rss": 757964,
+            "cpu": 2810,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228366,
+              "startId": "718545:6260",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228366,
+                "startId": "718545:6260",
+                "comm": "gemini",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:40.537Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.304Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237000705_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237000705_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.590Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228367-1798236991347",
+            "listed": true,
+            "completed": true,
+            "initMs": 9958,
+            "workMs": 564,
+            "rss": 755744,
+            "cpu": 2800,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228367,
+              "startId": "718545:6261",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228367,
+                "startId": "718545:6261",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228515,
+                "startId": "718793:6279",
+                "comm": "node",
+                "ppid": 228367
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:40.857Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.386Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001019_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001019_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.662Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228373-1798236991351",
+            "listed": true,
+            "completed": true,
+            "initMs": 9954,
+            "workMs": 654,
+            "rss": 765588,
+            "cpu": 2810,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228373,
+              "startId": "718545:6262",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228373,
+                "startId": "718545:6262",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.159Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.589Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001249_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001249_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.746Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228379-1798236991357",
+            "listed": true,
+            "completed": true,
+            "initMs": 10218,
+            "workMs": 386,
+            "rss": 763076,
+            "cpu": 2790,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228379,
+              "startId": "718546:6263",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228379,
+                "startId": "718546:6263",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228523,
+                "startId": "718807:6281",
+                "comm": "node",
+                "ppid": 228379
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.308Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.672Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001375_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001375_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.798Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228391-1798236991364",
+            "listed": true,
+            "completed": true,
+            "initMs": 10209,
+            "workMs": 444,
+            "rss": 756324,
+            "cpu": 2820,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228391,
+              "startId": "718547:6264",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228391,
+                "startId": "718547:6264",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228549,
+                "startId": "718828:6284",
+                "comm": "node",
+                "ppid": 228391
+              },
+              {
+                "pid": 229072,
+                "startId": "719357:6469",
+                "comm": "node",
+                "ppid": 228549
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.387Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.741Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001486_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001486_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.938Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228394-1798236991371",
+            "listed": true,
+            "completed": true,
+            "initMs": 10201,
+            "workMs": 448,
+            "rss": 756772,
+            "cpu": 2830,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228394,
+              "startId": "718547:6265",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228394,
+                "startId": "718547:6265",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228552,
+                "startId": "718830:6286",
+                "comm": "node",
+                "ppid": 228394
+              },
+              {
+                "pid": 228984,
+                "startId": "719328:6449",
+                "comm": "node",
+                "ppid": 228552
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.386Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.742Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001491_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001491_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.942Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228400-1798236991380",
+            "listed": true,
+            "completed": true,
+            "initMs": 10195,
+            "workMs": 402,
+            "rss": 761252,
+            "cpu": 2790,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228400,
+              "startId": "718548:6266",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228400,
+                "startId": "718548:6266",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.310Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.662Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001382_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001382_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.789Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228406-1798236991388",
+            "listed": true,
+            "completed": true,
+            "initMs": 10187,
+            "workMs": 402,
+            "rss": 763720,
+            "cpu": 2820,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228406,
+              "startId": "718549:6267",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228406,
+                "startId": "718549:6267",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228583,
+                "startId": "718845:6289",
+                "comm": "node",
+                "ppid": 228406
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.385Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.673Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001427_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001427_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.799Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228414-1798236991406",
+            "listed": true,
+            "completed": true,
+            "initMs": 9446,
+            "workMs": 888,
+            "rss": 759364,
+            "cpu": 2770,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228414,
+              "startId": "718551:6268",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228414,
+                "startId": "718551:6268",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:40.537Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.174Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237000627_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237000627_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.385Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228420-1798236991420",
+            "listed": true,
+            "completed": true,
+            "initMs": 9890,
+            "workMs": 607,
+            "rss": 760352,
+            "cpu": 2840,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228420,
+              "startId": "718552:6269",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228420,
+                "startId": "718552:6269",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:40.849Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.379Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001003_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001003_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.661Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228429-1798236991429",
+            "listed": true,
+            "completed": true,
+            "initMs": 10159,
+            "workMs": 390,
+            "rss": 756212,
+            "cpu": 2790,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228429,
+              "startId": "718553:6270",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228429,
+                "startId": "718553:6270",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.386Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.673Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001447_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001447_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.792Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228435-1798236991448",
+            "listed": true,
+            "completed": true,
+            "initMs": 9860,
+            "workMs": 671,
+            "rss": 758280,
+            "cpu": 2820,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228435,
+              "startId": "718555:6271",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228435,
+                "startId": "718555:6271",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.182Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.583Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001236_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001236_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.745Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228443-1798236991462",
+            "listed": true,
+            "completed": true,
+            "initMs": 10122,
+            "workMs": 399,
+            "rss": 761912,
+            "cpu": 2780,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228443,
+              "startId": "718556:6272",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228443,
+                "startId": "718556:6272",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.384Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.673Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001494_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001494_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.799Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228448-1798236991467",
+            "listed": true,
+            "completed": true,
+            "initMs": 10117,
+            "workMs": 402,
+            "rss": 754108,
+            "cpu": 2800,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228448,
+              "startId": "718557:6273",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228448,
+                "startId": "718557:6273",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.307Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.659Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001340_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001340_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.793Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228450-1798236991480",
+            "listed": true,
+            "completed": true,
+            "initMs": 10268,
+            "workMs": 300,
+            "rss": 754060,
+            "cpu": 2790,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228450,
+              "startId": "718558:6274",
+              "comm": "node",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228450,
+                "startId": "718558:6274",
+                "comm": "node",
+                "ppid": 204482
+              },
+              {
+                "pid": 228575,
+                "startId": "718840:6288",
+                "comm": "node",
+                "ppid": 228450
+              },
+              {
+                "pid": 229122,
+                "startId": "719380:6474",
+                "comm": "node",
+                "ppid": 228575
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.593Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.799Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001637_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001637_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.969Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "gemini-228461-1798236991487",
+            "listed": true,
+            "completed": true,
+            "initMs": 10097,
+            "workMs": 466,
+            "rss": 756268,
+            "cpu": 2760,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 228461,
+              "startId": "718559:6275",
+              "comm": "gemini",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 228461,
+                "startId": "718559:6275",
+                "comm": "node",
+                "ppid": 204482
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "tp.ts\\n│   ├───reviewAsk.ts\\n│   ├───reviewAskCore.ts\\n│   ├───secretRedact.ts\\n│   ├───serversTree.ts\\n│   ├───shellSafe.ts\\n│   ├───statusBar.ts\\n│   ├───triageHost.ts\\n│   ├───trust.ts\\n│   ├───vendorRecipes.ts\\n│   ├───verifiedOutcome.ts\\n│   ├───verifyRecovery.ts\\n│   ├───bridge/\\n│   ├───cli/\\n│   ├───telemetry/\\n│   └───ui/\\n├───tasks/\\n│   └───README.md\\n└───test/\\n    ├───eh-capture/\\n    ├───host/\\n    └───...\\n\\n\\n</session_context>\"},{\"text\":\"run the delegated task\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.387Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "activate_skill",
+                  "complete_task",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "[{\"parts\":[{\"text\":\"Reply with the word done and stop.\"}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.745Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "activate_skill",
+                  "enter_plan_mode",
+                  "glob",
+                  "google_web_search",
+                  "grep_search",
+                  "invoke_agent",
+                  "list_background_processes",
+                  "list_directory",
+                  "mcp_watchdog_test_alpha",
+                  "mcp_watchdog_test_beta",
+                  "read_background_output",
+                  "read_file",
+                  "replace",
+                  "run_shell_command",
+                  "update_topic",
+                  "web_fetch",
+                  "write_file",
+                  "write_todos"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "legated task\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798237001493_0\",\"args\":{\"agent_name\":\"generalist\",\"prompt\":\"Reply with the word done and stop.\"},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798237001493_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'generalist' finished.\\nTermination Reason: GOAL\\nResult:\\n{\\n  \\\"response\\\": \\\"done\\\"\\n}\"}}}],\"role\":\"user\"}]",
+                "atIso": "2026-12-25T22:16:41.936Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      }
+    ],
+    "spawnEvidence": {
+      "offered": true,
+      "used": true,
+      "delegateTurnSeen": true,
+      "completed": true
+    }
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-inva",
+    "formula": "correct completed work divided by wall-clock seconds, with initialization overhead, duplicated processes, memory, CPU, and waiting recorded beside it",
+    "observationBoundary": "delegation ladder through completed work at each concurrency",
+    "missingDataRule": "a runtime that cannot run the delegation workload records an honest packet",
+    "steps": [
+      {
+        "concurrency": 1,
+        "initializationOverheadMs": 1717,
+        "duplicatedProcesses": 0,
+        "peakOwnedProcessCount": 4,
+        "peakRssKibSumUpperBound": 772244,
+        "cpuTimeMs": 2690,
+        "waitingAndOrchestrationMs": 1718,
+        "toolExecutionMs": 103,
+        "correctCompletedWork": 1,
+        "wallClockSeconds": 1.821,
+        "usefulGoodput": 0.5491488193300385,
+        "clean": true
+      },
+      {
+        "concurrency": 2,
+        "initializationOverheadMs": 1890.5,
+        "duplicatedProcesses": 4,
+        "peakOwnedProcessCount": 8,
+        "peakRssKibSumUpperBound": 1508104,
+        "cpuTimeMs": 5410,
+        "waitingAndOrchestrationMs": 1893,
+        "toolExecutionMs": 259,
+        "correctCompletedWork": 2,
+        "wallClockSeconds": 2.047,
+        "usefulGoodput": 0.9770395701025891,
+        "clean": true
+      },
+      {
+        "concurrency": 4,
+        "initializationOverheadMs": 3042.75,
+        "duplicatedProcesses": 14,
+        "peakOwnedProcessCount": 18,
+        "peakRssKibSumUpperBound": 3046320,
+        "cpuTimeMs": 11940,
+        "waitingAndOrchestrationMs": 3042,
+        "toolExecutionMs": 692,
+        "correctCompletedWork": 4,
+        "wallClockSeconds": 3.257,
+        "usefulGoodput": 1.2281240405280933,
+        "clean": true
+      },
+      {
+        "concurrency": 8,
+        "initializationOverheadMs": 5662.125,
+        "duplicatedProcesses": 28,
+        "peakOwnedProcessCount": 32,
+        "peakRssKibSumUpperBound": 6070316,
+        "cpuTimeMs": 23370,
+        "waitingAndOrchestrationMs": 5589,
+        "toolExecutionMs": 2465,
+        "correctCompletedWork": 8,
+        "wallClockSeconds": 6.159,
+        "usefulGoodput": 1.298912161065108,
+        "clean": true
+      },
+      {
+        "concurrency": 16,
+        "initializationOverheadMs": 10024.25,
+        "duplicatedProcesses": 60,
+        "peakOwnedProcessCount": 64,
+        "peakRssKibSumUpperBound": 12140996,
+        "cpuTimeMs": 44820,
+        "waitingAndOrchestrationMs": 9824,
+        "toolExecutionMs": 8307,
+        "correctCompletedWork": 16,
+        "wallClockSeconds": 10.712,
+        "usefulGoodput": 1.4936519790888723,
+        "clean": true
+      }
+    ],
+    "counterproductiveConcurrency": null,
+    "counterproductiveNegative": true
+  },
+  "counterproductiveConcurrency": null,
+  "counterproductiveNegative": true,
+  "notes": [
+    "Gemini CLI delegation ladder driven through the capture server with a mock API key.",
+    "Each rung forced invoke_agent for generalist and waited for complete_task."
+  ]
+}

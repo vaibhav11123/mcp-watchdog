@@ -1,0 +1,50 @@
+{
+  "workOrder": "InvA",
+  "machineId": "cursor-cloud-agent-vm",
+  "metricSource": "generated",
+  "generator": "swarm-inva",
+  "packets": [
+    {
+      "host": "fixture",
+      "kind": "calibration",
+      "path": "reproductions/swarm-study/investigation-a/fixture.json",
+      "canRunDelegation": true,
+      "counterproductiveConcurrency": null,
+      "counterproductiveNegative": true
+    },
+    {
+      "host": "claude",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-a/claude.json",
+      "canRunDelegation": true,
+      "counterproductiveConcurrency": 8,
+      "counterproductiveNegative": false
+    },
+    {
+      "host": "codex",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-a/codex.json",
+      "canRunDelegation": true,
+      "counterproductiveConcurrency": 8,
+      "counterproductiveNegative": false
+    },
+    {
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+      "canRunDelegation": true,
+      "counterproductiveConcurrency": null,
+      "counterproductiveNegative": true
+    },
+    {
+      "host": "acyclic",
+      "kind": "runtime",
+      "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+      "canRunDelegation": false,
+      "counterproductiveConcurrency": null,
+      "counterproductiveNegative": true
+    }
+  ],
+  "counterproductiveConcurrency": 8,
+  "counterproductiveNegative": false
+}

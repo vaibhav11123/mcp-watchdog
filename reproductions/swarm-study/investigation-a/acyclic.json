@@ -1,0 +1,210 @@
+{
+  "workOrder": "InvA",
+  "host": "acyclic",
+  "kind": "runtime",
+  "label": "Acyclic",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "inva-acyclic-1798237889293",
+  "generator": "swarm-inva",
+  "metricSource": "generated",
+  "canRunDelegation": false,
+  "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+  "version": "acyclic 0.1.5",
+  "ladder": [],
+  "samples": {
+    "steps": [],
+    "rungs": [],
+    "spawnEvidence": {
+      "offered": false,
+      "used": false,
+      "delegateTurnSeen": false,
+      "completed": false
+    },
+    "doctor": {
+      "ok": false,
+      "version": "0.1.5",
+      "checks": [
+        {
+          "name": "binary",
+          "status": "pass",
+          "detail": "0.1.5 sha256:f6798c20bd7c7f1c003f17836a61fe610a22379c72c3c26deb08fc94e6b37429"
+        },
+        {
+          "name": "package-cache",
+          "status": "pass",
+          "detail": "plugin=0.1.5 binary=0.1.5"
+        },
+        {
+          "name": "marketplace",
+          "status": "pass",
+          "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/.agents/plugins/marketplace.json"
+        },
+        {
+          "name": "codex-install",
+          "status": "pass",
+          "detail": "marketplace=/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin plugin-version=0.1.5"
+        },
+        {
+          "name": "hooks",
+          "status": "pass",
+          "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/hooks/hooks.json"
+        },
+        {
+          "name": "agent-command",
+          "status": "pass",
+          "detail": "npm bin available; no MCP bridge exposed to shell-capable Codex"
+        },
+        {
+          "name": "service",
+          "status": "pass",
+          "detail": "identity=b6eeee9cb5ea30ed0a3a5a1e23c95e409a9155b1373a81df54da20aba3af62d6 sessions=1 routes=0 leases=0"
+        },
+        {
+          "name": "mount-backend",
+          "status": "warn",
+          "detail": "kind=Some(LinuxFuse) available=true writable=true provider-io-observable=true qualification=first-spawn-runtime-check"
+        },
+        {
+          "name": "persistent-state",
+          "status": "pass",
+          "detail": "durable state loaded with no pending adapter recovery"
+        },
+        {
+          "name": "cli-path",
+          "status": "pass",
+          "detail": "acyclic shell launcher is on PATH"
+        },
+        {
+          "name": "platform-certification",
+          "status": "fail",
+          "detail": "no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+        }
+      ],
+      "failingChecks": [
+        {
+          "name": "platform-certification",
+          "status": "fail",
+          "detail": "no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+        }
+      ],
+      "raw": {
+        "capabilities": {
+          "nativeMount": {
+            "available": true,
+            "providerProcessIoObservable": true,
+            "qualifiedForThisBinary": false,
+            "sessionIsolation": "SharedProcess",
+            "writable": true
+          },
+          "processConfinement": {
+            "qualified": false,
+            "reason": "requires a separate passing host/platform escape qualification"
+          }
+        },
+        "checks": [
+          {
+            "detail": "0.1.5 sha256:f6798c20bd7c7f1c003f17836a61fe610a22379c72c3c26deb08fc94e6b37429",
+            "name": "binary",
+            "status": "pass"
+          },
+          {
+            "detail": "plugin=0.1.5 binary=0.1.5",
+            "name": "package-cache",
+            "status": "pass"
+          },
+          {
+            "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/.agents/plugins/marketplace.json",
+            "name": "marketplace",
+            "status": "pass"
+          },
+          {
+            "detail": "marketplace=/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin plugin-version=0.1.5",
+            "name": "codex-install",
+            "status": "pass"
+          },
+          {
+            "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/hooks/hooks.json",
+            "name": "hooks",
+            "status": "pass"
+          },
+          {
+            "detail": "npm bin available; no MCP bridge exposed to shell-capable Codex",
+            "name": "agent-command",
+            "status": "pass"
+          },
+          {
+            "detail": "identity=b6eeee9cb5ea30ed0a3a5a1e23c95e409a9155b1373a81df54da20aba3af62d6 sessions=1 routes=0 leases=0",
+            "name": "service",
+            "status": "pass"
+          },
+          {
+            "detail": "kind=Some(LinuxFuse) available=true writable=true provider-io-observable=true qualification=first-spawn-runtime-check",
+            "name": "mount-backend",
+            "status": "warn"
+          },
+          {
+            "detail": "durable state loaded with no pending adapter recovery",
+            "name": "persistent-state",
+            "status": "pass"
+          },
+          {
+            "detail": "acyclic shell launcher is on PATH",
+            "name": "cli-path",
+            "status": "pass"
+          },
+          {
+            "detail": "no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+            "name": "platform-certification",
+            "status": "fail"
+          }
+        ],
+        "ok": false,
+        "platform": {
+          "arch": "x86_64",
+          "os": "linux"
+        },
+        "schemaVersion": 2,
+        "version": "0.1.5"
+      }
+    },
+    "spawnProbe": {
+      "observedTools": [],
+      "spawnOffered": false,
+      "identity": {
+        "pid": 235001,
+        "startId": "808331:1",
+        "comm": "node",
+        "ppid": 234973
+      },
+      "transcript": [
+        {
+          "method": "initialize",
+          "atMs": 62
+        },
+        {
+          "method": "tools/list",
+          "atMs": 82,
+          "result": ""
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-inva",
+    "formula": "correct completed work divided by wall-clock seconds, with initialization overhead, duplicated processes, memory, CPU, and waiting recorded beside it",
+    "observationBoundary": "delegation ladder through completed work at each concurrency",
+    "missingDataRule": "a runtime that cannot run the delegation workload records an honest packet",
+    "steps": [],
+    "counterproductiveConcurrency": null,
+    "counterproductiveNegative": true
+  },
+  "counterproductiveConcurrency": null,
+  "counterproductiveNegative": true,
+  "notes": [
+    "Honest Acyclic packet. Doctor was run on this machine and the JSON result is stored.",
+    "Spawn was probed through acyclic mcp tools/list.",
+    "A fixture is not labelled as Acyclic."
+  ]
+}

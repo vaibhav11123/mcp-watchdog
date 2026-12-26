@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="316" viewBox="0 0 720 316" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="10" y="24" font-size="15" font-weight="bold">InvB isolation: sibling read under private and shared configuration</text>
+<text x="10" y="44" fill="#555">Each cell: private verdict / shared verdict. One run per host and surface.</text>
+<text x="169" y="62" text-anchor="middle" font-weight="bold">browser</text>
+<text x="287" y="62" text-anchor="middle" font-weight="bold">memory</text>
+<text x="405" y="62" text-anchor="middle" font-weight="bold">filesystem</text>
+<text x="523" y="62" text-anchor="middle" font-weight="bold">sharedAppState</text>
+<text x="641" y="62" text-anchor="middle" font-weight="bold">statefulConnections</text>
+<text x="10" y="96" font-weight="bold">claude</text>
+<rect x="112" y="72" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="169" y="96" text-anchor="middle">PASS / PASS</text>
+<rect x="230" y="72" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="287" y="96" text-anchor="middle">PASS / PASS</text>
+<rect x="348" y="72" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="405" y="96" text-anchor="middle">PASS / PASS</text>
+<rect x="466" y="72" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="523" y="96" text-anchor="middle">PASS / PASS</text>
+<rect x="584" y="72" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="641" y="96" text-anchor="middle">PASS / PASS</text>
+<text x="10" y="140" font-weight="bold">codex</text>
+<rect x="112" y="116" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="169" y="140" text-anchor="middle">PASS / PASS</text>
+<rect x="230" y="116" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="287" y="140" text-anchor="middle">PASS / PASS</text>
+<rect x="348" y="116" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="405" y="140" text-anchor="middle">PASS / PASS</text>
+<rect x="466" y="116" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="523" y="140" text-anchor="middle">PASS / PASS</text>
+<rect x="584" y="116" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="641" y="140" text-anchor="middle">PASS / PASS</text>
+<text x="10" y="184" font-weight="bold">gemini-cli</text>
+<rect x="112" y="160" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="169" y="184" text-anchor="middle">PASS / PASS</text>
+<rect x="230" y="160" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="287" y="184" text-anchor="middle">PASS / PASS</text>
+<rect x="348" y="160" width="114" height="40" fill="#f6d5d0" stroke="#bbb"/>
+<text x="405" y="184" text-anchor="middle">FAIL / PASS</text>
+<rect x="466" y="160" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="523" y="184" text-anchor="middle">PASS / PASS</text>
+<rect x="584" y="160" width="114" height="40" fill="#d9efe0" stroke="#bbb"/>
+<text x="641" y="184" text-anchor="middle">PASS / PASS</text>
+<text x="10" y="228" font-weight="bold">acyclic</text>
+<rect x="112" y="204" width="114" height="40" fill="#eeeeee" stroke="#bbb"/>
+<text x="169" y="228" text-anchor="middle">not run</text>
+<rect x="230" y="204" width="114" height="40" fill="#eeeeee" stroke="#bbb"/>
+<text x="287" y="228" text-anchor="middle">not run</text>
+<rect x="348" y="204" width="114" height="40" fill="#eeeeee" stroke="#bbb"/>
+<text x="405" y="228" text-anchor="middle">not run</text>
+<rect x="466" y="204" width="114" height="40" fill="#eeeeee" stroke="#bbb"/>
+<text x="523" y="228" text-anchor="middle">not run</text>
+<rect x="584" y="204" width="114" height="40" fill="#eeeeee" stroke="#bbb"/>
+<text x="641" y="228" text-anchor="middle">not run</text>
+<text x="10" y="286" fill="#555">FAIL under private: a private sibling read returned the writer's value. Shared PASS: documented sharing, recorded as sharing.</text>
+<text x="10" y="302" fill="#555">Source: reproductions/swarm-study/investigation-b/*.json via the verified InvB runs.</text>
+</svg>

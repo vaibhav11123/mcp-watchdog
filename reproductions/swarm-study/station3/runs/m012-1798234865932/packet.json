@@ -1,0 +1,16 @@
+{
+  "runId": "m012-1798234865932",
+  "workOrder": "M012",
+  "host": "fixture",
+  "kind": "calibration",
+  "label": "calibration",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "scripted-fixture",
+  "sourcePath": "reproductions/swarm-study/calibration/isolation.json",
+  "verdict": "PASS",
+  "reason": "private held, sharing recorded, seeded leak detected",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

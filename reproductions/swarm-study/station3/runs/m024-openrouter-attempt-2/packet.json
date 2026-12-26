@@ -1,0 +1,16 @@
+{
+  "workOrder": "M024",
+  "kind": "runtime",
+  "label": "live-route probe",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "live-route",
+  "sourcePath": "reports/swarm-study/factory/live-routes.json",
+  "runId": "m024-openrouter-attempt-2",
+  "host": "openrouter:recursive/flint-v1.1:free",
+  "verdict": "PASS",
+  "reason": "HTTP 200 with a tool call",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

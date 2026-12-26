@@ -1,0 +1,16 @@
+{
+  "runId": "m011-1798234746183",
+  "workOrder": "M011",
+  "host": "fixture",
+  "kind": "calibration",
+  "label": "calibration",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "scripted-fixture",
+  "sourcePath": "reproductions/swarm-study/calibration/amplification.json",
+  "verdict": "PASS",
+  "reason": "startup amplification 8.527397260273972",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

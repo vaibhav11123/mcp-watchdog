@@ -1,0 +1,3425 @@
+{
+  "version": 1,
+  "requiredIds": [
+    "G000",
+    "P000",
+    "M000",
+    "M021",
+    "M001",
+    "M002",
+    "T000",
+    "M003",
+    "M004",
+    "M005",
+    "M006",
+    "M007",
+    "M008",
+    "M009",
+    "M016",
+    "M011",
+    "M012",
+    "M013",
+    "InvA",
+    "InvB",
+    "InvC",
+    "M014",
+    "M015",
+    "M022",
+    "M010",
+    "M017",
+    "M024",
+    "Station3",
+    "M023",
+    "M018",
+    "M019",
+    "M020"
+  ],
+  "excludeFromAll": [
+    "M020"
+  ],
+  "forbiddenScoreboardStatuses": [
+    "blocked",
+    "partial",
+    "skipped",
+    "couldn't",
+    "couldnt",
+    "later"
+  ],
+  "scoreboardPath": "reports/swarm-study/factory/scoreboard.json",
+  "gateDir": "reports/swarm-study/factory/gates",
+  "gates": {
+    "G000": {
+      "predecessors": [],
+      "predicates": [
+        {
+          "name": "swarm_gate_script",
+          "kind": "artifact",
+          "path": "scripts/swarm-gate.ts"
+        },
+        {
+          "name": "gate_module",
+          "kind": "artifact",
+          "path": "packages/reliability-bench/src/swarm/gate.ts"
+        },
+        {
+          "name": "swarm_gate_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm-gate.test.ts"
+        },
+        {
+          "name": "gates_json",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/gates.json"
+        },
+        {
+          "name": "gates_json_lists_required_ids",
+          "kind": "requiredIds"
+        },
+        {
+          "name": "package_script_swarm_gate",
+          "kind": "packageScript",
+          "script": "swarm:gate"
+        },
+        {
+          "name": "unit_tests_cover_passing_and_failing_fixtures",
+          "kind": "fileContains",
+          "path": "test/unit/swarm-gate.test.ts",
+          "needles": [
+            "passes a complete fixture",
+            "fails a missing artifact"
+          ]
+        },
+        {
+          "name": "reports_factory_unchanged",
+          "kind": "unchangedFiles",
+          "files": [
+            {
+              "path": "reports/factory/CHECKPOINT.md",
+              "sha256": "e0d282e7fa1eae317cf8296d88c61293d91e070f7ef1b87dc3efaf7bdf4389c7"
+            },
+            {
+              "path": "reports/factory/README.md",
+              "sha256": "de089d5ce7d46540021b2a7838cbd80072781bdf15a73b3412488454258d129f"
+            },
+            {
+              "path": "reports/factory/scoreboard.json",
+              "sha256": "9c532f4fb0cab9757959c051616e1f30ba3ddcf3f86d89d7524f67ef41234e92"
+            }
+          ]
+        }
+      ]
+    },
+    "P000": {
+      "predecessors": [
+        "G000"
+      ],
+      "predicates": [
+        {
+          "name": "executability_json",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/executability.json"
+        },
+        {
+          "name": "every_required_work_order_executable",
+          "kind": "jsonMapEvery",
+          "path": "reports/swarm-study/factory/executability.json",
+          "mapField": "workOrders",
+          "valueField": "executable",
+          "equals": true,
+          "keysFrom": "requiredIdsExcept",
+          "exceptIds": [
+            "M020"
+          ]
+        },
+        {
+          "name": "claude_version_probe",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "versions.claude.passed",
+          "equals": true
+        },
+        {
+          "name": "codex_version_probe",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "versions.codex.passed",
+          "equals": true
+        },
+        {
+          "name": "gemini_cli_version_probe",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "versions.geminiCli.passed",
+          "equals": true
+        },
+        {
+          "name": "acyclic_version_probe",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "versions.acyclic.passed",
+          "equals": true
+        },
+        {
+          "name": "claude_capture_server",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "captureServer.claude.passed",
+          "equals": true
+        },
+        {
+          "name": "codex_capture_server",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "captureServer.codex.passed",
+          "equals": true
+        },
+        {
+          "name": "gemini_cli_capture_server",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "captureServer.geminiCli.passed",
+          "equals": true
+        },
+        {
+          "name": "openrouter_catalog",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "openrouterCatalog.passed",
+          "equals": true
+        },
+        {
+          "name": "groq_key_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "keys.GROQ_API_KEY"
+        },
+        {
+          "name": "openrouter_key_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "keys.OPENROUTER_API_KEY"
+        },
+        {
+          "name": "gemini_key_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "keys.GEMINI_API_KEY"
+        },
+        {
+          "name": "google_key_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "keys.GOOGLE_API_KEY"
+        },
+        {
+          "name": "ollama_install_attempted",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "ollama.installAttempted",
+          "equals": true
+        },
+        {
+          "name": "playwright_one_client",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "playwrightOneClient.passed",
+          "equals": true
+        },
+        {
+          "name": "computer_use_screenshot",
+          "kind": "jsonArtifactField",
+          "path": "reports/swarm-study/factory/executability.json",
+          "field": "computerUseScreenshot"
+        },
+        {
+          "name": "executability_secret_scan",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/factory/executability.json"
+          ]
+        }
+      ]
+    },
+    "M000": {
+      "predecessors": [
+        "P000"
+      ],
+      "predicates": [
+        {
+          "name": "vm_preflight_json",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/vm-preflight.json"
+        },
+        {
+          "name": "cwd_not_users_path",
+          "kind": "pathNotPrefix",
+          "path": "reports/swarm-study/factory/vm-preflight.json",
+          "field": "cwd",
+          "prefixes": [
+            "/Users/"
+          ]
+        },
+        {
+          "name": "preflight_fields",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/factory/vm-preflight.json",
+          "fields": [
+            "hostname",
+            "os",
+            "arch",
+            "cpu",
+            "memory",
+            "disk",
+            "node",
+            "gitSha"
+          ]
+        },
+        {
+          "name": "preflight_groq_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/vm-preflight.json",
+          "field": "keys.GROQ_API_KEY"
+        },
+        {
+          "name": "preflight_secret_scan",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/factory/vm-preflight.json"
+          ]
+        }
+      ]
+    },
+    "M021": {
+      "predecessors": [
+        "M000"
+      ],
+      "predicates": [
+        {
+          "name": "capability_manifest",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/capability-manifest.json"
+        },
+        {
+          "name": "cloud_vm_versions",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/factory/capability-manifest.json",
+          "fields": [
+            "cloudVm.claude",
+            "cloudVm.codex",
+            "cloudVm.geminiCli",
+            "cloudVm.acyclic",
+            "cloudVm.ollama",
+            "cloudVm.node24"
+          ]
+        },
+        {
+          "name": "live_key_boolean",
+          "kind": "jsonBoolean",
+          "path": "reports/swarm-study/factory/capability-manifest.json",
+          "field": "cloudVm.keys.GROQ_API_KEY"
+        }
+      ]
+    },
+    "M001": {
+      "predecessors": [
+        "M021"
+      ],
+      "predicates": [
+        {
+          "name": "swarm_scoreboard",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/scoreboard.json"
+        },
+        {
+          "name": "swarm_checkpoint",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/CHECKPOINT.md"
+        },
+        {
+          "name": "next_single_action_nonempty",
+          "kind": "fileContains",
+          "path": "reports/swarm-study/factory/CHECKPOINT.md",
+          "needles": [
+            "next_single_action"
+          ]
+        },
+        {
+          "name": "reports_factory_unchanged",
+          "kind": "unchangedFiles",
+          "files": [
+            {
+              "path": "reports/factory/CHECKPOINT.md",
+              "sha256": "e0d282e7fa1eae317cf8296d88c61293d91e070f7ef1b87dc3efaf7bdf4389c7"
+            },
+            {
+              "path": "reports/factory/README.md",
+              "sha256": "de089d5ce7d46540021b2a7838cbd80072781bdf15a73b3412488454258d129f"
+            },
+            {
+              "path": "reports/factory/scoreboard.json",
+              "sha256": "9c532f4fb0cab9757959c051616e1f30ba3ddcf3f86d89d7524f67ef41234e92"
+            }
+          ]
+        }
+      ]
+    },
+    "M002": {
+      "predecessors": [
+        "M001"
+      ],
+      "predicates": [
+        {
+          "name": "protocol",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/PROTOCOL.md"
+        },
+        {
+          "name": "limitations",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/LIMITATIONS.md"
+        },
+        {
+          "name": "reproduce",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/REPRODUCE.md"
+        },
+        {
+          "name": "claims",
+          "kind": "artifact",
+          "path": "reports/swarm-study/claims.json"
+        },
+        {
+          "name": "adr_0003",
+          "kind": "artifact",
+          "path": "docs/engineering/adrs/0003-swarm-observatory.md"
+        },
+        {
+          "name": "protocol_names_three_problems",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/PROTOCOL.md",
+          "needles": [
+            "reliability",
+            "efficiency",
+            "isolation"
+          ]
+        },
+        {
+          "name": "claims_unmeasured",
+          "kind": "jsonMapEvery",
+          "path": "reports/swarm-study/claims.json",
+          "mapField": "claims",
+          "valueField": "status",
+          "equals": "unmeasured"
+        }
+      ]
+    },
+    "T000": {
+      "predecessors": [
+        "M002"
+      ],
+      "predicates": [
+        {
+          "name": "invariants",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/INVARIANTS.md"
+        },
+        {
+          "name": "test_matrix",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/TEST-MATRIX.md"
+        },
+        {
+          "name": "invariants_name_inv_s_and_theorems",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/INVARIANTS.md",
+          "needles": [
+            "INV-S1",
+            "INV-S16",
+            "Theorem S1",
+            "Theorem S16"
+          ]
+        },
+        {
+          "name": "test_matrix_names_required_tests",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/TEST-MATRIX.md",
+          "needles": [
+            "test/unit/swarm-gate.test.ts",
+            "INV-S1"
+          ]
+        },
+        {
+          "name": "no_measurement_packet_yet",
+          "kind": "noMeasurementPackets",
+          "roots": [
+            "reproductions/swarm-study/runs"
+          ]
+        }
+      ]
+    },
+    "M003": {
+      "predecessors": [
+        "T000"
+      ],
+      "predicates": [
+        {
+          "name": "packet_schema_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/packet.schema.test.ts"
+        },
+        {
+          "name": "packet_schema_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/packet.schema.test.ts"
+          ]
+        }
+      ]
+    },
+    "M004": {
+      "predecessors": [
+        "M003"
+      ],
+      "predicates": [
+        {
+          "name": "process_identity_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/process.identity.test.ts"
+        },
+        {
+          "name": "process_identity_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/process.identity.test.ts"
+          ]
+        }
+      ]
+    },
+    "M005": {
+      "predecessors": [
+        "M004"
+      ],
+      "predicates": [
+        {
+          "name": "host_tools_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/host.tools.test.ts"
+        },
+        {
+          "name": "host_tools_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/host.tools.test.ts"
+          ]
+        }
+      ]
+    },
+    "M006": {
+      "predecessors": [
+        "M005"
+      ],
+      "predicates": [
+        {
+          "name": "contracts_baseline_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/contracts.baseline.test.ts"
+        },
+        {
+          "name": "contracts_defect_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/contracts.defect.test.ts"
+        },
+        {
+          "name": "contracts_sharing_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/contracts.sharing.test.ts"
+        },
+        {
+          "name": "oracle_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/contracts.baseline.test.ts",
+            "test/unit/swarm/contracts.defect.test.ts",
+            "test/unit/swarm/contracts.sharing.test.ts"
+          ]
+        },
+        {
+          "name": "oracle_mutation_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/oracleMutations.test.ts"
+        },
+        {
+          "name": "history_checker_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/history.checker.test.ts"
+        },
+        {
+          "name": "mutation_tests_name_required_mutants",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/oracleMutations.test.ts",
+          "needles": [
+            "drop seed inequality",
+            "drop machine-id check",
+            "treat simulation as runtime",
+            "accept a hand-typed metric",
+            "ignore PID start identity",
+            "hide a negative result",
+            "treat no_secret as success when the key is present"
+          ]
+        },
+        {
+          "name": "history_tests_require_reach_and_trigger",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/history.checker.test.ts",
+          "needles": [
+            "stale catalog",
+            "leaked process",
+            "sibling blast",
+            "reach and trigger"
+          ]
+        },
+        {
+          "name": "mutation_and_history_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/oracleMutations.test.ts",
+            "test/unit/swarm/history.checker.test.ts"
+          ]
+        }
+      ]
+    },
+    "M007": {
+      "predecessors": [
+        "M006"
+      ],
+      "predicates": [
+        {
+          "name": "package_script_swarm_verify",
+          "kind": "packageScript",
+          "script": "swarm:verify"
+        },
+        {
+          "name": "verify_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/verify.test.ts"
+        },
+        {
+          "name": "verify_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/verify.test.ts"
+          ]
+        }
+      ]
+    },
+    "M008": {
+      "predecessors": [
+        "M007"
+      ],
+      "predicates": [
+        {
+          "name": "script_preflight",
+          "kind": "packageScript",
+          "script": "swarm:preflight"
+        },
+        {
+          "name": "script_bench",
+          "kind": "packageScript",
+          "script": "swarm:bench"
+        },
+        {
+          "name": "script_discover",
+          "kind": "packageScript",
+          "script": "swarm:discover"
+        },
+        {
+          "name": "script_replay",
+          "kind": "packageScript",
+          "script": "swarm:replay"
+        },
+        {
+          "name": "script_verify",
+          "kind": "packageScript",
+          "script": "swarm:verify"
+        },
+        {
+          "name": "script_compare",
+          "kind": "packageScript",
+          "script": "swarm:compare"
+        },
+        {
+          "name": "script_report",
+          "kind": "packageScript",
+          "script": "swarm:report"
+        },
+        {
+          "name": "script_investigate",
+          "kind": "packageScript",
+          "script": "swarm:investigate"
+        },
+        {
+          "name": "script_gate",
+          "kind": "packageScript",
+          "script": "swarm:gate"
+        },
+        {
+          "name": "command_unit_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/commands.test.ts"
+        },
+        {
+          "name": "swarm_scripts_no_bash_glob",
+          "kind": "packageScriptNoGlob",
+          "scripts": [
+            "swarm:preflight",
+            "swarm:bench",
+            "swarm:discover",
+            "swarm:replay",
+            "swarm:verify",
+            "swarm:compare",
+            "swarm:report",
+            "swarm:investigate",
+            "swarm:gate"
+          ]
+        },
+        {
+          "name": "command_unit_tests_run",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/commands.test.ts"
+          ]
+        }
+      ]
+    },
+    "M009": {
+      "predecessors": [
+        "M008"
+      ],
+      "predicates": [
+        {
+          "name": "lint",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "name": "format_check",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "format:check"
+          ]
+        },
+        {
+          "name": "compile",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "compile"
+          ]
+        },
+        {
+          "name": "test_unit",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "test:unit"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ]
+        },
+        {
+          "name": "test_host",
+          "kind": "command",
+          "argv": [
+            "xvfb-run",
+            "-a",
+            "npm",
+            "run",
+            "test:host"
+          ]
+        },
+        {
+          "name": "secret_scan",
+          "kind": "command",
+          "argv": [
+            "bash",
+            "scripts/check-no-secrets.sh"
+          ]
+        },
+        {
+          "name": "bounded_exhaustive",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/bounded-exhaustive.json"
+        },
+        {
+          "name": "bounded_exhaustive_clean_or_stopped",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/bounded-exhaustive.json",
+          "field": "violations",
+          "equals": 0
+        },
+        {
+          "name": "induction_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/invariants.induction.test.ts"
+        },
+        {
+          "name": "property_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/packet.properties.test.ts"
+        },
+        {
+          "name": "history_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/history.checker.test.ts"
+        },
+        {
+          "name": "mutation_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/oracleMutations.test.ts"
+        },
+        {
+          "name": "bounded_exhaustive_tests",
+          "kind": "artifact",
+          "path": "test/unit/swarm/boundedExhaustive.test.ts"
+        },
+        {
+          "name": "induction_names_every_inv_s",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "INV-S1",
+            "INV-S2",
+            "INV-S3",
+            "INV-S4",
+            "INV-S5",
+            "INV-S6",
+            "INV-S7",
+            "INV-S8",
+            "INV-S9",
+            "INV-S10",
+            "INV-S11",
+            "INV-S12",
+            "INV-S13",
+            "INV-S14",
+            "INV-S15",
+            "INV-S16"
+          ]
+        },
+        {
+          "name": "induction_checks_init",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "holds at Init",
+            "Init_G",
+            "Init_V",
+            "Init_P"
+          ]
+        },
+        {
+          "name": "induction_checks_every_legal_next",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "every legal Next_G step",
+            "every legal Next_V step",
+            "every legal Next_P",
+            "Start",
+            "Write",
+            "Gate",
+            "All",
+            "Support"
+          ]
+        },
+        {
+          "name": "induction_illegal_step_fail_closed",
+          "kind": "fileContains",
+          "path": "test/unit/swarm/invariants.induction.test.ts",
+          "needles": [
+            "disabled",
+            "fail closed"
+          ]
+        },
+        {
+          "name": "proof_unit_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/invariants.induction.test.ts",
+            "test/unit/swarm/packet.properties.test.ts",
+            "test/unit/swarm/history.checker.test.ts",
+            "test/unit/swarm/oracleMutations.test.ts",
+            "test/unit/swarm/boundedExhaustive.test.ts"
+          ]
+        },
+        {
+          "name": "reliability_bench_host_all",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "reliability-bench",
+            "--",
+            "--host",
+            "all"
+          ]
+        }
+      ]
+    },
+    "M016": {
+      "predecessors": [
+        "M009"
+      ],
+      "predicates": [
+        {
+          "name": "qualify_claude",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/qualification/claude.json"
+        },
+        {
+          "name": "qualify_codex",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/qualification/codex.json"
+        },
+        {
+          "name": "qualify_gemini",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json"
+        },
+        {
+          "name": "qualify_acyclic",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/qualification/acyclic.json"
+        },
+        {
+          "name": "claude_version",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "version"
+        },
+        {
+          "name": "codex_version",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "version"
+        },
+        {
+          "name": "gemini_version",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "version"
+        },
+        {
+          "name": "acyclic_version",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "version"
+        },
+        {
+          "name": "claude_runtime_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "codex_runtime_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "gemini_runtime_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "acyclic_runtime_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "claude_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "codex_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "gemini_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "acyclic_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "claude_host_present",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "hostPresent",
+          "equals": true
+        },
+        {
+          "name": "codex_host_present",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "hostPresent",
+          "equals": true
+        },
+        {
+          "name": "gemini_host_present",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "hostPresent",
+          "equals": true
+        },
+        {
+          "name": "acyclic_host_present",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "hostPresent",
+          "equals": true
+        },
+        {
+          "name": "claude_observed_tools",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "observedTools"
+        },
+        {
+          "name": "codex_observed_tools",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "observedTools"
+        },
+        {
+          "name": "gemini_observed_tools",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "observedTools"
+        },
+        {
+          "name": "acyclic_observed_tools_field",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "fields": [
+            "observedTools",
+            "observation.spawn",
+            "observation.mcpChildren",
+            "observation.cancel",
+            "observation.processIdentity"
+          ]
+        },
+        {
+          "name": "claude_observation_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "fields": [
+            "observation.spawn",
+            "observation.mcpChildren",
+            "observation.cancel",
+            "observation.processIdentity"
+          ]
+        },
+        {
+          "name": "codex_observation_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "fields": [
+            "observation.spawn",
+            "observation.mcpChildren",
+            "observation.cancel",
+            "observation.processIdentity"
+          ]
+        },
+        {
+          "name": "gemini_observation_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "fields": [
+            "observation.spawn",
+            "observation.mcpChildren",
+            "observation.cancel",
+            "observation.processIdentity"
+          ]
+        },
+        {
+          "name": "claude_spawn_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "observation.spawn",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "codex_spawn_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "observation.spawn",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "gemini_spawn_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "observation.spawn",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "acyclic_spawn_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "observation.spawn",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "claude_no_fixture_kind",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "codex_no_fixture_kind",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "gemini_no_fixture_kind",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "acyclic_no_fixture_kind",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "needles": [
+            "\"kind\": \"fixture\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "claude_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "claude_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "claude_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "claude_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "claude_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/claude.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "codex_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "codex_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "codex_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "codex_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "codex_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/codex.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "gemini_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "gemini_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "gemini_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "gemini_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "gemini_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/gemini-cli.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "acyclic_cancel_status",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "observation.cancel",
+          "allowed": [
+            "observed",
+            "unsupported"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_evidence",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "fields": [
+            "usedTools",
+            "cancelEvidence.exercised",
+            "cancelEvidence.toolOffered",
+            "cancelEvidence.toolUsed",
+            "cancelEvidence.processExitSeen",
+            "cancelEvidence.usedTools",
+            "cancelEvidence.basis",
+            "cancelObservedFromProcessExitAlone",
+            "cancelObservationConsistent"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_basis",
+          "kind": "jsonIn",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelEvidence.basis",
+          "allowed": [
+            "none",
+            "exercised",
+            "tool-used"
+          ]
+        },
+        {
+          "name": "acyclic_cancel_not_from_exit_alone",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelObservedFromProcessExitAlone",
+          "equals": false
+        },
+        {
+          "name": "acyclic_cancel_observation_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/qualification/acyclic.json",
+          "field": "cancelObservationConsistent",
+          "equals": true
+        },
+        {
+          "name": "claude_binary_present",
+          "kind": "command",
+          "argv": [
+            "claude",
+            "--version"
+          ]
+        },
+        {
+          "name": "codex_binary_present",
+          "kind": "command",
+          "argv": [
+            "codex",
+            "--version"
+          ]
+        },
+        {
+          "name": "gemini_binary_present",
+          "kind": "command",
+          "argv": [
+            "gemini",
+            "--version"
+          ]
+        },
+        {
+          "name": "acyclic_binary_present",
+          "kind": "command",
+          "argv": [
+            "acyclic",
+            "--version"
+          ]
+        }
+      ]
+    },
+    "M011": {
+      "predecessors": [
+        "M016"
+      ],
+      "predicates": [
+        {
+          "name": "calibration_amplification",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/calibration/amplification.json"
+        },
+        {
+          "name": "amplification_labelled_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "m011_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m011_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m011_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m011_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m011_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m011_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m011_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m011_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "fields": [
+            "metrics.successfulStartupAmplification",
+            "metrics.startupFailureRate",
+            "metrics.wastedStartupWorkMs",
+            "metrics.processAmplification",
+            "metrics.rssAmplification",
+            "metrics.rssLabel",
+            "metrics.formula",
+            "samples.oneWorkerSpawnToListMs",
+            "samples.workers"
+          ]
+        },
+        {
+          "name": "m011_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m011_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m011_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "field": "runId"
+        },
+        {
+          "name": "m011_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/amplification.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m011_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M011"
+          ]
+        }
+      ]
+    },
+    "M012": {
+      "predecessors": [
+        "M011"
+      ],
+      "predicates": [
+        {
+          "name": "calibration_isolation",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/calibration/isolation.json"
+        },
+        {
+          "name": "isolation_labelled_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "m012_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m012_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m012_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m012_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m012_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m012_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m012_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m012_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "fields": [
+            "metrics.privateVerdict",
+            "metrics.sharedVerdict",
+            "metrics.leakVerdict",
+            "metrics.privateApplied",
+            "metrics.sharedApplied",
+            "metrics.leakApplied",
+            "samples.private",
+            "samples.shared",
+            "samples.leak"
+          ]
+        },
+        {
+          "name": "m012_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m012_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m012_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "field": "runId"
+        },
+        {
+          "name": "m012_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/isolation.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m012_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M012"
+          ]
+        }
+      ]
+    },
+    "M013": {
+      "predecessors": [
+        "M012"
+      ],
+      "predicates": [
+        {
+          "name": "calibration_fault",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json"
+        },
+        {
+          "name": "fault_labelled_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "m013_label_calibration",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "label",
+          "equals": "calibration"
+        },
+        {
+          "name": "m013_not_public_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "publicCampaign",
+          "equals": false
+        },
+        {
+          "name": "m013_campaign",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "campaign",
+          "equals": "fixture-calibration"
+        },
+        {
+          "name": "m013_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m013_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m013_generator",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "generator",
+          "equals": "swarm-calibrate"
+        },
+        {
+          "name": "m013_metrics_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "metrics.metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m013_required_fields",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "fields": [
+            "metrics.blastRadius",
+            "metrics.controlBlastRadius",
+            "metrics.sharedDependencyWorkers",
+            "metrics.containmentVerdict",
+            "metrics.timeToReclamationMs",
+            "metrics.survivingOwnedProcessCount",
+            "metrics.retained",
+            "samples.siblings",
+            "samples.controlSiblings",
+            "samples.reclamationSamples",
+            "samples.reclaimTargets",
+            "samples.retained"
+          ]
+        },
+        {
+          "name": "m013_transcript",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "mcpTranscript"
+        },
+        {
+          "name": "m013_process_samples",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "processSamples"
+        },
+        {
+          "name": "m013_run_id",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "field": "runId"
+        },
+        {
+          "name": "m013_no_public_or_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/calibration/fault-injection.json",
+          "needles": [
+            "\"kind\": \"runtime\"",
+            "\"label\": \"public campaign\"",
+            "\"publicCampaign\": true",
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"campaign\": \"public\""
+          ]
+        },
+        {
+          "name": "m013_recompute_from_samples",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-calibrate.ts",
+            "--check",
+            "--id",
+            "M013"
+          ]
+        }
+      ]
+    },
+    "InvA": {
+      "predecessors": [
+        "M013"
+      ],
+      "predicates": [
+        {
+          "name": "investigation_a",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation-a.json"
+        },
+        {
+          "name": "inva_fixture_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json"
+        },
+        {
+          "name": "inva_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/claude.json"
+        },
+        {
+          "name": "inva_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/codex.json"
+        },
+        {
+          "name": "inva_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json"
+        },
+        {
+          "name": "inva_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json"
+        },
+        {
+          "name": "inva_summary_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_summary_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-a.json",
+          "field": "generator",
+          "equals": "swarm-inva"
+        },
+        {
+          "name": "inva_summary_concurrency",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/investigation-a.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative",
+            "packets"
+          ]
+        },
+        {
+          "name": "inva_fixture_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_claude_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_codex_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_gemini_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_acyclic_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "inva_fixture_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_claude_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_codex_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_gemini_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_acyclic_generated",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "inva_fixture_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "inva_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "inva_claude_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_codex_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_gemini_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_acyclic_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "inva_fixture_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_claude_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_codex_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_gemini_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_acyclic_concurrency",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "fields": [
+            "counterproductiveConcurrency",
+            "counterproductiveNegative"
+          ]
+        },
+        {
+          "name": "inva_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-a.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
+        },
+        {
+          "name": "inva_fixture_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/fixture.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_claude_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/claude.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_codex_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/codex.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_gemini_rungs",
+          "kind": "jsonNonEmpty",
+          "path": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+          "field": "samples.rungs"
+        },
+        {
+          "name": "inva_acyclic_doctor",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-a/acyclic.json",
+          "fields": [
+            "samples.doctor.ok",
+            "samples.doctor.checks",
+            "samples.doctor.failingChecks",
+            "samples.spawnProbe.observedTools"
+          ]
+        },
+        {
+          "name": "inva_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-inva.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "InvB": {
+      "predecessors": [
+        "InvA"
+      ],
+      "predicates": [
+        {
+          "name": "investigation_b",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation-b.json"
+        },
+        {
+          "name": "invb_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/claude.json"
+        },
+        {
+          "name": "invb_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/codex.json"
+        },
+        {
+          "name": "invb_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json"
+        },
+        {
+          "name": "invb_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json"
+        },
+        {
+          "name": "invb_summary_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "invb_summary_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "invb_summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "generator",
+          "equals": "swarm-invb"
+        },
+        {
+          "name": "invb_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invb_claude_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_codex_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_gemini_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_acyclic_not_fixture",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-b/acyclic.json",
+          "field": "fixture",
+          "equals": false
+        },
+        {
+          "name": "invb_claude_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_codex_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/codex.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_gemini_surfaces",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+          "fields": [
+            "surfaces.browser.private.verdict",
+            "surfaces.browser.shared.verdict",
+            "surfaces.memory.private.verdict",
+            "surfaces.memory.shared.verdict",
+            "surfaces.filesystem.private.verdict",
+            "surfaces.filesystem.shared.verdict",
+            "surfaces.sharedAppState.private.verdict",
+            "surfaces.sharedAppState.shared.verdict",
+            "surfaces.statefulConnections.private.verdict",
+            "surfaces.statefulConnections.shared.verdict",
+            "surfaces.control.private.verdict",
+            "surfaces.control.shared.verdict"
+          ]
+        },
+        {
+          "name": "invb_playwright_count1",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "playwright.count1.status",
+          "equals": "ran"
+        },
+        {
+          "name": "invb_playwright_count2",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-b.json",
+          "field": "playwright.count2.status",
+          "equals": "ran"
+        },
+        {
+          "name": "invb_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-b.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\"",
+            "\"verdictSource\": \"hand_typed\""
+          ]
+        },
+        {
+          "name": "invb_no_fixture_runtime",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/investigation-b/claude.json",
+          "needles": [
+            "\"kind\": \"calibration\"",
+            "\"fixture\": true",
+            "\"label\": \"calibration\""
+          ]
+        },
+        {
+          "name": "invb_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invb.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "InvC": {
+      "predecessors": [
+        "InvB"
+      ],
+      "predicates": [
+        {
+          "name": "fault_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation-c-fault.json"
+        },
+        {
+          "name": "nofault_control",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation-c-control.json"
+        },
+        {
+          "name": "inv_c_fields",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/investigation-c-fault.json",
+          "fields": [
+            "machineId",
+            "metricSource",
+            "generator",
+            "gracePeriodMs",
+            "hosts"
+          ]
+        },
+        {
+          "name": "invc_control_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-c-control.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "invc_fault_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation-c-fault.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "invc_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/claude.json"
+        },
+        {
+          "name": "invc_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/codex.json"
+        },
+        {
+          "name": "invc_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json"
+        },
+        {
+          "name": "invc_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/investigation-c/acyclic.json"
+        },
+        {
+          "name": "invc_claude_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_codex_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/codex.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_gemini_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_acyclic_kind",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/investigation-c/acyclic.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "invc_claude_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "fields": [
+            "lostWork",
+            "repeatedWork",
+            "blastRadius",
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_codex_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/codex.json",
+          "fields": [
+            "lostWork",
+            "repeatedWork",
+            "blastRadius",
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_gemini_recovery",
+          "kind": "jsonPresent",
+          "path": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+          "fields": [
+            "lostWork",
+            "repeatedWork",
+            "blastRadius",
+            "controlBlastRadius",
+            "reclamation.samples",
+            "reclamation.retained",
+            "recoveryComparison.targetedRecoveryWallMs",
+            "recoveryComparison.wholeWorkflowRestartWallMs",
+            "cancel.status"
+          ]
+        },
+        {
+          "name": "invc_no_hand_typed",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation-c-fault.json",
+          "needles": [
+            "\"metricSource\": \"hand_typed\"",
+            "\"metricSource\": \"hand-typed\""
+          ]
+        },
+        {
+          "name": "invc_no_fixture_runtime",
+          "kind": "fileNotContains",
+          "path": "reproductions/swarm-study/investigation-c/claude.json",
+          "needles": [
+            "\"kind\": \"calibration\"",
+            "\"fixture\": true"
+          ]
+        },
+        {
+          "name": "invc_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-invc.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M014": {
+      "predecessors": [
+        "InvA",
+        "InvB",
+        "InvC"
+      ],
+      "predicates": [
+        {
+          "name": "discovery_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/discovery.json"
+        },
+        {
+          "name": "minimized_schedule",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/witnesses/minimized-schedule.json"
+        },
+        {
+          "name": "replay_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/replay.json"
+        },
+        {
+          "name": "m014_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m014_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m014_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/discovery.json",
+          "field": "generator",
+          "equals": "swarm-m014"
+        },
+        {
+          "name": "m014_seeds_present",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/discovery.json",
+          "fields": [
+            "discoverySeed",
+            "confirmationSeed",
+            "budget",
+            "found",
+            "negativeResult"
+          ]
+        },
+        {
+          "name": "m014_calibration_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/calibration.json"
+        },
+        {
+          "name": "m014_claude_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/claude.json"
+        },
+        {
+          "name": "m014_codex_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/codex.json"
+        },
+        {
+          "name": "m014_gemini_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/gemini-cli.json"
+        },
+        {
+          "name": "m014_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/discovery/acyclic.json"
+        },
+        {
+          "name": "m014_claude_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/claude.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m014_gemini_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/gemini-cli.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m014_calibration_not_runtime",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/discovery/calibration.json",
+          "field": "kind",
+          "equals": "calibration"
+        },
+        {
+          "name": "m014_no_simulation_runtime",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/discovery.json",
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\"",
+            "\"label\": \"runtime\""
+          ]
+        },
+        {
+          "name": "m014_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m014.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M015": {
+      "predecessors": [
+        "M014"
+      ],
+      "predicates": [
+        {
+          "name": "intervention_or_negative",
+          "kind": "artifact",
+          "path": "reports/swarm-study/intervention.json"
+        },
+        {
+          "name": "m015_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m015_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m015_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "generator",
+          "equals": "swarm-m015"
+        },
+        {
+          "name": "m015_control_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/control.json"
+        },
+        {
+          "name": "m015_intervention_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/intervention.json"
+        },
+        {
+          "name": "m015_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/acyclic.json"
+        },
+        {
+          "name": "m015_runtime",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m015_no_simulation_runtime",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/intervention.json",
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\""
+          ]
+        },
+        {
+          "name": "m015_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m015.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M022": {
+      "predecessors": [
+        "M015"
+      ],
+      "predicates": [
+        {
+          "name": "compare_output",
+          "kind": "artifact",
+          "path": "reports/swarm-study/compare.json"
+        },
+        {
+          "name": "compare_fields",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/compare.json",
+          "fields": [
+            "contractChanges",
+            "newFailures",
+            "resourceChange",
+            "throughputChange",
+            "previousFailureReproduced"
+          ]
+        },
+        {
+          "name": "m022_baseline",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/compare/baseline.json"
+        },
+        {
+          "name": "m022_candidate",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/compare/candidate.json"
+        },
+        {
+          "name": "m022_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/compare.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m022_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/compare.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m022_recompute_from_packets",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m022.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M010": {
+      "predecessors": [
+        "M022"
+      ],
+      "predicates": [
+        {
+          "name": "field_study_split",
+          "kind": "artifact",
+          "path": "reports/swarm-study/field-study-split.json"
+        },
+        {
+          "name": "field_study_not_causal",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "provesCause",
+          "equals": false
+        },
+        {
+          "name": "m010_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m010_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m010_binary_launch",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/field-study-split.json",
+          "field": "launch",
+          "equals": "installed-binary"
+        },
+        {
+          "name": "m010_recompute_from_rows",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m010.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M017": {
+      "predecessors": [
+        "M010"
+      ],
+      "predicates": [
+        {
+          "name": "pilot_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/pilot.json"
+        },
+        {
+          "name": "pilot_labelled_scripted",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "label",
+          "equals": "scripted-model pilot"
+        },
+        {
+          "name": "m017_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m017_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m017_capture_server",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "model",
+          "equals": "capture-server"
+        },
+        {
+          "name": "m017_not_live",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "liveModel",
+          "equals": false
+        },
+        {
+          "name": "m017_not_general",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/pilot.json",
+          "field": "generalEffectiveness",
+          "equals": false
+        },
+        {
+          "name": "m017_recompute_from_rows",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m017.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M024": {
+      "predecessors": [
+        "M015",
+        "M016",
+        "M017",
+        "M022",
+        "M010"
+      ],
+      "predicates": [
+        {
+          "name": "live_routes",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/live-routes.json"
+        },
+        {
+          "name": "live_route_names",
+          "kind": "jsonPresent",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "fields": [
+            "groq",
+            "openrouter",
+            "geminiApi",
+            "ollama"
+          ]
+        },
+        {
+          "name": "live_routes_secret_scan",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/factory/live-routes.json"
+          ]
+        },
+        {
+          "name": "m024_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m024_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m024_not_m017",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "replacesM017",
+          "equals": false
+        },
+        {
+          "name": "m024_label",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "label",
+          "equals": "live-route probe"
+        },
+        {
+          "name": "m024_recompute_routes",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m024.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "Station3": {
+      "predecessors": [
+        "G000",
+        "P000",
+        "M000",
+        "M021",
+        "M001",
+        "M002",
+        "T000",
+        "M003",
+        "M004",
+        "M005",
+        "M006",
+        "M007",
+        "M008",
+        "M009",
+        "M016",
+        "M011",
+        "M012",
+        "M013",
+        "InvA",
+        "InvB",
+        "InvC",
+        "M014",
+        "M015",
+        "M022",
+        "M010",
+        "M017",
+        "M024"
+      ],
+      "predicates": [
+        {
+          "name": "station3_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/station3-verify.json"
+        },
+        {
+          "name": "station3_rerun_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json"
+        },
+        {
+          "name": "station3_same_machine_rerun_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
+        },
+        {
+          "name": "station3_review_input",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/adversarial-review.md"
+        },
+        {
+          "name": "station3_recomputed_claims",
+          "kind": "artifact",
+          "path": "reports/swarm-study/claims-recomputed.json"
+        },
+        {
+          "name": "station3_ledger",
+          "kind": "artifact",
+          "path": "reports/swarm-study/ledger.json"
+        },
+        {
+          "name": "station3_curves",
+          "kind": "artifact",
+          "path": "reports/swarm-study/curves.json"
+        },
+        {
+          "name": "station3_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "station3_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "station3_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "generator",
+          "equals": "swarm-station3"
+        },
+        {
+          "name": "station3_verify_ok",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "verify.ok",
+          "equals": true
+        },
+        {
+          "name": "station3_rerun_same_machine",
+          "kind": "sameMachine",
+          "paths": [
+            "reports/swarm-study/station3-verify.json",
+            "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
+          ],
+          "field": "machineIdentity",
+          "claimRoots": [
+            "reproductions/swarm-study/station3"
+          ]
+        },
+        {
+          "name": "station3_rerun_identity_relation",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "sameMachineRerun.relation",
+          "equals": "same"
+        },
+        {
+          "name": "station3_rerun_boot_consistent",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+          "field": "bootCheck.consistent",
+          "equals": true
+        },
+        {
+          "name": "station3_same_machine_rerun_not_live",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+          "field": "liveModel",
+          "equals": false
+        },
+        {
+          "name": "station3_rerun_not_live",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+          "field": "liveModel",
+          "equals": false
+        },
+        {
+          "name": "station3_secret_scan",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/station3-verify.json",
+            "reports/swarm-study/claims-recomputed.json",
+            "reports/swarm-study/ledger.json",
+            "reports/swarm-study/curves.json",
+            "reproductions/swarm-study/station3"
+          ]
+        },
+        {
+          "name": "swarm_verify",
+          "kind": "command",
+          "argv": [
+            "npm",
+            "run",
+            "swarm:verify"
+          ]
+        },
+        {
+          "name": "station3_recompute_claims",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-station3.ts",
+            "--check"
+          ]
+        }
+      ]
+    },
+    "M023": {
+      "predecessors": [
+        "M024"
+      ],
+      "predicates": [
+        {
+          "name": "adversarial_review",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/adversarial-review.md"
+        },
+        {
+          "name": "review_names_required_topics",
+          "kind": "fileContains",
+          "path": "reports/swarm-study/factory/adversarial-review.md",
+          "needles": [
+            "competing explanations",
+            "confirmation seed",
+            "machine"
+          ]
+        }
+      ]
+    },
+    "M018": {
+      "predecessors": [
+        "Station3",
+        "M023"
+      ],
+      "predicates": [
+        {
+          "name": "report",
+          "kind": "artifact",
+          "path": "docs/engineering/swarm-study/RESULTS.md"
+        },
+        {
+          "name": "summary",
+          "kind": "artifact",
+          "path": "reports/swarm-study/summary.json"
+        },
+        {
+          "name": "figures_dir_marker",
+          "kind": "artifact",
+          "path": "reports/swarm-study/figures"
+        },
+        {
+          "name": "views_dir_marker",
+          "kind": "artifact",
+          "path": "reports/swarm-study/views"
+        },
+        {
+          "name": "leak_witness",
+          "kind": "artifact",
+          "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json"
+        },
+        {
+          "name": "summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "generator",
+          "equals": "swarm-m018"
+        },
+        {
+          "name": "summary_metric_source",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "summary_verify_ok",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "verify.ok",
+          "equals": true
+        },
+        {
+          "name": "summary_cited_run_ids_verified",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "citedRunIdsVerified",
+          "equals": true
+        },
+        {
+          "name": "summary_publication_pending",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "publication",
+          "equals": "pending Vaibhav"
+        },
+        {
+          "name": "report_regenerates_from_verified_files",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-report.ts"
+          ]
+        },
+        {
+          "name": "swarm_verify",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-verify.ts"
+          ]
+        },
+        {
+          "name": "report_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/reportM018.test.ts"
+          ]
+        },
+        {
+          "name": "ledger_text_has_no_placeholders",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/station3.reasons.test.ts"
+          ]
+        },
+        {
+          "name": "report_states_ledger_as_is",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/RESULTS.md",
+          "needles": [
+            "inconclusive",
+            "unmeasured",
+            "not supported",
+            "rejected",
+            "weakened",
+            "M023",
+            "unproven",
+            "Proven: `station3-rerun-gemini-cli-30015`",
+            "not a general effectiveness result",
+            "Interpretation and publication are decided by Vaibhav."
+          ]
+        },
+        {
+          "name": "report_no_overclaim",
+          "kind": "fileNotContains",
+          "path": "docs/engineering/swarm-study/RESULTS.md",
+          "needles": [
+            "cannot fail",
+            "awaiting measurement"
+          ]
+        },
+        {
+          "name": "outputs_no_secrets",
+          "kind": "secretScan",
+          "paths": [
+            "docs/engineering/swarm-study/RESULTS.md",
+            "reports/swarm-study/summary.json",
+            "reports/swarm-study/figures",
+            "reports/swarm-study/views",
+            "reports/swarm-study/witnesses"
+          ]
+        }
+      ]
+    },
+    "M019": {
+      "predecessors": [
+        "M018"
+      ],
+      "predicates": [
+        {
+          "name": "html_investigation",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation.html"
+        },
+        {
+          "name": "manifest",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/manifest.json"
+        },
+        {
+          "name": "recording",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/recording/reproduction.webm"
+        },
+        {
+          "name": "recording_render_record",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/recording/render.json"
+        },
+        {
+          "name": "trace_leak_rerun",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/leak-rerun-30015.trace.json"
+        },
+        {
+          "name": "trace_m015_paired",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/m015-paired.trace.json"
+        },
+        {
+          "name": "trace_invb_private",
+          "kind": "artifact",
+          "path": "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json"
+        },
+        {
+          "name": "manifest_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "generator",
+          "equals": "swarm-m019"
+        },
+        {
+          "name": "manifest_metric_source",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "manifest_cited_run_ids_verified",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "citedRunIdsVerified",
+          "equals": true
+        },
+        {
+          "name": "manifest_publication_pending",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "publication",
+          "equals": "pending Vaibhav"
+        },
+        {
+          "name": "first_screen_kind",
+          "kind": "jsonIn",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "firstScreen",
+          "allowed": [
+            "verified finding",
+            "awaiting measurement"
+          ]
+        },
+        {
+          "name": "first_screen_screenshot",
+          "kind": "jsonArtifactField",
+          "path": "reports/swarm-study/investigation/manifest.json",
+          "field": "lookcheck.firstScreenScreenshot"
+        },
+        {
+          "name": "lookcheck_first_screen_visible",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/m019-lookcheck/lookcheck.json",
+          "field": "firstScreenVisible",
+          "equals": true
+        },
+        {
+          "name": "recording_reencoded_byte_for_byte",
+          "kind": "commandJsonEquals",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-investigate.ts"
+          ],
+          "field": "recordingReencoded",
+          "equals": true
+        },
+        {
+          "name": "lookcheck_matches_current_html",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-investigate.ts",
+            "--lookcheck"
+          ]
+        },
+        {
+          "name": "investigation_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/investigationM019.test.ts",
+            "test/unit/swarm/investigationM019.firstScreen.test.ts"
+          ]
+        },
+        {
+          "name": "investigation_states_ledger_as_is",
+          "kind": "fileContains",
+          "path": "reports/swarm-study/investigation.html",
+          "needles": [
+            "station3-rerun-gemini-cli-30015",
+            "data-ledger-status=\"inconclusive\"",
+            "data-ledger-status=\"unmeasured\"",
+            "identity unproven",
+            "Interpretation and publication are decided by Vaibhav."
+          ]
+        },
+        {
+          "name": "investigation_no_overclaim",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/investigation.html",
+          "needles": [
+            "cannot fail",
+            "is published",
+            "independent samples confirm"
+          ]
+        },
+        {
+          "name": "outputs_no_secrets",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/investigation.html",
+            "reports/swarm-study/investigation",
+            "reports/swarm-study/factory/m019-lookcheck"
+          ]
+        }
+      ]
+    },
+    "M020": {
+      "predecessors": [
+        "M019"
+      ],
+      "excludeFromAll": true,
+      "predicates": [
+        {
+          "name": "publish_decision",
+          "kind": "artifact",
+          "path": "reports/swarm-study/factory/publish-decision.json"
+        },
+        {
+          "name": "explicit_publish_decision",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/publish-decision.json",
+          "field": "vaibhavPublishDecision",
+          "equals": true
+        }
+      ]
+    }
+  }
+}

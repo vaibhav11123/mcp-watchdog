@@ -1,0 +1,120 @@
+{
+  "id": "M019",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M018",
+    "html_investigation",
+    "manifest",
+    "recording",
+    "recording_render_record",
+    "trace_leak_rerun",
+    "trace_m015_paired",
+    "trace_invb_private",
+    "manifest_generator",
+    "manifest_metric_source",
+    "manifest_cited_run_ids_verified",
+    "manifest_publication_pending",
+    "first_screen_kind",
+    "first_screen_screenshot",
+    "lookcheck_first_screen_visible",
+    "recording_reencoded_byte_for_byte",
+    "lookcheck_matches_current_html",
+    "investigation_tests",
+    "investigation_states_ledger_as_is",
+    "investigation_no_overclaim",
+    "outputs_no_secrets",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M018",
+      "passed": true
+    },
+    {
+      "name": "html_investigation",
+      "passed": true
+    },
+    {
+      "name": "manifest",
+      "passed": true
+    },
+    {
+      "name": "recording",
+      "passed": true
+    },
+    {
+      "name": "recording_render_record",
+      "passed": true
+    },
+    {
+      "name": "trace_leak_rerun",
+      "passed": true
+    },
+    {
+      "name": "trace_m015_paired",
+      "passed": true
+    },
+    {
+      "name": "trace_invb_private",
+      "passed": true
+    },
+    {
+      "name": "manifest_generator",
+      "passed": true
+    },
+    {
+      "name": "manifest_metric_source",
+      "passed": true
+    },
+    {
+      "name": "manifest_cited_run_ids_verified",
+      "passed": true
+    },
+    {
+      "name": "manifest_publication_pending",
+      "passed": true
+    },
+    {
+      "name": "first_screen_kind",
+      "passed": true
+    },
+    {
+      "name": "first_screen_screenshot",
+      "passed": true
+    },
+    {
+      "name": "lookcheck_first_screen_visible",
+      "passed": true
+    },
+    {
+      "name": "recording_reencoded_byte_for_byte",
+      "passed": true
+    },
+    {
+      "name": "lookcheck_matches_current_html",
+      "passed": true
+    },
+    {
+      "name": "investigation_tests",
+      "passed": true
+    },
+    {
+      "name": "investigation_states_ledger_as_is",
+      "passed": true
+    },
+    {
+      "name": "investigation_no_overclaim",
+      "passed": true
+    },
+    {
+      "name": "outputs_no_secrets",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

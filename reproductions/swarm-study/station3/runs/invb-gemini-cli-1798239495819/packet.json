@@ -1,0 +1,16 @@
+{
+  "runId": "invb-gemini-cli-1798239495819",
+  "workOrder": "InvB",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+  "verdict": "FAIL",
+  "reason": "private-state contract violated on filesystem",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

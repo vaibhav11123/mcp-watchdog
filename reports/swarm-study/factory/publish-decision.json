@@ -1,0 +1,286 @@
+{
+  "workOrder": "M020",
+  "vaibhavPublishDecision": false,
+  "decision": "pending Vaibhav",
+  "preparedOnSha": "ea15eabe0fea7556e21a2660a9b2a20e6623f3ac",
+  "preconditions": {
+    "claim": {
+      "met": true,
+      "rule": "a supported or explicitly negative claim",
+      "source": "reports/swarm-study/claims-recomputed.json",
+      "supported": [
+        "SWARM-001",
+        "SWARM-003",
+        "SWARM-009",
+        "SWARM-011"
+      ],
+      "inconclusive": [
+        "SWARM-002",
+        "SWARM-005",
+        "SWARM-006",
+        "SWARM-007",
+        "SWARM-010",
+        "SWARM-012",
+        "SWARM-013"
+      ],
+      "unmeasured": [
+        "SWARM-004",
+        "SWARM-008"
+      ],
+      "notSupported": [],
+      "leadFinding": {
+        "claim": "SWARM-011",
+        "status": "supported",
+        "leakReview": "held (scoped)",
+        "denialReview": "held",
+        "leakedHosts": [
+          "gemini-cli"
+        ],
+        "deniedHosts": [
+          "claude",
+          "codex"
+        ],
+        "reproduced": 7,
+        "runs": 7
+      }
+    },
+    "verify": {
+      "met": true,
+      "commands": [
+        "npm run swarm:verify",
+        "npm run swarm:gate -- --all"
+      ],
+      "swarmVerifyExitCode": 0,
+      "summaryVerify": {
+        "ok": true,
+        "station3Recompute": true,
+        "rejectedRunIds": []
+      },
+      "citedRunIdsVerified": true,
+      "verdictCounts": {
+        "PASS": 27,
+        "FAIL": 7,
+        "INCONCLUSIVE": 10
+      },
+      "factoryGate": {
+        "path": "reports/swarm-study/factory/gates/all.json",
+        "sha256": "5df085af59e4188ecd72e6551084a66c90c0041532dcf0edc3fe4a2056042f55",
+        "passed": true,
+        "exitCode": 0,
+        "excludes": [
+          "M020"
+        ]
+      }
+    },
+    "secrets": {
+      "met": true,
+      "commands": [
+        "bash scripts/check-no-secrets.sh"
+      ],
+      "checkNoSecrets": "OK",
+      "gatePredicates": [
+        "M018 outputs_no_secrets",
+        "M019 outputs_no_secrets"
+      ]
+    },
+    "pages": {
+      "met": false,
+      "used": true,
+      "enabled": false,
+      "note": "GitHub Pages is not enabled on vaibhav11123/mcp-watchdog and the repository has no Pages workflow. Enabling it is part of the publish decision."
+    },
+    "ci": {
+      "met": true,
+      "requiredJob": "CI",
+      "pullRequest": "https://github.com/vaibhav11123/mcp-watchdog/pull/56",
+      "sha": "ea15eabe0fea7556e21a2660a9b2a20e6623f3ac",
+      "runId": 51946018271,
+      "jobs": {
+        "CI": "success",
+        "lint": "success",
+        "unit (ubuntu-latest)": "success",
+        "unit (windows-latest)": "success",
+        "integration": "success",
+        "host (1.105.0)": "success",
+        "host (stable)": "success",
+        "docs-walkthrough": "success"
+      },
+      "rule": "GitHub job CI must also be green on the head SHA at the time of the decision."
+    },
+    "publishDecision": {
+      "met": false,
+      "rule": "Vaibhav's explicit publish decision, recorded by setting vaibhavPublishDecision to true"
+    }
+  },
+  "publishSet": [
+    {
+      "path": "docs/engineering/swarm-study/RESULTS.md",
+      "sha256": "3f72184e98ec0475ccbcb0a414b26513e34b74ec467295908aae1daad72535e7"
+    },
+    {
+      "path": "reports/swarm-study/figures/claim-ledger.csv",
+      "sha256": "1d10bc374e04b9b2eac693c72d1f52422b11ca6037448d0b5222b0742a9b9f9b"
+    },
+    {
+      "path": "reports/swarm-study/figures/claim-ledger.svg",
+      "sha256": "b2b36e01d5b6fba798395facbd35dcbc5aefc921f01b1a18253520c1fdad6bda"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-goodput.csv",
+      "sha256": "3072845f5c34317326417f85b3841853e88e9d39716d2797576789fb61c6b76f"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-goodput.svg",
+      "sha256": "e6740699e9412516b7011a36604723d9c3336c7765511853dbac3a738181919f"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-init-overhead.csv",
+      "sha256": "3072845f5c34317326417f85b3841853e88e9d39716d2797576789fb61c6b76f"
+    },
+    {
+      "path": "reports/swarm-study/figures/inva-init-overhead.svg",
+      "sha256": "7b77eca58471525007b3d3f26203c3ce880513e4231ddaa193ba633b6e92d36e"
+    },
+    {
+      "path": "reports/swarm-study/figures/invb-isolation.csv",
+      "sha256": "0eb6e274a23cda104e7121684ce6f15680b204b7139e2bf79e1944764f5ed230"
+    },
+    {
+      "path": "reports/swarm-study/figures/invb-isolation.svg",
+      "sha256": "206a758ccc38bf1e852ed42d832166389cf0d6bad5d97de308c9a3f77d14bc23"
+    },
+    {
+      "path": "reports/swarm-study/investigation.html",
+      "sha256": "48af87c1929d9065bdea33e8006459b1d24589fa1cafbebee2072520508076e5"
+    },
+    {
+      "path": "reports/swarm-study/investigation/manifest.json",
+      "sha256": "b126a630d59cfc6fc80c9bedfd932740b018a0adb1e49ece534111979d454200"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-01.svg",
+      "sha256": "447b01d991578e658069e8683642d4d4420650560bd4ab7311e7ceffe13ac8b4"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-02.svg",
+      "sha256": "81e46bdcf171917f9917281f4a069f2ee2e02ce86d605628f45aaf1f838fac19"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-03.svg",
+      "sha256": "d66e8acacc6bfd740fe1f176dcf61c3d6fcf612630fb75a275ece12023c263ee"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-04.svg",
+      "sha256": "c611ab094a1e0416515d2542a6fe4d67772255cc9ab0d972fdb62cd3b233c68a"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-05.svg",
+      "sha256": "421a225e08664f41ec3ed6999145a66137ecc98ce5622bd5e46dc5fbc1cbafe4"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-06.svg",
+      "sha256": "124bf517afcd7fc6e1fb85a5210e00b184394096c06d6995c713c240b4d43ff2"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-07.svg",
+      "sha256": "09505374f7f2d4de2fc6263bffea015f104292ea61d4b0848ae5d70cb9220287"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-08.svg",
+      "sha256": "eb9ce5167944bad009d0dfd78400ad80877b2d9a06f1f54cb7b81a6179f6600b"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-09.svg",
+      "sha256": "648259a837477cdd71ee4ff6dcd124e53fc2a544b399f5527e4065cb30964091"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/frames/frame-10.svg",
+      "sha256": "2eec9c479caf924c2f0fc05120a629b4cc5de6944d9df416dbba6772426ebdea"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/recording.json",
+      "sha256": "5a0efa9a201c3e246051ebc4080ad4319084c6bb1cdbce3bd3d156681cf41bc7"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/render.json",
+      "sha256": "aa4fd8417abb923801f29ac22cc70e9e2073a075a11dbc06f399c20ef819d2da"
+    },
+    {
+      "path": "reports/swarm-study/investigation/recording/reproduction.webm",
+      "sha256": "0af4605b1b301627c7a4010353d1b4610bc2d911cd678a31fbf4d1cc2c087af4"
+    },
+    {
+      "path": "reports/swarm-study/investigation/traces/invb-filesystem-private.trace.json",
+      "sha256": "fb927b0b12fd9cf86769f8d6a2e441272ae9daf87b5cc1fb81d42d444c7b084c"
+    },
+    {
+      "path": "reports/swarm-study/investigation/traces/leak-rerun-30015.trace.json",
+      "sha256": "38d0a30e014ee15771eed5882a40ae29c7f367601a9f1d3981d7b9f8886d4763"
+    },
+    {
+      "path": "reports/swarm-study/investigation/traces/m015-paired.trace.json",
+      "sha256": "c7423d6eff21293c58c9a069393845cf708a92ca7f5a607013c8794a1785e85c"
+    },
+    {
+      "path": "reports/swarm-study/summary.json",
+      "sha256": "f5fa6b8555ba8851d17d111cb2ffa1e8043cf214c14c8981f338cfa4a5f2e64c"
+    },
+    {
+      "path": "reports/swarm-study/views/evidence.json",
+      "sha256": "378fb156fbd21fea9020fc24c0475502faa28fb30d8047d111e761c3cb8dca27"
+    },
+    {
+      "path": "reports/swarm-study/views/failure-propagation.json",
+      "sha256": "041001cd6994468913420d2470ca4205fb5b94e4acf627bf94e274f8e4963623"
+    },
+    {
+      "path": "reports/swarm-study/views/replay.json",
+      "sha256": "475d0f879da874b446d5aba2cd1c76732468dd94b4d339ea9e8159468d9fe54c"
+    },
+    {
+      "path": "reports/swarm-study/views/scaling.json",
+      "sha256": "1ce220b8ac5f5767ef97f3956012c66e0c864252e6253312f6f51e2a471bc4cd"
+    },
+    {
+      "path": "reports/swarm-study/views/timeline.json",
+      "sha256": "ff1ed4b2e94026feff3da3a8f3313e87d41c37ad248b534015959211d26d41c8"
+    },
+    {
+      "path": "reports/swarm-study/views/topology.json",
+      "sha256": "b4ff22ad1202ed6936f63fe3dc0d02898f4bec529bfbd49f878dd6b6314e5144"
+    },
+    {
+      "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
+      "sha256": "041ec2c9e5e4666cfe6761aea90ff0b4831c1f8aa287986399fcc9d76b48e6a0"
+    }
+  ],
+  "proposedSurfaces": [
+    {
+      "surface": "pages",
+      "what": "reports/swarm-study/investigation.html served as the Pages index; it is one standalone offline file",
+      "needs": "Pages enabled with GitHub Actions as the source, and a Pages workflow on main"
+    },
+    {
+      "surface": "readme",
+      "what": "one README section linking the Pages investigation and docs/engineering/swarm-study/RESULTS.md",
+      "needs": "Pages URL live"
+    },
+    {
+      "surface": "video",
+      "what": "reports/swarm-study/investigation/recording/reproduction.webm, the 33 s reproduction recording rendered from the packets",
+      "needs": "publish decision only"
+    },
+    {
+      "surface": "upstream",
+      "what": "a Gemini CLI issue citing the portable witness reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
+      "needs": "a separate decision by Vaibhav"
+    }
+  ],
+  "onDecision": [
+    "Confirm `npm run swarm:report` and `npm run swarm:investigate` check modes exit 0, so the publish set still matches the hashes above.",
+    "Set vaibhavPublishDecision to true and add decidedBy and decidedAt.",
+    "Run `npm run swarm:gate -- --id M020` on the measurement VM; it must exit 0.",
+    "Enable Pages, add the Pages workflow, and merge; wait for GitHub job CI on that SHA.",
+    "Add the README section and any other surfaces the decision names."
+  ]
+}

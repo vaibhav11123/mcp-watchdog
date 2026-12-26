@@ -1,0 +1,1028 @@
+/**
+ * Swarm factory gate checker. Importable without the vscode module.
+ *
+ * Eval(i) returns 2 if gates.json is unusable, 1 if any predicate of i is
+ * false, and 0 only when every predicate of i is true. `--all` recomputes
+ * every required gate from files and ignores a hand-edited passed bit.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { compareIdentities, readMachineIdentity } from './machineIdentity';
+
+export const DEFAULT_SPEC_REL = path.join('reports', 'swarm-study', 'factory', 'gates.json');
+export const DEFAULT_GATE_DIR_REL = path.join('reports', 'swarm-study', 'factory', 'gates');
+export const DEFAULT_SCOREBOARD_REL = path.join(
+  'reports',
+  'swarm-study',
+  'factory',
+  'scoreboard.json',
+);
+
+export const FORBIDDEN_STATUSES = [
+  'blocked',
+  'partial',
+  'skipped',
+  "couldn't",
+  'couldnt',
+  'later',
+] as const;
+
+export const SECRET_ENV_NAMES = [
+  'GROQ_API_KEY',
+  'OPENROUTER_API_KEY',
+  'GEMINI_API_KEY',
+  'GOOGLE_API_KEY',
+  'ANTHROPIC_API_KEY',
+  'OPENAI_API_KEY',
+] as const;
+
+export type GateExitCode = 0 | 1 | 2;
+
+export interface ArtifactPredicate {
+  name: string;
+  kind: 'artifact';
+  path: string;
+}
+
+export interface RequiredIdsPredicate {
+  name: string;
+  kind: 'requiredIds';
+}
+
+export interface PackageScriptPredicate {
+  name: string;
+  kind: 'packageScript';
+  script: string;
+}
+
+export interface PackageScriptNoGlobPredicate {
+  name: string;
+  kind: 'packageScriptNoGlob';
+  scripts: string[];
+}
+
+export interface JsonEqualsPredicate {
+  name: string;
+  kind: 'jsonEquals';
+  path: string;
+  field: string;
+  equals: unknown;
+}
+
+export interface JsonInPredicate {
+  name: string;
+  kind: 'jsonIn';
+  path: string;
+  field: string;
+  allowed: unknown[];
+}
+
+export interface JsonBooleanPredicate {
+  name: string;
+  kind: 'jsonBoolean';
+  path: string;
+  field: string;
+}
+
+export interface JsonPresentPredicate {
+  name: string;
+  kind: 'jsonPresent';
+  path: string;
+  fields: string[];
+}
+
+export interface JsonNonEmptyPredicate {
+  name: string;
+  kind: 'jsonNonEmpty';
+  path: string;
+  field: string;
+}
+
+export interface JsonMapEveryPredicate {
+  name: string;
+  kind: 'jsonMapEvery';
+  path: string;
+  mapField: string;
+  valueField: string;
+  equals: unknown;
+  keysFrom?: 'requiredIds' | 'requiredIdsExcept';
+  exceptIds?: string[];
+}
+
+export interface FileContainsPredicate {
+  name: string;
+  kind: 'fileContains';
+  path: string;
+  needles: string[];
+}
+
+export interface FileNotContainsPredicate {
+  name: string;
+  kind: 'fileNotContains';
+  path: string;
+  needles: string[];
+}
+
+export interface PathNotPrefixPredicate {
+  name: string;
+  kind: 'pathNotPrefix';
+  prefixes: string[];
+  path?: string;
+  field?: string;
+}
+
+export interface UnchangedFilesPredicate {
+  name: string;
+  kind: 'unchangedFiles';
+  files: Array<{ path: string; sha256: string }>;
+}
+
+export interface ForbiddenStatusPredicate {
+  name: string;
+  kind: 'forbiddenStatus';
+  path: string;
+}
+
+export interface SecretScanPredicate {
+  name: string;
+  kind: 'secretScan';
+  paths: string[];
+}
+
+export interface CommandPredicate {
+  name: string;
+  kind: 'command';
+  argv: string[];
+}
+
+/** The command must exit 0 and its last stdout line must be JSON whose `field` equals `equals`. */
+export interface CommandJsonEqualsPredicate {
+  name: string;
+  kind: 'commandJsonEquals';
+  argv: string[];
+  field: string;
+  equals: unknown;
+}
+
+export interface JsonArtifactFieldPredicate {
+  name: string;
+  kind: 'jsonArtifactField';
+  path: string;
+  field: string;
+}
+
+/**
+ * Each file's recorded machine identity must equal the machine running the
+ * gate. Under `claimRoots`, every JSON file that sets `sameMachineClaimed`
+ * or records an identity at `field` must also equal it.
+ */
+export interface SameMachinePredicate {
+  name: string;
+  kind: 'sameMachine';
+  paths: string[];
+  field: string;
+  claimRoots?: string[];
+}
+
+export interface NoMeasurementPacketsPredicate {
+  name: string;
+  kind: 'noMeasurementPackets';
+  roots: string[];
+}
+
+export type GatePredicate =
+  | ArtifactPredicate
+  | RequiredIdsPredicate
+  | PackageScriptPredicate
+  | PackageScriptNoGlobPredicate
+  | JsonEqualsPredicate
+  | JsonInPredicate
+  | JsonBooleanPredicate
+  | JsonPresentPredicate
+  | JsonNonEmptyPredicate
+  | JsonMapEveryPredicate
+  | FileContainsPredicate
+  | FileNotContainsPredicate
+  | PathNotPrefixPredicate
+  | UnchangedFilesPredicate
+  | ForbiddenStatusPredicate
+  | SecretScanPredicate
+  | CommandPredicate
+  | CommandJsonEqualsPredicate
+  | JsonArtifactFieldPredicate
+  | SameMachinePredicate
+  | NoMeasurementPacketsPredicate;
+
+export interface GateSpecEntry {
+  predecessors: string[];
+  predicates: GatePredicate[];
+  excludeFromAll?: boolean;
+}
+
+export interface GateSpec {
+  version: number;
+  requiredIds: string[];
+  excludeFromAll: string[];
+  forbiddenScoreboardStatuses: string[];
+  scoreboardPath: string;
+  gateDir: string;
+  gates: Record<string, GateSpecEntry>;
+}
+
+export interface PredicateResult {
+  name: string;
+  passed: boolean;
+  reason?: string;
+}
+
+export interface GateEvalResult {
+  id: string;
+  passed: boolean;
+  exitCode: GateExitCode;
+  predicates: PredicateResult[];
+  failingReasons: string[];
+}
+
+export interface SwarmGateOptions {
+  repoRoot: string;
+  specPath?: string;
+  writeResults?: boolean;
+}
+
+export class GateSpecError extends Error {}
+
+function posixRel(rel: string): string {
+  return rel.split(path.sep).join('/');
+}
+
+function resolveRepoPath(repoRoot: string, rel: string): string {
+  return path.resolve(repoRoot, rel);
+}
+
+function readJsonFile(absPath: string): unknown {
+  const raw = fs.readFileSync(absPath, 'utf8');
+  return JSON.parse(raw) as unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function getField(value: unknown, field: string): unknown {
+  let current: unknown = value;
+  for (const part of field.split('.')) {
+    if (!isRecord(current) || !(part in current)) {
+      return undefined;
+    }
+    current = current[part];
+  }
+  return current;
+}
+
+function sha256File(absPath: string): string {
+  return createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+}
+
+function collectSecretValues(): string[] {
+  const values: string[] = [];
+  for (const name of SECRET_ENV_NAMES) {
+    const value = process.env[name];
+    if (typeof value === 'string' && value.length >= 8) {
+      values.push(value);
+    }
+  }
+  return values;
+}
+
+function fileContainsSecret(absPath: string, secrets: string[]): boolean {
+  if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
+    return false;
+  }
+  const text = fs.readFileSync(absPath, 'utf8');
+  return secrets.some((secret) => text.includes(secret));
+}
+
+function walkFiles(absRoot: string, acc: string[]): void {
+  if (!fs.existsSync(absRoot)) {
+    return;
+  }
+  const stat = fs.statSync(absRoot);
+  if (stat.isFile()) {
+    acc.push(absRoot);
+    return;
+  }
+  if (!stat.isDirectory()) {
+    return;
+  }
+  for (const entry of fs.readdirSync(absRoot, { withFileTypes: true })) {
+    walkFiles(path.join(absRoot, entry.name), acc);
+  }
+}
+
+function statusLooksForbidden(status: unknown, forbidden: string[]): boolean {
+  if (typeof status !== 'string') {
+    return false;
+  }
+  const normalized = status.trim().toLowerCase();
+  return forbidden.some((item) => normalized === item.toLowerCase());
+}
+
+function collectStatuses(value: unknown, acc: unknown[]): void {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectStatuses(item, acc);
+    }
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  if ('status' in value) {
+    acc.push(value.status);
+  }
+  for (const nested of Object.values(value)) {
+    collectStatuses(nested, acc);
+  }
+}
+
+export function loadGateSpec(repoRoot: string, specPath = DEFAULT_SPEC_REL): GateSpec {
+  const abs = path.isAbsolute(specPath) ? specPath : resolveRepoPath(repoRoot, specPath);
+  if (!fs.existsSync(abs)) {
+    throw new GateSpecError(`gate spec missing: ${posixRel(specPath)}`);
+  }
+  let parsed: unknown;
+  try {
+    parsed = readJsonFile(abs);
+  } catch {
+    throw new GateSpecError('gate spec is not valid JSON');
+  }
+  if (!isRecord(parsed)) {
+    throw new GateSpecError('gate spec must be an object');
+  }
+  if (
+    !Array.isArray(parsed.requiredIds) ||
+    parsed.requiredIds.some((id) => typeof id !== 'string')
+  ) {
+    throw new GateSpecError('gate spec requiredIds must be a string array');
+  }
+  if (!isRecord(parsed.gates)) {
+    throw new GateSpecError('gate spec gates must be an object');
+  }
+  const requiredIds = parsed.requiredIds as string[];
+  const gates: Record<string, GateSpecEntry> = {};
+  for (const [id, entry] of Object.entries(parsed.gates)) {
+    if (!isRecord(entry) || !Array.isArray(entry.predicates)) {
+      throw new GateSpecError(`gate ${id} is unusable`);
+    }
+    const predecessors = Array.isArray(entry.predecessors)
+      ? entry.predecessors.filter((item): item is string => typeof item === 'string')
+      : [];
+    gates[id] = {
+      predecessors,
+      predicates: entry.predicates as GatePredicate[],
+      excludeFromAll: entry.excludeFromAll === true,
+    };
+  }
+  const excludeFromAll = Array.isArray(parsed.excludeFromAll)
+    ? parsed.excludeFromAll.filter((id): id is string => typeof id === 'string')
+    : [];
+  const forbiddenScoreboardStatuses = Array.isArray(parsed.forbiddenScoreboardStatuses)
+    ? parsed.forbiddenScoreboardStatuses.filter((item): item is string => typeof item === 'string')
+    : [...FORBIDDEN_STATUSES];
+  return {
+    version: typeof parsed.version === 'number' ? parsed.version : 1,
+    requiredIds,
+    excludeFromAll,
+    forbiddenScoreboardStatuses,
+    scoreboardPath:
+      typeof parsed.scoreboardPath === 'string' ? parsed.scoreboardPath : DEFAULT_SCOREBOARD_REL,
+    gateDir: typeof parsed.gateDir === 'string' ? parsed.gateDir : DEFAULT_GATE_DIR_REL,
+    gates,
+  };
+}
+
+function specUsableForAll(spec: GateSpec): string | undefined {
+  const missing = spec.requiredIds.filter((id) => !(id in spec.gates));
+  if (missing.length > 0) {
+    return `required ids missing from gates.json: ${missing.join(', ')}`;
+  }
+  return undefined;
+}
+
+function detectCycle(spec: GateSpec, id: string, stack: string[]): boolean {
+  if (stack.includes(id)) {
+    return true;
+  }
+  const entry = spec.gates[id];
+  if (!entry) {
+    return false;
+  }
+  for (const pred of entry.predecessors) {
+    if (detectCycle(spec, pred, [...stack, id])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function runCommand(argv: string[], repoRoot: string): ReturnType<typeof spawnSync> {
+  const [rawCmd, ...args] = argv;
+  const cmd =
+    process.platform === 'win32' && (rawCmd === 'npm' || rawCmd === 'npx')
+      ? `${rawCmd}.cmd`
+      : rawCmd;
+  return spawnSync(cmd!, args, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    shell: false,
+    env: process.env,
+  });
+}
+
+function evaluatePredicate(
+  spec: GateSpec,
+  predicate: GatePredicate,
+  repoRoot: string,
+): PredicateResult {
+  const name = predicate.name;
+  try {
+    switch (predicate.kind) {
+      case 'artifact': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        return { name, passed: true };
+      }
+      case 'requiredIds': {
+        const missing = spec.requiredIds.filter((id) => !(id in spec.gates));
+        const extra = Object.keys(spec.gates).filter((id) => !spec.requiredIds.includes(id));
+        if (missing.length > 0 || extra.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `gates.json ids differ from required set (missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'})`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'packageScript': {
+        const pkgPath = resolveRepoPath(repoRoot, 'package.json');
+        if (!fs.existsSync(pkgPath)) {
+          return { name, passed: false, reason: 'package.json missing' };
+        }
+        const pkg = readJsonFile(pkgPath);
+        const script =
+          isRecord(pkg) && isRecord(pkg.scripts) ? pkg.scripts[predicate.script] : undefined;
+        if (typeof script !== 'string' || script.length === 0) {
+          return { name, passed: false, reason: `package.json missing script ${predicate.script}` };
+        }
+        return { name, passed: true };
+      }
+      case 'packageScriptNoGlob': {
+        const pkgPath = resolveRepoPath(repoRoot, 'package.json');
+        if (!fs.existsSync(pkgPath)) {
+          return { name, passed: false, reason: 'package.json missing' };
+        }
+        const pkg = readJsonFile(pkgPath);
+        const scripts = isRecord(pkg) && isRecord(pkg.scripts) ? pkg.scripts : undefined;
+        if (!scripts) {
+          return { name, passed: false, reason: 'package.json missing scripts' };
+        }
+        const globbed = predicate.scripts.filter((scriptName) => {
+          const script = scripts[scriptName];
+          return typeof script !== 'string' || /[*?[\]]/.test(script);
+        });
+        if (globbed.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `swarm script uses a bash glob: ${globbed.join(', ')}`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonEquals': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const actual = getField(readJsonFile(abs), predicate.field);
+        if (actual !== predicate.equals) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.field} is not the required value`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonIn': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const actual = getField(readJsonFile(abs), predicate.field);
+        if (!predicate.allowed.some((item) => item === actual)) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.field} is not an allowed value`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonBoolean': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const actual = getField(readJsonFile(abs), predicate.field);
+        if (typeof actual !== 'boolean') {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.field} is not boolean`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonPresent': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const parsed = readJsonFile(abs);
+        const missing = predicate.fields.filter((field) => getField(parsed, field) === undefined);
+        if (missing.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} missing fields: ${missing.join(', ')}`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonNonEmpty': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const actual = getField(readJsonFile(abs), predicate.field);
+        const empty =
+          actual === undefined ||
+          actual === null ||
+          actual === '' ||
+          (Array.isArray(actual) && actual.length === 0);
+        if (empty) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.field} is empty`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonMapEvery': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const parsed = readJsonFile(abs);
+        const map = getField(parsed, predicate.mapField);
+        if (!isRecord(map)) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.mapField} is not an object`,
+          };
+        }
+        let keys = Object.keys(map);
+        if (predicate.keysFrom === 'requiredIds' || predicate.keysFrom === 'requiredIdsExcept') {
+          const except = new Set(predicate.exceptIds ?? []);
+          keys = spec.requiredIds.filter((id) => !except.has(id));
+        }
+        const failed = keys.filter((key) => {
+          const row = map[key];
+          if (!isRecord(row)) {
+            return true;
+          }
+          return row[predicate.valueField] !== predicate.equals;
+        });
+        if (failed.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} ${predicate.mapField} failed for: ${failed.join(', ')}`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'fileContains': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const text = fs.readFileSync(abs, 'utf8');
+        const missing = predicate.needles.filter((needle) => !text.includes(needle));
+        if (missing.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} missing required text`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'fileNotContains': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const text = fs.readFileSync(abs, 'utf8');
+        const hits = predicate.needles.filter((needle) => text.includes(needle));
+        if (hits.length > 0) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} contains forbidden text`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'pathNotPrefix': {
+        let candidate = '';
+        if (predicate.path && predicate.field) {
+          const abs = resolveRepoPath(repoRoot, predicate.path);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+          }
+          const value = getField(readJsonFile(abs), predicate.field);
+          candidate = typeof value === 'string' ? value : '';
+        } else {
+          candidate = repoRoot;
+        }
+        const normalized = candidate.replace(/\\/g, '/');
+        if (predicate.prefixes.some((prefix) => normalized.startsWith(prefix))) {
+          return { name, passed: false, reason: 'path uses a forbidden prefix' };
+        }
+        return { name, passed: true };
+      }
+      case 'unchangedFiles': {
+        for (const file of predicate.files) {
+          const abs = resolveRepoPath(repoRoot, file.path);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${file.path}` };
+          }
+          if (sha256File(abs) !== file.sha256) {
+            return { name, passed: false, reason: `${file.path} changed` };
+          }
+        }
+        return { name, passed: true };
+      }
+      case 'forbiddenStatus': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: true };
+        }
+        const parsed = readJsonFile(abs);
+        const statuses: unknown[] = [];
+        collectStatuses(parsed, statuses);
+        const hit = statuses.find((status) =>
+          statusLooksForbidden(status, spec.forbiddenScoreboardStatuses),
+        );
+        if (hit !== undefined) {
+          return { name, passed: false, reason: 'forbidden scoreboard status present' };
+        }
+        const text = fs.readFileSync(abs, 'utf8').toLowerCase();
+        if (text.includes('found an error so continuing')) {
+          return { name, passed: false, reason: 'forbidden continuation status present' };
+        }
+        return { name, passed: true };
+      }
+      case 'secretScan': {
+        const secrets = collectSecretValues();
+        if (secrets.length === 0) {
+          return { name, passed: true };
+        }
+        for (const rel of predicate.paths) {
+          const files: string[] = [];
+          walkFiles(resolveRepoPath(repoRoot, rel), files);
+          if (files.some((file) => fileContainsSecret(file, secrets))) {
+            return { name, passed: false, reason: `secret value found in ${rel}` };
+          }
+        }
+        return { name, passed: true };
+      }
+      case 'command': {
+        if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
+          return { name, passed: false, reason: 'command argv is empty' };
+        }
+        const result = runCommand(predicate.argv, repoRoot);
+        if (result.status !== 0) {
+          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        }
+        return { name, passed: true };
+      }
+      case 'commandJsonEquals': {
+        if (!Array.isArray(predicate.argv) || predicate.argv.length === 0) {
+          return { name, passed: false, reason: 'command argv is empty' };
+        }
+        const result = runCommand(predicate.argv, repoRoot);
+        if (result.status !== 0) {
+          return { name, passed: false, reason: `command exited ${result.status ?? 'null'}` };
+        }
+        const last = String(result.stdout ?? '')
+          .split('\n')
+          .filter((line) => line.trim().length > 0)
+          .pop();
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(last ?? '');
+        } catch {
+          return { name, passed: false, reason: 'command did not print a JSON result line' };
+        }
+        if (getField(parsed, predicate.field) !== predicate.equals) {
+          return {
+            name,
+            passed: false,
+            reason: `command output field ${predicate.field} is not the required value`,
+          };
+        }
+        return { name, passed: true };
+      }
+      case 'jsonArtifactField': {
+        const abs = resolveRepoPath(repoRoot, predicate.path);
+        if (!fs.existsSync(abs)) {
+          return { name, passed: false, reason: `missing artifact: ${predicate.path}` };
+        }
+        const value = getField(readJsonFile(abs), predicate.field);
+        if (typeof value !== 'string' || value.length === 0) {
+          return {
+            name,
+            passed: false,
+            reason: `${predicate.path} field ${predicate.field} is not a path`,
+          };
+        }
+        const target = path.isAbsolute(value) ? value : resolveRepoPath(repoRoot, value);
+        if (!fs.existsSync(target)) {
+          return { name, passed: false, reason: `missing artifact: ${value}` };
+        }
+        return { name, passed: true };
+      }
+      case 'sameMachine': {
+        if (!Array.isArray(predicate.paths) || predicate.paths.length === 0) {
+          return { name, passed: false, reason: 'sameMachine paths are empty' };
+        }
+        const live = readMachineIdentity();
+        const targets = [...predicate.paths];
+        for (const root of predicate.claimRoots ?? []) {
+          const files: string[] = [];
+          walkFiles(resolveRepoPath(repoRoot, root), files);
+          for (const file of files.filter((item) => item.endsWith('.json')).sort()) {
+            const value = readJsonFile(file);
+            const recorded = getField(value, predicate.field);
+            if (
+              getField(value, 'sameMachineClaimed') === true ||
+              (recorded !== undefined && recorded !== 'unproven')
+            ) {
+              targets.push(posixRel(path.relative(repoRoot, file)));
+            }
+          }
+        }
+        for (const rel of targets) {
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            return { name, passed: false, reason: `missing artifact: ${rel}` };
+          }
+          const relation = compareIdentities(getField(readJsonFile(abs), predicate.field), live);
+          if (relation !== 'same') {
+            return {
+              name,
+              passed: false,
+              reason: `${rel} ${predicate.field} is ${relation === 'different' ? 'a different machine' : 'unproven'}`,
+            };
+          }
+        }
+        return { name, passed: true };
+      }
+      case 'noMeasurementPackets': {
+        for (const rel of predicate.roots) {
+          const abs = resolveRepoPath(repoRoot, rel);
+          if (!fs.existsSync(abs)) {
+            continue;
+          }
+          const files: string[] = [];
+          walkFiles(abs, files);
+          if (files.length > 0) {
+            return { name, passed: false, reason: `measurement packet exists under ${rel}` };
+          }
+        }
+        return { name, passed: true };
+      }
+      default: {
+        return { name, passed: false, reason: 'unknown predicate kind' };
+      }
+    }
+  } catch {
+    return { name, passed: false, reason: `${name} could not be evaluated` };
+  }
+}
+
+function failResult(id: string, exitCode: GateExitCode, reason: string): GateEvalResult {
+  return {
+    id,
+    passed: false,
+    exitCode,
+    predicates: [{ name: 'spec', passed: false, reason }],
+    failingReasons: [reason],
+  };
+}
+
+export function evaluateGate(
+  id: string,
+  options: SwarmGateOptions,
+  spec?: GateSpec,
+  cache: Map<string, GateEvalResult> = new Map(),
+  stack: string[] = [],
+): GateEvalResult {
+  const cached = cache.get(id);
+  if (cached) {
+    return cached;
+  }
+  let loaded: GateSpec;
+  try {
+    loaded = spec ?? loadGateSpec(options.repoRoot, options.specPath);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : 'gate spec unusable';
+    return failResult(id, 2, reason);
+  }
+  if (!(id in loaded.gates)) {
+    return failResult(id, 2, `unknown gate id: ${id}`);
+  }
+  if (detectCycle(loaded, id, [])) {
+    return failResult(id, 2, `predecessor cycle involving ${id}`);
+  }
+  if (stack.includes(id)) {
+    return failResult(id, 2, `predecessor cycle involving ${id}`);
+  }
+
+  const entry = loaded.gates[id]!;
+  const predicates: PredicateResult[] = [];
+
+  for (const predId of entry.predecessors) {
+    const pred = evaluateGate(predId, options, loaded, cache, [...stack, id]);
+    const passed = pred.exitCode === 0;
+    predicates.push({
+      name: `predecessor:${predId}`,
+      passed,
+      reason: passed ? undefined : `predecessor ${predId} did not recompute to exit 0`,
+    });
+  }
+
+  for (const predicate of entry.predicates) {
+    predicates.push(evaluatePredicate(loaded, predicate, options.repoRoot));
+  }
+
+  const scoreboardAbs = resolveRepoPath(options.repoRoot, loaded.scoreboardPath);
+  if (fs.existsSync(scoreboardAbs)) {
+    predicates.push(
+      evaluatePredicate(
+        loaded,
+        {
+          name: 'forbidden_scoreboard_status',
+          kind: 'forbiddenStatus',
+          path: loaded.scoreboardPath,
+        },
+        options.repoRoot,
+      ),
+    );
+  }
+
+  const failingReasons = predicates
+    .filter((item) => !item.passed)
+    .map((item) => item.reason ?? item.name);
+  const specFailure = predicates.some(
+    (item) => !item.passed && (item.reason ?? '').includes('unusable'),
+  );
+  const exitCode: GateExitCode = failingReasons.length === 0 ? 0 : specFailure ? 2 : 1;
+  const result: GateEvalResult = {
+    id,
+    passed: exitCode === 0,
+    exitCode,
+    predicates,
+    failingReasons,
+  };
+  cache.set(id, result);
+  return result;
+}
+
+export function evaluateAll(options: SwarmGateOptions): {
+  exitCode: GateExitCode;
+  results: GateEvalResult[];
+  failingReasons: string[];
+} {
+  let spec: GateSpec;
+  try {
+    spec = loadGateSpec(options.repoRoot, options.specPath);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : 'gate spec unusable';
+    return { exitCode: 2, results: [], failingReasons: [reason] };
+  }
+  const unusable = specUsableForAll(spec);
+  if (unusable) {
+    return { exitCode: 2, results: [], failingReasons: [unusable] };
+  }
+  const cache = new Map<string, GateEvalResult>();
+  const ids = spec.requiredIds.filter((id) => !spec.excludeFromAll.includes(id));
+  const results = ids.map((id) => evaluateGate(id, options, spec, cache));
+  const failingReasons = results.flatMap((result) =>
+    result.exitCode === 0 ? [] : [`${result.id}: ${result.failingReasons.join('; ')}`],
+  );
+  const exitCode: GateExitCode = results.every((result) => result.exitCode === 0)
+    ? 0
+    : results.some((result) => result.exitCode === 2)
+      ? 2
+      : 1;
+  return { exitCode, results, failingReasons };
+}
+
+export function writeGateResult(repoRoot: string, spec: GateSpec, result: GateEvalResult): string {
+  const dir = resolveRepoPath(repoRoot, spec.gateDir);
+  fs.mkdirSync(dir, { recursive: true });
+  const outPath = path.join(dir, `${result.id}.json`);
+  const payload = {
+    id: result.id,
+    passed: result.passed,
+    exitCode: result.exitCode,
+    predicates: result.predicates.map((item) => item.name),
+    predicateResults: result.predicates,
+    failingReasons: result.failingReasons,
+  };
+  fs.writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`);
+  return outPath;
+}
+
+export function runSwarmGate(argv: string[], options: SwarmGateOptions): GateExitCode {
+  const repoRoot = options.repoRoot;
+  let id: string | undefined;
+  let all = false;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--') {
+      continue;
+    }
+    if (arg === '--all') {
+      all = true;
+    } else if (arg === '--id' && argv[i + 1]) {
+      id = argv[++i];
+    } else if (arg === '--help' || arg === '-h') {
+      return 0;
+    } else {
+      return 2;
+    }
+  }
+  if (all === Boolean(id)) {
+    return 2;
+  }
+
+  let spec: GateSpec;
+  try {
+    spec = loadGateSpec(repoRoot, options.specPath);
+  } catch {
+    return 2;
+  }
+
+  const write = options.writeResults !== false;
+  if (all) {
+    const evaluated = evaluateAll({ repoRoot, specPath: options.specPath });
+    if (write) {
+      for (const result of evaluated.results) {
+        writeGateResult(repoRoot, spec, result);
+      }
+      writeGateResult(repoRoot, spec, {
+        id: 'all',
+        passed: evaluated.exitCode === 0,
+        exitCode: evaluated.exitCode,
+        predicates: evaluated.results.map((result) => ({
+          name: result.id,
+          passed: result.exitCode === 0,
+          reason: result.failingReasons[0],
+        })),
+        failingReasons: evaluated.failingReasons,
+      });
+    }
+    return evaluated.exitCode;
+  }
+
+  const result = evaluateGate(id!, { repoRoot, specPath: options.specPath }, spec);
+  if (write && result.exitCode !== 2) {
+    writeGateResult(repoRoot, spec, result);
+  } else if (write && result.exitCode === 2 && id && spec.gates[id]) {
+    writeGateResult(repoRoot, spec, result);
+  }
+  return result.exitCode;
+}

@@ -1,0 +1,55 @@
+{
+  "id": "G000",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "swarm_gate_script",
+    "gate_module",
+    "swarm_gate_tests",
+    "gates_json",
+    "gates_json_lists_required_ids",
+    "package_script_swarm_gate",
+    "unit_tests_cover_passing_and_failing_fixtures",
+    "reports_factory_unchanged",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "swarm_gate_script",
+      "passed": true
+    },
+    {
+      "name": "gate_module",
+      "passed": true
+    },
+    {
+      "name": "swarm_gate_tests",
+      "passed": true
+    },
+    {
+      "name": "gates_json",
+      "passed": true
+    },
+    {
+      "name": "gates_json_lists_required_ids",
+      "passed": true
+    },
+    {
+      "name": "package_script_swarm_gate",
+      "passed": true
+    },
+    {
+      "name": "unit_tests_cover_passing_and_failing_fixtures",
+      "passed": true
+    },
+    {
+      "name": "reports_factory_unchanged",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

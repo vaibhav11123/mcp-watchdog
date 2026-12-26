@@ -1,0 +1,16 @@
+{
+  "runId": "m016-codex",
+  "workOrder": "M016",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/qualification/codex.json",
+  "verdict": "PASS",
+  "reason": "qualification scenario PASS",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

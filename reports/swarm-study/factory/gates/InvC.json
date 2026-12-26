@@ -1,0 +1,115 @@
+{
+  "id": "InvC",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:InvB",
+    "fault_packet",
+    "nofault_control",
+    "inv_c_fields",
+    "invc_control_generated",
+    "invc_fault_machine",
+    "invc_claude_packet",
+    "invc_codex_packet",
+    "invc_gemini_packet",
+    "invc_acyclic_packet",
+    "invc_claude_kind",
+    "invc_codex_kind",
+    "invc_gemini_kind",
+    "invc_acyclic_kind",
+    "invc_claude_recovery",
+    "invc_codex_recovery",
+    "invc_gemini_recovery",
+    "invc_no_hand_typed",
+    "invc_no_fixture_runtime",
+    "invc_recompute_from_runs",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:InvB",
+      "passed": true
+    },
+    {
+      "name": "fault_packet",
+      "passed": true
+    },
+    {
+      "name": "nofault_control",
+      "passed": true
+    },
+    {
+      "name": "inv_c_fields",
+      "passed": true
+    },
+    {
+      "name": "invc_control_generated",
+      "passed": true
+    },
+    {
+      "name": "invc_fault_machine",
+      "passed": true
+    },
+    {
+      "name": "invc_claude_packet",
+      "passed": true
+    },
+    {
+      "name": "invc_codex_packet",
+      "passed": true
+    },
+    {
+      "name": "invc_gemini_packet",
+      "passed": true
+    },
+    {
+      "name": "invc_acyclic_packet",
+      "passed": true
+    },
+    {
+      "name": "invc_claude_kind",
+      "passed": true
+    },
+    {
+      "name": "invc_codex_kind",
+      "passed": true
+    },
+    {
+      "name": "invc_gemini_kind",
+      "passed": true
+    },
+    {
+      "name": "invc_acyclic_kind",
+      "passed": true
+    },
+    {
+      "name": "invc_claude_recovery",
+      "passed": true
+    },
+    {
+      "name": "invc_codex_recovery",
+      "passed": true
+    },
+    {
+      "name": "invc_gemini_recovery",
+      "passed": true
+    },
+    {
+      "name": "invc_no_hand_typed",
+      "passed": true
+    },
+    {
+      "name": "invc_no_fixture_runtime",
+      "passed": true
+    },
+    {
+      "name": "invc_recompute_from_runs",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

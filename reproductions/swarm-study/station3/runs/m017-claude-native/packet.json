@@ -1,0 +1,16 @@
+{
+  "runId": "m017-claude-native",
+  "workOrder": "M017",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "scripted-model pilot",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "capture-server",
+  "sourcePath": "reports/swarm-study/pilot.json",
+  "verdict": "PASS",
+  "reason": "10 completed, 0 failed, 0 cannot run of 10",
+  "machineIdentity": "unproven",
+  "sameMachineClaimed": false,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

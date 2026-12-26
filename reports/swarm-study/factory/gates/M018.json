@@ -1,0 +1,110 @@
+{
+  "id": "M018",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:Station3",
+    "predecessor:M023",
+    "report",
+    "summary",
+    "figures_dir_marker",
+    "views_dir_marker",
+    "leak_witness",
+    "summary_generator",
+    "summary_metric_source",
+    "summary_verify_ok",
+    "summary_cited_run_ids_verified",
+    "summary_publication_pending",
+    "report_regenerates_from_verified_files",
+    "swarm_verify",
+    "report_tests",
+    "ledger_text_has_no_placeholders",
+    "report_states_ledger_as_is",
+    "report_no_overclaim",
+    "outputs_no_secrets",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:Station3",
+      "passed": true
+    },
+    {
+      "name": "predecessor:M023",
+      "passed": true
+    },
+    {
+      "name": "report",
+      "passed": true
+    },
+    {
+      "name": "summary",
+      "passed": true
+    },
+    {
+      "name": "figures_dir_marker",
+      "passed": true
+    },
+    {
+      "name": "views_dir_marker",
+      "passed": true
+    },
+    {
+      "name": "leak_witness",
+      "passed": true
+    },
+    {
+      "name": "summary_generator",
+      "passed": true
+    },
+    {
+      "name": "summary_metric_source",
+      "passed": true
+    },
+    {
+      "name": "summary_verify_ok",
+      "passed": true
+    },
+    {
+      "name": "summary_cited_run_ids_verified",
+      "passed": true
+    },
+    {
+      "name": "summary_publication_pending",
+      "passed": true
+    },
+    {
+      "name": "report_regenerates_from_verified_files",
+      "passed": true
+    },
+    {
+      "name": "swarm_verify",
+      "passed": true
+    },
+    {
+      "name": "report_tests",
+      "passed": true
+    },
+    {
+      "name": "ledger_text_has_no_placeholders",
+      "passed": true
+    },
+    {
+      "name": "report_states_ledger_as_is",
+      "passed": true
+    },
+    {
+      "name": "report_no_overclaim",
+      "passed": true
+    },
+    {
+      "name": "outputs_no_secrets",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

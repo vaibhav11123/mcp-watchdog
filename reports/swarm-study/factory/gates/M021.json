@@ -1,0 +1,35 @@
+{
+  "id": "M021",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M000",
+    "capability_manifest",
+    "cloud_vm_versions",
+    "live_key_boolean",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M000",
+      "passed": true
+    },
+    {
+      "name": "capability_manifest",
+      "passed": true
+    },
+    {
+      "name": "cloud_vm_versions",
+      "passed": true
+    },
+    {
+      "name": "live_key_boolean",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

@@ -1,0 +1,95 @@
+{
+  "id": "M011",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M016",
+    "calibration_amplification",
+    "amplification_labelled_calibration",
+    "m011_label_calibration",
+    "m011_not_public_campaign",
+    "m011_campaign",
+    "m011_machine",
+    "m011_generated",
+    "m011_generator",
+    "m011_metrics_generated",
+    "m011_required_fields",
+    "m011_transcript",
+    "m011_process_samples",
+    "m011_run_id",
+    "m011_no_public_or_hand_typed",
+    "m011_recompute_from_samples",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M016",
+      "passed": true
+    },
+    {
+      "name": "calibration_amplification",
+      "passed": true
+    },
+    {
+      "name": "amplification_labelled_calibration",
+      "passed": true
+    },
+    {
+      "name": "m011_label_calibration",
+      "passed": true
+    },
+    {
+      "name": "m011_not_public_campaign",
+      "passed": true
+    },
+    {
+      "name": "m011_campaign",
+      "passed": true
+    },
+    {
+      "name": "m011_machine",
+      "passed": true
+    },
+    {
+      "name": "m011_generated",
+      "passed": true
+    },
+    {
+      "name": "m011_generator",
+      "passed": true
+    },
+    {
+      "name": "m011_metrics_generated",
+      "passed": true
+    },
+    {
+      "name": "m011_required_fields",
+      "passed": true
+    },
+    {
+      "name": "m011_transcript",
+      "passed": true
+    },
+    {
+      "name": "m011_process_samples",
+      "passed": true
+    },
+    {
+      "name": "m011_run_id",
+      "passed": true
+    },
+    {
+      "name": "m011_no_public_or_hand_typed",
+      "passed": true
+    },
+    {
+      "name": "m011_recompute_from_samples",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

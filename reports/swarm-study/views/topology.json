@@ -1,0 +1,113 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "view": "topology",
+  "description": "Workers, scored surfaces, and the configured sharing per host in InvB",
+  "hosts": [
+    {
+      "host": "claude",
+      "runId": "invb-claude-1798239475866",
+      "version": "2.1.358 (Claude Code)",
+      "surfaces": {
+        "browser": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "memory": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "filesystem": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "sharedAppState": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "statefulConnections": {
+          "private": "PASS",
+          "shared": "PASS"
+        }
+      }
+    },
+    {
+      "host": "codex",
+      "runId": "invb-codex-1798239483270",
+      "version": "codex-cli 0.180.0",
+      "surfaces": {
+        "browser": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "memory": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "filesystem": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "sharedAppState": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "statefulConnections": {
+          "private": "PASS",
+          "shared": "PASS"
+        }
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "runId": "invb-gemini-cli-1798239495819",
+      "version": "0.74.1",
+      "surfaces": {
+        "browser": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "memory": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "filesystem": {
+          "private": "FAIL",
+          "shared": "PASS"
+        },
+        "sharedAppState": {
+          "private": "PASS",
+          "shared": "PASS"
+        },
+        "statefulConnections": {
+          "private": "PASS",
+          "shared": "PASS"
+        }
+      }
+    },
+    {
+      "host": "acyclic",
+      "runId": "invb-acyclic-1798239495959",
+      "version": "acyclic 0.1.5",
+      "surfaces": {}
+    }
+  ],
+  "minimizedWitness": {
+    "workers": [
+      "a",
+      "b"
+    ],
+    "steps": [
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ],
+    "separateHostProcesses": true
+  }
+}

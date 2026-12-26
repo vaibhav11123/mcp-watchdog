@@ -1,0 +1,3502 @@
+{
+  "workOrder": "InvA",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "fixture": false,
+  "machineId": "cursor-cloud-agent-vm",
+  "runId": "inva-claude-1798236957265",
+  "generator": "swarm-inva",
+  "metricSource": "generated",
+  "canRunDelegation": true,
+  "cannotRunReason": null,
+  "version": "2.1.358 (Claude Code)",
+  "ladder": [
+    {
+      "concurrency": 1,
+      "initializationOverheadMs": 409,
+      "duplicatedProcesses": 0,
+      "peakOwnedProcessCount": 5,
+      "peakRssKibSumUpperBound": 482216,
+      "cpuTimeMs": 830,
+      "waitingAndOrchestrationMs": 413,
+      "toolExecutionMs": 100,
+      "correctCompletedWork": 1,
+      "wallClockSeconds": 0.513,
+      "usefulGoodput": 1.949317738791423,
+      "clean": true
+    },
+    {
+      "concurrency": 2,
+      "initializationOverheadMs": 485,
+      "duplicatedProcesses": 7,
+      "peakOwnedProcessCount": 14,
+      "peakRssKibSumUpperBound": 961328,
+      "cpuTimeMs": 1640,
+      "waitingAndOrchestrationMs": 516,
+      "toolExecutionMs": 204,
+      "correctCompletedWork": 2,
+      "wallClockSeconds": 0.619,
+      "usefulGoodput": 3.2310177705977385,
+      "clean": true
+    },
+    {
+      "concurrency": 4,
+      "initializationOverheadMs": 753.25,
+      "duplicatedProcesses": 17,
+      "peakOwnedProcessCount": 22,
+      "peakRssKibSumUpperBound": 1890816,
+      "cpuTimeMs": 2990,
+      "waitingAndOrchestrationMs": 797,
+      "toolExecutionMs": 427,
+      "correctCompletedWork": 4,
+      "wallClockSeconds": 0.907,
+      "usefulGoodput": 4.410143329658213,
+      "clean": true
+    },
+    {
+      "concurrency": 8,
+      "initializationOverheadMs": 1569.5,
+      "duplicatedProcesses": 47,
+      "peakOwnedProcessCount": 51,
+      "peakRssKibSumUpperBound": 3762356,
+      "cpuTimeMs": 6410,
+      "waitingAndOrchestrationMs": 1670,
+      "toolExecutionMs": 1225,
+      "correctCompletedWork": 8,
+      "wallClockSeconds": 1.868,
+      "usefulGoodput": 4.282655246252676,
+      "clean": true
+    },
+    {
+      "concurrency": 16,
+      "initializationOverheadMs": 3021.8125,
+      "duplicatedProcesses": 97,
+      "peakOwnedProcessCount": 102,
+      "peakRssKibSumUpperBound": 7689016,
+      "cpuTimeMs": 14300,
+      "waitingAndOrchestrationMs": 3196,
+      "toolExecutionMs": 6290,
+      "correctCompletedWork": 16,
+      "wallClockSeconds": 3.705,
+      "usefulGoodput": 4.318488529014845,
+      "clean": true
+    }
+  ],
+  "samples": {
+    "steps": [
+      {
+        "concurrency": 1,
+        "initializationOverheadMs": 409,
+        "duplicatedProcesses": 0,
+        "peakOwnedProcessCount": 5,
+        "peakRssKibSumUpperBound": 482216,
+        "cpuTimeMs": 830,
+        "waitingAndOrchestrationMs": 413,
+        "toolExecutionMs": 100,
+        "correctCompletedWork": 1,
+        "wallClockSeconds": 0.513,
+        "usefulGoodput": 1.949317738791423,
+        "clean": true
+      },
+      {
+        "concurrency": 2,
+        "initializationOverheadMs": 485,
+        "duplicatedProcesses": 7,
+        "peakOwnedProcessCount": 14,
+        "peakRssKibSumUpperBound": 961328,
+        "cpuTimeMs": 1640,
+        "waitingAndOrchestrationMs": 516,
+        "toolExecutionMs": 204,
+        "correctCompletedWork": 2,
+        "wallClockSeconds": 0.619,
+        "usefulGoodput": 3.2310177705977385,
+        "clean": true
+      },
+      {
+        "concurrency": 4,
+        "initializationOverheadMs": 753.25,
+        "duplicatedProcesses": 17,
+        "peakOwnedProcessCount": 22,
+        "peakRssKibSumUpperBound": 1890816,
+        "cpuTimeMs": 2990,
+        "waitingAndOrchestrationMs": 797,
+        "toolExecutionMs": 427,
+        "correctCompletedWork": 4,
+        "wallClockSeconds": 0.907,
+        "usefulGoodput": 4.410143329658213,
+        "clean": true
+      },
+      {
+        "concurrency": 8,
+        "initializationOverheadMs": 1569.5,
+        "duplicatedProcesses": 47,
+        "peakOwnedProcessCount": 51,
+        "peakRssKibSumUpperBound": 3762356,
+        "cpuTimeMs": 6410,
+        "waitingAndOrchestrationMs": 1670,
+        "toolExecutionMs": 1225,
+        "correctCompletedWork": 8,
+        "wallClockSeconds": 1.868,
+        "usefulGoodput": 4.282655246252676,
+        "clean": true
+      },
+      {
+        "concurrency": 16,
+        "initializationOverheadMs": 3021.8125,
+        "duplicatedProcesses": 97,
+        "peakOwnedProcessCount": 102,
+        "peakRssKibSumUpperBound": 7689016,
+        "cpuTimeMs": 14300,
+        "waitingAndOrchestrationMs": 3196,
+        "toolExecutionMs": 6290,
+        "correctCompletedWork": 16,
+        "wallClockSeconds": 3.705,
+        "usefulGoodput": 4.318488529014845,
+        "clean": true
+      }
+    ],
+    "rungs": [
+      {
+        "concurrency": 1,
+        "wallMs": 513,
+        "wallClockSeconds": 0.513,
+        "workers": [
+          {
+            "workerId": "claude-205127-1798236949654",
+            "listed": true,
+            "completed": true,
+            "initMs": 409,
+            "workMs": 100,
+            "rss": 482216,
+            "cpu": 830,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205127,
+              "startId": "714376:149",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205127,
+                "startId": "714376:149",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205144,
+                "startId": "714384:152",
+                "comm": "node",
+                "ppid": 205127
+              },
+              {
+                "pid": 205162,
+                "startId": "714388:153",
+                "comm": "node",
+                "ppid": 205144
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.042Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.104Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.119Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 2,
+        "wallMs": 619,
+        "wallClockSeconds": 0.619,
+        "workers": [
+          {
+            "workerId": "claude-205196-1798236950166",
+            "listed": true,
+            "completed": true,
+            "initMs": 460,
+            "workMs": 101,
+            "rss": 478448,
+            "cpu": 800,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205196,
+              "startId": "714427:157",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205196,
+                "startId": "714427:157",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205225,
+                "startId": "714435:161",
+                "comm": "node",
+                "ppid": 205196
+              },
+              {
+                "pid": 205262,
+                "startId": "714439:170",
+                "comm": "node",
+                "ppid": 205225
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.603Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.671Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.697Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205197-1798236950170",
+            "listed": true,
+            "completed": true,
+            "initMs": 510,
+            "workMs": 103,
+            "rss": 482880,
+            "cpu": 840,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205197,
+              "startId": "714427:158",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205197,
+                "startId": "714427:158",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205244,
+                "startId": "714437:167",
+                "comm": "node",
+                "ppid": 205197
+              },
+              {
+                "pid": 205274,
+                "startId": "714443:171",
+                "comm": "node",
+                "ppid": 205244
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.662Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.729Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:50.741Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 4,
+        "wallMs": 907,
+        "wallClockSeconds": 0.907,
+        "workers": [
+          {
+            "workerId": "claude-205334-1798236950788",
+            "listed": true,
+            "completed": true,
+            "initMs": 787,
+            "workMs": 104,
+            "rss": 476276,
+            "cpu": 750,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205334,
+              "startId": "714489:187",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205334,
+                "startId": "714489:187",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205444,
+                "startId": "714506:223",
+                "comm": "node",
+                "ppid": 205334
+              },
+              {
+                "pid": 205498,
+                "startId": "714514:232",
+                "comm": "node",
+                "ppid": 205444
+              },
+              {
+                "pid": 205608,
+                "startId": "714578:280",
+                "comm": "sh",
+                "ppid": 205334
+              },
+              {
+                "pid": 205609,
+                "startId": "714578:281",
+                "comm": "acyclic",
+                "ppid": 205608
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.541Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.652Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.669Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205337-1798236950792",
+            "listed": true,
+            "completed": true,
+            "initMs": 727,
+            "workMs": 106,
+            "rss": 467804,
+            "cpu": 770,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205337,
+              "startId": "714489:190",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205337,
+                "startId": "714489:190",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205414,
+                "startId": "714503:215",
+                "comm": "node",
+                "ppid": 205337
+              },
+              {
+                "pid": 205477,
+                "startId": "714511:230",
+                "comm": "node",
+                "ppid": 205414
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.481Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.574Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.590Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205338-1798236950796",
+            "listed": true,
+            "completed": true,
+            "initMs": 779,
+            "workMs": 107,
+            "rss": 469520,
+            "cpu": 760,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205338,
+              "startId": "714490:191",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205338,
+                "startId": "714490:191",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205415,
+                "startId": "714504:216",
+                "comm": "node",
+                "ppid": 205338
+              },
+              {
+                "pid": 205468,
+                "startId": "714510:229",
+                "comm": "node",
+                "ppid": 205415
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.547Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.623Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.655Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205339-1798236950800",
+            "listed": true,
+            "completed": true,
+            "initMs": 720,
+            "workMs": 110,
+            "rss": 477216,
+            "cpu": 710,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205339,
+              "startId": "714490:192",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205339,
+                "startId": "714490:192",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205394,
+                "startId": "714501:205",
+                "comm": "node",
+                "ppid": 205339
+              },
+              {
+                "pid": 205478,
+                "startId": "714511:231",
+                "comm": "node",
+                "ppid": 205394
+              },
+              {
+                "pid": 205593,
+                "startId": "714572:272",
+                "comm": "sh",
+                "ppid": 205339
+              },
+              {
+                "pid": 205594,
+                "startId": "714572:273",
+                "comm": "acyclic",
+                "ppid": 205593
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.484Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.601Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:51.615Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 8,
+        "wallMs": 1868,
+        "wallClockSeconds": 1.868,
+        "workers": [
+          {
+            "workerId": "claude-205615-1798236951698",
+            "listed": true,
+            "completed": true,
+            "initMs": 1599,
+            "workMs": 52,
+            "rss": 460320,
+            "cpu": 810,
+            "processes": 4,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205615,
+              "startId": "714580:283",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205615,
+                "startId": "714580:283",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205762,
+                "startId": "714608:334",
+                "comm": "node",
+                "ppid": 205615
+              },
+              {
+                "pid": 205829,
+                "startId": "714617:356",
+                "comm": "node",
+                "ppid": 205762
+              },
+              {
+                "pid": 206109,
+                "startId": "714745:450",
+                "comm": "sh",
+                "ppid": 205615
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.199Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.333Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.342Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205618-1798236951704",
+            "listed": true,
+            "completed": true,
+            "initMs": 1497,
+            "workMs": 152,
+            "rss": 471608,
+            "cpu": 780,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205618,
+              "startId": "714580:287",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205618,
+                "startId": "714580:287",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205719,
+                "startId": "714604:318",
+                "comm": "node",
+                "ppid": 205618
+              },
+              {
+                "pid": 205876,
+                "startId": "714625:368",
+                "comm": "node",
+                "ppid": 205719
+              },
+              {
+                "pid": 206102,
+                "startId": "714742:444",
+                "comm": "sh",
+                "ppid": 205618
+              },
+              {
+                "pid": 206103,
+                "startId": "714743:445",
+                "comm": "acyclic",
+                "ppid": 206102
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.095Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.296Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.317Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205620-1798236951715",
+            "listed": true,
+            "completed": true,
+            "initMs": 1580,
+            "workMs": 168,
+            "rss": 469600,
+            "cpu": 800,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205620,
+              "startId": "714582:289",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205620,
+                "startId": "714582:289",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205723,
+                "startId": "714604:320",
+                "comm": "node",
+                "ppid": 205620
+              },
+              {
+                "pid": 205809,
+                "startId": "714615:351",
+                "comm": "node",
+                "ppid": 205723
+              },
+              {
+                "pid": 206143,
+                "startId": "714755:474",
+                "comm": "sh",
+                "ppid": 205620
+              },
+              {
+                "pid": 206144,
+                "startId": "714755:475",
+                "comm": "acyclic",
+                "ppid": 206143
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.213Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.405Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.444Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205621-1798236951723",
+            "listed": true,
+            "completed": true,
+            "initMs": 1573,
+            "workMs": 174,
+            "rss": 476780,
+            "cpu": 790,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205621,
+              "startId": "714582:290",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205621,
+                "startId": "714582:290",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205856,
+                "startId": "714622:362",
+                "comm": "node",
+                "ppid": 205621
+              },
+              {
+                "pid": 205942,
+                "startId": "714639:376",
+                "comm": "node",
+                "ppid": 205856
+              },
+              {
+                "pid": 206140,
+                "startId": "714755:472",
+                "comm": "sh",
+                "ppid": 205621
+              },
+              {
+                "pid": 206141,
+                "startId": "714755:473",
+                "comm": "acyclic",
+                "ppid": 206140
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.203Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.417Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.428Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205622-1798236951731",
+            "listed": true,
+            "completed": true,
+            "initMs": 1626,
+            "workMs": 177,
+            "rss": 469192,
+            "cpu": 800,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205622,
+              "startId": "714583:291",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205622,
+                "startId": "714583:291",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205849,
+                "startId": "714621:360",
+                "comm": "node",
+                "ppid": 205622
+              },
+              {
+                "pid": 205928,
+                "startId": "714634:375",
+                "comm": "node",
+                "ppid": 205849
+              },
+              {
+                "pid": 206162,
+                "startId": "714763:489",
+                "comm": "sh",
+                "ppid": 205622
+              },
+              {
+                "pid": 206163,
+                "startId": "714763:490",
+                "comm": "acyclic",
+                "ppid": 206162
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.302Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.507Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.522Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205623-1798236951743",
+            "listed": true,
+            "completed": true,
+            "initMs": 1551,
+            "workMs": 116,
+            "rss": 471272,
+            "cpu": 790,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205623,
+              "startId": "714585:292",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205623,
+                "startId": "714585:292",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205806,
+                "startId": "714614:349",
+                "comm": "node",
+                "ppid": 205623
+              },
+              {
+                "pid": 205907,
+                "startId": "714629:373",
+                "comm": "node",
+                "ppid": 205806
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.206Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.344Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.357Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205628-1798236951755",
+            "listed": true,
+            "completed": true,
+            "initMs": 1540,
+            "workMs": 188,
+            "rss": 471256,
+            "cpu": 840,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205628,
+              "startId": "714586:293",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205628,
+                "startId": "714586:293",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205759,
+                "startId": "714607:332",
+                "comm": "node",
+                "ppid": 205628
+              },
+              {
+                "pid": 205888,
+                "startId": "714627:370",
+                "comm": "node",
+                "ppid": 205759
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.211Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.403Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.417Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-205632-1798236951769",
+            "listed": true,
+            "completed": true,
+            "initMs": 1590,
+            "workMs": 198,
+            "rss": 472328,
+            "cpu": 800,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 205632,
+              "startId": "714587:294",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 205632,
+                "startId": "714587:294",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 205843,
+                "startId": "714621:359",
+                "comm": "node",
+                "ppid": 205632
+              },
+              {
+                "pid": 205943,
+                "startId": "714639:377",
+                "comm": "node",
+                "ppid": 205843
+              },
+              {
+                "pid": 206168,
+                "startId": "714765:494",
+                "comm": "sh",
+                "ppid": 205632
+              },
+              {
+                "pid": 206169,
+                "startId": "714765:495",
+                "comm": "acyclic",
+                "ppid": 206168
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.294Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.507Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:53.545Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      },
+      {
+        "concurrency": 16,
+        "wallMs": 3705,
+        "wallClockSeconds": 3.705,
+        "workers": [
+          {
+            "workerId": "claude-206173-1798236953570",
+            "listed": true,
+            "completed": true,
+            "initMs": 3089,
+            "workMs": 392,
+            "rss": 476892,
+            "cpu": 940,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206173,
+              "startId": "714767:496",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206173,
+                "startId": "714767:496",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206312,
+                "startId": "714798:542",
+                "comm": "node",
+                "ppid": 206173
+              },
+              {
+                "pid": 206547,
+                "startId": "714829:609",
+                "comm": "node",
+                "ppid": 206312
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.577Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.866Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.945Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206174-1798236953582",
+            "listed": true,
+            "completed": true,
+            "initMs": 3079,
+            "workMs": 396,
+            "rss": 475940,
+            "cpu": 960,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206174,
+              "startId": "714768:497",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206174,
+                "startId": "714768:497",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206263,
+                "startId": "714790:529",
+                "comm": "node",
+                "ppid": 206174
+              },
+              {
+                "pid": 206493,
+                "startId": "714823:597",
+                "comm": "node",
+                "ppid": 206263
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.453Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.781Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.864Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206178-1798236953592",
+            "listed": true,
+            "completed": true,
+            "initMs": 3066,
+            "workMs": 401,
+            "rss": 472552,
+            "cpu": 930,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206178,
+              "startId": "714769:500",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206178,
+                "startId": "714769:500",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206386,
+                "startId": "714811:568",
+                "comm": "node",
+                "ppid": 206178
+              },
+              {
+                "pid": 206510,
+                "startId": "714825:603",
+                "comm": "node",
+                "ppid": 206386
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.446Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.775Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.863Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206182-1798236953607",
+            "listed": true,
+            "completed": true,
+            "initMs": 2843,
+            "workMs": 213,
+            "rss": 471440,
+            "cpu": 900,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206182,
+              "startId": "714770:501",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206182,
+                "startId": "714770:501",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206387,
+                "startId": "714811:569",
+                "comm": "node",
+                "ppid": 206182
+              },
+              {
+                "pid": 206513,
+                "startId": "714825:604",
+                "comm": "node",
+                "ppid": 206387
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:55.857Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.458Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.571Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206189-1798236953628",
+            "listed": true,
+            "completed": true,
+            "initMs": 3049,
+            "workMs": 391,
+            "rss": 471908,
+            "cpu": 890,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206189,
+              "startId": "714772:508",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206189,
+                "startId": "714772:508",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206332,
+                "startId": "714801:549",
+                "comm": "node",
+                "ppid": 206189
+              },
+              {
+                "pid": 206556,
+                "startId": "714831:611",
+                "comm": "node",
+                "ppid": 206332
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.459Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.782Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.865Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206194-1798236953644",
+            "listed": true,
+            "completed": true,
+            "initMs": 3032,
+            "workMs": 397,
+            "rss": 471016,
+            "cpu": 930,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206194,
+              "startId": "714774:509",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206194,
+                "startId": "714774:509",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206356,
+                "startId": "714806:558",
+                "comm": "node",
+                "ppid": 206194
+              },
+              {
+                "pid": 206581,
+                "startId": "714836:616",
+                "comm": "node",
+                "ppid": 206356
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.473Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.783Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.865Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206196-1798236953659",
+            "listed": true,
+            "completed": true,
+            "initMs": 3018,
+            "workMs": 474,
+            "rss": 465628,
+            "cpu": 860,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206196,
+              "startId": "714776:510",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206196,
+                "startId": "714776:510",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206443,
+                "startId": "714817:584",
+                "comm": "node",
+                "ppid": 206196
+              },
+              {
+                "pid": 206630,
+                "startId": "714844:632",
+                "comm": "node",
+                "ppid": 206443
+              },
+              {
+                "pid": 207260,
+                "startId": "715123:886",
+                "comm": "sh",
+                "ppid": 206196
+              },
+              {
+                "pid": 207263,
+                "startId": "715124:889",
+                "comm": "acyclic",
+                "ppid": 207260
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.576Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.082Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.122Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206201-1798236953671",
+            "listed": true,
+            "completed": true,
+            "initMs": 3003,
+            "workMs": 403,
+            "rss": 477056,
+            "cpu": 920,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206201,
+              "startId": "714777:511",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206201,
+                "startId": "714777:511",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206428,
+                "startId": "714816:582",
+                "comm": "node",
+                "ppid": 206201
+              },
+              {
+                "pid": 206696,
+                "startId": "714857:655",
+                "comm": "node",
+                "ppid": 206428
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.578Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.867Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.945Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206214-1798236953696",
+            "listed": true,
+            "completed": true,
+            "initMs": 3182,
+            "workMs": 286,
+            "rss": 466168,
+            "cpu": 870,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206214,
+              "startId": "714780:513",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206214,
+                "startId": "714780:513",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206608,
+                "startId": "714841:626",
+                "comm": "node",
+                "ppid": 206214
+              },
+              {
+                "pid": 206777,
+                "startId": "714876:673",
+                "comm": "node",
+                "ppid": 206608
+              },
+              {
+                "pid": 207255,
+                "startId": "715123:881",
+                "comm": "sh",
+                "ppid": 206214
+              },
+              {
+                "pid": 207262,
+                "startId": "715124:888",
+                "comm": "acyclic",
+                "ppid": 207255
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.678Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.083Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.122Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206221-1798236953724",
+            "listed": true,
+            "completed": true,
+            "initMs": 3148,
+            "workMs": 385,
+            "rss": 608216,
+            "cpu": 860,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206221,
+              "startId": "714782:515",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206221,
+                "startId": "714782:515",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206708,
+                "startId": "714858:657",
+                "comm": "node",
+                "ppid": 206221
+              },
+              {
+                "pid": 206833,
+                "startId": "714904:684",
+                "comm": "node",
+                "ppid": 206708
+              },
+              {
+                "pid": 207285,
+                "startId": "715134:902",
+                "comm": "sh",
+                "ppid": 206221
+              },
+              {
+                "pid": 207286,
+                "startId": "715134:903",
+                "comm": "acyclic",
+                "ppid": 207285
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.673Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.132Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.220Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206225-1798236953740",
+            "listed": true,
+            "completed": true,
+            "initMs": 3132,
+            "workMs": 291,
+            "rss": 471144,
+            "cpu": 880,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206225,
+              "startId": "714783:516",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206225,
+                "startId": "714783:516",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206601,
+                "startId": "714840:624",
+                "comm": "node",
+                "ppid": 206225
+              },
+              {
+                "pid": 206779,
+                "startId": "714880:674",
+                "comm": "node",
+                "ppid": 206601
+              },
+              {
+                "pid": 207261,
+                "startId": "715124:887",
+                "comm": "sh",
+                "ppid": 206225
+              },
+              {
+                "pid": 207266,
+                "startId": "715124:891",
+                "comm": "acyclic",
+                "ppid": 207261
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.674Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.084Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.123Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206236-1798236953758",
+            "listed": true,
+            "completed": true,
+            "initMs": 2917,
+            "workMs": 497,
+            "rss": 477580,
+            "cpu": 920,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206236,
+              "startId": "714786:519",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206236,
+                "startId": "714786:519",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206669,
+                "startId": "714851:647",
+                "comm": "node",
+                "ppid": 206236
+              },
+              {
+                "pid": 206780,
+                "startId": "714880:675",
+                "comm": "node",
+                "ppid": 206669
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.581Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.946Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.080Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206249-1798236953780",
+            "listed": true,
+            "completed": true,
+            "initMs": 2897,
+            "workMs": 509,
+            "rss": 468768,
+            "cpu": 880,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206249,
+              "startId": "714788:523",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206249,
+                "startId": "714788:523",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206588,
+                "startId": "714837:618",
+                "comm": "node",
+                "ppid": 206249
+              },
+              {
+                "pid": 206714,
+                "startId": "714859:660",
+                "comm": "node",
+                "ppid": 206588
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.582Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.959Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.080Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206262-1798236953798",
+            "listed": true,
+            "completed": true,
+            "initMs": 3071,
+            "workMs": 395,
+            "rss": 471428,
+            "cpu": 820,
+            "processes": 5,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206262,
+              "startId": "714790:526",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206262,
+                "startId": "714790:526",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206687,
+                "startId": "714854:652",
+                "comm": "node",
+                "ppid": 206262
+              },
+              {
+                "pid": 206799,
+                "startId": "714887:676",
+                "comm": "node",
+                "ppid": 206687
+              },
+              {
+                "pid": 207288,
+                "startId": "715134:904",
+                "comm": "sh",
+                "ppid": 206262
+              },
+              {
+                "pid": 207289,
+                "startId": "715135:905",
+                "comm": "acyclic",
+                "ppid": 207288
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.671Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.138Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.221Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206286-1798236953843",
+            "listed": true,
+            "completed": true,
+            "initMs": 2822,
+            "workMs": 483,
+            "rss": 472576,
+            "cpu": 850,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206286,
+              "startId": "714794:533",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206286,
+                "startId": "714794:533",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206801,
+                "startId": "714890:677",
+                "comm": "node",
+                "ppid": 206286
+              },
+              {
+                "pid": 206849,
+                "startId": "714913:685",
+                "comm": "node",
+                "ppid": 206801
+              },
+              {
+                "pid": 207257,
+                "startId": "715123:883",
+                "comm": "sh",
+                "ppid": 206286
+              },
+              {
+                "pid": 207259,
+                "startId": "715123:885",
+                "comm": "acyclic",
+                "ppid": 207257
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.583Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.081Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.120Z"
+              }
+            ],
+            "mcpTranscript": []
+          },
+          {
+            "workerId": "claude-206301-1798236953869",
+            "listed": true,
+            "completed": true,
+            "initMs": 3001,
+            "workMs": 377,
+            "rss": 470704,
+            "cpu": 890,
+            "processes": 7,
+            "offeredSpawn": true,
+            "usedSpawn": true,
+            "delegateTurnSeen": true,
+            "identity": {
+              "pid": 206301,
+              "startId": "714797:537",
+              "comm": "claude",
+              "ppid": 204482
+            },
+            "processTree": [
+              {
+                "pid": 206301,
+                "startId": "714797:537",
+                "comm": "claude",
+                "ppid": 204482
+              },
+              {
+                "pid": 206727,
+                "startId": "714862:664",
+                "comm": "node",
+                "ppid": 206301
+              },
+              {
+                "pid": 206831,
+                "startId": "714902:683",
+                "comm": "node",
+                "ppid": 206727
+              },
+              {
+                "pid": 207282,
+                "startId": "715133:900",
+                "comm": "sh",
+                "ppid": 206301
+              },
+              {
+                "pid": 207283,
+                "startId": "715134:901",
+                "comm": "acyclic",
+                "ppid": 207282
+              }
+            ],
+            "captureTurns": [
+              {
+                "turn": 1,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "forced",
+                "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:56.673Z"
+              },
+              {
+                "turn": 2,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "ListAgents",
+                  "Read",
+                  "ReportFindings",
+                  "ScheduleWakeup",
+                  "Skill",
+                  "ToolSearch",
+                  "Workflow",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.137Z"
+              },
+              {
+                "turn": 3,
+                "toolNames": [
+                  "Agent",
+                  "Bash",
+                  "DeferredToolPlaceholder",
+                  "Edit",
+                  "Read",
+                  "Skill",
+                  "ToolSearch",
+                  "Write"
+                ],
+                "plannedResolution": "none",
+                "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+                "atIso": "2026-12-25T22:15:57.221Z"
+              }
+            ],
+            "mcpTranscript": []
+          }
+        ]
+      }
+    ],
+    "spawnEvidence": {
+      "offered": true,
+      "used": true,
+      "delegateTurnSeen": true,
+      "completed": true
+    }
+  },
+  "metrics": {
+    "metricSource": "generated",
+    "generator": "swarm-inva",
+    "formula": "correct completed work divided by wall-clock seconds, with initialization overhead, duplicated processes, memory, CPU, and waiting recorded beside it",
+    "observationBoundary": "delegation ladder through completed work at each concurrency",
+    "missingDataRule": "a runtime that cannot run the delegation workload records an honest packet",
+    "steps": [
+      {
+        "concurrency": 1,
+        "initializationOverheadMs": 409,
+        "duplicatedProcesses": 0,
+        "peakOwnedProcessCount": 5,
+        "peakRssKibSumUpperBound": 482216,
+        "cpuTimeMs": 830,
+        "waitingAndOrchestrationMs": 413,
+        "toolExecutionMs": 100,
+        "correctCompletedWork": 1,
+        "wallClockSeconds": 0.513,
+        "usefulGoodput": 1.949317738791423,
+        "clean": true
+      },
+      {
+        "concurrency": 2,
+        "initializationOverheadMs": 485,
+        "duplicatedProcesses": 7,
+        "peakOwnedProcessCount": 14,
+        "peakRssKibSumUpperBound": 961328,
+        "cpuTimeMs": 1640,
+        "waitingAndOrchestrationMs": 516,
+        "toolExecutionMs": 204,
+        "correctCompletedWork": 2,
+        "wallClockSeconds": 0.619,
+        "usefulGoodput": 3.2310177705977385,
+        "clean": true
+      },
+      {
+        "concurrency": 4,
+        "initializationOverheadMs": 753.25,
+        "duplicatedProcesses": 17,
+        "peakOwnedProcessCount": 22,
+        "peakRssKibSumUpperBound": 1890816,
+        "cpuTimeMs": 2990,
+        "waitingAndOrchestrationMs": 797,
+        "toolExecutionMs": 427,
+        "correctCompletedWork": 4,
+        "wallClockSeconds": 0.907,
+        "usefulGoodput": 4.410143329658213,
+        "clean": true
+      },
+      {
+        "concurrency": 8,
+        "initializationOverheadMs": 1569.5,
+        "duplicatedProcesses": 47,
+        "peakOwnedProcessCount": 51,
+        "peakRssKibSumUpperBound": 3762356,
+        "cpuTimeMs": 6410,
+        "waitingAndOrchestrationMs": 1670,
+        "toolExecutionMs": 1225,
+        "correctCompletedWork": 8,
+        "wallClockSeconds": 1.868,
+        "usefulGoodput": 4.282655246252676,
+        "clean": true
+      },
+      {
+        "concurrency": 16,
+        "initializationOverheadMs": 3021.8125,
+        "duplicatedProcesses": 97,
+        "peakOwnedProcessCount": 102,
+        "peakRssKibSumUpperBound": 7689016,
+        "cpuTimeMs": 14300,
+        "waitingAndOrchestrationMs": 3196,
+        "toolExecutionMs": 6290,
+        "correctCompletedWork": 16,
+        "wallClockSeconds": 3.705,
+        "usefulGoodput": 4.318488529014845,
+        "clean": true
+      }
+    ],
+    "counterproductiveConcurrency": 8,
+    "counterproductiveNegative": false
+  },
+  "counterproductiveConcurrency": 8,
+  "counterproductiveNegative": false,
+  "notes": [
+    "Claude native delegation ladder driven through the capture server with mock credentials.",
+    "Each rung forced Agent and waited for the subagent turn."
+  ]
+}

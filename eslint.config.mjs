@@ -13,6 +13,15 @@ export default tseslint.config(
       'packages/reliability-bench/src/**/*.ts',
       'packages/detection-harness/src/**/*.ts',
       'scripts/reliability-bench.ts',
+      'scripts/swarm-gate.ts',
+      'scripts/swarm-verify.ts',
+      'scripts/swarm-preflight.ts',
+      'scripts/swarm-bench.ts',
+      'scripts/swarm-discover.ts',
+      'scripts/swarm-replay.ts',
+      'scripts/swarm-compare.ts',
+      'scripts/swarm-report.ts',
+      'scripts/swarm-investigate.ts',
     ],
     languageOptions: {
       parserOptions: {

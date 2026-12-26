@@ -1,0 +1,177 @@
+{
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "workOrder": "M019",
+    "generator": "swarm-m019",
+    "runIds": [
+      "station3-rerun-gemini-cli-30015"
+    ],
+    "originUtc": "2026-12-26T09:22:09.451Z",
+    "machineIdentity": "proven",
+    "sources": [
+      "reports/swarm-study/views/timeline.json",
+      "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+      "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json"
+    ]
+  },
+  "traceEvents": [
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430156,
+      "tid": 430156,
+      "args": {
+        "name": "harness (ppid 430156)"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430156,
+      "tid": 430156,
+      "args": {
+        "sort_index": 0
+      }
+    },
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430199,
+      "tid": 430199,
+      "args": {
+        "name": "worker a: gemini pid 430199"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430199,
+      "tid": 430199,
+      "args": {
+        "sort_index": 1
+      }
+    },
+    {
+      "name": "process_name",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430243,
+      "tid": 430243,
+      "args": {
+        "name": "worker b: node pid 430243"
+      }
+    },
+    {
+      "name": "process_sort_index",
+      "cat": "__metadata",
+      "ph": "M",
+      "ts": 0,
+      "pid": 430243,
+      "tid": 430243,
+      "args": {
+        "sort_index": 2
+      }
+    },
+    {
+      "name": "run start",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 0,
+      "pid": 430156,
+      "tid": 430156,
+      "args": {
+        "runId": "station3-rerun-gemini-cli-30015",
+        "seed": 30015,
+        "startedAt": "2026-12-26T09:22:09.451Z"
+      }
+    },
+    {
+      "name": "process start (startId)",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 0,
+      "pid": 430199,
+      "tid": 430199,
+      "args": {
+        "startId": "2604367:1",
+        "derivedFrom": "startId ticks plus boot time"
+      }
+    },
+    {
+      "name": "process observed",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 5000,
+      "pid": 430199,
+      "tid": 430199,
+      "args": {
+        "observedAt": "2026-12-26T09:22:09.456Z"
+      }
+    },
+    {
+      "name": "process start (startId)",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1690000,
+      "pid": 430243,
+      "tid": 430243,
+      "args": {
+        "startId": "2604536:2",
+        "derivedFrom": "startId ticks plus boot time"
+      }
+    },
+    {
+      "name": "process observed",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 1699000,
+      "pid": 430243,
+      "tid": 430243,
+      "args": {
+        "observedAt": "2026-12-26T09:22:11.150Z"
+      }
+    },
+    {
+      "name": "mcp_filesystem_read_file",
+      "cat": "mcp",
+      "ph": "X",
+      "ts": 3299000,
+      "dur": 19000,
+      "pid": 430243,
+      "tid": 430243,
+      "args": {
+        "path": "/agent/repos/mcp-watchdog/.m014-work/wd-m014-gemini-cli-sE3dNu/a/marker.txt",
+        "status": "success",
+        "output": "gemini-cli-30015-private-sibling-read-0"
+      }
+    },
+    {
+      "name": "verdict FAIL",
+      "cat": "swarm",
+      "ph": "i",
+      "s": "t",
+      "ts": 3318000,
+      "pid": 430156,
+      "tid": 430156,
+      "args": {
+        "fingerprint": "filesystem_private_leak",
+        "leakObserved": true,
+        "bootCheckDeltaMs": 9
+      }
+    }
+  ]
+}
