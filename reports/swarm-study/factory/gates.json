@@ -2606,6 +2606,67 @@
           "name": "intervention_or_negative",
           "kind": "artifact",
           "path": "reports/swarm-study/intervention.json"
+        },
+        {
+          "name": "m015_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m015_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m015_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "generator",
+          "equals": "swarm-m015"
+        },
+        {
+          "name": "m015_control_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/control.json"
+        },
+        {
+          "name": "m015_intervention_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/intervention.json"
+        },
+        {
+          "name": "m015_acyclic_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/intervention/acyclic.json"
+        },
+        {
+          "name": "m015_runtime",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/intervention.json",
+          "field": "kind",
+          "equals": "runtime"
+        },
+        {
+          "name": "m015_no_simulation_runtime",
+          "kind": "fileNotContains",
+          "path": "reports/swarm-study/intervention.json",
+          "needles": [
+            "\"source\": \"simulateProtocolTrace\""
+          ]
+        },
+        {
+          "name": "m015_recompute_from_runs",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m015.ts",
+            "--check"
+          ]
         }
       ]
     },

@@ -457,6 +457,7 @@
     "swarm:invb": "tsx scripts/swarm-invb.ts",
     "swarm:invc": "tsx scripts/swarm-invc.ts",
     "swarm:m014": "tsx scripts/swarm-m014.ts",
+    "swarm:m015": "tsx scripts/swarm-m015.ts",
     "harness": "tsx packages/detection-harness/src/cli.ts",
     "harness:json": "tsx packages/detection-harness/src/cli.ts --json",
     "test:cli-recovery": "vitest run test/unit/cli",

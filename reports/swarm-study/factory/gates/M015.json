@@ -1,0 +1,70 @@
+{
+  "id": "M015",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M014",
+    "intervention_or_negative",
+    "m015_machine",
+    "m015_generated",
+    "m015_generator",
+    "m015_control_packet",
+    "m015_intervention_packet",
+    "m015_acyclic_packet",
+    "m015_runtime",
+    "m015_no_simulation_runtime",
+    "m015_recompute_from_runs",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M014",
+      "passed": true
+    },
+    {
+      "name": "intervention_or_negative",
+      "passed": true
+    },
+    {
+      "name": "m015_machine",
+      "passed": true
+    },
+    {
+      "name": "m015_generated",
+      "passed": true
+    },
+    {
+      "name": "m015_generator",
+      "passed": true
+    },
+    {
+      "name": "m015_control_packet",
+      "passed": true
+    },
+    {
+      "name": "m015_intervention_packet",
+      "passed": true
+    },
+    {
+      "name": "m015_acyclic_packet",
+      "passed": true
+    },
+    {
+      "name": "m015_runtime",
+      "passed": true
+    },
+    {
+      "name": "m015_no_simulation_runtime",
+      "passed": true
+    },
+    {
+      "name": "m015_recompute_from_runs",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}
