@@ -261,19 +261,44 @@ function contractRows(repoRoot: string): Array<{ cellId: string; outcome: string
   ).rows;
 }
 
+const X0_UNIT_OF_MODE: Record<string, string> = {
+  default: 'shared',
+  'child-config': 'inline',
+  worktree: 'cwd',
+};
+
 function x0ConnectionModes(repoRoot: string): X0ConnectionMode[] {
   const report = readRepoJson<{
-    hosts: Record<string, { row?: { modes?: Array<Omit<X0ConnectionMode, 'host'>> } }>;
+    hosts: Record<
+      string,
+      { row?: { modes?: Array<Omit<X0ConnectionMode, 'host' | 'negotiated'>> } }
+    >;
+    units: Array<{
+      host: string;
+      unit: string;
+      connections: Array<{ negotiatedProtocol?: string | null }>;
+    }>;
   }>(repoRoot, path.join('reports', 'effective-access', 'x0', 'connection.json'));
   return X2_HOSTS.flatMap((host) =>
-    (report.hosts[host]?.row?.modes ?? []).map((mode) => ({
-      host,
-      mode: mode.mode,
-      result: mode.result,
-      separate: mode.separate,
-      shared: mode.shared,
-      n: mode.n,
-    })),
+    (report.hosts[host]?.row?.modes ?? []).map((mode) => {
+      const negotiated: Record<string, number> = {};
+      for (const unit of report.units) {
+        if (unit.host !== host || unit.unit !== X0_UNIT_OF_MODE[mode.mode]) continue;
+        for (const conn of unit.connections) {
+          const key = `initialize ${conn.negotiatedProtocol ?? '?'}`;
+          negotiated[key] = (negotiated[key] ?? 0) + 1;
+        }
+      }
+      return {
+        host,
+        mode: mode.mode,
+        result: mode.result,
+        separate: mode.separate,
+        shared: mode.shared,
+        n: mode.n,
+        negotiated,
+      };
+    }),
   );
 }
 

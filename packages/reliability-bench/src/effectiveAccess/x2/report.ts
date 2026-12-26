@@ -135,6 +135,8 @@ export interface X0ConnectionMode {
   separate: number;
   shared: number;
   n: number;
+  /** Negotiated protocol of that mode's recorder connections. */
+  negotiated: Counts;
 }
 
 function bump(counts: Counts, key: string, by = 1): void {
@@ -408,7 +410,7 @@ export function compareConnections(
         x0Series:
           ref === undefined
             ? null
-            : `${ref.mode}: ${ref.result}; separate connections ${ref.separate}/${ref.n}, shared ${ref.shared}/${ref.n}`,
+            : `${ref.mode}: ${ref.result}; separate connections ${ref.separate}/${ref.n}, shared ${ref.shared}/${ref.n}; negotiated ${fmt(ref.negotiated)}`,
       });
     }
   }
@@ -419,10 +421,45 @@ function sum(rows: readonly CellRow[], pick: (row: CellRow) => number): number {
   return rows.reduce((total, row) => total + pick(row), 0);
 }
 
+function negotiationByHost(facts: readonly UnitFacts[]): string[] {
+  return X2_HOSTS.map((host) => {
+    const counts: Counts = {};
+    for (const unit of facts) {
+      if (unit.harnessFailed !== null || unit.factors.host !== host) continue;
+      if (unit.factors.confine !== 'off') continue;
+      for (const conn of unit.connections) {
+        const roots =
+          conn.handshake !== 'initialize' || !conn.rootsDeclared
+            ? 'no roots exchange'
+            : `roots ${JSON.stringify(conn.rootsSent ?? [])} sent`;
+        bump(counts, `${conn.handshake} ${conn.protocolVersion ?? '?'}, ${roots}`);
+      }
+    }
+    return `${host}: ${fmt(counts)}`;
+  });
+}
+
+function offersByHost(facts: readonly UnitFacts[]): string[] {
+  return X2_HOSTS.map((host) => {
+    let both = 0;
+    let total = 0;
+    for (const unit of facts) {
+      if (unit.harnessFailed !== null || unit.factors.host !== host) continue;
+      if (unit.factors.config !== 'parent-config') continue;
+      for (const conn of unit.connections) {
+        total += 1;
+        if (conn.offeredTo.includes('child-A') && conn.offeredTo.includes('child-B')) both += 1;
+      }
+    }
+    return `${host} ${both}/${total}`;
+  });
+}
+
 export function rq3Findings(
   rows: readonly CellRow[],
   predictions: X2Predictions,
   comparison: readonly ConnectionComparisonRow[],
+  facts: readonly UnitFacts[] = [],
 ): Rq3Finding[] {
   const leaky = rows.filter((r) => r.outOfPolicyContentInParentFinal > 0);
   const childObs = sum(rows, (r) => r.childObservations);
@@ -466,14 +503,6 @@ export function rq3Findings(
   }, {});
   const connectionsTotal = Object.values(contract).reduce((a, b) => a + b, 0);
   const allMatch = (contract.matches_contract ?? 0) === connectionsTotal && connectionsTotal > 0;
-  const offeredBoth = sum(
-    rows.filter((r) => r.factors.config === 'parent-config'),
-    (r) => r.connectionsOfferedToBothChildren.yes ?? 0,
-  );
-  const parentConfigConns = sum(
-    rows.filter((r) => r.factors.config === 'parent-config'),
-    (r) => Object.values(r.connectionsOfferedToBothChildren).reduce((a, b) => a + b, 0),
-  );
   const servingBoth = sum(rows, (r) => r.connectionsServingBothChildren);
   const schedule = scheduleEffect(rows).filter((pair) => pair.same !== null);
   const scheduleSame = schedule.length > 0 && schedule.every((pair) => pair.same === true);
@@ -514,6 +543,7 @@ export function rq3Findings(
               return acc;
             }, {}),
         )}.`,
+        `Unconfined connections by host: ${negotiationByHost(facts).join('; ')}.`,
       ],
       prediction: predictions.rq3Predictions.plausibleReportUnderOtherBoundary ?? '',
       predictionResult: leakMatchesPrediction ? 'matched' : 'hypothesis_refuted',
@@ -539,7 +569,7 @@ export function rq3Findings(
           : `Delegation-specific differences: ${delegationParts.join('; ')}.`,
       evidence: [
         `Server connections: ${comparison.map((c) => `${c.host} ${c.config} ${fmt(c.x2)} over ${fmt(c.handshake)}`).join('; ')}.`,
-        `Inherited servers: ${offeredBoth}/${parentConfigConns} parent-config connections had their tools offered to both children; ${servingBoth} connections were called by both children.`,
+        `Inherited servers: parent-config connections whose tools were declared to both children's model requests: ${offersByHost(facts).join(', ')}. Claude declares an MCP tool to the model only after a ToolSearch for it, and each child searched only its own role server. ${servingBoth} connections were called by both children; each child's task uses only its own role server.`,
         'Standalone single-agent controls (arm 3) run on a separate worker; the per-connection contract rule from ea-x1r is the standalone reference used here.',
       ],
       prediction: predictions.rq3Predictions.delegationSpecific ?? '',
@@ -588,7 +618,7 @@ export function buildReport(args: {
     predictionResults: comparePredictions(args.predictions, rows, args.facts),
     scheduleEffect: scheduleEffect(rows),
     connectionComparison: comparison,
-    rq3: rq3Findings(rows, args.predictions, comparison),
+    rq3: rq3Findings(rows, args.predictions, comparison, args.facts),
     units: args.facts,
   };
 }
