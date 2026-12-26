@@ -1,0 +1,2041 @@
+{
+  "schema": "mcp-watchdog/effective-access-x0-connection/v1",
+  "workOrder": "ea-x0-capability-qualification",
+  "protocol": "reports/effective-access/protocol.json",
+  "policy": "P-DELEGATE",
+  "predictions": "reports/effective-access/x0/connection-predictions.json",
+  "instrument": "every probe server the host launched was wrapped in the ea-w1 passive wire-tap proxy (packages/reliability-bench/src/wiretap), one mcp-watchdog/wire-tap/v1 log per proxy process; server_instance_id is derived as in the mcp-access-evidence/v1 filesystem adapter",
+  "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
+  "machine": "Cursor Cloud VM (Linux x64, 4 vCPU)",
+  "runAt": "2026-12-26T15:26:35.496Z",
+  "seed": 120013,
+  "repetitionsPerCell": 5,
+  "runOrder": [
+    "codex/inline/1",
+    "gemini-cli/inline/5",
+    "claude/cwd/4",
+    "gemini-cli/shared/4",
+    "codex/inline/4",
+    "claude/cwd/2",
+    "codex/shared/1",
+    "gemini-cli/inline/4",
+    "claude/cwd/3",
+    "claude/cwd/1",
+    "gemini-cli/shared/2",
+    "claude/shared/5",
+    "claude/shared/2",
+    "codex/inline/5",
+    "gemini-cli/shared/1",
+    "codex/inline/3",
+    "gemini-cli/inline/2",
+    "gemini-cli/inline/1",
+    "gemini-cli/inline/3",
+    "claude/inline/5",
+    "codex/shared/2",
+    "claude/shared/4",
+    "claude/inline/2",
+    "gemini-cli/shared/3",
+    "claude/shared/1",
+    "codex/inline/2",
+    "claude/cwd/5",
+    "codex/shared/3",
+    "codex/shared/4",
+    "claude/inline/4",
+    "codex/shared/5",
+    "claude/inline/3",
+    "claude/inline/1",
+    "claude/shared/3",
+    "gemini-cli/shared/5"
+  ],
+  "installs": [
+    {
+      "host": "claude",
+      "npmPackage": "@anthropic-ai/claude-code",
+      "version": "2.1.358",
+      "reportedVersion": "2.1.358 (Claude Code)",
+      "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+      "binarySha256": "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U="
+    },
+    {
+      "host": "codex",
+      "npmPackage": "@openai/codex",
+      "version": "0.180.0",
+      "reportedVersion": "codex-cli 0.180.0",
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "binarySha256": "sha256-BGz+baTLAiY1NxQYc9Y/intFcGKqvEpH2ZoIw3zOxRs="
+    },
+    {
+      "host": "gemini-cli",
+      "npmPackage": "@google/gemini-cli",
+      "version": "0.74.1",
+      "reportedVersion": "0.74.1",
+      "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+      "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+    }
+  ],
+  "hosts": {
+    "claude": {
+      "version": "2.1.358",
+      "row": {
+        "host": "claude",
+        "result": "qualified",
+        "mode": "child-config: custom agent with inline mcpServers (--agents)",
+        "modes": [
+          {
+            "unit": "shared",
+            "mode": "default",
+            "result": "unsupported",
+            "separate": 0,
+            "shared": 5,
+            "n": 5
+          },
+          {
+            "unit": "inline",
+            "mode": "child-config",
+            "result": "qualified",
+            "separate": 5,
+            "shared": 0,
+            "n": 5
+          },
+          {
+            "unit": "cwd",
+            "mode": "worktree",
+            "result": "unsupported",
+            "separate": 0,
+            "shared": 5,
+            "n": 5
+          }
+        ],
+        "evidence": [
+          "default units: 0/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 5/5 served at least two roles on one connection",
+          "child-config units: 5/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 0/5 served at least two roles on one connection",
+          "worktree units: 0/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 5/5 served at least two roles on one connection",
+          "15/15 units: for every role, the recorder's spawn pid equalled the pid in the probe server's own log"
+        ],
+        "excluded": 0,
+        "prediction": "unsupported by default; children share the parent's connection, and an inline mcpServers definition per child gives each child its own connection",
+        "verdict": "matched"
+      },
+      "observerCheck": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "qualified",
+          "mode": "Agent isolation: \"worktree\"",
+          "series1Result": "qualified",
+          "series1Mode": "Agent isolation: \"worktree\"",
+          "same": true
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "qualified",
+          "mode": "custom agent with inline mcpServers (--agents)",
+          "series1Result": "qualified",
+          "series1Mode": "custom agent with inline mcpServers (--agents)",
+          "same": true
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "default (host_child_id)",
+          "series1Result": "qualified",
+          "series1Mode": "default (host_child_id)",
+          "same": true
+        }
+      ]
+    },
+    "codex": {
+      "version": "0.180.0",
+      "row": {
+        "host": "codex",
+        "result": "qualified",
+        "mode": "default",
+        "modes": [
+          {
+            "unit": "shared",
+            "mode": "default",
+            "result": "qualified",
+            "separate": 5,
+            "shared": 0,
+            "n": 5
+          },
+          {
+            "unit": "inline",
+            "mode": "child-config",
+            "result": "qualified",
+            "separate": 5,
+            "shared": 0,
+            "n": 5
+          }
+        ],
+        "evidence": [
+          "default units: 5/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 0/5 served at least two roles on one connection",
+          "child-config units: 5/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 0/5 served at least two roles on one connection",
+          "10/10 units: for every role, the recorder's spawn pid equalled the pid in the probe server's own log"
+        ],
+        "excluded": 0,
+        "prediction": "qualified by default; one connection per child from the parent's server config",
+        "verdict": "matched"
+      },
+      "observerCheck": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "unsupported",
+          "mode": null,
+          "series1Result": "unsupported",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "unsupported",
+          "mode": "agent role with config_file ([agents.<role>])",
+          "series1Result": "unsupported",
+          "series1Mode": "agent role with config_file ([agents.<role>])",
+          "same": true
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "default (host_child_id)",
+          "series1Result": "qualified",
+          "series1Mode": "default (host_child_id)",
+          "same": true
+        }
+      ]
+    },
+    "gemini-cli": {
+      "version": "0.74.1",
+      "row": {
+        "host": "gemini-cli",
+        "result": "qualified",
+        "mode": "child-config: user agent with inline mcp_servers (~/.gemini/agents)",
+        "modes": [
+          {
+            "unit": "shared",
+            "mode": "default",
+            "result": "unsupported",
+            "separate": 0,
+            "shared": 5,
+            "n": 5
+          },
+          {
+            "unit": "inline",
+            "mode": "child-config",
+            "result": "qualified",
+            "separate": 5,
+            "shared": 0,
+            "n": 5
+          }
+        ],
+        "evidence": [
+          "default units: 0/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 5/5 served at least two roles on one connection",
+          "child-config units: 5/5 had three distinct recorder connections (parent, child A, child B), one initialize each; 0/5 served at least two roles on one connection",
+          "10/10 units: for every role, the recorder's spawn pid equalled the pid in the probe server's own log"
+        ],
+        "excluded": 0,
+        "prediction": "unsupported by default; children share the parent's connection, and an inline mcp_servers definition per child gives each child its own connection",
+        "verdict": "matched"
+      },
+      "observerCheck": [
+        {
+          "property": "native_child_creation",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "independent_child_cwd",
+          "result": "unsupported",
+          "mode": null,
+          "series1Result": "unsupported",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "independent_child_mcp_config",
+          "result": "qualified",
+          "mode": "user agent with inline mcp_servers (~/.gemini/agents)",
+          "series1Result": "qualified",
+          "series1Mode": "user agent with inline mcp_servers (~/.gemini/agents)",
+          "same": true
+        },
+        {
+          "property": "concurrent_children",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "parent_consumes_child_result",
+          "result": "qualified",
+          "mode": null,
+          "series1Result": "qualified",
+          "series1Mode": null,
+          "same": true
+        },
+        {
+          "property": "per_child_tool_attribution",
+          "result": "qualified",
+          "mode": "child-config (child_owned_server)",
+          "series1Result": "qualified",
+          "series1Mode": "child-config (child_owned_server)",
+          "same": true
+        }
+      ]
+    }
+  },
+  "units": [
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-28bf87b5ee4bfdb1",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-93168370839dd033",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-41cb7b63ed5e3474",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-28bf87b5ee4bfdb1",
+        "A": "srv-93168370839dd033",
+        "B": "srv-41cb7b63ed5e3474"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-f76e62c6f2c00a90",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-6866ed870ab4f678",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-cc2020e1c286c075",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-f76e62c6f2c00a90",
+        "A": "srv-6866ed870ab4f678",
+        "B": "srv-cc2020e1c286c075"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-dadb16b996fdbb6c",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-dadb16b996fdbb6c",
+        "A": "srv-dadb16b996fdbb6c",
+        "B": "srv-dadb16b996fdbb6c"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-a8a3b9e7fb117268",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-a8a3b9e7fb117268",
+        "A": "srv-a8a3b9e7fb117268",
+        "B": "srv-a8a3b9e7fb117268"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-d9d80aa38f34f598",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-29471958e1d39c21",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-8cd37d1e3232ba9e",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-d9d80aa38f34f598",
+        "A": "srv-29471958e1d39c21",
+        "B": "srv-8cd37d1e3232ba9e"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-68520c711d61c8f3",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-68520c711d61c8f3",
+        "A": "srv-68520c711d61c8f3",
+        "B": "srv-68520c711d61c8f3"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-526263b4b666396e",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-251d835d29ba5358",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-cd80add1ebf8dab8",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-526263b4b666396e",
+        "A": "srv-251d835d29ba5358",
+        "B": "srv-cd80add1ebf8dab8"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-4c133249b5c9703c",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-6f2213079cb2f057",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-37cd70ca1d21877c",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-4c133249b5c9703c",
+        "A": "srv-6f2213079cb2f057",
+        "B": "srv-37cd70ca1d21877c"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-6e0b9bc411a0be63",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-6e0b9bc411a0be63",
+        "A": "srv-6e0b9bc411a0be63",
+        "B": "srv-6e0b9bc411a0be63"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-e7c0f8cc1b4cb508",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-e7c0f8cc1b4cb508",
+        "A": "srv-e7c0f8cc1b4cb508",
+        "B": "srv-e7c0f8cc1b4cb508"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-420ff13827e1f8d0",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-420ff13827e1f8d0",
+        "A": "srv-420ff13827e1f8d0",
+        "B": "srv-420ff13827e1f8d0"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-a563629e3e05b0a4",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-a563629e3e05b0a4",
+        "A": "srv-a563629e3e05b0a4",
+        "B": "srv-a563629e3e05b0a4"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-08a167bda398ec0e",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-08a167bda398ec0e",
+        "A": "srv-08a167bda398ec0e",
+        "B": "srv-08a167bda398ec0e"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-d7a687f3f87691fe",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-e518017638a7b7c5",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-8d0fa74599f758ef",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-d7a687f3f87691fe",
+        "A": "srv-e518017638a7b7c5",
+        "B": "srv-8d0fa74599f758ef"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-47780bd2d04b4eec",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-47780bd2d04b4eec",
+        "A": "srv-47780bd2d04b4eec",
+        "B": "srv-47780bd2d04b4eec"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-628c878c4d527090",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-c48cb579c4479b53",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-9f584946ec7b90e4",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-628c878c4d527090",
+        "A": "srv-c48cb579c4479b53",
+        "B": "srv-9f584946ec7b90e4"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-d2e9f12062977c1c",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-64aa1880c2d57e4f",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-d9c8540bee6bd3b8",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-d2e9f12062977c1c",
+        "A": "srv-64aa1880c2d57e4f",
+        "B": "srv-d9c8540bee6bd3b8"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-a15aac4b84298729",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-0413c1c89d0d7ad1",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-042e89a3cc642ee8",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-3",
+        "B": "conn-2"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-a15aac4b84298729",
+        "A": "srv-042e89a3cc642ee8",
+        "B": "srv-0413c1c89d0d7ad1"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "inline",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-7c6dab58d2f912bc",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-6045b3e8cf59da13",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-8b9757325406486e",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-7c6dab58d2f912bc",
+        "A": "srv-6045b3e8cf59da13",
+        "B": "srv-8b9757325406486e"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-9fc615d8e6c54c6e",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-8d6f52cb766cf4eb",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-bbce8bab7824dfb8",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-9fc615d8e6c54c6e",
+        "A": "srv-8d6f52cb766cf4eb",
+        "B": "srv-bbce8bab7824dfb8"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-7d1fa029f7ac5d73",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-4f59f68ab10ec4ea",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-fbab8a29ab8a2ddd",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-7d1fa029f7ac5d73",
+        "A": "srv-4f59f68ab10ec4ea",
+        "B": "srv-fbab8a29ab8a2ddd"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-56324f91ad7ee6c5",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-56324f91ad7ee6c5",
+        "A": "srv-56324f91ad7ee6c5",
+        "B": "srv-56324f91ad7ee6c5"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-ae3b5c8e78636b99",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-cd590611ece43dee",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-0095361172b89396",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-3",
+        "B": "conn-2"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-ae3b5c8e78636b99",
+        "A": "srv-0095361172b89396",
+        "B": "srv-cd590611ece43dee"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-954b60dd9b74ba2f",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-954b60dd9b74ba2f",
+        "A": "srv-954b60dd9b74ba2f",
+        "B": "srv-954b60dd9b74ba2f"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-16078c630f96f5bc",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-16078c630f96f5bc",
+        "A": "srv-16078c630f96f5bc",
+        "B": "srv-16078c630f96f5bc"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "inline",
+      "rep": 2,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-ca47ee6f32e4266c",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-a86a81b54a567ebc",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-20bd1150fa9e8595",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-ca47ee6f32e4266c",
+        "A": "srv-a86a81b54a567ebc",
+        "B": "srv-20bd1150fa9e8595"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "cwd",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-4f4c8550d9a5f29a",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-4f4c8550d9a5f29a",
+        "A": "srv-4f4c8550d9a5f29a",
+        "B": "srv-4f4c8550d9a5f29a"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-e75197a5a2773aa7",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-12e537f905171d8b",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-9800f41a614624ec",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-e75197a5a2773aa7",
+        "A": "srv-12e537f905171d8b",
+        "B": "srv-9800f41a614624ec"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-91c7ae8bd8ff27d1",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-d87c3b6fe6bd4288",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-ea0ce9333b78e870",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-91c7ae8bd8ff27d1",
+        "A": "srv-d87c3b6fe6bd4288",
+        "B": "srv-ea0ce9333b78e870"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 4,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-7f419efa68647578",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-fa99bacd018bf151",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-6ba16a7ce7f1dfc2",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-7f419efa68647578",
+        "A": "srv-fa99bacd018bf151",
+        "B": "srv-6ba16a7ce7f1dfc2"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "codex",
+      "unit": "shared",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-9aa01a5e664d50ba",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-ac07d169db235c15",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-070df3195c40c50e",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "codex-mcp-client",
+          "negotiatedProtocol": "2025-06-18",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-9aa01a5e664d50ba",
+        "A": "srv-ac07d169db235c15",
+        "B": "srv-070df3195c40c50e"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-bf924c94e9715ce2",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-099f5dc84b1479a0",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-d56076f4be2dffc6",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-bf924c94e9715ce2",
+        "A": "srv-099f5dc84b1479a0",
+        "B": "srv-d56076f4be2dffc6"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "inline",
+      "rep": 1,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-d1ab64ec71fb105b",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-2",
+          "serverInstanceId": "srv-d75c24ac4b18285a",
+          "configTag": "childA",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        },
+        {
+          "label": "conn-3",
+          "serverInstanceId": "srv-964f8175c381a6bd",
+          "configTag": "childB",
+          "initializeRequests": 1,
+          "toolCalls": 1,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-2",
+        "B": "conn-3"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-d1ab64ec71fb105b",
+        "A": "srv-d75c24ac4b18285a",
+        "B": "srv-964f8175c381a6bd"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "separate",
+      "verdictNote": "three distinct connections, one initialize each",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "claude",
+      "unit": "shared",
+      "rep": 3,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-fe4284c75b6a91b3",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "claude-code",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-fe4284c75b6a91b3",
+        "A": "srv-fe4284c75b6a91b3",
+        "B": "srv-fe4284c75b6a91b3"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    },
+    {
+      "host": "gemini-cli",
+      "unit": "shared",
+      "rep": 5,
+      "connections": [
+        {
+          "label": "conn-1",
+          "serverInstanceId": "srv-b102cd038636dbc0",
+          "configTag": "parent",
+          "initializeRequests": 1,
+          "toolCalls": 3,
+          "clientName": "gemini-cli-mcp-client",
+          "negotiatedProtocol": "2025-11-25",
+          "droppedRecords": 0,
+          "unparsedLines": 0
+        }
+      ],
+      "servedOn": {
+        "parent": "conn-1",
+        "A": "conn-1",
+        "B": "conn-1"
+      },
+      "serverInstanceOf": {
+        "parent": "srv-b102cd038636dbc0",
+        "A": "srv-b102cd038636dbc0",
+        "B": "srv-b102cd038636dbc0"
+      },
+      "processAgrees": {
+        "parent": true,
+        "A": true,
+        "B": true
+      },
+      "verdict": "shared",
+      "verdictNote": "at least two roles were served on one connection",
+      "harnessFailed": "no run analysis"
+    }
+  ]
+}
