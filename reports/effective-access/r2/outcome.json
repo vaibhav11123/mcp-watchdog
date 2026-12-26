@@ -13,7 +13,13 @@
     "repository": "https://github.com/vaibhav11123/mcp-watchdog.git",
     "branch": "main",
     "commit": "50568fd1844fcde260fdd6818dee700822f0a276",
-    "evidenceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079"
+    "evidenceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+    "recheckedAgainst": {
+      "commit": "b09f1a8",
+      "publishedCellsIdentical": true,
+      "publishedCountsIdentical": true,
+      "reproduceShUnchanged": true
+    }
   },
   "environment": {
     "machine": "fresh Cursor Cloud VM",
@@ -1180,7 +1186,7 @@
       "severity": "blocking",
       "step": "matrix (and delegation-drift-controls)",
       "problem": "scripts/ea-x1-matrix.ts and scripts/ea-x7-drift.ts call installPinnedServers with three arguments and without await; the function takes (repoRoot, pinsRoot, installRoot, log) and is async, so the matrix step exits 1 with \"servers.find is not a function\" before any unit runs. ea-x7-drift.ts has the same call and would fail the same way.",
-      "fix": "Pass repoRoot as the first argument and await the result in both scripts (committed with this reproduction). These scripts are outside the tsconfig.json include list, so npm run compile does not typecheck them; tsc over the five Reproduce scripts reports exactly these two call sites."
+      "fix": "Pass repoRoot as the first argument and await the result in both scripts. On main, #91 has since made the same change to ea-x1-matrix.ts and added it to tsconfig.json; this reproduction commits the ea-x7-drift.ts change and adds that script to tsconfig.json, so npm run compile now covers both call sites."
     },
     {
       "id": "compare-contract-source",
