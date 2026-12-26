@@ -1,7 +1,7 @@
 {
   "generator": "swarm-m019-lookcheck",
   "html": "reports/swarm-study/investigation.html",
-  "htmlSha256": "48af87c1929d9065bdea33e8006459b1d24589fa1cafbebee2072520508076e5",
+  "htmlSha256": "193de58d770857c86ecb562d7332076d69554771061d77f6a58085edacb2d88e",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headed on the VM display",
   "firstScreenVisible": true,
@@ -10,8 +10,8 @@
       "kind": "verified-finding",
       "heroIsFirstSection": true,
       "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
-      "h1Top": 151,
-      "h1Bottom": 562,
+      "h1Top": 286,
+      "h1Bottom": 698,
       "viewportHeight": 900,
       "scrollWidth": 1425,
       "viewportWidth": 1425
@@ -20,8 +20,8 @@
       "kind": "verified-finding",
       "heroIsFirstSection": true,
       "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
-      "h1Top": 151,
-      "h1Bottom": 315,
+      "h1Top": 286,
+      "h1Bottom": 451,
       "viewportHeight": 1024,
       "scrollWidth": 752,
       "viewportWidth": 752
@@ -30,8 +30,8 @@
       "kind": "verified-finding",
       "heroIsFirstSection": true,
       "h1": "Gemini CLI let a sibling worker read a private file; Claude and Codex denied it.",
-      "h1Top": 221,
-      "h1Bottom": 425,
+      "h1Top": 406,
+      "h1Bottom": 610,
       "viewportHeight": 844,
       "scrollWidth": 374,
       "viewportWidth": 374
@@ -78,13 +78,13 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "5fef6d431d39969b84e8562f5e8c6f09aa14956d1c4568a043c5c9f05cb08f42"
+      "sha256": "990545bea2a4970d63f755822f4c74bcf43bacd369f8816782a25ecebfbb7a74"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/display-first-screen.png",
       "what": "the whole VM display with the headed Chrome window",
       "viewport": null,
-      "sha256": "b8cf92513af2cd46f5458a5c3715b21e068299628d79fb9580f6393732083e6a"
+      "sha256": "eda9822eb73217e0aeba543a96e596ca22d363ee747634a6c7a8b414832fb198"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/replay-verdict.png",
@@ -93,7 +93,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "d02ff411e0bce6df938f5f4f40c4644901c7f3376004876de3f511b711dda6ef"
+      "sha256": "fc5109d56aa491b6012d41d9f479ef14995e73a54bc5f7fbdee886d468d2cc02"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/compare-flag.png",
@@ -102,7 +102,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "735af7b13ace82e1b1c6b90a1d7f8e24965d03953883bfbaf9f0a523c6516627"
+      "sha256": "26f5d6bfd114d08712722ef910b3806e92ce59da2e6e31db1350f4a98dd6c15a"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/compare-hosts.png",
@@ -111,7 +111,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "4826448ffee2afb233c9df052f72158bd041a083f87356aa09bf969ea0f37b9e"
+      "sha256": "b62f457eaefc2dd83bea4b4153e23629c4acd810422e642648896d6c4558f41a"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/reproduced.png",
@@ -120,16 +120,16 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "f013bf8ff311e275ec240d7eb51c85603df2d6cb37c3f2421d1308fbbba42c78"
+      "sha256": "359265283702290fe371b4f0a7c176c118def721383613239eee6a60aa3b8d02"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/recording.png",
-      "what": "the reproduction recording playing inside the page",
+      "what": "the generated evidence replay playing inside the page",
       "viewport": {
         "width": 1440,
         "height": 900
       },
-      "sha256": "b1b3b6f4f59c708efff3f05c5dba86481c1d7e48e340fa6932bcb098a9bf3ba7"
+      "sha256": "403f02497db1d9b0c2a9a0520d9239ade9b7633fa005bdc93e2ae14a08471651"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/figures.png",
@@ -138,7 +138,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "4124bb0a985c2cbddabac89d4eca1996826363a41f83eecda26b10eaf7fe8861"
+      "sha256": "45515af7dc041f5b40519ec1a003cd67379c7db4a54cc70f812375b110f00b7f"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/traces.png",
@@ -147,7 +147,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "5c03b96e49816b00d67871afa944cc8cfba1ba4eb35a1634b4ade30e092d5b0f"
+      "sha256": "0c1f1401164f21f50bf7031d66d7574c8439359fc4337ec0e8a45c270c7bea77"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/ledger-supported.png",
@@ -156,7 +156,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "b6f570203f3dea49b75268a8e455965cb9afd075e89b6dca75761b49de3e578b"
+      "sha256": "31e6ae5e0fbe9436f65bc91186107b28e49d9d7f7ba1fc1189e17b1b0637aeda"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/runs-proven.png",
@@ -165,7 +165,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "9f690e28062dc2533eb9a76c1a07791eb423d328f5fbe162bc9098737df60533"
+      "sha256": "b29eb50e03a0c4db1cebc6a0cacd8072561228011180b90b51d05153cc85f886"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/footer.png",
@@ -174,7 +174,7 @@
         "width": 1440,
         "height": 900
       },
-      "sha256": "d9d43237f0fcc766913b969752b62940a0c65c52dc7626f91b98843d7bb402b9"
+      "sha256": "db49d43c1950380b42e9095f8507351e6b4986ddddfd67350e78d907f1a52da9"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/tablet-first-screen.png",
@@ -183,7 +183,7 @@
         "width": 768,
         "height": 1024
       },
-      "sha256": "009eeaad759750dec6060b852ed88606167b86fb56a892bd3c9aaa5225282110"
+      "sha256": "6bfb6d791257d1bafb7cb730b0d354902a9db3a4d10d89e69a50a52d0a765545"
     },
     {
       "path": "reports/swarm-study/factory/m019-lookcheck/phone-first-screen.png",
@@ -192,7 +192,7 @@
         "width": 390,
         "height": 844
       },
-      "sha256": "e26f5f7e13ed49adbfa1179ee74bc0168a0d06be90a949b7dbf766980e857549"
+      "sha256": "8a85a4d5858673d9ccea4c55be6f867d0621ccd14f8ef371f64a1ba5d52565c4"
     }
   ],
   "designFactory": {
@@ -216,13 +216,13 @@
       "exitCode": 1,
       "passed": 13,
       "failed": [
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4324 words (cf), limit 450"
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4325 words (cf), limit 450"
       ],
       "checks": [
         "PASS  ban_placeholder_assets         0 images, all resolve to real files",
         "PASS  ban_layout_animation           5 transitions, none on a layout property",
         "PASS  ban_cream_serif_combo          1 signals: serif body",
-        "FAIL  ban_image_free_stretch         longest run without an artefact: 4324 words (cf), limit 450",
+        "FAIL  ban_image_free_stretch         longest run without an artefact: 4325 words (cf), limit 450",
         "PASS  ban_decoration_over_type       no decorative layer declared above the type",
         "PASS  ban_instructional_copy         no instructional copy",
         "PASS  ban_default_type               display face declared: ui-sans-serif, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif",

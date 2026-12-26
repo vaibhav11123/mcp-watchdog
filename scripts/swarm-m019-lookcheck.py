@@ -218,7 +218,7 @@ def main():
         interactions["video"] = page.evaluate("""(() => { const v = document.querySelector('#recording video');
           return { duration: Math.round(v.duration), width: v.videoWidth, height: v.videoHeight, readyState: v.readyState, playing: !v.paused }; })()""")
         page.evaluate("document.querySelector('#recording video').pause()")
-        shot(page, "recording", "the reproduction recording playing inside the page")
+        shot(page, "recording", "the generated evidence replay playing inside the page")
 
         page.locator("#figures").scroll_into_view_if_needed()
         page.wait_for_timeout(400)
@@ -253,7 +253,7 @@ def main():
         shot(page, "footer", "footer moment with the sign-off")
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(600)
-        video_path = page.video.path() if a.video_dir else None
+        video_path = str(page.video.path()) if a.video_dir else None
         ctx.close()
 
         for name in ("tablet", "phone"):

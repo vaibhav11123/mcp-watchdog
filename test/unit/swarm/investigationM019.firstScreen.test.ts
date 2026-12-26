@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HTML_REL } from '../../../packages/reliability-bench/src/swarm/investigationM019';
+import {
+  HISTORICAL_NOTICE,
+  RESULTS_REL,
+} from '../../../packages/reliability-bench/src/swarm/reportM018';
 
 const REPO = path.resolve(__dirname, '../../..');
 const WITNESS = 'reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json';
@@ -51,5 +55,31 @@ describe('M019 first screen states the finding as the packets record it', () => 
   it('states the SWARM-011 ledger statement verbatim', () => {
     const claim = (readJson(CLAIMS).claims as Record<string, Json>)['SWARM-011']!;
     expect(firstScreen()).toContain(String(claim.statement).replace(/\.$/, ''));
+  });
+});
+
+describe('M018 and M019 outputs are labelled as a historical record', () => {
+  it('opens the page with the historical notice before the finding', () => {
+    const screen = firstScreen();
+    const notice = screen.indexOf('data-notice="historical"');
+    expect(notice).toBeGreaterThan(-1);
+    expect(notice).toBeLessThan(screen.indexOf('data-first-screen'));
+    expect(screen).toContain(HISTORICAL_NOTICE.title);
+    expect(screen).toContain(HISTORICAL_NOTICE.body);
+  });
+
+  it('labels the video as a generated evidence replay', () => {
+    const page = fs.readFileSync(path.join(REPO, HTML_REL), 'utf8');
+    expect(page).toContain('03 Generated evidence replay');
+    expect(page).not.toMatch(/reproduction recording/i);
+  });
+
+  it('opens RESULTS.md with the historical notice under the title', () => {
+    const lines = fs.readFileSync(path.join(REPO, RESULTS_REL), 'utf8').split('\n');
+    expect(lines.slice(0, 3)).toEqual([
+      '# Swarm Observatory results',
+      '',
+      `> **${HISTORICAL_NOTICE.title}.** ${HISTORICAL_NOTICE.body}`,
+    ]);
   });
 });
