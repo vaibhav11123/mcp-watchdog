@@ -206,12 +206,12 @@ function applyWrite(state: ModelG, id: string): boolean {
   return true;
 }
 
-function applyGateStep(state: ModelG, id: string): boolean {
+async function applyGateStep(state: ModelG, id: string): Promise<boolean> {
   if (!gateEnabled(state, id)) {
     return false;
   }
   materializeG(state);
-  const result = evaluateGate(id, { repoRoot: state.root, writeResults: false }, state.spec);
+  const result = await evaluateGate(id, { repoRoot: state.root, writeResults: false }, state.spec);
   writeGateResult(state.root, state.spec, result);
   state.ex[id] = result.exitCode;
   state.gateFile[id] = result.exitCode === 0;
@@ -226,15 +226,16 @@ function applyGateStep(state: ModelG, id: string): boolean {
   return true;
 }
 
-function applyAll(state: ModelG): void {
+async function applyAll(state: ModelG): Promise<void> {
   materializeG(state);
-  const result = evaluateAll({ repoRoot: state.root, writeResults: false });
+  const result = await evaluateAll({ repoRoot: state.root, writeResults: false });
   state.allPass = result.exitCode === 0;
 }
 
-function recomputedEval(state: ModelG, id: string): number {
+async function recomputedEval(state: ModelG, id: string): Promise<number> {
   materializeG(state);
-  return evaluateGate(id, { repoRoot: state.root, writeResults: false }, state.spec).exitCode;
+  return (await evaluateGate(id, { repoRoot: state.root, writeResults: false }, state.spec))
+    .exitCode;
 }
 
 function invS1(state: ModelG): boolean {
@@ -243,21 +244,32 @@ function invS1(state: ModelG): boolean {
   );
 }
 
-function invS2(state: ModelG): boolean {
+async function invS2(state: ModelG): Promise<boolean> {
   if (state.allPass !== true) {
     return true;
   }
-  return REQ_G.every(
-    (id) =>
-      (NEED_G[id] ?? []).every((rel) => state.files.has(rel)) && recomputedEval(state, id) === 0,
-  );
+  for (const id of REQ_G) {
+    if (!(NEED_G[id] ?? []).every((rel) => state.files.has(rel))) {
+      return false;
+    }
+    if ((await recomputedEval(state, id)) !== 0) {
+      return false;
+    }
+  }
+  return true;
 }
 
-function invS3(state: ModelG): boolean {
+async function invS3(state: ModelG): Promise<boolean> {
   if (state.allPass === null) {
     return true;
   }
-  const everyZero = REQ_G.every((id) => recomputedEval(state, id) === 0);
+  let everyZero = true;
+  for (const id of REQ_G) {
+    if ((await recomputedEval(state, id)) !== 0) {
+      everyZero = false;
+      break;
+    }
+  }
   return state.allPass === everyZero;
 }
 
@@ -272,9 +284,9 @@ function gKey(state: ModelG): string {
   });
 }
 
-function walkModelG(check: (state: ModelG) => void): void {
+async function walkModelG(check: (state: ModelG) => void | Promise<void>): Promise<void> {
   const init = initG();
-  check(init);
+  await check(init);
   const queue: ModelG[] = [init];
   const seen = new Set<string>([gKey(init)]);
   while (queue.length > 0) {
@@ -293,15 +305,15 @@ function walkModelG(check: (state: ModelG) => void): void {
       }
       if (gateEnabled(state, id)) {
         const next = cloneG(state);
-        applyGateStep(next, id);
+        await applyGateStep(next, id);
         successors.push(next);
       }
     }
     const afterAll = cloneG(state);
-    applyAll(afterAll);
+    await applyAll(afterAll);
     successors.push(afterAll);
     for (const next of successors) {
-      check(next);
+      await check(next);
       const key = gKey(next);
       if (!seen.has(key)) {
         seen.add(key);
@@ -751,13 +763,13 @@ describe('INV-S1 gate_pass_requires_exit_0', () => {
     expect(invS1(init)).toBe(true);
   });
 
-  it('holds after every legal Next_G step Start Write Gate All', () => {
-    walkModelG((state) => {
+  it('holds after every legal Next_G step Start Write Gate All', async () => {
+    await walkModelG((state) => {
       expect(invS1(state)).toBe(true);
     });
   });
 
-  it('keeps an illegal Start disabled and a hand-edited pass fail closed', () => {
+  it('keeps an illegal Start disabled and a hand-edited pass fail closed', async () => {
     const state = initG();
     expect(applyStart(state, 'P000')).toBe(false);
     expect(state.st.P000).toBe('pending');
@@ -768,7 +780,7 @@ describe('INV-S1 gate_pass_requires_exit_0', () => {
         P000: { status: 'passed' },
       },
     });
-    applyAll(state);
+    await applyAll(state);
     expect(state.allPass).toBe(false);
     expect(state.board.P000).toBe('pending');
     expect(invS1(state)).toBe(true);
@@ -776,51 +788,51 @@ describe('INV-S1 gate_pass_requires_exit_0', () => {
 });
 
 describe('INV-S2 all_fails_if_required_missing', () => {
-  it('holds at Init', () => {
+  it('holds at Init', async () => {
     const init = initG();
     expect(init.allPass).toBeNull();
-    expect(invS2(init)).toBe(true);
+    expect(await invS2(init)).toBe(true);
   });
 
-  it('holds after every legal Next_G step Start Write Gate All', () => {
-    walkModelG((state) => {
-      expect(invS2(state)).toBe(true);
+  it('holds after every legal Next_G step Start Write Gate All', async () => {
+    await walkModelG(async (state) => {
+      expect(await invS2(state)).toBe(true);
     });
   });
 
-  it('fail closed when All runs with a required artifact missing', () => {
+  it('fail closed when All runs with a required artifact missing', async () => {
     const state = initG();
-    applyAll(state);
+    await applyAll(state);
     expect(state.allPass).toBe(false);
-    expect(invS2(state)).toBe(true);
-    expect(evaluateAll({ repoRoot: state.root, writeResults: false }).exitCode).not.toBe(0);
+    expect(await invS2(state)).toBe(true);
+    expect((await evaluateAll({ repoRoot: state.root, writeResults: false })).exitCode).not.toBe(0);
   });
 });
 
 describe('INV-S3 hand_edited_pass_is_ignored', () => {
-  it('holds at Init', () => {
+  it('holds at Init', async () => {
     const init = initG();
     expect(init.allPass).toBeNull();
-    expect(invS3(init)).toBe(true);
+    expect(await invS3(init)).toBe(true);
   });
 
-  it('holds after every legal Next_G step Start Write Gate All', () => {
-    walkModelG((state) => {
-      expect(invS3(state)).toBe(true);
+  it('holds after every legal Next_G step Start Write Gate All', async () => {
+    await walkModelG(async (state) => {
+      expect(await invS3(state)).toBe(true);
     });
   });
 
-  it('fail closed when GateFile is hand-edited to passed', () => {
+  it('fail closed when GateFile is hand-edited to passed', async () => {
     const state = initG();
     writeJson(state.root, 'reports/swarm-study/factory/gates/P000.json', {
       id: 'P000',
       passed: true,
       exitCode: 0,
     });
-    applyAll(state);
+    await applyAll(state);
     expect(state.allPass).toBe(false);
-    expect(invS3(state)).toBe(true);
-    expect(evaluateAll({ repoRoot: state.root, writeResults: false }).exitCode).not.toBe(0);
+    expect(await invS3(state)).toBe(true);
+    expect((await evaluateAll({ repoRoot: state.root, writeResults: false })).exitCode).not.toBe(0);
   });
 });
 

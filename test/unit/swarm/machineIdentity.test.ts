@@ -116,36 +116,42 @@ function gateRoot(identity: unknown, claims: Record<string, unknown> = {}): stri
 describe('sameMachine gate predicate', () => {
   const linux = process.platform === 'linux' && fs.existsSync('/etc/machine-id');
 
-  it.runIf(linux)('passes when the recorded identity is this machine', () => {
+  it.runIf(linux)('passes when the recorded identity is this machine', async () => {
     const root = gateRoot(readMachineIdentity());
-    expect(evaluateGate('S', { repoRoot: root, writeResults: false }).exitCode).toBe(0);
+    expect((await evaluateGate('S', { repoRoot: root, writeResults: false })).exitCode).toBe(0);
   });
 
-  it.runIf(linux)('fails closed on another machine, an unproven identity, or no packet', () => {
-    for (const identity of [
-      { ...readMachineIdentity(), bootId: 'another-boot' },
-      'unproven',
-      undefined,
-    ]) {
-      const result = evaluateGate('S', { repoRoot: gateRoot(identity), writeResults: false });
-      expect(result.exitCode).toBe(1);
-      expect(result.failingReasons.join('\n')).toMatch(/different machine|unproven|missing/);
-    }
-  });
+  it.runIf(linux)(
+    'fails closed on another machine, an unproven identity, or no packet',
+    async () => {
+      for (const identity of [
+        { ...readMachineIdentity(), bootId: 'another-boot' },
+        'unproven',
+        undefined,
+      ]) {
+        const result = await evaluateGate('S', {
+          repoRoot: gateRoot(identity),
+          writeResults: false,
+        });
+        expect(result.exitCode).toBe(1);
+        expect(result.failingReasons.join('\n')).toMatch(/different machine|unproven|missing/);
+      }
+    },
+  );
 
-  it.runIf(linux)('sweeps every file under claimRoots that claims the same machine', () => {
+  it.runIf(linux)('sweeps every file under claimRoots that claims the same machine', async () => {
     const live = readMachineIdentity();
     const ok = gateRoot(live, {
       'runs/a/packet.json': { machineIdentity: live, sameMachineClaimed: true },
       'runs/b/packet.json': { machineIdentity: 'unproven', sameMachineClaimed: false },
     });
-    expect(evaluateGate('S', { repoRoot: ok, writeResults: false }).exitCode).toBe(0);
+    expect((await evaluateGate('S', { repoRoot: ok, writeResults: false })).exitCode).toBe(0);
     for (const claim of [
       { machineIdentity: 'unproven', sameMachineClaimed: true },
       { machineIdentity: { ...live, bootId: 'another-boot' } },
     ]) {
       const root = gateRoot(live, { 'runs/c/packet.json': claim });
-      const result = evaluateGate('S', { repoRoot: root, writeResults: false });
+      const result = await evaluateGate('S', { repoRoot: root, writeResults: false });
       expect(result.exitCode).toBe(1);
       expect(result.failingReasons.join('\n')).toMatch(/claims\/runs\/c\/packet\.json/);
     }

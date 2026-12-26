@@ -29,7 +29,7 @@ The investigation's first screen leads with SWARM-011, supported:
 
 The publish set is pinned by sha256 in `publish-decision.json` (`publishSet`). It is the M019 investigation and the M018 report outputs:
 
-- [`investigation.html`](../investigation.html): one standalone offline page (about 540 KB, no external requests) with execution replay, paired comparison, four figures, three Perfetto traces, the claim ledger, all 44 runs, and the reproduction recording.
+- [`investigation.html`](../investigation.html): one standalone offline page (about 540 KB, no external requests) with execution replay, paired comparison, four figures, three Perfetto traces, the claim ledger, all 44 runs, and the generated evidence replay video.
 - [`RESULTS.md`](../../../docs/engineering/swarm-study/RESULTS.md): the technical report, with the full claim ledger, M023 verdicts, machine identity, and every FAIL and INCONCLUSIVE run.
 - Figures with source CSVs, six views, the failure witness, and `summary.json`.
 
@@ -39,7 +39,7 @@ The publish set is pinned by sha256 in `publish-decision.json` (`publishSet`). I
 |---|---|---|
 | Pages | `investigation.html` served as the site index | Pages enabled (GitHub Actions source) and a Pages workflow on `main` |
 | README | One section linking the Pages investigation and `RESULTS.md` | Pages URL live |
-| Video | `investigation/recording/reproduction.webm`, the 33 s reproduction recording rendered from the packets | The publish decision |
+| Video | `investigation/recording/reproduction.webm`, the 33 s generated evidence replay rendered from the packets | The publish decision |
 | Upstream | A Gemini CLI issue citing the portable witness | A separate decision |
 
 ## After the decision

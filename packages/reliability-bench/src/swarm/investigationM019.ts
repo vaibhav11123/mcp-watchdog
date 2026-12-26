@@ -2,7 +2,7 @@
  * M019 interactive investigation generator. Importable without the vscode module.
  *
  * Builds one standalone HTML investigation, Perfetto traces, and a
- * reproduction recording from the M018 outputs and the verified packets M018
+ * generated evidence replay video from the M018 outputs and the verified packets M018
  * read. The M018 outputs are regenerated and compared first, and every packet
  * read here must match the sha256 that summary.json recorded for it. Every
  * rendered run id must be in the verified ledger, and claim statuses are the
@@ -12,17 +12,26 @@
  * re-encodes it and fails when that exact toolchain is not present.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSyncBounded } from './exec';
 import { SECRET_ENV_NAMES } from './gate';
-import { checkM018, FIGURES_REL, LEAK_WITNESS_REL, SUMMARY_REL, VIEWS_REL } from './reportM018';
+import {
+  checkM018,
+  FIGURES_REL,
+  HISTORICAL_NOTICE,
+  LEAK_WITNESS_REL,
+  SUMMARY_REL,
+  VIEWS_REL,
+} from './reportM018';
 import { RECOMPUTED_CLAIMS_REL, SAME_MACHINE_RERUN_REL } from './station3Verify';
 import type { VerifyInput } from './verify';
 
 export const M019_GENERATOR = 'swarm-m019';
+const TOOLCHAIN_PROBE_TIMEOUT_MS = 30_000;
+const ENCODE_TIMEOUT_MS = 5 * 60_000;
 export const HTML_REL = 'reports/swarm-study/investigation.html';
 export const INVESTIGATION_DIR_REL = 'reports/swarm-study/investigation';
 export const MANIFEST_REL = `${INVESTIGATION_DIR_REL}/manifest.json`;
@@ -1311,7 +1320,7 @@ function hostTrace(model: InvestigationModel): TraceFile {
 }
 
 // ---------------------------------------------------------------------------
-// Reproduction recording: SVG frames from the packets, encoded by ffmpeg
+// Generated evidence replay: SVG frames from the packets, encoded by ffmpeg
 
 interface Frame {
   file: string;
@@ -1447,7 +1456,7 @@ function recordingFrames(model: InvestigationModel): Frame[] {
     {
       seconds: 3,
       svg: frameSvg({
-        kicker: 'M019 reproduction recording',
+        kicker: 'M019 generated evidence replay',
         clock: `seed ${r.seed}`,
         title: 'Gemini CLI private filesystem leak',
         lines: [
@@ -1577,8 +1586,12 @@ function recordingSpec(model: InvestigationModel, frames: Frame[]): Json {
 }
 
 function run(command: string, args: string[]): string | null {
-  const result = spawnSync(command, args, { encoding: 'utf8', shell: false });
-  return result.status === 0 ? result.stdout : null;
+  const result = spawnSyncBounded(command, args, {
+    encoding: 'utf8',
+    shell: false,
+    timeout: TOOLCHAIN_PROBE_TIMEOUT_MS,
+  });
+  return result.status === 0 ? String(result.stdout) : null;
 }
 
 export interface RecordingToolchain {
@@ -1685,9 +1698,15 @@ function encodeRecording(frames: Frame[]): Buffer {
     }
     list.push(`file '${frames[frames.length - 1]!.file}'`);
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${list.join('\n')}\n`);
-    const result = spawnSync('ffmpeg', ENCODER_ARGS, { cwd: dir, encoding: 'utf8', shell: false });
+    const result = spawnSyncBounded('ffmpeg', ENCODER_ARGS, {
+      cwd: dir,
+      encoding: 'utf8',
+      shell: false,
+      timeout: ENCODE_TIMEOUT_MS,
+    });
     if (result.status !== 0) {
-      throw new Error(`ffmpeg could not encode the recording: ${result.stderr || 'no output'}`);
+      const why = result.error ? result.error.message : String(result.stderr || 'no output');
+      throw new Error(`ffmpeg could not encode the recording: ${why}`);
     }
     return fs.readFileSync(path.join(dir, 'reproduction.webm'));
   } finally {
@@ -1776,6 +1795,9 @@ body { margin: 0; background: var(--surface-quiet); color: var(--text); font-fam
 .top nav { display: flex; flex-wrap: wrap; }
 .top nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 var(--s3); font-size: var(--link); color: var(--text-secondary); text-decoration: none; border-radius: var(--r-sm); }
 .top nav a:hover, .top nav a:focus-visible { color: var(--text); background: var(--surface-quiet); }
+.notice { max-width: var(--wide); margin: var(--s4) auto 0; padding: var(--s3) var(--s5); border-left: 2px solid var(--text); background: var(--surface-quiet); font-size: var(--small); }
+.notice .label { margin-bottom: var(--s1); }
+.notice p:last-child { margin: 0; max-width: var(--measure); }
 main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--s5); }
 section { padding: var(--s9) 0; border-top: 1px solid var(--rule); }
 .hero { border-top: 0; padding: var(--s7) 0 var(--s8); }
@@ -2343,11 +2365,11 @@ function recordingSection(
 ): string {
   return [
     `<section class="project" id="recording" data-section="recording">`,
-    '<p class="label">03 Reproduction recording</p>',
+    '<p class="label">03 Generated evidence replay</p>',
     '<h2>The run, rendered from its packet</h2>',
     `<p class="lede">${Number(spec.seconds)} seconds, ${arr(spec.frames).length} frames: the replay steps, the paired comparison, and the reproduction count, each frame generated from the same packets as this page.</p>`,
     '<figure class="asset">',
-    `<video controls preload="metadata" aria-label="Reproduction recording of ${esc(model.replay.runId)}" poster="${dataUri('image/svg+xml', Buffer.from(poster.svg))}" src="${dataUri('video/webm', webm)}"></video>`,
+    `<video controls preload="metadata" aria-label="Generated evidence replay of ${esc(model.replay.runId)}" poster="${dataUri('image/svg+xml', Buffer.from(poster.svg))}" src="${dataUri('video/webm', webm)}"></video>`,
     `<figcaption><code>${esc(RECORDING_REL)}</code>, VP9 WebM, ${webm.length} bytes, sha256 <code>${sha256(webm)}</code>. Frames in <code>${esc(FRAMES_REL)}</code>; encoder settings in <code>${esc(RECORDING_SPEC_REL)}</code>.</figcaption>`,
     '</figure>',
     `<div class="prose"><p>Every frame is an SVG written by the generator. ffmpeg ${esc(RECORDING_TOOLCHAIN.ffmpeg)} with librsvg ${esc(RECORDING_TOOLCHAIN.librsvg)} encodes them with fixed settings and one thread, so the same frames give the same bytes. The check re-encodes them with exactly this toolchain, compares bytes, and fails on any other toolchain.</p></div>`,
@@ -2544,8 +2566,8 @@ function renderHtml(
   const page = new Page(cite);
   const title =
     model.firstScreen === 'verified finding'
-      ? 'Swarm Observatory: Gemini CLI private filesystem leak'
-      : 'Swarm Observatory: awaiting measurement';
+      ? 'Swarm Observatory (historical record): Gemini CLI private filesystem leak'
+      : 'Swarm Observatory (historical record): awaiting measurement';
   const nav = [
     ['replay', 'Replay'],
     ['compare', 'Compare'],
@@ -2571,6 +2593,7 @@ function renderHtml(
     '<span class="top__mark">Swarm Observatory</span>',
     `<nav aria-label="Sections">${nav.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>`,
     '</header>',
+    `<aside class="notice" role="note" data-notice="historical"><p class="label">${esc(HISTORICAL_NOTICE.title)}</p><p>${esc(HISTORICAL_NOTICE.body)}</p></aside>`,
     '<main>',
     heroSection(model, page),
     replaySection(model, page),
