@@ -395,27 +395,34 @@ describe('wire-tap proxy faults: backpressure', () => {
     expect(sessionEnd(records).dropped_records).toBe(0);
   }, 120_000);
 
-  it('holds host writes while the server stops reading and delivers all of them in order', async () => {
-    const logPath = path.join(tmp, 'slow-server.jsonl');
-    const fake = startFault({ sink: createFileSink(logPath) });
-    fake.send(initialize);
-    await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
-    fake.send(call(1, 'stall', { ms: 500 }));
-    const pad = 'p'.repeat(1024);
-    let batch = '';
-    for (let id = 2; id < 1502; id++) batch += call(id, 'echo', { text: `${id}:${pad}` });
-    fake.send(batch);
-    await fake.waitFor(() => fake.response(1501) !== undefined, 'last echo', 60_000);
-    fake.end();
-    await fake.handle.done;
+  // In one write, the server reads the stall and the first echoes as one chunk, as it can
+  // under load when it reads late.
+  it.each(['separate writes', 'one write'])(
+    'holds host writes while the server stops reading and delivers all of them in order (%s)',
+    async (writes) => {
+      const logPath = path.join(tmp, 'slow-server.jsonl');
+      const fake = startFault({ sink: createFileSink(logPath) });
+      fake.send(initialize);
+      await fake.waitFor(() => fake.response(0) !== undefined, 'initialize');
+      const stall = call(1, 'stall', { ms: 500 });
+      if (writes === 'separate writes') fake.send(stall);
+      const pad = 'p'.repeat(1024);
+      let batch = writes === 'one write' ? stall : '';
+      for (let id = 2; id < 1502; id++) batch += call(id, 'echo', { text: `${id}:${pad}` });
+      fake.send(batch);
+      await fake.waitFor(() => fake.response(1501) !== undefined, 'last echo', 60_000);
+      fake.end();
+      await fake.handle.done;
 
-    fake.expectByteIdentity();
-    const ids = parseLines(fake.outText())
-      .filter((m) => m.method === undefined)
-      .map((m) => m.id);
-    expect(ids).toEqual(Array.from({ length: 1502 }, (_, i) => i));
-    expect(sessionEnd(readLog(logPath)).in_flight_at_end).toBe(0);
-  }, 120_000);
+      fake.expectByteIdentity();
+      const ids = parseLines(fake.outText())
+        .filter((m) => m.method === undefined)
+        .map((m) => m.id);
+      expect(ids).toEqual(Array.from({ length: 1502 }, (_, i) => i));
+      expect(sessionEnd(readLog(logPath)).in_flight_at_end).toBe(0);
+    },
+    120_000,
+  );
 });
 
 describe('wire-tap proxy faults: cancellation', () => {

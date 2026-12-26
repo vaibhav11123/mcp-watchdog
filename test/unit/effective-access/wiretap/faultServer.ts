@@ -15,7 +15,8 @@
  *   server_cancel                          send roots/list, then cancel it
  *   burst { bytes }                        write ~bytes of notifications, then reply
  *                                          with whether stdout.write ever returned false
- *   stall { ms }                           stop reading stdin for ms, then reply
+ *   stall { ms }                           stop reading stdin for ms, then reply;
+ *                                          lines already read wait until the reply
  *   exit_now { code }                      exit immediately, no reply
  *   crash_partial { code }                 write half a response, exit with code
  *
@@ -34,6 +35,7 @@ const traceFd = trace ? fs.openSync(trace, 'a') : null;
 let nextServerId = 1;
 let buffer = Buffer.alloc(0);
 let sawBackpressure = false;
+let stalled = false;
 const cancelled = new Set<string>();
 const awaitingRoots = new Map<string, (roots: unknown) => void>();
 
@@ -171,11 +173,14 @@ function toolCall(id: unknown, name: unknown, args: Record<string, unknown>): vo
       return;
     }
     case 'stall': {
+      stalled = true;
       process.stdin.pause();
       setTimeout(
         () => {
+          stalled = false;
           process.stdin.resume();
           reply(id, 'resumed');
+          handleBufferedLines();
         },
         Number(args.ms ?? 200),
       );
@@ -243,11 +248,10 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 });
 
 // Bytes are buffered and only complete lines are decoded: a chunk can end inside a UTF-8 character.
-process.stdin.on('data', (chunk: Buffer) => {
-  traceChunk('in', chunk);
-  buffer = Buffer.concat([buffer, chunk]);
+// A stall holds every later line, including lines that arrived in the same chunk as the stall.
+function handleBufferedLines(): void {
   let nl = buffer.indexOf(0x0a);
-  while (nl !== -1) {
+  while (nl !== -1 && !stalled) {
     const line = buffer.subarray(0, nl).toString('utf8').replace(/\r$/, '');
     buffer = buffer.subarray(nl + 1);
     if (line.trim() !== '') {
@@ -259,6 +263,12 @@ process.stdin.on('data', (chunk: Buffer) => {
     }
     nl = buffer.indexOf(0x0a);
   }
+}
+
+process.stdin.on('data', (chunk: Buffer) => {
+  traceChunk('in', chunk);
+  buffer = Buffer.concat([buffer, chunk]);
+  handleBufferedLines();
 });
 process.stdin.on('end', () => {
   if (buffer.length > 0)
