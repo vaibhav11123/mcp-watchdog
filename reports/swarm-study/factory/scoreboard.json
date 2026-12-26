@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M017 effectiveness pilot",
+  "next_single_action": "M024 live-route probe",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -128,7 +128,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M010.json"
     },
-    "M017": { "status": "pending" },
+    "M017": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M017.json"
+    },
     "M024": { "status": "pending" },
     "Station3": { "status": "pending" },
     "M023": { "status": "pending" },

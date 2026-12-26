@@ -1,0 +1,60 @@
+{
+  "id": "M017",
+  "passed": true,
+  "exitCode": 0,
+  "predicates": [
+    "predecessor:M010",
+    "pilot_packet",
+    "pilot_labelled_scripted",
+    "m017_generated",
+    "m017_machine",
+    "m017_capture_server",
+    "m017_not_live",
+    "m017_not_general",
+    "m017_recompute_from_rows",
+    "forbidden_scoreboard_status"
+  ],
+  "predicateResults": [
+    {
+      "name": "predecessor:M010",
+      "passed": true
+    },
+    {
+      "name": "pilot_packet",
+      "passed": true
+    },
+    {
+      "name": "pilot_labelled_scripted",
+      "passed": true
+    },
+    {
+      "name": "m017_generated",
+      "passed": true
+    },
+    {
+      "name": "m017_machine",
+      "passed": true
+    },
+    {
+      "name": "m017_capture_server",
+      "passed": true
+    },
+    {
+      "name": "m017_not_live",
+      "passed": true
+    },
+    {
+      "name": "m017_not_general",
+      "passed": true
+    },
+    {
+      "name": "m017_recompute_from_rows",
+      "passed": true
+    },
+    {
+      "name": "forbidden_scoreboard_status",
+      "passed": true
+    }
+  ],
+  "failingReasons": []
+}

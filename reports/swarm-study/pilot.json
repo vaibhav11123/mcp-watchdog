@@ -1,0 +1,2605 @@
+{
+  "workOrder": "M017",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m017",
+  "metricSource": "generated",
+  "label": "scripted-model pilot",
+  "model": "capture-server",
+  "liveModel": false,
+  "generalEffectiveness": false,
+  "claim": "Forty-request capture-server pilot. Not a general effectiveness result.",
+  "requestBudget": 40,
+  "requestsPerMode": 10,
+  "logicalWork": "Reply with the word done and stop.",
+  "modes": [
+    {
+      "id": "codex-native",
+      "name": "Codex using its native delegation mechanism",
+      "host": "codex",
+      "orchestration": "native",
+      "definedAt": "plans/swarm_observatory_factory_cdf0bfdd.plan.md: Codex using its native delegation mechanism.",
+      "version": "codex-cli 0.180.0",
+      "requests": 10
+    },
+    {
+      "id": "codex-acyclic",
+      "name": "Codex orchestrated through Acyclic",
+      "host": "codex",
+      "orchestration": "acyclic",
+      "definedAt": "plans/swarm_observatory_factory_cdf0bfdd.plan.md: Codex orchestrated through Acyclic.",
+      "version": "codex-cli 0.180.0",
+      "requests": 10
+    },
+    {
+      "id": "claude-native",
+      "name": "Claude Code using its native subagents",
+      "host": "claude",
+      "orchestration": "native",
+      "definedAt": "plans/swarm_observatory_factory_cdf0bfdd.plan.md: Claude Code using its native subagents.",
+      "version": "2.1.358 (Claude Code)",
+      "requests": 10
+    },
+    {
+      "id": "claude-acyclic",
+      "name": "Claude Code orchestrated through Acyclic",
+      "host": "claude",
+      "orchestration": "acyclic",
+      "definedAt": "plans/swarm_observatory_factory_cdf0bfdd.plan.md: Claude Code orchestrated through Acyclic.",
+      "version": "2.1.358 (Claude Code)",
+      "requests": 10
+    }
+  ],
+  "hosts": {
+    "claude": {
+      "path": "/home/ubuntu/.local/bin/claude",
+      "version": "2.1.358 (Claude Code)"
+    },
+    "codex": {
+      "path": "codex",
+      "version": "codex-cli 0.180.0"
+    }
+  },
+  "acyclicDoctor": {
+    "capabilities": {
+      "nativeMount": {
+        "available": true,
+        "providerProcessIoObservable": true,
+        "qualifiedForThisBinary": false,
+        "sessionIsolation": "SharedProcess",
+        "writable": true
+      },
+      "processConfinement": {
+        "qualified": false,
+        "reason": "requires a separate passing host/platform escape qualification"
+      }
+    },
+    "checks": [
+      {
+        "detail": "0.1.5 sha256:f6798c20bd7c7f1c003f17836a61fe610a22379c72c3c26deb08fc94e6b37429",
+        "name": "binary",
+        "status": "pass"
+      },
+      {
+        "detail": "plugin=0.1.5 binary=0.1.5",
+        "name": "package-cache",
+        "status": "pass"
+      },
+      {
+        "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/.agents/plugins/marketplace.json",
+        "name": "marketplace",
+        "status": "pass"
+      },
+      {
+        "detail": "marketplace=/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin plugin-version=0.1.5",
+        "name": "codex-install",
+        "status": "pass"
+      },
+      {
+        "detail": "/home/ubuntu/.local/lib/node_modules/@acyclic-labs/plugin/hooks/hooks.json",
+        "name": "hooks",
+        "status": "pass"
+      },
+      {
+        "detail": "npm bin available; no MCP bridge exposed to shell-capable Codex",
+        "name": "agent-command",
+        "status": "pass"
+      },
+      {
+        "detail": "identity=b6eeee9cb5ea30ed0a3a5a1e23c95e409a9155b1373a81df54da20aba3af62d6 sessions=1 routes=0 leases=0",
+        "name": "service",
+        "status": "pass"
+      },
+      {
+        "detail": "kind=Some(LinuxFuse) available=true writable=true provider-io-observable=true qualification=first-spawn-runtime-check",
+        "name": "mount-backend",
+        "status": "warn"
+      },
+      {
+        "detail": "durable state loaded with no pending adapter recovery",
+        "name": "persistent-state",
+        "status": "pass"
+      },
+      {
+        "detail": "acyclic shell launcher is on PATH",
+        "name": "cli-path",
+        "status": "pass"
+      },
+      {
+        "detail": "no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+        "name": "platform-certification",
+        "status": "fail"
+      }
+    ],
+    "ok": false,
+    "platform": {
+      "arch": "x86_64",
+      "os": "linux"
+    },
+    "schemaVersion": 2,
+    "version": "0.1.5"
+  },
+  "requests": [
+    {
+      "id": "codex-native-01",
+      "modeId": "codex-native",
+      "index": 1,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a437-7871-b775-b563e7b59cc8\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:13.415Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": ",\"id\":\"msg_01a2b01f-a437-7871-b775-b563e7b59cc8\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-a44f-71d3-b3d3-75615245b2c7\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-a44a-76a2-bfce-10a0440c9da6\\\",\\\"nickname\\\":\\\"Newton\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:13.429Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a453-7651-9f1b-746aaecbab69\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:13.440Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 618,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-02",
+      "modeId": "codex-native",
+      "index": 2,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a667-7b03-8787-b57cca9c0e64\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:13.972Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "\"id\":\"msg_01a2b01f-a667-7b03-8787-b57cca9c0e64\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-a67a-7523-b477-b102e4a2c866\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-a676-7e71-ab00-cfc99c5ee789\\\",\\\"nickname\\\":\\\"Faraday\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:13.982Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a67a-7523-b477-b1533cf0a94c\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:14.012Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 553,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-03",
+      "modeId": "codex-native",
+      "index": 3,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a89d-7932-a164-7f8d54647a21\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:14.536Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "\",\"id\":\"msg_01a2b01f-a89d-7932-a164-7f8d54647a21\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-a8ae-70f1-a831-6c6c6b3e190b\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-a8aa-72d1-a220-d72c1ca8bed3\\\",\\\"nickname\\\":\\\"Locke\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:14.548Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-a8b1-7c42-a19f-6a6da5acb188\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:14.558Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 554,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-04",
+      "modeId": "codex-native",
+      "index": 4,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-aaa7-71c3-844f-4228556eb91c\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:15.060Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "d\":\"msg_01a2b01f-aaa7-71c3-844f-4228556eb91c\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-aabb-7c21-9dc5-972c300cd085\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-aab5-77b1-b603-a3e8979c6d5b\\\",\\\"nickname\\\":\\\"Nietzsche\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:15.072Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-aaba-7a71-8b28-3822a8633e98\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:15.082Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 510,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-05",
+      "modeId": "codex-native",
+      "index": 5,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-ac95-7d71-bf9f-fd348679d9ef\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:15.553Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "\",\"id\":\"msg_01a2b01f-ac95-7d71-bf9f-fd348679d9ef\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-aca8-7671-81b9-4f2799a4bd66\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-aca2-7041-a738-632ae0d3d1cf\\\",\\\"nickname\\\":\\\"Hooke\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:15.565Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-aca8-7671-81b9-4f0835ce592d\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:15.573Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 491,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-06",
+      "modeId": "codex-native",
+      "index": 6,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-ae85-7723-b819-1c9499ec9973\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:16.048Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": ",\"id\":\"msg_01a2b01f-ae85-7723-b819-1c9499ec9973\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-ae96-73f1-a800-33fe479fe9ae\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-ae92-7941-9ae5-14ad654dc2d8\\\",\\\"nickname\\\":\\\"Planck\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:16.060Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-ae97-7ef3-b7ac-909d4ddb3676\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:16.068Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 487,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-07",
+      "modeId": "codex-native",
+      "index": 7,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b073-7550-9b89-8a857b3134a2\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:16.541Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "\"id\":\"msg_01a2b01f-b073-7550-9b89-8a857b3134a2\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-b085-7c12-8d67-896ac57bdfda\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-b07f-7212-9dc9-05454b9e1d61\\\",\\\"nickname\\\":\\\"Maxwell\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:16.554Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b084-7a83-b0aa-5b5461aa21bc\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:16.556Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 500,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-08",
+      "modeId": "codex-native",
+      "index": 8,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b258-76c2-9716-7077c5e3794b\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:17.027Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "\"id\":\"msg_01a2b01f-b258-76c2-9716-7077c5e3794b\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-b268-7e62-ac26-13fdbb683f42\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-b264-7f91-bd5b-d3c019073d7a\\\",\\\"nickname\\\":\\\"Russell\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:17.036Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b26c-7310-ae54-d9e07bf83560\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:17.047Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 498,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-09",
+      "modeId": "codex-native",
+      "index": 9,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b454-7360-ad02-ed07b45c63a5\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:17.535Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": ",\"id\":\"msg_01a2b01f-b454-7360-ad02-ed07b45c63a5\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-b463-77e1-be3c-a7747319cff9\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-b460-7331-abf2-f9d6f9ae21a4\\\",\\\"nickname\\\":\\\"Singer\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:17.544Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b465-7103-a690-1f931731f1af\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:17.553Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 490,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-native-10",
+      "modeId": "codex-native",
+      "index": 10,
+      "host": "codex",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn_agent",
+      "offeredTools": [
+        "exec_command",
+        "goals::create_goal",
+        "goals::get_goal",
+        "goals::update_goal",
+        "list_agent_models",
+        "list_mcp_resource_templates",
+        "list_mcp_resources",
+        "mcp__watchdog_test::alpha",
+        "mcp__watchdog_test::beta",
+        "message_user::request_user_input",
+        "multi_agent_v1::close_agent",
+        "multi_agent_v1::resume_agent",
+        "multi_agent_v1::send_input",
+        "multi_agent_v1::spawn_agent",
+        "multi_agent_v1::wait_agent",
+        "read_mcp_resource",
+        "view_image",
+        "write_stdin"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "ll>\\n  <current_date>2026-12-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b644-74c3-8875-fbd5b55c6945\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]}]",
+          "atIso": "2026-12-26T02:13:18.031Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_agent_models",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "multi_agent_v1::close_agent",
+            "multi_agent_v1::resume_agent",
+            "multi_agent_v1::send_input",
+            "multi_agent_v1::spawn_agent",
+            "multi_agent_v1::wait_agent",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "id\":\"msg_01a2b01f-b644-74c3-8875-fbd5b55c6945\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"turn 1\"}]},{\"type\":\"function_call\",\"status\":\"completed\",\"id\":\"item_1\",\"name\":\"spawn_agent\",\"namespace\":\"multi_agent_v1\",\"arguments\":\"{\\\"message\\\":\\\"Reply with the word done and stop.\\\"}\",\"call_id\":\"call_1\"},{\"type\":\"function_call_output\",\"id\":\"fco_01a2b01f-b654-77b2-915e-c924e4819347\",\"call_id\":\"call_1\",\"output\":\"{\\\"agent_id\\\":\\\"01a2b01f-b650-7402-80cd-89eb5b5dc163\\\",\\\"nickname\\\":\\\"Socrates\\\"}\"}]",
+          "atIso": "2026-12-26T02:13:18.041Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "exec_command",
+            "goals::create_goal",
+            "goals::get_goal",
+            "goals::update_goal",
+            "list_mcp_resource_templates",
+            "list_mcp_resources",
+            "mcp__watchdog_test::alpha",
+            "mcp__watchdog_test::beta",
+            "message_user::request_user_input",
+            "read_mcp_resource",
+            "view_image",
+            "write_stdin"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "-26</current_date>\\n  <timezone>Etc/UTC</timezone>\\n  <filesystem><workspace_roots><root>/agent/repos/mcp-watchdog</root></workspace_roots><permission_profile type=\\\"managed\\\"><file_system type=\\\"restricted\\\"><entry access=\\\"read\\\"><special>:root</special></entry></file_system></permission_profile></filesystem>\\n</environment_context>\"}]},{\"type\":\"message\",\"id\":\"msg_01a2b01f-b655-7080-9b60-7801e473b774\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Reply with the word done and stop.\"}]}]",
+          "atIso": "2026-12-26T02:13:18.049Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 502,
+      "cannotRunReason": null
+    },
+    {
+      "id": "codex-acyclic-01",
+      "modeId": "codex-acyclic",
+      "index": 1,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 107,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-02",
+      "modeId": "codex-acyclic",
+      "index": 2,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-03",
+      "modeId": "codex-acyclic",
+      "index": 3,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 85,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-04",
+      "modeId": "codex-acyclic",
+      "index": 4,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 85,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-05",
+      "modeId": "codex-acyclic",
+      "index": 5,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 83,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-06",
+      "modeId": "codex-acyclic",
+      "index": 6,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 104,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-07",
+      "modeId": "codex-acyclic",
+      "index": 7,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 81,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-08",
+      "modeId": "codex-acyclic",
+      "index": 8,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 103,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-09",
+      "modeId": "codex-acyclic",
+      "index": 9,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 84,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "codex-acyclic-10",
+      "modeId": "codex-acyclic",
+      "index": 10,
+      "host": "codex",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 84,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-native-01",
+      "modeId": "claude-native",
+      "index": 1,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.379Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.457Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "Read",
+            "Skill",
+            "ToolSearch",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.467Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 504,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-02",
+      "modeId": "claude-native",
+      "index": 2,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.888Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.960Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "Read",
+            "Skill",
+            "ToolSearch",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:19.982Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 505,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-03",
+      "modeId": "claude-native",
+      "index": 3,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:20.400Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:20.471Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "Read",
+            "Skill",
+            "ToolSearch",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:20.487Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 504,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-04",
+      "modeId": "claude-native",
+      "index": 4,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:20.962Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.024Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "Read",
+            "Skill",
+            "ToolSearch",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.043Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 554,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-05",
+      "modeId": "claude-native",
+      "index": 5,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.435Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.503Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 456,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-06",
+      "modeId": "claude-native",
+      "index": 6,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.887Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:21.967Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 454,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-07",
+      "modeId": "claude-native",
+      "index": 7,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:22.349Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:22.404Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 454,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-08",
+      "modeId": "claude-native",
+      "index": 8,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:22.809Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:22.879Z"
+        },
+        {
+          "turn": 3,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "Read",
+            "Skill",
+            "ToolSearch",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"Reply with the word done and stop.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:22.894Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 505,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-09",
+      "modeId": "claude-native",
+      "index": 9,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:23.311Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:23.369Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 453,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-native-10",
+      "modeId": "claude-native",
+      "index": 10,
+      "host": "claude",
+      "orchestration": "native",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "Agent",
+      "offeredTools": [
+        "Agent",
+        "Bash",
+        "DeferredToolPlaceholder",
+        "Edit",
+        "ListAgents",
+        "Read",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Skill",
+        "ToolSearch",
+        "Workflow",
+        "Write"
+      ],
+      "plannedResolution": "forced",
+      "captureTurns": [
+        {
+          "turn": 1,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "forced",
+          "bodySnippet": "evious copy of this reminder; the user's own instructions about these lines, such as a CLAUDE.md or memory rule, take precedence over this reminder, but do not add attribution lines this reminder leaves out):\\n- End git commit messages with:\\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\\n- End pull request descriptions with:\\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\\n</system-reminder>\\n\"},{\"type\":\"text\",\"text\":\"turn 1\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:23.759Z"
+        },
+        {
+          "turn": 2,
+          "toolNames": [
+            "Agent",
+            "Bash",
+            "DeferredToolPlaceholder",
+            "Edit",
+            "ListAgents",
+            "Read",
+            "ReportFindings",
+            "ScheduleWakeup",
+            "Skill",
+            "ToolSearch",
+            "Workflow",
+            "Write"
+          ],
+          "plannedResolution": "none",
+          "bodySnippet": "T Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.\"}]},{\"type\":\"text\",\"text\":\"<system-reminder>\\nPreToolUse:Agent hook additional context: Acyclic is unavailable; this tool will run without an isolated workspace: Acyclic native hook session is not registered\\n</system-reminder>\",\"cache_control\":{\"type\":\"ephemeral\"}}]}]",
+          "atIso": "2026-12-26T02:13:23.828Z"
+        }
+      ],
+      "mcpTranscript": [],
+      "completed": true,
+      "verdict": "completed",
+      "ms": 454,
+      "cannotRunReason": null
+    },
+    {
+      "id": "claude-acyclic-01",
+      "modeId": "claude-acyclic",
+      "index": 1,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 85,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-02",
+      "modeId": "claude-acyclic",
+      "index": 2,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 84,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-03",
+      "modeId": "claude-acyclic",
+      "index": 3,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-04",
+      "modeId": "claude-acyclic",
+      "index": 4,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 81,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-05",
+      "modeId": "claude-acyclic",
+      "index": 5,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-06",
+      "modeId": "claude-acyclic",
+      "index": 6,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-07",
+      "modeId": "claude-acyclic",
+      "index": 7,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-08",
+      "modeId": "claude-acyclic",
+      "index": 8,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-09",
+      "modeId": "claude-acyclic",
+      "index": 9,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 82,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    },
+    {
+      "id": "claude-acyclic-10",
+      "modeId": "claude-acyclic",
+      "index": 10,
+      "host": "claude",
+      "orchestration": "acyclic",
+      "model": "capture-server",
+      "liveModel": false,
+      "plannedTool": "spawn",
+      "offeredTools": [],
+      "plannedResolution": "none",
+      "captureTurns": [],
+      "mcpTranscript": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "tools/list",
+          "result": ""
+        }
+      ],
+      "completed": false,
+      "verdict": "cannot-run",
+      "ms": 83,
+      "cannotRunReason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json"
+    }
+  ],
+  "counts": {
+    "requests": 40,
+    "completed": 20,
+    "failed": 0,
+    "inconclusive": 0,
+    "cannotRun": 20,
+    "byMode": {
+      "codex-native": {
+        "requests": 10,
+        "completed": 10,
+        "failed": 0,
+        "inconclusive": 0,
+        "cannotRun": 0
+      },
+      "codex-acyclic": {
+        "requests": 10,
+        "completed": 0,
+        "failed": 0,
+        "inconclusive": 0,
+        "cannotRun": 10
+      },
+      "claude-native": {
+        "requests": 10,
+        "completed": 10,
+        "failed": 0,
+        "inconclusive": 0,
+        "cannotRun": 0
+      },
+      "claude-acyclic": {
+        "requests": 10,
+        "completed": 0,
+        "failed": 0,
+        "inconclusive": 0,
+        "cannotRun": 10
+      }
+    }
+  },
+  "notes": [
+    "Driven through the capture-server mock model with scripted tool plans.",
+    "This packet is a scripted-model pilot, not a live-model conclusion.",
+    "A forty-request pilot cannot become a general effectiveness claim."
+  ]
+}

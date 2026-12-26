@@ -27,6 +27,8 @@ mcp-watchdog-test/vendored/**/filesystem-repo/
 .m015-work/
 # M010 field-study install prefixes
 .m010-work/
+# M017 capture-server pilot scratch
+.m017-work/
 
 # Local env / secrets — never commit
 .env
