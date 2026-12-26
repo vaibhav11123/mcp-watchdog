@@ -57,7 +57,7 @@ import {
 } from '../packages/reliability-bench/src/wiretap/format';
 import { installHosts } from './ea-x1-matrix';
 
-export const P2_DIR = path.join('reports', 'effective-access', 'p2');
+export const P2_DIR = 'reports/effective-access/p2';
 export const TAPE_REL = `${P2_DIR}/terminal-recording.tape`;
 export const WEBM_REL = `${P2_DIR}/terminal-recording.webm`;
 export const SCREEN_REL = `${P2_DIR}/terminal-recording.txt`;
@@ -331,9 +331,7 @@ function env(repoRoot: string, args: CliArgs): void {
     `${bold('Pins')}     hosts from npm at the versions above; server from the committed lockfile`,
   );
   say(
-    dim(
-      `         ${path.relative(repoRoot, path.join(repoRoot, PINS))}/server-filesystem-${TUPLES.historical.server}`,
-    ),
+    dim(`         ${PINS.split(path.sep).join('/')}/server-filesystem-${TUPLES.historical.server}`),
   );
 }
 
