@@ -4,6 +4,6 @@
   "private": true,
   "description": "Pinned install of the last 2025-era-only server-filesystem release for the ea-x1 legacy-server series; installed with npm ci into a temp dir outside the repository.",
   "dependencies": {
-    "@modelcontextprotocol/server-filesystem": "1.0.0"
+    "@modelcontextprotocol/server-filesystem": "2.6.0"
   }
 }
