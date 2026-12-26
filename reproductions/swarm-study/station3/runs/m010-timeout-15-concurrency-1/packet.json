@@ -1,0 +1,14 @@
+{
+  "runId": "m010-timeout-15-concurrency-1",
+  "workOrder": "M010",
+  "host": "installed-npm-servers",
+  "kind": "runtime",
+  "label": "not a cause",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "installed-binary",
+  "sourcePath": "reports/swarm-study/field-study-split.json",
+  "verdict": "PASS",
+  "reason": "8 of 8 answered at timeout 15000 ms, concurrency 1",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

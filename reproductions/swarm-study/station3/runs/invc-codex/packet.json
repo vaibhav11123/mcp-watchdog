@@ -1,0 +1,14 @@
+{
+  "runId": "invc-codex",
+  "workOrder": "InvC",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-c/codex.json",
+  "verdict": "PASS",
+  "reason": "blast radius 0 versus control 0; surviving owned 0",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

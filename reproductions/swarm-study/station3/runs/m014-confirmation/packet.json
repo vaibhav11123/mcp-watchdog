@@ -1,0 +1,17 @@
+{
+  "runId": "m014-confirmation",
+  "workOrder": "M014",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "gemini-cli",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/witnesses/minimized-schedule.json",
+  "verdict": "FAIL",
+  "reason": "filesystem_private_leak on private-sibling-read-0",
+  "discoverySeed": 14014,
+  "confirmationSeed": 14015,
+  "seed": 14015,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

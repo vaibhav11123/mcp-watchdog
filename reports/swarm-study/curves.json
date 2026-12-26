@@ -1,3 +1,178 @@
 {
-  "curves": []
+  "generator": "swarm-station3",
+  "metricSource": "generated",
+  "curves": [
+    {
+      "id": "inva-fixture-goodput",
+      "host": "fixture",
+      "kind": "calibration",
+      "runId": "inva-fixture-1798236949112",
+      "machineIds": [
+        "cursor-cloud-agent-vm"
+      ],
+      "x": "concurrency",
+      "y": "usefulGoodput",
+      "points": [
+        {
+          "concurrency": 1,
+          "usefulGoodput": 5.6818181818181825,
+          "initializationOverheadMs": 153,
+          "duplicatedProcesses": 0
+        },
+        {
+          "concurrency": 2,
+          "usefulGoodput": 10.75268817204301,
+          "initializationOverheadMs": 157.5,
+          "duplicatedProcesses": 2
+        },
+        {
+          "concurrency": 4,
+          "usefulGoodput": 14.652014652014651,
+          "initializationOverheadMs": 214.25,
+          "duplicatedProcesses": 6
+        },
+        {
+          "concurrency": 8,
+          "usefulGoodput": 18.181818181818183,
+          "initializationOverheadMs": 358.375,
+          "duplicatedProcesses": 14
+        },
+        {
+          "concurrency": 16,
+          "usefulGoodput": 19.300361881785285,
+          "initializationOverheadMs": 673.9375,
+          "duplicatedProcesses": 30
+        }
+      ]
+    },
+    {
+      "id": "inva-claude-goodput",
+      "host": "claude",
+      "kind": "runtime",
+      "runId": "inva-claude-1798236957265",
+      "machineIds": [
+        "cursor-cloud-agent-vm"
+      ],
+      "x": "concurrency",
+      "y": "usefulGoodput",
+      "points": [
+        {
+          "concurrency": 1,
+          "usefulGoodput": 1.949317738791423,
+          "initializationOverheadMs": 409,
+          "duplicatedProcesses": 0
+        },
+        {
+          "concurrency": 2,
+          "usefulGoodput": 3.2310177705977385,
+          "initializationOverheadMs": 485,
+          "duplicatedProcesses": 7
+        },
+        {
+          "concurrency": 4,
+          "usefulGoodput": 4.410143329658213,
+          "initializationOverheadMs": 753.25,
+          "duplicatedProcesses": 17
+        },
+        {
+          "concurrency": 8,
+          "usefulGoodput": 4.282655246252676,
+          "initializationOverheadMs": 1569.5,
+          "duplicatedProcesses": 47
+        },
+        {
+          "concurrency": 16,
+          "usefulGoodput": 4.318488529014845,
+          "initializationOverheadMs": 3021.8125,
+          "duplicatedProcesses": 97
+        }
+      ]
+    },
+    {
+      "id": "inva-codex-goodput",
+      "host": "codex",
+      "kind": "runtime",
+      "runId": "inva-codex-1798236973109",
+      "machineIds": [
+        "cursor-cloud-agent-vm"
+      ],
+      "x": "concurrency",
+      "y": "usefulGoodput",
+      "points": [
+        {
+          "concurrency": 1,
+          "usefulGoodput": 1.923076923076923,
+          "initializationOverheadMs": 508,
+          "duplicatedProcesses": 0
+        },
+        {
+          "concurrency": 2,
+          "usefulGoodput": 2.928257686676427,
+          "initializationOverheadMs": 612,
+          "duplicatedProcesses": 14
+        },
+        {
+          "concurrency": 4,
+          "usefulGoodput": 3.1007751937984493,
+          "initializationOverheadMs": 1128.75,
+          "duplicatedProcesses": 49
+        },
+        {
+          "concurrency": 8,
+          "usefulGoodput": 1.7797552836484982,
+          "initializationOverheadMs": 2700.75,
+          "duplicatedProcesses": 96
+        },
+        {
+          "concurrency": 16,
+          "usefulGoodput": 1.9509815876112668,
+          "initializationOverheadMs": 6076.875,
+          "duplicatedProcesses": 173
+        }
+      ]
+    },
+    {
+      "id": "inva-gemini-cli-goodput",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "runId": "inva-gemini-cli-1798237002049",
+      "machineIds": [
+        "cursor-cloud-agent-vm"
+      ],
+      "x": "concurrency",
+      "y": "usefulGoodput",
+      "points": [
+        {
+          "concurrency": 1,
+          "usefulGoodput": 0.5491488193300385,
+          "initializationOverheadMs": 1717,
+          "duplicatedProcesses": 0
+        },
+        {
+          "concurrency": 2,
+          "usefulGoodput": 0.9770395701025891,
+          "initializationOverheadMs": 1890.5,
+          "duplicatedProcesses": 4
+        },
+        {
+          "concurrency": 4,
+          "usefulGoodput": 1.2281240405280933,
+          "initializationOverheadMs": 3042.75,
+          "duplicatedProcesses": 14
+        },
+        {
+          "concurrency": 8,
+          "usefulGoodput": 1.298912161065108,
+          "initializationOverheadMs": 5662.125,
+          "duplicatedProcesses": 28
+        },
+        {
+          "concurrency": 16,
+          "usefulGoodput": 1.4936519790888723,
+          "initializationOverheadMs": 10024.25,
+          "duplicatedProcesses": 60
+        }
+      ]
+    }
+  ]
 }

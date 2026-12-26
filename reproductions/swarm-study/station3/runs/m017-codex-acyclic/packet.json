@@ -1,0 +1,14 @@
+{
+  "runId": "m017-codex-acyclic",
+  "workOrder": "M017",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "scripted-model pilot",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "capture-server",
+  "sourcePath": "reports/swarm-study/pilot.json",
+  "verdict": "INCONCLUSIVE",
+  "reason": "0 completed, 0 failed, 10 cannot run of 10",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

@@ -35,14 +35,47 @@ function requireFile(filePath: string, rel: string): void {
   }
 }
 
-function loadClaims(repoRoot: string): VerifyClaim[] {
-  const claimsPath = path.join(repoRoot, 'reports', 'swarm-study', 'claims.json');
-  requireFile(claimsPath, 'reports/swarm-study/claims.json');
-  const parsed = readJson(claimsPath);
+function readClaimMap(filePath: string, rel: string): Record<string, unknown> {
+  requireFile(filePath, rel);
+  const parsed = readJson(filePath);
   if (!isRecord(parsed) || !isRecord(parsed.claims)) {
-    failLoad('claims.json is missing a claims object');
+    failLoad(`${path.basename(rel)} is missing a claims object`);
   }
-  return Object.entries(parsed.claims).map(([id, row]) => {
+  return parsed.claims;
+}
+
+/**
+ * claims.json is the frozen M002 pre-registration. Once Station 3 writes
+ * claims-recomputed.json, verify judges the recomputed statuses, and the two
+ * ledgers must hold the same claim ids and statements.
+ */
+function loadClaimMap(repoRoot: string): Record<string, unknown> {
+  const frozen = readClaimMap(
+    path.join(repoRoot, 'reports', 'swarm-study', 'claims.json'),
+    'reports/swarm-study/claims.json',
+  );
+  const recomputedPath = path.join(repoRoot, 'reports', 'swarm-study', 'claims-recomputed.json');
+  if (!fs.existsSync(recomputedPath)) {
+    return frozen;
+  }
+  const recomputed = readClaimMap(recomputedPath, 'reports/swarm-study/claims-recomputed.json');
+  const frozenIds = Object.keys(frozen).sort();
+  const recomputedIds = Object.keys(recomputed).sort();
+  if (JSON.stringify(frozenIds) !== JSON.stringify(recomputedIds)) {
+    failLoad('claims-recomputed.json does not hold the frozen claim ids');
+  }
+  for (const id of frozenIds) {
+    const before = frozen[id];
+    const after = recomputed[id];
+    if (!isRecord(before) || !isRecord(after) || before.statement !== after.statement) {
+      failLoad(`claim ${id} statement changed after the M002 freeze`);
+    }
+  }
+  return recomputed;
+}
+
+function loadClaims(repoRoot: string): VerifyClaim[] {
+  return Object.entries(loadClaimMap(repoRoot)).map(([id, row]) => {
     if (!isRecord(row)) {
       failLoad(`claim ${id} is not an object`);
     }
@@ -182,15 +215,33 @@ function loadPacket(runDir: string, runId: string): VerifyPacket {
   return packetFromRecord(parsed, runId);
 }
 
+/**
+ * runs/ must stay empty for the T000 pre-measurement gate, so Station 3
+ * writes its derived run packets under station3/runs/. Both are loaded.
+ */
+const RUN_ROOTS = [
+  ['reproductions', 'swarm-study', 'runs'],
+  ['reproductions', 'swarm-study', 'station3', 'runs'],
+] as const;
+
 function loadPackets(repoRoot: string): VerifyPacket[] {
-  const runsRoot = path.join(repoRoot, 'reproductions', 'swarm-study', 'runs');
-  if (!fs.existsSync(runsRoot)) {
-    return [];
+  const packets: VerifyPacket[] = [];
+  for (const parts of RUN_ROOTS) {
+    const runsRoot = path.join(repoRoot, ...parts);
+    if (!fs.existsSync(runsRoot)) {
+      continue;
+    }
+    for (const entry of fs.readdirSync(runsRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) {
+        continue;
+      }
+      if (packets.some((packet) => packet.runId === entry.name)) {
+        failLoad(`run ${entry.name} appears in more than one run directory`);
+      }
+      packets.push(loadPacket(path.join(runsRoot, entry.name), entry.name));
+    }
   }
-  return fs
-    .readdirSync(runsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => loadPacket(path.join(runsRoot, entry.name), entry.name));
+  return packets;
 }
 
 function loadLedger(repoRoot: string): string[] {

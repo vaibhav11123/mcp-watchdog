@@ -1,24 +1,30 @@
 # Swarm Observatory factory checkpoint
 
 goal: Swarm Observatory factory on the Cloud VM
-current_M: M024
+current_M: Station3
 status: passed
-next_single_action: Station 3 verify
+next_single_action: M023 adversarial review
 done: >
   G000 through M016, fixture calibration M011–M013, Investigation A,
-  Investigation B, Investigation C, M014, M015, M022, M010, M017, and
-  M024 gates exited 0. M024 rechecked catalogs and limits on 2026-12-26
-  and recorded every live route. Groq, OpenRouter, and Gemini API were
-  no_secret because the named keys were absent. OpenRouter catalog fetch
-  pinned z-ai/glm-5.3:free. Ollama stayed not_run because P000 did not
-  load a model. Key presence is boolean only. Live results do not replace
-  the M017 capture-server packet. Packets record machineId
-  cursor-cloud-agent-vm. Station 3 and M023 have not started. Issue A
-  board under reports/factory/ was not edited.
+  Investigation B, Investigation C, M014, M015, M022, M010, M017, M024,
+  and Station 3 gates exited 0. M024 holds live Groq, OpenRouter, and
+  Gemini API tool-call probes; Ollama stayed not_run. Station 3 derived 43
+  run packets under reproductions/swarm-study/station3/runs (27 PASS, 6
+  FAIL, 10 INCONCLUSIVE), kept every failed and inconclusive run in the
+  ledger, and recomputed the 13 frozen claims into claims-recomputed.json
+  without changing the M002 claims.json. swarm:verify passed and rejected
+  no run. The Gemini CLI filesystem_private_leak was rerun on fresh seed
+  30014 on cursor-cloud-agent-vm through the capture server and
+  reproduced. No live model request was sent. M023, M018, and M019 have
+  not started. Issue A board under reports/factory/ was not edited.
 evidence: >
   reports/swarm-study/factory/gates.json
-  reports/swarm-study/factory/gates/M024.json
+  reports/swarm-study/factory/gates/Station3.json
   reports/swarm-study/factory/scoreboard.json
   reports/swarm-study/factory/CHECKPOINT.md
-  reports/swarm-study/factory/live-routes.json
-  packages/reliability-bench/src/swarm/liveRoutesM024.ts
+  reports/swarm-study/station3-verify.json
+  reports/swarm-study/claims-recomputed.json
+  reports/swarm-study/ledger.json
+  reports/swarm-study/curves.json
+  reproductions/swarm-study/station3/rerun-gemini-cli.json
+  packages/reliability-bench/src/swarm/station3Verify.ts

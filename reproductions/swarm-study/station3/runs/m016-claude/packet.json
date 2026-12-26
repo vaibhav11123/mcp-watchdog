@@ -1,0 +1,14 @@
+{
+  "runId": "m016-claude",
+  "workOrder": "M016",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/qualification/claude.json",
+  "verdict": "PASS",
+  "reason": "qualification scenario PASS",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

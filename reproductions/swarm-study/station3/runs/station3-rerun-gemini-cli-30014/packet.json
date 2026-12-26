@@ -1,0 +1,17 @@
+{
+  "runId": "station3-rerun-gemini-cli-30014",
+  "workOrder": "Station3",
+  "host": "gemini-cli",
+  "kind": "runtime",
+  "label": "Gemini CLI",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+  "verdict": "FAIL",
+  "reason": "private sibling read returned the writer marker: filesystem_private_leak reproduced",
+  "discoverySeed": 14014,
+  "confirmationSeed": 30014,
+  "seed": 30014,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

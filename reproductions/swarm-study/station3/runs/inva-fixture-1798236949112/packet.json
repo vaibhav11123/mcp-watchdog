@@ -1,0 +1,14 @@
+{
+  "runId": "inva-fixture-1798236949112",
+  "workOrder": "InvA",
+  "host": "fixture",
+  "kind": "calibration",
+  "label": "calibration",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "scripted-fixture",
+  "sourcePath": "reproductions/swarm-study/investigation-a/fixture.json",
+  "verdict": "PASS",
+  "reason": "5 clean rungs",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

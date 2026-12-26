@@ -1,0 +1,376 @@
+{
+  "ledger": "swarm-observatory",
+  "frozenAt": "M002",
+  "frozenLedger": "reports/swarm-study/claims.json",
+  "recomputedAt": "Station3",
+  "generator": "swarm-station3",
+  "metricSource": "generated",
+  "claims": {
+    "SWARM-001": {
+      "status": "supported",
+      "statement": "concurrency can amplify MCP startup cost.",
+      "runIds": [
+        "inva-claude-1798236957265",
+        "inva-codex-1798236973109",
+        "inva-gemini-cli-1798237002049"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "initialization overhead rose at every rung and duplicated processes appeared on every qualified runtime",
+      "evidence": {
+        "hosts": [
+          {
+            "host": "claude",
+            "initAtOneMs": 409,
+            "topConcurrency": 16,
+            "initAtTopMs": 3021.8125,
+            "duplicatedAtTop": 97,
+            "increasing": true
+          },
+          {
+            "host": "codex",
+            "initAtOneMs": 508,
+            "topConcurrency": 16,
+            "initAtTopMs": 6076.875,
+            "duplicatedAtTop": 173,
+            "increasing": true
+          },
+          {
+            "host": "gemini-cli",
+            "initAtOneMs": 1717,
+            "topConcurrency": 16,
+            "initAtTopMs": 10024.25,
+            "duplicatedAtTop": 60,
+            "increasing": true
+          }
+        ]
+      }
+    },
+    "SWARM-002": {
+      "status": "supported",
+      "statement": "the 18 December 14-then-64 split does not by itself identify concurrency as the cause.",
+      "runIds": [
+        "m010-timeout-45-concurrency-1",
+        "m010-timeout-45-concurrency-8",
+        "m010-timeout-15-concurrency-1"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "changing concurrency alone from 1 to 8 at 45 s did not change the answered count on the fixed installed subset; this does not prove a cause",
+      "evidence": {
+        "subset": 8,
+        "timeout45Concurrency1Answered": 8,
+        "timeout45Concurrency8Answered": 8,
+        "timeout15Concurrency1Answered": 8,
+        "provesCause": false,
+        "label": "not a cause"
+      }
+    },
+    "SWARM-003": {
+      "status": "supported",
+      "statement": "under a private-state contract, a sharing policy can change a worker-specific result.",
+      "runIds": [
+        "invb-claude-1798239475866",
+        "invb-codex-1798239483270",
+        "invb-gemini-cli-1798239495819"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "the sibling reader result differed between private and shared configuration on 15 host-surface pairs",
+      "evidence": {
+        "changedPairs": 15,
+        "pairs": [
+          {
+            "host": "claude",
+            "surface": "browser"
+          },
+          {
+            "host": "claude",
+            "surface": "memory"
+          },
+          {
+            "host": "claude",
+            "surface": "filesystem"
+          },
+          {
+            "host": "claude",
+            "surface": "sharedAppState"
+          },
+          {
+            "host": "claude",
+            "surface": "statefulConnections"
+          },
+          {
+            "host": "codex",
+            "surface": "browser"
+          },
+          {
+            "host": "codex",
+            "surface": "memory"
+          },
+          {
+            "host": "codex",
+            "surface": "filesystem"
+          },
+          {
+            "host": "codex",
+            "surface": "sharedAppState"
+          },
+          {
+            "host": "codex",
+            "surface": "statefulConnections"
+          },
+          {
+            "host": "gemini-cli",
+            "surface": "browser"
+          },
+          {
+            "host": "gemini-cli",
+            "surface": "memory"
+          },
+          {
+            "host": "gemini-cli",
+            "surface": "filesystem"
+          },
+          {
+            "host": "gemini-cli",
+            "surface": "sharedAppState"
+          },
+          {
+            "host": "gemini-cli",
+            "surface": "statefulConnections"
+          }
+        ]
+      }
+    },
+    "SWARM-004": {
+      "status": "unmeasured",
+      "statement": "a native host can retain MCP processes after the child task ends.",
+      "runIds": [],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "no packet measured MCP processes after a child task ended; InvA counts processes during each rung and InvC reclaims a faulted server, not a finished child",
+      "evidence": {}
+    },
+    "SWARM-005": {
+      "status": "inconclusive",
+      "statement": "an alternative execution policy can remove a verified contract violation without hiding the cost.",
+      "runIds": [
+        "m015-control",
+        "m015-intervention"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "the roots-confinement intervention removed the leak, but the resource cost was not measured on either arm, so the cost cannot be shown",
+      "evidence": {
+        "leakRemoved": true,
+        "previousFailureStillReproduces": false,
+        "resourceMeasured": false,
+        "baselinePeakRssKib": null,
+        "candidatePeakRssKib": null,
+        "throughputMeasured": true,
+        "baselineUsefulGoodput": 0,
+        "candidateUsefulGoodput": 8.547008547008547
+      }
+    },
+    "SWARM-006": {
+      "status": "not_supported",
+      "statement": "an injected failure in one worker can spread to independent siblings.",
+      "runIds": [
+        "invc-claude",
+        "invc-codex",
+        "invc-gemini-cli"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "on this workload the injected fault reached no independent sibling beyond the matched control on any qualified runtime",
+      "evidence": {
+        "hosts": [
+          {
+            "host": "claude",
+            "blastRadius": 0,
+            "controlBlastRadius": 0
+          },
+          {
+            "host": "codex",
+            "blastRadius": 0,
+            "controlBlastRadius": 0
+          },
+          {
+            "host": "gemini-cli",
+            "blastRadius": 0,
+            "controlBlastRadius": 0
+          }
+        ]
+      }
+    },
+    "SWARM-007": {
+      "status": "inconclusive",
+      "statement": "cancellation or partial recovery can abandon owned resources or change the tool catalog.",
+      "runIds": [
+        "invc-claude",
+        "invc-codex",
+        "invc-gemini-cli"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "no owned process survived the grace period, but cancel was observed only where the host offered and used a cancel tool, and tool-catalog change was not measured",
+      "evidence": {
+        "catalogChangeMeasured": false,
+        "hosts": [
+          {
+            "host": "claude",
+            "survivingOwnedProcessCount": 0,
+            "timeToReclamationMs": 250,
+            "cancelStatus": "unsupported"
+          },
+          {
+            "host": "codex",
+            "survivingOwnedProcessCount": 0,
+            "timeToReclamationMs": 250,
+            "cancelStatus": "observed"
+          },
+          {
+            "host": "gemini-cli",
+            "survivingOwnedProcessCount": 0,
+            "timeToReclamationMs": 250,
+            "cancelStatus": "unsupported"
+          }
+        ]
+      }
+    },
+    "SWARM-008": {
+      "status": "unmeasured",
+      "statement": "a retry can violate the workload's declared idempotency.",
+      "runIds": [],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "no workload declared an idempotency contract; InvC repeated work is recorded but is not an idempotency check",
+      "evidence": {}
+    },
+    "SWARM-009": {
+      "status": "supported",
+      "statement": "discovery can find a contract violation that minimizes, confirms, and replays.",
+      "runIds": [
+        "m014-gemini-cli",
+        "m014-confirmation",
+        "m014-replay",
+        "station3-rerun-gemini-cli-30014"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "found on the discovery seed, minimized with the fingerprint preserved, confirmed on a fresh seed, replayed, and reproduced again by the Station 3 rerun on another fresh seed",
+      "evidence": {
+        "fingerprint": "filesystem_private_leak",
+        "discoverySeed": 14014,
+        "confirmationSeed": 14015,
+        "replaySeed": 14016,
+        "originalLength": 4,
+        "minimizedLength": 2,
+        "fingerprintPreserved": true,
+        "replayStatus": "replayed",
+        "rerunSeed": 30014,
+        "rerunReproduced": true
+      }
+    },
+    "SWARM-010": {
+      "status": "supported",
+      "statement": "delegation can become counterproductive past a measured concurrency on one machine.",
+      "runIds": [
+        "inva-claude-1798236957265",
+        "inva-codex-1798236973109"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "useful goodput fell at a higher rung on claude and codex on one machine",
+      "evidence": {
+        "hosts": [
+          {
+            "host": "claude",
+            "counterproductiveConcurrency": 8
+          },
+          {
+            "host": "codex",
+            "counterproductiveConcurrency": 8
+          },
+          {
+            "host": "gemini-cli",
+            "counterproductiveConcurrency": null
+          }
+        ]
+      }
+    },
+    "SWARM-011": {
+      "status": "supported",
+      "statement": "workspace or agent isolation can fail to isolate external tool state.",
+      "runIds": [
+        "invb-gemini-cli-1798239495819",
+        "m014-confirmation",
+        "station3-rerun-gemini-cli-30014"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "a private sibling read returned the writer value: gemini-cli (private-state contract violated on filesystem)",
+      "evidence": {
+        "failingHosts": [
+          "gemini-cli"
+        ]
+      }
+    },
+    "SWARM-012": {
+      "status": "supported",
+      "statement": "targeted recovery can cost less, or more, than restarting the whole workflow.",
+      "runIds": [
+        "invc-claude",
+        "invc-codex",
+        "invc-gemini-cli"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "targeted recovery and whole-workflow restart were both timed on every qualified runtime",
+      "evidence": {
+        "hosts": [
+          {
+            "host": "claude",
+            "targetedRecoveryWallMs": 642,
+            "wholeWorkflowRestartWallMs": 1027,
+            "targetedCheaper": true
+          },
+          {
+            "host": "codex",
+            "targetedRecoveryWallMs": 529,
+            "wholeWorkflowRestartWallMs": 1127,
+            "targetedCheaper": true
+          },
+          {
+            "host": "gemini-cli",
+            "targetedRecoveryWallMs": 1720,
+            "wholeWorkflowRestartWallMs": 2773,
+            "targetedCheaper": true
+          }
+        ]
+      }
+    },
+    "SWARM-013": {
+      "status": "inconclusive",
+      "statement": "native delegation and Acyclic orchestration can differ on the same model, work, and MCP server.",
+      "runIds": [
+        "m016-acyclic",
+        "inva-acyclic-1798237889293",
+        "invb-acyclic-1798239495959",
+        "invc-acyclic",
+        "m014-acyclic",
+        "m015-acyclic",
+        "m017-codex-acyclic",
+        "m017-claude-acyclic"
+      ],
+      "metricSource": "generated",
+      "generator": "swarm-station3",
+      "reason": "Acyclic could not run any workload on this machine, so native delegation was never compared with Acyclic orchestration",
+      "evidence": {
+        "acyclicRuns": 8,
+        "acyclicInconclusive": 8
+      }
+    }
+  }
+}

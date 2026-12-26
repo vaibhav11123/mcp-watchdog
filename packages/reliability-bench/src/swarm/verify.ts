@@ -93,6 +93,15 @@ export function verifySwarm(input: VerifyInput): VerifyResult {
       if (!singleMachineSeries(machines)) {
         reasons.push(`unsupported claim ${claim.id}: mixed-machine series`);
       }
+      const inconclusive = claim.runIds.filter(
+        (runId) =>
+          input.packets.find((packet) => packet.runId === runId)?.verdict === 'INCONCLUSIVE',
+      );
+      if (inconclusive.length > 0) {
+        reasons.push(
+          `unsupported claim ${claim.id}: cites inconclusive run ${inconclusive.join(', ')}`,
+        );
+      }
     }
   }
 

@@ -1,0 +1,14 @@
+{
+  "runId": "m013-1798235331552",
+  "workOrder": "M013",
+  "host": "fixture",
+  "kind": "calibration",
+  "label": "calibration",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "scripted-fixture",
+  "sourcePath": "reproductions/swarm-study/calibration/fault-injection.json",
+  "verdict": "PASS",
+  "reason": "blast radius 0 versus control 0",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

@@ -123,6 +123,24 @@ describe('swarm verify', () => {
     expect(result.reasons.join(' ')).toMatch(/failed run|visible/i);
   });
 
+  it('rejects a supported claim that cites an inconclusive run', () => {
+    const input = honestInput();
+    input.packets[0]!.verdict = 'INCONCLUSIVE';
+    input.claims = [
+      {
+        id: 'SWARM-001',
+        status: 'supported',
+        statement: 'concurrency can amplify MCP startup cost.',
+        runIds: ['run-fail'],
+        metricSource: 'generated',
+        generator: 'swarm-station3',
+      } as (typeof input.claims)[number],
+    ];
+    const result = verifySwarm(input);
+    expect(result.ok).toBe(false);
+    expect(result.reasons.join(' ')).toMatch(/inconclusive run run-fail/);
+  });
+
   it('keeps the verifier importable without the vscode module', () => {
     const source = fs.readFileSync(VERIFY_MODULE, 'utf8');
     expect(source).not.toMatch(/from ['"]vscode['"]/);
@@ -297,6 +315,62 @@ describe('swarm verify CLI disk inputs', () => {
           statement: 'concurrency can amplify MCP startup cost.',
           runIds: ['run-fail'],
         },
+      },
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('loads Station 3 run packets and rejects a run id in both run directories', () => {
+    const root = makeStudyRoot();
+    const station3 = {
+      runId: 'run-station3',
+      machineId: 'cursor-cloud-agent-vm',
+      kind: 'runtime',
+      label: 'runtime',
+      verdict: 'PASS',
+    };
+    writeJson(root, 'reproductions/swarm-study/station3/runs/run-station3/packet.json', station3);
+    expect(loadDefaultInput(root).packets.map((packet) => packet.runId)).toEqual([
+      'run-fail',
+      'run-station3',
+    ]);
+    writeJson(root, 'reproductions/swarm-study/station3/runs/run-fail/packet.json', {
+      ...station3,
+      runId: 'run-fail',
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('judges recomputed claims in place of the frozen ledger', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reports/swarm-study/claims-recomputed.json', {
+      claims: {
+        'SWARM-001': {
+          status: 'supported',
+          statement: 'concurrency can amplify MCP startup cost.',
+          runIds: ['run-fail'],
+        },
+      },
+    });
+    expect(loadDefaultInput(root).claims[0]!.status).toBe('supported');
+    expect(swarmVerifyMain([], root)).toBe(1);
+  });
+
+  it('rejects recomputed claims that change a frozen statement or id', () => {
+    const root = makeStudyRoot();
+    writeJson(root, 'reports/swarm-study/claims-recomputed.json', {
+      claims: {
+        'SWARM-001': { status: 'unmeasured', statement: 'concurrency always amplifies cost.' },
+      },
+    });
+    expect(swarmVerifyMain([], root)).toBe(1);
+    writeJson(root, 'reports/swarm-study/claims-recomputed.json', {
+      claims: {
+        'SWARM-001': {
+          status: 'unmeasured',
+          statement: 'concurrency can amplify MCP startup cost.',
+        },
+        'SWARM-099': { status: 'unmeasured', statement: 'an added claim.' },
       },
     });
     expect(swarmVerifyMain([], root)).toBe(1);

@@ -642,7 +642,7 @@ function filesystemServer(root: string): Record<string, unknown> {
   return { command: NODE24, args: [FILESYSTEM_SERVER, root] };
 }
 
-async function executeRuntimeSchedule(
+export async function executeRuntimeSchedule(
   repoRoot: string,
   host: Exclude<M014Host, 'acyclic'>,
   binary: string,

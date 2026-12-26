@@ -1,0 +1,15 @@
+{
+  "runId": "m014-claude",
+  "workOrder": "M014",
+  "host": "claude",
+  "kind": "runtime",
+  "label": "Claude",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/discovery/claude.json",
+  "verdict": "PASS",
+  "reason": "3 schedules executed without a violation",
+  "discoverySeed": 14014,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

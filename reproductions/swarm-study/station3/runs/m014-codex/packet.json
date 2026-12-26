@@ -1,0 +1,15 @@
+{
+  "runId": "m014-codex",
+  "workOrder": "M014",
+  "host": "codex",
+  "kind": "runtime",
+  "label": "Codex",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/discovery/codex.json",
+  "verdict": "PASS",
+  "reason": "3 schedules executed without a violation",
+  "discoverySeed": 14014,
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}

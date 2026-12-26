@@ -2916,9 +2916,113 @@
     },
     "Station3": {
       "predecessors": [
+        "G000",
+        "P000",
+        "M000",
+        "M021",
+        "M001",
+        "M002",
+        "T000",
+        "M003",
+        "M004",
+        "M005",
+        "M006",
+        "M007",
+        "M008",
+        "M009",
+        "M016",
+        "M011",
+        "M012",
+        "M013",
+        "InvA",
+        "InvB",
+        "InvC",
+        "M014",
+        "M015",
+        "M022",
+        "M010",
+        "M017",
         "M024"
       ],
       "predicates": [
+        {
+          "name": "station3_packet",
+          "kind": "artifact",
+          "path": "reports/swarm-study/station3-verify.json"
+        },
+        {
+          "name": "station3_rerun_packet",
+          "kind": "artifact",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json"
+        },
+        {
+          "name": "station3_recomputed_claims",
+          "kind": "artifact",
+          "path": "reports/swarm-study/claims-recomputed.json"
+        },
+        {
+          "name": "station3_ledger",
+          "kind": "artifact",
+          "path": "reports/swarm-study/ledger.json"
+        },
+        {
+          "name": "station3_curves",
+          "kind": "artifact",
+          "path": "reports/swarm-study/curves.json"
+        },
+        {
+          "name": "station3_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "station3_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "station3_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "generator",
+          "equals": "swarm-station3"
+        },
+        {
+          "name": "station3_verify_ok",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/station3-verify.json",
+          "field": "verify.ok",
+          "equals": true
+        },
+        {
+          "name": "station3_rerun_same_machine",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "station3_rerun_not_live",
+          "kind": "jsonEquals",
+          "path": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+          "field": "liveModel",
+          "equals": false
+        },
+        {
+          "name": "station3_secret_scan",
+          "kind": "secretScan",
+          "paths": [
+            "reports/swarm-study/station3-verify.json",
+            "reports/swarm-study/claims-recomputed.json",
+            "reports/swarm-study/ledger.json",
+            "reports/swarm-study/curves.json",
+            "reproductions/swarm-study/station3/rerun-gemini-cli.json"
+          ]
+        },
         {
           "name": "swarm_verify",
           "kind": "command",
@@ -2926,6 +3030,16 @@
             "npm",
             "run",
             "swarm:verify"
+          ]
+        },
+        {
+          "name": "station3_recompute_claims",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-station3.ts",
+            "--check"
           ]
         }
       ]

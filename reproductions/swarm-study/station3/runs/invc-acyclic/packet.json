@@ -1,0 +1,14 @@
+{
+  "runId": "invc-acyclic",
+  "workOrder": "InvC",
+  "host": "acyclic",
+  "kind": "runtime",
+  "label": "Acyclic",
+  "machineId": "cursor-cloud-agent-vm",
+  "source": "native-runtime",
+  "sourcePath": "reproductions/swarm-study/investigation-c/acyclic.json",
+  "verdict": "INCONCLUSIVE",
+  "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+  "generator": "swarm-station3",
+  "metricSource": "generated"
+}
