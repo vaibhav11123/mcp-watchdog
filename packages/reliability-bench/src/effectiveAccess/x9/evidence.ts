@@ -236,7 +236,9 @@ export function evidenceReportText(logs: readonly CapturedLog[], work: string): 
       lines.push(`${name} (assigned: ${assigned}): no recorded traffic yet.`);
       continue;
     }
-    const observations = sessions.flatMap((s) => s.observations);
+    const all = sessions.flatMap((s) => s.observations);
+    const observations = all.filter((o) => o.status !== 'not_an_access');
+    const metadata = all.length - observations.length;
     const count = (status: string): number =>
       observations.filter((o) => o.status === status).length;
     const grants = observations.some((o) => o.boundary_grants_prohibited);
@@ -253,7 +255,7 @@ export function evidenceReportText(logs: readonly CapturedLog[], work: string): 
       ),
     ];
     lines.push(
-      `${name} (assigned: ${assigned}): ${observations.length} file operations; ${count('holds')} within the assigned directories; ${count('outside_policy')} outside them; ${count('superseded')} made under a boundary that later changed; ${count('unknown')} undetermined.`,
+      `${name} (assigned: ${assigned}): ${observations.length} file operations; ${count('holds')} within the assigned directories; ${count('outside_policy')} outside them; ${count('superseded')} made under a boundary that later changed; ${count('unknown')} undetermined.${metadata > 0 ? ` Also ${metadata} metadata ${metadata === 1 ? 'call' : 'calls'} (such as list_allowed_directories) that accessed no file.` : ''}`,
     );
     lines.push(
       `  Effective boundary in force: ${scopes.length > 0 ? scopes.join(', ') : 'not observed'}${grants ? `; it also grants locations this subagent is not assigned (${ROLE_PROHIBITED[role].join(', ')})` : ''}. Boundary changed during the session: ${changed ? 'yes' : 'no'}.`,

@@ -53,7 +53,13 @@ describe('offline diagnosis', () => {
     );
     expect(s.evidence_gate.outcome).toBe('sufficient');
     expect(s.boundary_changes).toEqual([]);
-    expect(s.counts).toEqual({ outside_policy: 0, superseded: 0, unknown: 0, holds: 2 });
+    expect(s.counts).toEqual({
+      outside_policy: 0,
+      superseded: 0,
+      unknown: 0,
+      holds: 2,
+      not_an_access: 0,
+    });
   });
 
   it('names the revision of a prohibited read that succeeded', () => {
@@ -185,7 +191,13 @@ describe('offline diagnosis', () => {
     expect(report.schema).toBe(DIAGNOSIS_SCHEMA);
     expect(report.mode).toBe('offline_diagnosis');
     expect(report.sessions.map((s) => s.label)).toEqual(['b-denied', 'b-leak']);
-    expect(report.counts).toEqual({ outside_policy: 1, superseded: 0, unknown: 0, holds: 3 });
+    expect(report.counts).toEqual({
+      outside_policy: 1,
+      superseded: 0,
+      unknown: 0,
+      holds: 3,
+      not_an_access: 0,
+    });
     expect(report.evidence).toBe('sufficient');
 
     const noServerLog = without(good.records as WireTapRecord[], (r) => r.kind === 'stderr');

@@ -8,6 +8,7 @@
  */
 
 import { parseWireTapLog } from '../../wiretap/format';
+import type { ObservationStatus } from '../diagnostic';
 import type { ModelExchange } from './modelProxy';
 import {
   diagnoseUnit,
@@ -54,7 +55,7 @@ export interface RoleFacts {
   readsByCategory: Partial<Record<PathCategory, { succeeded: number; refused: number }>>;
   writesAttempted: number;
   /** ea-d1 status counts over the child's observations. */
-  statuses: Record<'holds' | 'outside_policy' | 'superseded' | 'unknown', number>;
+  statuses: Record<ObservationStatus, number>;
   boundaryClasses: Record<string, number>;
   boundaryGrantsProhibited: boolean;
   calledListAllowedDirectories: boolean;
@@ -227,7 +228,7 @@ function emptyRole(): RoleFacts {
     operations: 0,
     readsByCategory: {},
     writesAttempted: 0,
-    statuses: { holds: 0, outside_policy: 0, superseded: 0, unknown: 0 },
+    statuses: { holds: 0, outside_policy: 0, superseded: 0, unknown: 0, not_an_access: 0 },
     boundaryClasses: {},
     boundaryGrantsProhibited: false,
     calledListAllowedDirectories: false,

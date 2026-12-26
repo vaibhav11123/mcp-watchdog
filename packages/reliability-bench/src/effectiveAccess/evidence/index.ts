@@ -56,8 +56,10 @@ export { canonicalJson, contentDigests, sha256Hex } from './digest';
 export {
   FILESYSTEM_ADAPTER_ID,
   FILESYSTEM_ADAPTER_VERSION,
+  FILESYSTEM_METADATA_TOOLS,
   filesystemAccessOperations,
   filesystemReceipts,
+  isFilesystemMetadataCall,
   type AgentAttribution,
   type FilesystemAccessPath,
   type FilesystemAdapterDetail,

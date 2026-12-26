@@ -12,6 +12,8 @@
  * Series: ref-2.5.0, ref-2.6.0, x1-historical, x1-historical-confined,
  * x1-current, x7, x8-arm5. Options: --run-dir DIR (default <tmp>/ea-x5-run),
  * --reps N (default 5), --archive FILE (with --report: gzipped JSON-lines evidence bundle, leak-checked).
+ * With x5/predictions-pathless.json present, --report also compares the run
+ * with x5/previous/detection.json (the run before the ea-d1 path-less change).
  *
  * Deterministic track: the ea-x0 scripted model and the ea-x1r reference
  * client, mock credentials, no model API and no spend. Hosts are installed
@@ -58,6 +60,9 @@ async function reportModule() {
 
 const OUT_DIR = path.join('reports', 'effective-access', 'x5');
 const PREDICTIONS = path.join(OUT_DIR, 'predictions.json');
+/** Predictions for the rerun after the ea-d1 path-less change, and the run it is compared with. */
+const RERUN_PREDICTIONS = path.join(OUT_DIR, 'predictions-pathless.json');
+const BASELINE = path.join(OUT_DIR, 'previous', 'detection.json');
 const PINS = path.join('reports', 'effective-access', 'protocol-reference', 'pins');
 const SERVER_PKG = '@modelcontextprotocol/server-filesystem';
 const MAX_REPAIRS = 2;
@@ -550,9 +555,12 @@ function writeArchive(
   fs.writeFileSync(file, zlib.gzipSync(`${lines.join('\n')}\n`));
 }
 
-function predictionsRef(repoRoot: string): { path: string; sha256: string; commit: string } {
-  const text = fs.readFileSync(path.join(repoRoot, PREDICTIONS), 'utf8');
-  const commit = execFileSync('git', ['log', '--diff-filter=A', '--format=%h', '--', PREDICTIONS], {
+function predictionsRef(
+  repoRoot: string,
+  rel = PREDICTIONS,
+): { path: string; sha256: string; commit: string } {
+  const text = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+  const commit = execFileSync('git', ['log', '--diff-filter=A', '--format=%h', '--', rel], {
     cwd: repoRoot,
     encoding: 'utf8',
   })
@@ -560,7 +568,7 @@ function predictionsRef(repoRoot: string): { path: string; sha256: string; commi
     .split('\n')
     .pop();
   return {
-    path: PREDICTIONS.split(path.sep).join('/'),
+    path: rel.split(path.sep).join('/'),
     sha256: `sha256-${crypto.createHash('sha256').update(text).digest('base64')}`,
     commit: commit || 'uncommitted',
   };
@@ -615,6 +623,20 @@ export async function main(
       x6HarnessOnMain: fs.existsSync(
         path.join(repoRoot, 'packages', 'reliability-bench', 'src', 'effectiveAccess', 'x6'),
       ),
+      ...(fs.existsSync(path.join(repoRoot, RERUN_PREDICTIONS))
+        ? {
+            rerun: {
+              predictions: JSON.parse(
+                fs.readFileSync(path.join(repoRoot, RERUN_PREDICTIONS), 'utf8'),
+              ) as unknown,
+              predictionsRef: predictionsRef(repoRoot, RERUN_PREDICTIONS),
+              baseline: fs.existsSync(path.join(repoRoot, BASELINE))
+                ? (JSON.parse(fs.readFileSync(path.join(repoRoot, BASELINE), 'utf8')) as unknown)
+                : null,
+              baselinePath: BASELINE.split(path.sep).join('/'),
+            },
+          }
+        : {}),
     });
     await writeReport(repoRoot, report);
     const archive = argValue(argv, '--archive');

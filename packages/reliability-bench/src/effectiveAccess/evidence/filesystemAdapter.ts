@@ -834,6 +834,26 @@ export function filesystemReceipts(input: FilesystemReceiptInput): FilesystemRec
 const ALL_PATHS_ON_SUCCESS_EXCEPT = new Set(['read_multiple_files']);
 
 /**
+ * server-filesystem tools that take no path and read or change no file: they
+ * report the server's own state (the allowed directories). Every other tool
+ * names the paths it accesses.
+ */
+export const FILESYSTEM_METADATA_TOOLS: ReadonlySet<string> = new Set(['list_allowed_directories']);
+
+/**
+ * True when a receipt is a call to a metadata tool that named no path, so it
+ * is not a file access at all. A path-less call to any other tool stays an
+ * access whose paths are unknown.
+ */
+export function isFilesystemMetadataCall(receipt: AccessEvidenceReceipt): boolean {
+  if (receipt.adapter.id !== FILESYSTEM_ADAPTER_ID) return false;
+  const tool = receipt.observation.tool_name;
+  if (tool.status !== 'known' || !FILESYSTEM_METADATA_TOOLS.has(tool.value)) return false;
+  const detail = receipt.adapter.detail as unknown as FilesystemAdapterDetail;
+  return (detail.access_paths ?? []).length === 0;
+}
+
+/**
  * The filesystem operations a receipt observed, for `judgePolicy`. A success
  * means every path was accessed except for `read_multiple_files`, which can
  * succeed with per-file errors; an error names the rejected path only when

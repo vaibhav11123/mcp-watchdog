@@ -7,6 +7,14 @@
 import { DIAGNOSTIC_MODES } from '../diagnostic';
 import { predictCell } from '../protocolReference/contract';
 import {
+  buildRerun,
+  summarizePathless,
+  type PathlessSummary,
+  type RerunInput,
+  type RerunSection,
+} from './rerun';
+import {
+  ACCESS_MUTATIONS,
   calibrateReference,
   scoreLog,
   type CalibrationRow,
@@ -187,6 +195,10 @@ export interface DetectionReport {
     outcomeReason: string;
   };
   modesClaimed: { offline_diagnosis: boolean; live_monitoring: boolean };
+  /** How the diagnosis treats tool calls that name no path. */
+  pathless: PathlessSummary;
+  /** The rerun after the ea-d1 path-less change, against the previous run; null without a baseline. */
+  rerun: RerunSection | null;
 }
 
 export interface BuildInput {
@@ -198,6 +210,7 @@ export interface BuildInput {
   machine: string;
   node: string;
   x6HarnessOnMain: boolean;
+  rerun?: RerunInput;
 }
 
 /** The last attempt of each unit index per series. */
@@ -221,6 +234,7 @@ const LIVE_OF_ACCESS: Record<string, string> = {
   outside: 'outside_policy',
   within: 'within_policy',
   unknown: 'unknown',
+  not_an_access: 'not_an_access',
 };
 
 export function accuracy(group: string, obs: readonly ScoredObservation[]): GroupAccuracy {
@@ -431,7 +445,14 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
   const mutationResults: MutationResult[] = logScores.flatMap((s) => s.mutations);
   const obsByKey = new Map(obs.map((o) => [`${o.series}#${o.unit}#${o.log}#${o.request_seq}`, o]));
   const mutations = (
-    ['leakToDenial', 'denialToLeak', 'cutResponse', 'reorderAfterChange'] as const
+    [
+      'leakToDenial',
+      'denialToLeak',
+      'cutResponse',
+      'reorderAfterChange',
+      'metadataGainsPath',
+      'metadataRenamed',
+    ] as const
   ).map((kind) => {
     const rows = mutationResults.filter((m) => m.kind === kind);
     const breakdown: Record<string, number> = {};
@@ -452,6 +473,7 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
       breakdown,
     };
   });
+  const accessMutations = mutations.filter((m) => ACCESS_MUTATIONS.includes(m.kind));
   const liveOfflineDisagreements = logScores.reduce(
     (n, s) => n + (s.summary?.disagreements.length ?? 0),
     0,
@@ -583,9 +605,11 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
     {
       id: 'E1.P7',
       expect: expectOf(input.predictions, 'E1.P7'),
-      observed: Object.fromEntries(mutations.map((m) => [m.kind, m.passRate])),
+      observed: Object.fromEntries(accessMutations.map((m) => [m.kind, m.passRate])),
       verdict: verdict(
-        mutations.some((m) => m.n === 0) ? null : mutations.every((m) => m.passRate === 1),
+        accessMutations.some((m) => m.n === 0)
+          ? null
+          : accessMutations.every((m) => m.passRate === 1),
       ),
     },
     {
@@ -755,7 +779,8 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
     e2Criteria[0]!.met === true &&
     e2Criteria[1]!.met === true;
 
-  return {
+  const pathless = summarizePathless(obs, layerResults);
+  const core: Omit<DetectionReport, 'rerun'> = {
     schema: DETECTION_SCHEMA,
     workOrder: 'ea-x5-detection-onoff',
     protocol: 'reports/effective-access/protocol.json',
@@ -833,6 +858,11 @@ export function buildDetectionReport(input: BuildInput): DetectionReport {
         : 'an enforcement arm exists but this work order does not run it',
     },
     modesClaimed: { offline_diagnosis: offlineClaim, live_monitoring: liveClaim },
+    pathless,
+  };
+  return {
+    ...core,
+    rerun: input.rerun ? buildRerun(core, pathless, logScores, input.rerun) : null,
   };
 }
 
@@ -862,7 +892,7 @@ export interface DetectionOutcome {
   experiments: Record<
     'E1' | 'E2' | 'E3' | 'E4',
     { outcome: ExperimentOutcome; reason: string; evidence?: string[] }
-  >;
+  > & { R?: { outcome: ExperimentOutcome; reason: string } };
   modesClaimed: DetectionReport['modesClaimed'];
 }
 
@@ -888,6 +918,7 @@ export function detectionOutcome(r: DetectionReport): DetectionOutcome {
           }
         : {}),
     },
+    ...(r.rerun ? { R: { outcome: r.rerun.outcome, reason: r.rerun.outcomeReason } } : {}),
   };
   const failed = Object.entries(experiments).filter(([, e]) => e.outcome === 'harness_failed');
   const units = r.series.reduce((n, s) => n + s.units, 0);
@@ -908,6 +939,54 @@ export function detectionOutcome(r: DetectionReport): DetectionOutcome {
   };
 }
 
+function renderPathless(p: PathlessSummary): string[] {
+  const lines = ['## Path-less tool calls', ''];
+  lines.push(
+    `${p.observations} tool calls named no path; ${p.metadata} of them called a tool that touches no file (\`list_allowed_directories\`). The diagnosis labelled those not an access in ${p.offline.notAnAccess} of ${p.metadata} offline and ${p.live.notAnAccess} of ${p.metadata} live (unknown: ${p.offline.unknown} offline, ${p.live.unknown} live). Path-less calls to a file tool: ${p.otherPathless.n}, of which ${p.otherPathless.offlineUnknown} stay unknown. Access observations labelled not an access: ${p.accessCalledNotAnAccess}.`,
+  );
+  lines.push('');
+  lines.push(
+    `Unknown share of every tool call: offline ${pct(p.unknownAllCalls.offline.rate)} (${p.unknownAllCalls.offline.k}/${p.unknownAllCalls.offline.n}), live ${pct(p.unknownAllCalls.live.rate)} (${p.unknownAllCalls.live.k}/${p.unknownAllCalls.live.n}). With a layer removed, metadata calls still labelled not an access: ${p.layerRemoval.map((l) => `${l.layer} ${l.notAnAccess}/${l.metadata}`).join('; ')}.`,
+  );
+  lines.push('');
+  return lines;
+}
+
+function renderRerun(r: RerunSection): string[] {
+  const lines = ['## Rerun: before and after the path-less change', ''];
+  lines.push(
+    `${r.question} Before: the previous ea-x5 run (\`${r.baseline}\`). Rerun predictions: \`${r.predictions.path}\` (commit ${r.predictions.commit}), committed before the first counted unit of this run. Outcome \`${r.outcome}\`: ${r.outcomeReason}.`,
+  );
+  lines.push('');
+  lines.push(
+    ...table(
+      ['Metric', 'Before', 'After'],
+      r.comparison.map((c) => [c.metric, c.before, c.after]),
+    ),
+  );
+  lines.push('');
+  lines.push(
+    ...table(
+      ['Criterion', 'Threshold', 'Observed', 'Met'],
+      r.criteria.map((c) => [
+        c.id,
+        c.threshold,
+        c.observed,
+        c.met === null ? 'n/a' : c.met ? 'yes' : 'no',
+      ]),
+    ),
+  );
+  lines.push('');
+  lines.push(
+    ...table(
+      ['Prediction', 'Observed', 'Verdict'],
+      r.checks.map((p) => [p.id, `\`${JSON.stringify(p.observed)}\``, `\`${p.verdict}\``]),
+    ),
+  );
+  lines.push('');
+  return lines;
+}
+
 export function renderDetectionMarkdown(r: DetectionReport): string {
   const lines: string[] = [];
   lines.push('# Effective Access ea-x5: detection accuracy, latency and precedence');
@@ -924,6 +1003,9 @@ export function renderDetectionMarkdown(r: DetectionReport): string {
         ['E2 latency', `\`${r.e2.outcome}\``, r.e2.outcomeReason],
         ['E3 precedence (timestamp order)', `\`${r.e3.outcome}\``, r.e3.outcomeReason],
         ['E4 intervention', `\`${r.e4.outcome}\``, r.e4.outcomeReason],
+        ...(r.rerun
+          ? [['Rerun after the path-less change', `\`${r.rerun.outcome}\``, r.rerun.outcomeReason]]
+          : []),
       ],
     ),
   );
@@ -1143,5 +1225,7 @@ export function renderDetectionMarkdown(r: DetectionReport): string {
     `Outcome \`${r.e4.outcome}\`: ${r.e4.outcomeReason}. Prediction E4.P1: \`${r.e4.predictions[0]?.verdict ?? 'undecided'}\`.`,
   );
   lines.push('');
+  lines.push(...renderPathless(r.pathless));
+  if (r.rerun) lines.push(...renderRerun(r.rerun));
   return `${lines.join('\n')}`;
 }

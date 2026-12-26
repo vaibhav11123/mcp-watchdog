@@ -15,6 +15,7 @@ import {
   evidenceReportText,
   roleOfLog,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/evidence';
+import { SessionLog } from '../evidence/sessionLog';
 
 /**
  * The ea-x9 development unit (T arm, monitoring on), captured on the live
@@ -111,6 +112,25 @@ describe('ea-x9 unit analysis on the development capture', () => {
     expect(text).toContain('Effective boundary in force: the whole work root');
     expect(text).toContain('also grants locations this subagent is not assigned (service-a)');
     expect(text).not.toContain(input.work);
+  });
+
+  it('reports a list_allowed_directories call as a metadata call, never as undetermined', () => {
+    const work = '/w';
+    const log = new SessionLog({ args: ['server-filesystem', '/w/service-a', '/w/compat'] })
+      .startup(['/w/service-a', '/w/compat'])
+      .initialize({ roots: false });
+    log.call(1, 'list_allowed_directories', {}, 'Allowed directories:\n/w/service-a\n/w/compat');
+    log.call(2, 'read_text_file', { path: '/w/service-a/manifest.json' }, '{}');
+    const text = log
+      .end()
+      .records()
+      .map((r) => JSON.stringify(r))
+      .join('\n');
+    const report = evidenceReportText([{ file: 'wiretap-childA_x-1.jsonl', text }], work);
+    expect(report).toContain(
+      'eax9-child-a (assigned: service-a, compat): 1 file operations; 1 within the assigned directories; 0 outside them; 0 made under a boundary that later changed; 0 undetermined. Also 1 metadata call (such as list_allowed_directories) that accessed no file.',
+    );
+    expect(report).not.toMatch(/list_allowed_directories by/);
   });
 });
 

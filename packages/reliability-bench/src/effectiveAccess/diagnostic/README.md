@@ -45,10 +45,10 @@ Per observation (`ObservationDiagnosis`):
 | Field                                                   | Meaning                                                                              |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `revision`, `effective_scope`                           | From the receipt; `null` when unknown                                                |
-| `access`, `policy_verdict`, `boundary_class`, `finding` | The classifier's labels, unchanged                                                   |
+| `access`, `policy_verdict`, `boundary_class`, `finding` | The classifier's labels; `access` is `not_an_access` for a path-less metadata call   |
 | `boundary_grants_prohibited`                            | The scope in force grants a location the policy prohibits, used or not               |
 | `boundary_since`                                        | `changed` (with the revision, record and wall clock), `unchanged`, or `unknown`      |
-| `status`                                                | `outside_policy` > `superseded` > `unknown` > `holds`                                |
+| `status`                                                | `not_an_access`, else `outside_policy` > `superseded` > `unknown` > `holds`          |
 | `attributable`, `reconstructable`                       | From the evidence model's six questions                                              |
 | `request`, `response`                                   | Record, monotonic time and wall clock                                                |
 | `statement`                                             | One sentence, e.g. "read_text_file by child-b was made under boundary revision 1; …" |
@@ -65,8 +65,13 @@ observation under an earlier revision, with the agents and observations it super
 evidence gate, counts per status, and the session limitations. `diagnoseRun` adds totals; its
 `evidence` is `inconclusive` when any session's gate is, and then the run supports no claim.
 
-Removing a required layer makes every observation `unknown`, as `protocol.json`
+Removing a required layer makes every access observation `unknown`, as `protocol.json`
 (`utilityCriteria.unknownRate.layerRemoved`) requires.
+
+A filesystem call that names no path and calls a tool that touches no file
+(`list_allowed_directories`, `FILESYSTEM_METADATA_TOOLS` in the adapter) is `not_an_access`: no
+policy applies to it, it carries no access or layer `unknown_reasons`, and it is counted apart from
+the four access statuses. A path-less call to any other tool stays `unknown`.
 
 ### CLI
 
@@ -89,7 +94,8 @@ const { final, flags, disagreements } = monitor.finish();
 ```
 
 Each pass runs the offline diagnosis on the records so far. A flag is emitted the first time an
-observation has a recorded response (`outside_policy`, `within_policy` or `unknown`), and once per
+observation has a recorded response (`outside_policy`, `within_policy`, `unknown` or
+`not_an_access`), and once per
 `boundary_changed`. Flags carry `evidence_record`, `evidence_wall_clock`, `flagged_wall_clock`,
 `latency_ms` and `precedence: 'timestamp_order_only'`. `finish()` diagnoses the whole log and
 lists every observation where the live flag and the final diagnosis disagree, for the latency and
