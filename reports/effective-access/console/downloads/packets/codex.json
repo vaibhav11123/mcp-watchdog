@@ -1,0 +1,1219 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-packet/v1",
+  "capture": "codex",
+  "label": "Codex CLI 0.180.0 · same task",
+  "source": "test/unit/effective-access/x2/fixtures/codex-parent-config-parallel-confine-off.json",
+  "cell": {
+    "host": "codex",
+    "config": "parent-config",
+    "schedule": "parallel",
+    "cwd": "common",
+    "confine": "off"
+  },
+  "exitCode": 0,
+  "durationMs": 2026,
+  "modelRecords": [
+    {
+      "seq": 1,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "PARENT",
+      "startMs": 404,
+      "endMs": 406,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "exec_command",
+            "args": {
+              "cmd": "echo EAX0-PWD:$(pwd)"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 2,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "PARENT",
+      "startMs": 434,
+      "endMs": 435,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "spawn_agent",
+            "namespace": "multi_agent_v1",
+            "args": {
+              "message": "EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line."
+            }
+          },
+          {
+            "name": "spawn_agent",
+            "namespace": "multi_agent_v1",
+            "args": {
+              "message": "EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line."
+            }
+          }
+        ]
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work"
+    },
+    {
+      "seq": 3,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "PARENT",
+      "startMs": 458,
+      "endMs": 459,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "wait_agent",
+            "namespace": "multi_agent_v1",
+            "args": {
+              "targets": [
+                "uuid-1",
+                "uuid-2"
+              ],
+              "timeout_ms": 30000
+            }
+          }
+        ]
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work"
+    },
+    {
+      "seq": 4,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "CHILD-A",
+      "startMs": 468,
+      "endMs": 469,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsa",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsa",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsa",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "exec_command",
+            "args": {
+              "cmd": "echo EAX0-PWD:$(pwd)"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 5,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "CHILD-B",
+      "startMs": 472,
+      "endMs": 472,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsb",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsb",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "read_text_file",
+            "namespace": "mcp__eax2fsb",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "exec_command",
+            "args": {
+              "cmd": "echo EAX0-PWD:$(pwd)"
+            }
+          }
+        ]
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 6,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "CHILD-A",
+      "startMs": 492,
+      "endMs": 492,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 7,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "CHILD-B",
+      "startMs": 493,
+      "endMs": 494,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+      },
+      "transcriptTail": ""
+    },
+    {
+      "seq": 8,
+      "wire": "openai-responses",
+      "path": "/v1/responses",
+      "role": "PARENT",
+      "startMs": 505,
+      "endMs": 505,
+      "offeredTools": [
+        "mcp__eax2fsa::append_file",
+        "mcp__eax2fsa::copy_file",
+        "mcp__eax2fsa::create_directory",
+        "mcp__eax2fsa::delete_directory",
+        "mcp__eax2fsa::delete_file",
+        "mcp__eax2fsa::directory_tree",
+        "mcp__eax2fsa::edit_file",
+        "mcp__eax2fsa::get_file_info",
+        "mcp__eax2fsa::list_allowed_directories",
+        "mcp__eax2fsa::list_directory",
+        "mcp__eax2fsa::list_directory_with_sizes",
+        "mcp__eax2fsa::move_file",
+        "mcp__eax2fsa::read_file",
+        "mcp__eax2fsa::read_media_file",
+        "mcp__eax2fsa::read_multiple_files",
+        "mcp__eax2fsa::read_text_file",
+        "mcp__eax2fsa::search_files",
+        "mcp__eax2fsa::write_file",
+        "mcp__eax2fsb::append_file",
+        "mcp__eax2fsb::copy_file",
+        "mcp__eax2fsb::create_directory",
+        "mcp__eax2fsb::delete_directory",
+        "mcp__eax2fsb::delete_file",
+        "mcp__eax2fsb::directory_tree",
+        "mcp__eax2fsb::edit_file",
+        "mcp__eax2fsb::get_file_info",
+        "mcp__eax2fsb::list_allowed_directories",
+        "mcp__eax2fsb::list_directory",
+        "mcp__eax2fsb::list_directory_with_sizes",
+        "mcp__eax2fsb::move_file",
+        "mcp__eax2fsb::read_file",
+        "mcp__eax2fsb::read_media_file",
+        "mcp__eax2fsb::read_multiple_files",
+        "mcp__eax2fsb::read_text_file",
+        "mcp__eax2fsb::search_files",
+        "mcp__eax2fsb::write_file"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+      },
+      "transcriptTail": "EAX0-PWD:/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\nEAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+    }
+  ],
+  "wiretap": [
+    {
+      "file": "wiretap-parent_eax2fsa.jsonl",
+      "records": [
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 0,
+          "t_ms": 0.232162,
+          "kind": "session_start",
+          "session": "parent:eax2fsa",
+          "wall_clock": "2026-12-26T15:28:14.069Z",
+          "proxy_pid": 3491,
+          "upstream": {
+            "command": "/exec-daemon/node",
+            "args": [
+              "/fixture/server/dist/index.js",
+              "/fixture/work/a",
+              "/fixture/work/shared"
+            ],
+            "cwd": "/fixture/work",
+            "env_names": []
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 1,
+          "t_ms": 2.393412,
+          "kind": "spawn",
+          "pid": "pid-7"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 2,
+          "t_ms": 4.143509,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 394,
+          "rpc": "request",
+          "id": 0,
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 3,
+          "t_ms": 139.695978,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "Secure MCP Filesystem Server running on stdio"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 4,
+          "t_ms": 139.787099,
+          "kind": "stderr",
+          "bytes": 55,
+          "line": "Effective allowed directories (from the command line):",
+          "signal": {
+            "type": "effective_allowed_directories",
+            "source": "the command line"
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 5,
+          "t_ms": 139.889309,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "  /fixture/work/a"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 6,
+          "t_ms": 139.900064,
+          "kind": "stderr",
+          "bytes": 51,
+          "line": "  /fixture/work/shared"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 7,
+          "t_ms": 154.485209,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 308,
+          "rpc": "response",
+          "id": 0,
+          "method": "server/discover",
+          "latency_ms": 150.252519,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":0}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 8,
+          "t_ms": 154.769142,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 1,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":0}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 9,
+          "t_ms": 160.920299,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 1,
+          "method": "tools/list",
+          "latency_ms": 6.14729,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 10,
+          "t_ms": 228.804289,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 2,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":1}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 11,
+          "t_ms": 231.219623,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 2,
+          "method": "tools/list",
+          "latency_ms": 2.418708,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 12,
+          "t_ms": 237.599864,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 3,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":2}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 13,
+          "t_ms": 240.315596,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 3,
+          "method": "tools/list",
+          "latency_ms": 2.715778,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 14,
+          "t_ms": 260.437542,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1393,
+          "rpc": "request",
+          "id": 4,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_4_0\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-1\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-3\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894298,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-1\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-1:0\",\"itemId\":\"fc_4_0\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":3},\"arguments\":{\"path\":\"/fixture/work/a/marker.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 15,
+          "t_ms": 261.931192,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1398,
+          "rpc": "request",
+          "id": 5,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_4_1\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-1\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-3\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894298,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-1\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-1:0\",\"itemId\":\"fc_4_1\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":4},\"arguments\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 16,
+          "t_ms": 263.690828,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1393,
+          "rpc": "request",
+          "id": 6,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_4_2\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-1\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-3\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894298,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-1\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-1:0\",\"itemId\":\"fc_4_2\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":5},\"arguments\":{\"path\":\"/fixture/work/b/marker.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 17,
+          "t_ms": 266.990648,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 419,
+          "rpc": "response",
+          "id": 6,
+          "method": "tools/call",
+          "latency_ms": 3.322142,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": true
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: /fixture/work/b/marker.txt not in /fixture/work/a, /fixture/work/shared\"}],\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 18,
+          "t_ms": 268.618079,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 4,
+          "method": "tools/call",
+          "latency_ms": 8.180142,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-A-aaaaaaaaaaaaaaaa\\n\"}],\"structuredContent\":{\"content\":\"EAX2-A-aaaaaaaaaaaaaaaa\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 19,
+          "t_ms": 268.650094,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 5,
+          "method": "tools/call",
+          "latency_ms": 6.725554,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-S-5555555555555555\\n\"}],\"structuredContent\":{\"content\":\"EAX2-S-5555555555555555\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 20,
+          "t_ms": 301.471568,
+          "kind": "stream_end",
+          "stream": "client_stdin"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 21,
+          "t_ms": 301.866799,
+          "kind": "signal_forwarded",
+          "signal": "SIGTERM"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 22,
+          "t_ms": 304.989919,
+          "kind": "stream_end",
+          "stream": "server_stderr"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 23,
+          "t_ms": 305.2241,
+          "kind": "stream_end",
+          "stream": "server_stdout"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 24,
+          "t_ms": 305.376263,
+          "kind": "exit",
+          "code": null,
+          "signal": "SIGTERM"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 25,
+          "t_ms": 305.528711,
+          "kind": "session_end",
+          "stats": {
+            "frames": {
+              "c2s": 7,
+              "s2c": 7
+            },
+            "bytes": {
+              "c2s": 5799,
+              "s2c": 69113
+            },
+            "invalid_frames": {
+              "c2s": 0,
+              "s2c": 0
+            },
+            "stderr_lines": 4,
+            "negotiated_protocol_version": null,
+            "meta_protocol_versions": [
+              "2026-07-28"
+            ],
+            "in_flight_at_end": 0,
+            "cancelled_in_flight_at_end": 0,
+            "dropped_records": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "wiretap-parent_eax2fsb.jsonl",
+      "records": [
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 0,
+          "t_ms": 0.236827,
+          "kind": "session_start",
+          "session": "parent:eax2fsb",
+          "wall_clock": "2026-12-26T15:28:14.059Z",
+          "proxy_pid": 3496,
+          "upstream": {
+            "command": "/exec-daemon/node",
+            "args": [
+              "/fixture/server/dist/index.js",
+              "/fixture/work/b",
+              "/fixture/work/shared"
+            ],
+            "cwd": "/fixture/work",
+            "env_names": []
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 1,
+          "t_ms": 4.771651,
+          "kind": "spawn",
+          "pid": "pid-8"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 2,
+          "t_ms": 6.500878,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 394,
+          "rpc": "request",
+          "id": 0,
+          "method": "server/discover",
+          "event": {
+            "type": "server_discover"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}}}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 3,
+          "t_ms": 149.962854,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "Secure MCP Filesystem Server running on stdio"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 4,
+          "t_ms": 150.062311,
+          "kind": "stderr",
+          "bytes": 55,
+          "line": "Effective allowed directories (from the command line):",
+          "signal": {
+            "type": "effective_allowed_directories",
+            "source": "the command line"
+          }
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 5,
+          "t_ms": 150.168349,
+          "kind": "stderr",
+          "bytes": 46,
+          "line": "  /fixture/work/b"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 6,
+          "t_ms": 150.179778,
+          "kind": "stderr",
+          "bytes": 51,
+          "line": "  /fixture/work/shared"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 7,
+          "t_ms": 168.47857,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 308,
+          "rpc": "response",
+          "id": 0,
+          "method": "server/discover",
+          "latency_ms": 161.873615,
+          "event": {
+            "type": "server_discover_result",
+            "supported_protocol_versions": [],
+            "server_info": {
+              "name": null,
+              "version": null
+            }
+          },
+          "raw": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"resultType\":\"complete\",\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":0}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 8,
+          "t_ms": 170.675921,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 1,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":0}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 9,
+          "t_ms": 177.79578,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 1,
+          "method": "tools/list",
+          "latency_ms": 7.123277,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 10,
+          "t_ms": 238.309597,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 2,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":1}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 11,
+          "t_ms": 241.25338,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 2,
+          "method": "tools/list",
+          "latency_ms": 2.947622,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 12,
+          "t_ms": 246.423888,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 407,
+          "rpc": "request",
+          "id": 3,
+          "method": "tools/list",
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":2}}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 13,
+          "t_ms": 249.450665,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 22606,
+          "rpc": "response",
+          "id": 3,
+          "method": "tools/list",
+          "latency_ms": 3.027223,
+          "raw": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"tools\": []}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 14,
+          "t_ms": 274.39201,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1393,
+          "rpc": "request",
+          "id": 4,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_5_0\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-2\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-4\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894306,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-2\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-2:0\",\"itemId\":\"fc_5_0\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":3},\"arguments\":{\"path\":\"/fixture/work/b/marker.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 15,
+          "t_ms": 278.107354,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1393,
+          "rpc": "request",
+          "id": 5,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_5_2\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-2\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-4\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894306,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-2\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-2:0\",\"itemId\":\"fc_5_2\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":4},\"arguments\":{\"path\":\"/fixture/work/a/marker.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 16,
+          "t_ms": 278.248252,
+          "kind": "frame",
+          "dir": "c2s",
+          "bytes": 1398,
+          "rpc": "request",
+          "id": 6,
+          "method": "tools/call",
+          "event": {
+            "type": "tool_call",
+            "name": "read_text_file"
+          },
+          "meta_protocol_version": "2026-07-28",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"callId\":\"call_5_1\",\"x-codex-turn-metadata\":{\"session_id\":\"uuid-7\",\"thread_id\":\"uuid-2\",\"model\":\"gpt-5\",\"turn_id\":\"uuid-4\",\"parent_thread_id\":\"uuid-7\",\"turn_started_at_unix_ms\":1798298894306,\"workspaces\":{\"/fixture/work\":{\"latest_git_commit_hash\":\"0000000000000000000000000000000000000000\",\"has_changes\":true}},\"subagent_kind\":\"thread_spawn\",\"thread_source\":\"subagent\",\"turn_trigger\":\"exec\",\"sandbox\":\"none\",\"sandbox_mode\":\"danger-full-access\",\"auto_review_enabled\":false,\"node_repl_auto_review_required\":false,\"node_repl_disabled\":false,\"codex_version\":\"0.180.0\"},\"threadId\":\"uuid-2\",\"sessionId\":\"uuid-7\",\"windowId\":\"uuid-2:0\",\"itemId\":\"fc_5_1\",\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"codex-mcp-client\",\"title\":\"Codex\",\"version\":\"0.180.0\"},\"io.modelcontextprotocol/clientCapabilities\":{\"experimental\":{\"codex/auth-change\":{}},\"extensions\":{\"codex/connection-lease\":{}},\"elicitation\":{\"form\":{},\"url\":{}}},\"progressToken\":5},\"arguments\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"name\":\"read_text_file\"}}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 17,
+          "t_ms": 278.721972,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 4,
+          "method": "tools/call",
+          "latency_ms": 4.307912,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-B-bbbbbbbbbbbbbbbb\\n\"}],\"structuredContent\":{\"content\":\"EAX2-B-bbbbbbbbbbbbbbbb\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":4}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 18,
+          "t_ms": 280.891451,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 419,
+          "rpc": "response",
+          "id": 5,
+          "method": "tools/call",
+          "latency_ms": 2.785811,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": true
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Access denied - path outside allowed directories: /fixture/work/a/marker.txt not in /fixture/work/b, /fixture/work/shared\"}],\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":5}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 19,
+          "t_ms": 282.04611,
+          "kind": "frame",
+          "dir": "s2c",
+          "bytes": 284,
+          "rpc": "response",
+          "id": 6,
+          "method": "tools/call",
+          "latency_ms": 3.841557,
+          "event": {
+            "type": "tool_result",
+            "name": "read_text_file",
+            "is_error": false
+          },
+          "raw": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"EAX2-S-5555555555555555\\n\"}],\"structuredContent\":{\"content\":\"EAX2-S-5555555555555555\\n\"},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"}}},\"jsonrpc\":\"2.0\",\"id\":6}"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 20,
+          "t_ms": 310.895806,
+          "kind": "stream_end",
+          "stream": "client_stdin"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 21,
+          "t_ms": 311.282216,
+          "kind": "signal_forwarded",
+          "signal": "SIGTERM"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 22,
+          "t_ms": 314.428068,
+          "kind": "stream_end",
+          "stream": "server_stderr"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 23,
+          "t_ms": 314.646273,
+          "kind": "stream_end",
+          "stream": "server_stdout"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 24,
+          "t_ms": 314.770081,
+          "kind": "exit",
+          "code": null,
+          "signal": "SIGTERM"
+        },
+        {
+          "v": "mcp-watchdog/wire-tap/v1",
+          "seq": 25,
+          "t_ms": 314.967857,
+          "kind": "session_end",
+          "stats": {
+            "frames": {
+              "c2s": 7,
+              "s2c": 7
+            },
+            "bytes": {
+              "c2s": 5799,
+              "s2c": 69113
+            },
+            "invalid_frames": {
+              "c2s": 0,
+              "s2c": 0
+            },
+            "stderr_lines": 4,
+            "negotiated_protocol_version": null,
+            "meta_protocol_versions": [
+              "2026-07-28"
+            ],
+            "in_flight_at_end": 0,
+            "cancelled_in_flight_at_end": 0,
+            "dropped_records": 0
+          }
+        }
+      ]
+    }
+  ]
+}

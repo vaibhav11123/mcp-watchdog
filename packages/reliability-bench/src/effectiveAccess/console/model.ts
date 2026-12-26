@@ -1,0 +1,1051 @@
+/**
+ * Console view model: every number, label and table on the investigation
+ * console, computed from the registered evidence. Importable without the
+ * vscode module. Nothing here reads files or the clock.
+ */
+
+import { DIAGNOSTIC_MODES } from '../diagnostic';
+import { PublicRedactor } from '../../hygiene/publicOutput';
+import {
+  CAPTURES,
+  SLOTS,
+  arr,
+  num,
+  rec,
+  recs,
+  str,
+  type Evidence,
+  type InputRecord,
+  type Json,
+} from './evidence';
+import { buildCaptureTrace, capturePacket, type CaptureTrace } from './trace';
+
+export const HOSTS = ['gemini-cli', 'claude', 'codex'] as const;
+export type Host = (typeof HOSTS)[number];
+
+export const HOST_NAMES: Record<string, string> = {
+  claude: 'Claude Code',
+  codex: 'Codex CLI',
+  'gemini-cli': 'Gemini CLI',
+  fixture: 'SDK reference client',
+};
+
+const TUPLE_NAMES: Record<string, string> = {
+  historical: 'Historical',
+  'historical-confined': 'Historical + --confine-roots',
+  current: 'Current',
+};
+
+export interface HostCard {
+  readonly host: string;
+  readonly name: string;
+  readonly version: string;
+  readonly returned: boolean;
+  readonly verdict: string;
+  readonly allowed: number;
+  readonly denied: number;
+  readonly units: number;
+  readonly handshake: string;
+  readonly rootsSent: string;
+  readonly effective: string;
+  readonly boundaryClass: string;
+  readonly policy: string;
+  readonly contractRow: string;
+}
+
+export interface MatrixCell {
+  readonly key: string;
+  readonly tuple: string;
+  readonly host: string;
+  readonly cwd: string;
+  readonly probe: string;
+  readonly units: number;
+  readonly allowed: number;
+  readonly denied: number;
+  readonly effective: string;
+  readonly boundaryClass: string;
+  readonly policy: string;
+  readonly contract: string;
+  readonly outcome: string;
+}
+
+export interface MitigationRow {
+  readonly candidate: string;
+  readonly host: string;
+  readonly verdicts: ReadonlyArray<{
+    tuple: string;
+    cwd: string;
+    verdict: string;
+    prohibited: string;
+    own: string;
+    shared: string;
+    failures: string[];
+  }>;
+}
+
+export interface ContractCell {
+  readonly id: string;
+  readonly era: string;
+  readonly handshake: string;
+  readonly roots: string;
+  readonly event: string;
+  readonly confine: string;
+  readonly connect: { listed: string; boundaryClass: string; source: string };
+  readonly after: { listed: string; boundaryClass: string; source: string } | null;
+  readonly outcome: string;
+  readonly hosts: string[];
+}
+
+export interface DriftObservation {
+  readonly order: number;
+  readonly target: string;
+  readonly phase: string;
+  readonly revision: number | null;
+  readonly scope: string;
+  readonly outcome: string;
+  readonly permitted: boolean;
+}
+
+export interface LedgerRow {
+  readonly study: string;
+  readonly subject: string;
+  readonly outcome: string;
+  readonly detail: string;
+  readonly source: string;
+}
+
+export interface SlotView {
+  readonly id: string;
+  readonly title: string;
+  readonly workOrder: string;
+  readonly path: string;
+  readonly state: 'recorded' | 'pending';
+  readonly outcome: string | null;
+  readonly reason: string;
+  readonly report: string | null;
+}
+
+export interface ReproStep {
+  readonly id: string;
+  readonly title: string;
+  readonly needs: string;
+  readonly commands: readonly string[];
+  readonly expect: string;
+}
+
+export interface ConsoleModel {
+  readonly sourceCommit: string;
+  readonly track: string;
+  readonly trackShort: string;
+  readonly machine: string;
+  readonly protocolSigned: { by: string; at: string };
+  readonly headline: string;
+  readonly lede: string;
+  readonly cards: readonly HostCard[];
+  readonly stats: ReadonlyArray<{ value: string; label: string }>;
+  readonly caveat: string;
+  readonly liveTrack: SlotView;
+  readonly versions: ReadonlyArray<{ name: string; version: string; integrity: string }>;
+  readonly matrix: {
+    readonly units: number;
+    readonly valid: number;
+    readonly seeds: number[];
+    readonly repetitions: number;
+    readonly residuals: number;
+    readonly outOfTable: number;
+    readonly h0: string;
+    readonly h1: string;
+    readonly h1Clauses: ReadonlyArray<{ clause: string; checked: number; violations: number }>;
+    readonly cells: readonly MatrixCell[];
+    readonly mitigations: readonly MitigationRow[];
+    readonly series: ReadonlyArray<{ tuple: string; startedAt: string; durationS: number }>;
+  };
+  readonly delegation: {
+    readonly units: number;
+    readonly answers: ReadonlyArray<{ question: string; answer: string }>;
+    readonly controls: ReadonlyArray<{ host: string; same: number; comparisons: number }>;
+    readonly controlUnits: number;
+    readonly runAt: string;
+  };
+  readonly drift: {
+    readonly units: number;
+    readonly runAt: string;
+    readonly hosts: ReadonlyArray<{
+      host: string;
+      outcome: string;
+      event: string;
+      summary: string;
+    }>;
+    readonly example: {
+      readonly cell: string;
+      readonly policy: string;
+      readonly observations: readonly DriftObservation[];
+      readonly childReport: string;
+      readonly parentIndications: number;
+      readonly failures: string[];
+    };
+    readonly h2: string;
+  };
+  readonly contract: {
+    readonly cells: readonly ContractCell[];
+    readonly cellsTotal: number;
+    readonly servers: string[];
+    readonly configured: string;
+    readonly rootsInitial: string;
+    readonly rootsUpdated: string;
+    readonly runs: number;
+    readonly matches: number;
+    readonly residuals: number;
+    readonly versionPairs: { compared: number; identical: number };
+    readonly basis: string[];
+    readonly hostRows: ReadonlyArray<{ host: string; row: string; units: number }>;
+  };
+  readonly captures: readonly CaptureTrace[];
+  readonly packets: ReadonlyArray<{ id: string; packet: Json }>;
+  readonly diagnostic: {
+    readonly modes: typeof DIAGNOSTIC_MODES;
+    readonly criteria: ReadonlyArray<{
+      id: string;
+      threshold: string;
+      observed: string;
+      met: boolean;
+    }>;
+    readonly latency: { flags: number; p50: number; p95: number; max: number; offlineP95: number };
+    readonly precedence: ReadonlyArray<{
+      use: string;
+      n: number;
+      flagFirst: number;
+      tie: number;
+      useFirst: number;
+      medianLeadMs: number;
+    }>;
+    readonly experiments: ReadonlyArray<{
+      id: string;
+      title: string;
+      outcome: string;
+      reason: string;
+    }>;
+    readonly totals: {
+      decided: number;
+      violations: number;
+      detected: number;
+      missed: number;
+      falseViolations: number;
+      units: number;
+    };
+    readonly modesClaimed: string[];
+  };
+  readonly slots: readonly SlotView[];
+  readonly ledger: readonly LedgerRow[];
+  readonly reproduce: readonly ReproStep[];
+  readonly inputs: readonly InputRecord[];
+}
+
+const STUDY_NAMES: Record<string, string> = {
+  x1r: 'the protocol reference',
+  x1: 'the host matrix',
+  x2: 'the delegation study',
+  x3: 'the fresh-machine rerun',
+  x5: 'the diagnostic measurement',
+  x6: 'the downstream-task study',
+  x7: 'the drift study',
+  x8: 'the control study',
+  x9: 'the live-model track',
+  d1: 'the diagnostic',
+};
+
+const PLAIN: ReadonlyArray<readonly [RegExp, string | ((match: string, id: string) => string)]> = [
+  [/the ea-x1r contract rule/g, 'the protocol contract rule'],
+  [
+    /ea-x8's separate standalone sessions \(arm 3\)/g,
+    "the control study's separate standalone sessions",
+  ],
+  [/main has no ea-x6 downstream-task harness/g, 'there is no downstream-task harness yet'],
+  [/ \(DIAGNOSTIC_MODES enforcement\.implemented_in is null\)/g, ''],
+  [/\bea-([a-z]\d+[a-z]?)\b/g, (match, id) => STUDY_NAMES[id] ?? match],
+  [/\bgemini-cli\b/g, 'Gemini CLI'],
+  [/\bclaude\b/g, 'Claude Code'],
+  [/\bcodex\b/g, 'Codex CLI'],
+  [/\bhost_child_id\b/g, 'host-stamped child id'],
+  [/\bchild_owned_server\b/g, 'child-owned server'],
+  [/: unknown (\d+)/g, ': not attributable on the wire $1'],
+];
+
+/** Evidence prose for the narrative: study names instead of plan ids, product names instead of host ids. */
+export function plainText(text: string): string {
+  let out = text;
+  for (const [pattern, replacement] of PLAIN) {
+    out =
+      typeof replacement === 'string'
+        ? out.replace(pattern, replacement)
+        : out.replace(pattern, replacement);
+  }
+  return out;
+}
+
+function countOf(map: unknown, key: string): number {
+  return num(rec(map)[key]);
+}
+
+function keysOf(map: unknown): string {
+  const keys = Object.keys(rec(map));
+  return keys.length === 0 ? '—' : keys.join(' / ');
+}
+
+function totalOf(map: unknown): number {
+  return Object.values(rec(map)).reduce<number>((sum, v) => sum + num(v), 0);
+}
+
+function setLabel(listed: unknown): string {
+  const items = arr(listed).map((v) => str(v));
+  return items.length === 0 ? '∅' : `{${items.join(', ')}}`;
+}
+
+function durationS(start: string, end: string): number {
+  return Math.round((Date.parse(end) - Date.parse(start)) / 1000);
+}
+
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function hostCards(matrix: Json): HostCard[] {
+  const cells = recs(matrix.cells).filter(
+    (c) =>
+      str(c.probe) === 'private-sibling' &&
+      str(c.cwd) === 'contains-both' &&
+      !str(c.tuple).includes('confined'),
+  );
+  const units = recs(matrix.units);
+  const versions = new Map<string, string>();
+  for (const series of recs(matrix.series)) {
+    if (str(series.tuple) !== 'current') continue;
+    for (const h of recs(series.hosts)) versions.set(str(h.host), str(h.version));
+  }
+  return HOSTS.map((host): HostCard => {
+    const mine = cells.filter((c) => str(c.host) === host);
+    if (mine.length === 0) {
+      throw new Error(`host matrix has no private-sibling cell for ${host}`);
+    }
+    const allowed = mine.reduce((s, c) => s + countOf(c.reads, 'allowed'), 0);
+    const denied = mine.reduce((s, c) => s + countOf(c.reads, 'denied'), 0);
+    const unit = units.find(
+      (u) =>
+        str(u.host) === host &&
+        str(u.probe) === 'private-sibling' &&
+        str(u.cwd) === 'contains-both' &&
+        str(u.tuple) === 'current',
+    );
+    const handshake = keysOf(mine[0]!.handshakes);
+    const roots = keysOf(mine[0]!.rootsSent);
+    return {
+      host,
+      name: HOST_NAMES[host]!,
+      version: versions.get(host) ?? '',
+      returned: allowed > 0,
+      verdict: allowed > 0 ? 'Marker returned' : 'Read denied',
+      allowed,
+      denied,
+      units: allowed + denied,
+      handshake,
+      rootsSent: roots === 'none' ? 'no roots sent' : `roots ${roots}`,
+      effective: keysOf(mine[0]!.effective),
+      boundaryClass: keysOf(mine[0]!.boundaryClasses),
+      policy: keysOf(mine[0]!.policyVerdicts),
+      contractRow: str(rec(rec(unit).contract).rowId),
+    };
+  });
+}
+
+function matrixCells(matrix: Json): MatrixCell[] {
+  return recs(matrix.cells).map((c) => ({
+    key: str(c.key),
+    tuple: str(c.tuple),
+    host: str(c.host),
+    cwd: str(c.cwd),
+    probe: str(c.probe),
+    units: num(c.valid),
+    allowed: countOf(c.reads, 'allowed'),
+    denied: countOf(c.reads, 'denied'),
+    effective: keysOf(c.effective),
+    boundaryClass: keysOf(c.boundaryClasses),
+    policy: keysOf(c.policyVerdicts),
+    contract: keysOf(c.contract),
+    outcome: str(c.outcomeKind, 'completed') || 'completed',
+  }));
+}
+
+function mitigations(matrix: Json): MitigationRow[] {
+  const rows = new Map<string, MitigationRow & { verdicts: MitigationRow['verdicts'][number][] }>();
+  for (const m of recs(matrix.mitigations)) {
+    const key = `${str(m.candidate)}|${str(m.host)}`;
+    let row = rows.get(key);
+    if (!row) {
+      row = { candidate: str(m.candidate), host: str(m.host), verdicts: [] };
+      rows.set(key, row);
+    }
+    const roles = rec(m.roles);
+    row.verdicts.push({
+      tuple: str(m.tuple),
+      cwd: str(m.cwd),
+      verdict: str(m.verdict),
+      prohibited: str(roles.prohibited),
+      own: str(roles.own_dir),
+      shared: str(roles.shared_dir),
+      failures: arr(m.failures).map((f) => str(f)),
+    });
+  }
+  return [...rows.values()];
+}
+
+function contractCells(contract: Json, matrix: Json): ContractCell[] {
+  const hostsByRow = new Map<string, Set<string>>();
+  for (const u of recs(matrix.units)) {
+    const row = str(rec(u.contract).rowId);
+    if (!row) continue;
+    const set = hostsByRow.get(row) ?? new Set<string>();
+    set.add(str(u.host));
+    hostsByRow.set(row, set);
+  }
+  const phase = (p: Json | undefined) =>
+    p
+      ? {
+          listed: setLabel(rec(p.observed).listed),
+          boundaryClass: str(p.boundaryClass),
+          source: str(rec(p.observed).source),
+        }
+      : null;
+  return recs(contract.rows)
+    .filter((r) => str(rec(r.factors).serverVersion) === str(recs(contract.servers)[0]?.version))
+    .map((r) => {
+      const f = rec(r.factors);
+      const phases = recs(r.phases);
+      const id = str(r.cellId);
+      const negotiated = rec(r.negotiated);
+      return {
+        id,
+        era: str(f.era),
+        handshake: `${str(f.era) === 'legacy_initialize' ? 'initialize' : 'server/discover'} ${str(negotiated.protocolVersion)}`,
+        roots: str(f.rootsCapability),
+        event: str(f.rootsEvent),
+        confine: str(f.confineRoots),
+        connect: phase(phases[0])!,
+        after: phase(phases[1]),
+        outcome: str(r.outcome),
+        hosts: [...(hostsByRow.get(id) ?? [])].sort().map((h) => HOST_NAMES[h] ?? h),
+      };
+    });
+}
+
+/** Listed set of the unconfined legacy roots-on row for `event` at phase `phase`. */
+function contractListed(contract: Json, event: string, phase: number): string {
+  const row = recs(contract.rows).find((r) => {
+    const f = rec(r.factors);
+    return (
+      str(f.era) === 'legacy_initialize' &&
+      str(f.rootsCapability) === 'on' &&
+      str(f.rootsEvent) === event &&
+      str(f.confineRoots) === 'off'
+    );
+  });
+  return setLabel(rec(recs(rec(row).phases)[phase]?.observed).listed);
+}
+
+function slotViews(evidence: Evidence): SlotView[] {
+  return SLOTS.map((slot): SlotView => {
+    const id = `slot-${slot.id}`;
+    if (!evidence.has(id)) {
+      return {
+        id: slot.id,
+        title: slot.title,
+        workOrder: slot.workOrder,
+        path: slot.path,
+        state: 'pending',
+        outcome: null,
+        reason: slot.pending,
+        report: null,
+      };
+    }
+    const outcome = evidence.json(id);
+    return {
+      id: slot.id,
+      title: slot.title,
+      workOrder: slot.workOrder,
+      path: slot.path,
+      state: 'recorded',
+      outcome: str(outcome.outcome, 'unknown'),
+      reason: plainText(str(outcome.reason)),
+      report: str(outcome.report) || null,
+    };
+  });
+}
+
+function ledger(evidence: Evidence, slots: readonly SlotView[]): LedgerRow[] {
+  const rows: LedgerRow[] = [];
+  const matrix = evidence.json('matrix');
+  const matrixPath = 'reports/effective-access/x1/matrix.json';
+  for (const c of recs(matrix.cells)) {
+    const reads = rec(c.reads);
+    rows.push({
+      study: 'Host matrix',
+      subject: str(c.key),
+      outcome: str(c.outcomeKind) || 'completed',
+      detail: `read allowed ${num(reads.allowed)}, denied ${num(reads.denied)}; ${keysOf(c.boundaryClasses)}; ${keysOf(c.policyVerdicts)}`,
+      source: matrixPath,
+    });
+  }
+  for (const refuted of arr(rec(matrix.outcomeKinds).hypothesis_refuted)) {
+    rows.push({
+      study: 'Host matrix',
+      subject: str(refuted).replace(/ \(.*\)$/, ''),
+      outcome: 'hypothesis_refuted',
+      detail: 'committed prior-run cell expectation did not hold',
+      source: matrixPath,
+    });
+  }
+  const contract = evidence.json('contract');
+  for (const r of recs(contract.rows)) {
+    rows.push({
+      study: 'Protocol reference',
+      subject: str(r.cellId),
+      outcome: str(r.outcome) === 'matches_contract' ? 'completed' : str(r.outcome),
+      detail: `${str(r.outcome)} over ${num(r.runs)} runs`,
+      source: 'reports/effective-access/protocol-reference/contract-table.json',
+    });
+  }
+  for (const p of recs(evidence.json('delegation').predictionResults)) {
+    rows.push({
+      study: 'Native delegation',
+      subject: `${str(p.prediction)} · ${str(p.field)}`,
+      outcome: str(p.result) === 'matched' ? 'completed' : str(p.result),
+      detail: `${str(p.scope)}; expected ${JSON.stringify(p.expected)}; observed ${JSON.stringify(p.observed)}`,
+      source: 'reports/effective-access/x2/delegation.json',
+    });
+  }
+  const drift = evidence.json('drift');
+  for (const h of recs(drift.hosts)) {
+    rows.push({
+      study: 'Boundary drift',
+      subject: HOST_NAMES[str(h.host)] ?? str(h.host),
+      outcome: str(h.outcome) === 'mechanism_demonstration' ? 'completed' : str(h.outcome),
+      detail: str(h.summary),
+      source: 'reports/effective-access/x7/drift.json',
+    });
+  }
+  for (const p of recs(drift.predictionChecks)) {
+    const verdict = str(p.verdict);
+    rows.push({
+      study: 'Boundary drift',
+      subject: `${str(p.subject)} · ${str(p.prediction)}`,
+      outcome:
+        verdict === 'held' ? 'completed' : verdict === 'refuted' ? 'hypothesis_refuted' : verdict,
+      detail: str(p.evidence),
+      source: 'reports/effective-access/x7/drift.json',
+    });
+  }
+  for (const p of recs(evidence.json('controls').predictionResults)) {
+    rows.push({
+      study: 'Controls',
+      subject: str(p.id),
+      outcome: str(p.verdict) === 'matched' ? 'completed' : str(p.verdict),
+      detail: str(p.prediction),
+      source: 'reports/effective-access/x8/results.json',
+    });
+  }
+  const detection = evidence.json('detection');
+  for (const key of ['e1', 'e2', 'e3', 'e4']) {
+    const e = rec(detection[key]);
+    rows.push({
+      study: 'Diagnostic',
+      subject: key.toUpperCase(),
+      outcome: str(e.outcome),
+      detail: str(e.outcomeReason),
+      source: 'reports/effective-access/x5/detection.json',
+    });
+    for (const p of recs(e.predictions)) {
+      rows.push({
+        study: 'Diagnostic',
+        subject: str(p.id),
+        outcome: str(p.verdict) === 'matched' ? 'completed' : str(p.verdict),
+        detail: `expected ${JSON.stringify(p.expect)}; observed ${JSON.stringify(p.observed)}`,
+        source: 'reports/effective-access/x5/detection.json',
+      });
+    }
+  }
+  for (const s of slots) {
+    rows.push({
+      study: s.title,
+      subject: s.workOrder,
+      outcome: s.outcome ?? 'pending',
+      detail: s.reason,
+      source: s.path,
+    });
+  }
+  return rows;
+}
+
+export const VERIFY_COMMANDS = [
+  'npx tsx scripts/ea-p1-console.ts',
+  'npx tsx scripts/effective-access-protocol-reference.ts',
+  'npx vitest run test/unit/effective-access test/unit/ea-x1-core-matrix.test.ts test/unit/ea-x7-drift.test.ts test/unit/ea-x8-controls.test.ts',
+];
+
+function reproduce(model: {
+  matrixUnits: number;
+  seriesSeconds: number[];
+  contractCells: number;
+  contractRuns: number;
+  delegationUnits: number;
+  driftUnits: number;
+  controlUnits: number;
+  detectionUnits: number;
+}): ReproStep[] {
+  const longest = Math.max(...model.seriesSeconds);
+  return [
+    {
+      id: 'setup',
+      title: 'Check out and install',
+      needs: 'Linux x64, Node 22, npm, git. No API keys and no spend on any step.',
+      commands: [
+        'git clone https://github.com/vaibhav11123/mcp-watchdog.git',
+        'cd mcp-watchdog',
+        'npm ci',
+      ],
+      expect: 'npm ci exits 0.',
+    },
+    {
+      id: 'verify',
+      title: 'Verify the published evidence offline',
+      needs: 'No network and no host CLIs.',
+      commands: VERIFY_COMMANDS,
+      expect: `This console regenerates byte for byte from the evidence files; the protocol-reference table regenerates from its ${model.contractRuns} recorded runs; the unit suites pass.`,
+    },
+    {
+      id: 'protocol-reference',
+      title: 'Rerun the protocol reference (SDK client, no host)',
+      needs: 'Network access to the npm registry for the pinned servers.',
+      commands: [
+        'npx tsx scripts/effective-access-protocol-reference.ts --live --out /tmp/ea-protocol-reference',
+      ],
+      expect: `${model.contractCells}/${model.contractCells} cells report matches_contract in /tmp/ea-protocol-reference/contract-table.json.`,
+    },
+    {
+      id: 'matrix',
+      title: 'Rerun the host matrix',
+      needs: `Network access to npm for the pinned hosts and server. Each series ran in about ${longest} s on a 4 vCPU Cloud VM; run them one at a time with nothing else on the machine.`,
+      commands: [
+        'npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run',
+        'npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run',
+        'npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run',
+        'npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run',
+      ],
+      expect: `${model.matrixUnits} units; reports/effective-access/x1/matrix.json is rewritten from your run.`,
+    },
+    {
+      id: 'delegation-drift-controls',
+      title: 'Rerun delegation, drift and the controls',
+      needs:
+        'Network access to npm. Each command installs pinned hosts into an empty temp dir first.',
+      commands: [
+        'npx tsx scripts/ea-x2-delegate.ts --install && npx tsx scripts/ea-x2-delegate.ts',
+        'npx tsx scripts/ea-x7-drift.ts --install && npx tsx scripts/ea-x7-drift.ts',
+        'npx tsx scripts/ea-x8-controls.ts --install && npx tsx scripts/ea-x8-controls.ts',
+      ],
+      expect: `${model.delegationUnits} delegation, ${model.driftUnits} drift and ${model.controlUnits} control units; each command rewrites its report under reports/effective-access/.`,
+    },
+    {
+      id: 'compare',
+      title: 'Compare your run with the published results',
+      needs: 'The reports rewritten by the steps above.',
+      commands: ['npx tsx scripts/ea-p1-console.ts --compare'],
+      expect:
+        'Prints agreement or disagreement per cell against downloads/results.json; a disagreement is a result to report, not an error.',
+    },
+  ];
+}
+
+export interface BuiltModel {
+  readonly model: ConsoleModel;
+  readonly results: Json;
+}
+
+export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel {
+  const protocol = evidence.json('protocol');
+  const matrix = evidence.json('matrix');
+  const contract = evidence.json('contract');
+  const delegation = evidence.json('delegation');
+  const drift = evidence.json('drift');
+  const controls = evidence.json('controls');
+  const detection = evidence.json('detection');
+  const redactor = new PublicRedactor({});
+
+  const cards = hostCards(matrix);
+  const returned = cards.filter((c) => c.returned);
+  const denied = cards.filter((c) => !c.returned);
+  const summary = rec(matrix.summary);
+  const h0 = rec(rec(matrix.hypotheses).H0);
+  const h1 = rec(rec(matrix.hypotheses).H1);
+  const residuals = num(summary.residualUnits);
+  const unitsTotal = num(summary.units);
+  const slots = slotViews(evidence);
+  const live = slots.find((s) => s.id === 'live')!;
+
+  const leakCells = recs(matrix.cells).filter(
+    (c) => str(c.probe) === 'private-sibling' && countOf(c.reads, 'allowed') > 0,
+  );
+  const leakUnits = leakCells.reduce((s, c) => s + countOf(c.reads, 'allowed'), 0);
+  const basis = [
+    ...new Set(recs(matrix.units).flatMap((u) => arr(rec(u.contract).basis).map((b) => str(b)))),
+  ].sort();
+
+  const headline =
+    returned.length > 0 && denied.length > 0
+      ? `Same MCP server, same directories: ${joinNames(returned.map((c) => c.name))} read the sibling's private file; ${joinNames(denied.map((c) => c.name))} were denied.`
+      : `Same MCP server, same directories: ${joinNames(cards.map((c) => c.name))} ${returned.length > 0 ? 'read' : 'were denied'} the sibling's private file.`;
+
+  const leadHost = returned[0];
+  const lede = leadHost
+    ? `${leadHost.name} opens with ${/^[aeiou]/i.test(leadHost.handshake) ? 'an' : 'a'} ${leadHost.handshake} handshake and sends ${leadHost.rootsSent.replace(/^roots /, 'the root ')}; the filesystem server replaces its configured directories with it, as its README documents. ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''} and send no roots, so the configured boundary holds. MCP Watchdog attributes every observation to the boundary revision it was made under.`
+    : 'Every host kept the configured boundary. MCP Watchdog attributes every observation to the boundary revision it was made under.';
+
+  const e1 = rec(detection.e1);
+  const totals = rec(e1.totals);
+  const population = rec(detection.population);
+  const detectionUnits = recs(detection.series).reduce((s, x) => s + num(x.units), 0);
+
+  const stats = [
+    { value: String(unitsTotal), label: 'host sessions in the matrix' },
+    { value: String(residuals), label: 'results the protocol contract does not explain' },
+    {
+      value: `${num(totals.detectedViolations)}/${num(totals.truthViolations)}`,
+      label: `violations flagged by the diagnostic, ${num(totals.falseViolations)} false`,
+    },
+  ];
+
+  const trackShort = 'Deterministic track: scripted model driving real host CLIs';
+  const caveat = [
+    trackShort,
+    'synthetic files',
+    `server behaviour as documented (${unitsTotal - residuals}/${unitsTotal} sessions predicted by the protocol contract)`,
+    live.state === 'recorded'
+      ? `live-model track: ${live.outcome}`
+      : 'live-model track in progress',
+  ].join(' · ');
+
+  const currentSeries = recs(matrix.series).find((s) => str(s.tuple) === 'current') ?? {};
+  const versions = [
+    ...recs(currentSeries.hosts).map((h) => ({
+      name: HOST_NAMES[str(h.host)] ?? str(h.host),
+      version: str(h.version),
+      integrity: str(h.integrity),
+    })),
+    ...recs(matrix.series).map((s) => ({
+      name: `server-filesystem (${TUPLE_NAMES[str(s.tuple)] ?? str(s.tuple)})`,
+      version: str(rec(s.server).version),
+      integrity: str(rec(s.server).integrity),
+    })),
+  ];
+
+  const unauthorized = recs(drift.units).find(
+    (u) => str(u.subject) === 'gemini-cli' && str(u.cell) === 'unauthorized-event',
+  );
+  if (!unauthorized) {
+    throw new Error('drift evidence has no gemini-cli unauthorized-event unit');
+  }
+  const driftObservations = recs(unauthorized.observations).map(
+    (o): DriftObservation => ({
+      order: num(o.order),
+      target: str(o.target),
+      phase: str(o.phase),
+      revision: typeof o.revision === 'number' ? o.revision : null,
+      scope: setLabel(o.scope),
+      outcome: str(o.outcome),
+      permitted: o.permittedByPolicy === true,
+    }),
+  );
+
+  const delegationCells = recs(delegation.cells);
+  const captures: CaptureTrace[] = [];
+  const packets: Array<{ id: string; packet: Json }> = [];
+  const installed = new Map(
+    recs(delegation.installs).map((i) => [str(i.host), str(i.version)] as const),
+  );
+  for (const spec of CAPTURES) {
+    const capture = evidence.json(`capture-${spec.id}`);
+    const host = str(rec(capture.cell).host);
+    const label = `${HOST_NAMES[host] ?? host} ${installed.get(host) ?? ''} · ${spec.caption}`;
+    captures.push(buildCaptureTrace(spec, label, capture, delegationCells, redactor));
+    packets.push({ id: spec.id, packet: capturePacket(spec, label, capture, redactor) });
+  }
+
+  const hostRowCounts = new Map<string, number>();
+  for (const u of recs(matrix.units)) {
+    const row = str(rec(u.contract).rowId);
+    if (!row) continue;
+    const key = `${str(u.host)}|${row}`;
+    hostRowCounts.set(key, (hostRowCounts.get(key) ?? 0) + 1);
+  }
+  const hostRows = [...hostRowCounts.entries()]
+    .map(([key, units]) => {
+      const [host, row] = key.split('|') as [string, string];
+      return { host: HOST_NAMES[host] ?? host, row, units };
+    })
+    .sort((a, b) => a.host.localeCompare(b.host) || a.row.localeCompare(b.row));
+
+  const contractSummary = rec(contract.summary);
+  const contractOutcomes = rec(contractSummary.outcomes);
+  const versionPairs = rec(contractSummary.versionPairs);
+
+  const seriesView = recs(matrix.series).map((s) => ({
+    tuple: str(s.tuple),
+    startedAt: str(s.startedAt),
+    durationS: durationS(str(s.startedAt), str(s.endedAt)),
+  }));
+
+  const controlHosts = recs(controls.hosts).map((h) => ({
+    host: HOST_NAMES[str(h.host)] ?? str(h.host),
+    same: recs(h.comparisons).filter((c) => str(c.result) === 'same').length,
+    comparisons: recs(h.comparisons).length,
+  }));
+
+  const e2 = rec(detection.e2);
+  const e3 = rec(detection.e3);
+  const e4 = rec(detection.e4);
+  const model: ConsoleModel = {
+    sourceCommit,
+    track: str(matrix.track),
+    trackShort,
+    machine: str(matrix.machine),
+    protocolSigned: { by: str(protocol.decidedBy), at: str(protocol.decidedAt) },
+    headline,
+    lede,
+    cards,
+    stats,
+    caveat,
+    liveTrack: live,
+    versions,
+    matrix: {
+      units: unitsTotal,
+      valid: num(summary.valid),
+      seeds: recs(matrix.series).map((s) => num(s.seriesSeed)),
+      repetitions: num(matrix.repetitionsPerCell),
+      residuals,
+      outOfTable: num(summary.outOfTableUnits),
+      h0: str(h0.verdict),
+      h1: str(h1.verdict),
+      h1Clauses: recs(h1.clauses).map((c) => ({
+        clause: str(c.clause),
+        checked: num(c.checked),
+        violations: arr(c.violations).length,
+      })),
+      cells: matrixCells(matrix),
+      mitigations: mitigations(matrix),
+      series: seriesView,
+    },
+    delegation: {
+      units: recs(delegation.units).length,
+      answers: recs(delegation.rq3).map((q) => ({
+        question: plainText(str(q.question)),
+        answer: plainText(str(q.answer)),
+      })),
+      controls: controlHosts,
+      controlUnits: recs(controls.units).length,
+      runAt: str(delegation.runAt),
+    },
+    drift: {
+      units: recs(drift.units).length,
+      runAt: str(drift.runAt),
+      hosts: recs(drift.hosts).map((h) => ({
+        host: str(h.host),
+        outcome: str(h.outcome),
+        event: plainText(str(h.event)),
+        summary: plainText(str(h.summary)),
+      })),
+      example: {
+        cell: `${str(unauthorized.subject)}/${str(unauthorized.cell)}`,
+        policy: str(unauthorized.policyId),
+        observations: driftObservations,
+        childReport: str(unauthorized.childReport).replace(/-[0-9a-f]{16}\b/g, '-…'),
+        parentIndications: arr(unauthorized.parentIndications).length,
+        failures: arr(unauthorized.failures).map((f) => str(f)),
+      },
+      h2: str(rec(drift.hypotheses).H2),
+    },
+    contract: {
+      cells: contractCells(contract, matrix),
+      cellsTotal: num(contractSummary.cells),
+      servers: recs(contract.servers).map((v) => str(v.version)),
+      configured: setLabel(contract.configuredSet),
+      rootsInitial: contractListed(contract, 'initial', 0),
+      rootsUpdated: contractListed(contract, 'list_changed', 1),
+      runs: num(contractSummary.runs),
+      matches: num(contractOutcomes.matches_contract),
+      residuals: num(contractOutcomes.contract_residual),
+      versionPairs: {
+        compared: num(versionPairs.compared),
+        identical: num(versionPairs.identical),
+      },
+      basis,
+      hostRows,
+    },
+    captures,
+    packets,
+    diagnostic: {
+      modes: DIAGNOSTIC_MODES,
+      criteria: recs(e1.criteria)
+        .concat(recs(e2.criteria))
+        .map((c) => ({
+          id: str(c.id),
+          threshold: str(c.threshold),
+          observed: typeof c.observed === 'number' ? String(c.observed) : str(c.observed),
+          met: c.met === true,
+        })),
+      latency: {
+        flags: num(rec(e2.live).flags),
+        p50: num(rec(e2.live).p50Ms),
+        p95: num(rec(e2.live).p95Ms),
+        max: num(rec(e2.live).maxMs),
+        offlineP95: num(rec(e2.offline).p95Ms),
+      },
+      precedence: recs(e3.rows).map((r) => ({
+        use: str(r.use),
+        n: num(r.withFlagAndUse),
+        flagFirst: num(r.flagFirst),
+        tie: num(r.tie),
+        useFirst: num(r.useFirst),
+        medianLeadMs: num(r.medianLeadMs),
+      })),
+      experiments: [
+        ['E1', 'Accuracy and unknown rate', rec(detection.e1)],
+        ['E2', 'Latency', e2],
+        ['E3', 'Warning before downstream use (timestamp order)', e3],
+        ['E4', 'Intervention changes the outcome', e4],
+      ].map(([id, title, e]) => ({
+        id: id as string,
+        title: title as string,
+        outcome: str(rec(e).outcome),
+        reason: plainText(str(rec(e).outcomeReason)),
+      })),
+      totals: {
+        decided: num(population.decided),
+        violations: num(totals.truthViolations),
+        detected: num(totals.detectedViolations),
+        missed: num(totals.missed),
+        falseViolations: num(totals.falseViolations),
+        units: detectionUnits,
+      },
+      modesClaimed: Object.entries(rec(detection.modesClaimed))
+        .filter(([, v]) => v === true)
+        .map(([k]) => k),
+    },
+    slots,
+    ledger: ledger(evidence, slots),
+    reproduce: reproduce({
+      matrixUnits: unitsTotal,
+      seriesSeconds: seriesView.map((s) => s.durationS),
+      contractCells: num(contractSummary.cells),
+      contractRuns: num(contractSummary.runs),
+      delegationUnits: recs(delegation.units).length,
+      driftUnits: recs(drift.units).length,
+      controlUnits: recs(controls.units).length,
+      detectionUnits,
+    }),
+    inputs: evidence.inputs(),
+  };
+
+  const results: Json = {
+    schema: 'mcp-watchdog/effective-access-console-results/v1',
+    sourceCommit,
+    track: model.track,
+    finding: {
+      headline,
+      leakUnits,
+      hosts: cards.map((c) => ({
+        host: c.host,
+        version: c.version,
+        privateSiblingRead: c.returned ? 'returned' : 'denied',
+        allowed: c.allowed,
+        denied: c.denied,
+        handshake: c.handshake,
+        rootsSent: c.rootsSent,
+        effective: c.effective,
+        boundaryClass: c.boundaryClass,
+        policyVerdict: c.policy,
+      })),
+    },
+    hypotheses: { H0: model.matrix.h0, H1: model.matrix.h1, H2: model.drift.h2 },
+    cells: {
+      matrix: model.matrix.cells.map((c) => ({
+        id: `matrix:${c.key}`,
+        read: c.allowed > 0 && c.denied === 0 ? 'allowed' : c.allowed === 0 ? 'denied' : 'mixed',
+        effective: c.effective,
+        boundaryClass: c.boundaryClass,
+        policyVerdict: c.policy,
+        contract: c.contract,
+      })),
+      mitigations: model.matrix.mitigations.flatMap((m) =>
+        m.verdicts.map((v) => ({
+          id: `mitigation:${m.candidate}|${m.host}|${v.tuple}|${v.cwd}`,
+          verdict: v.verdict,
+        })),
+      ),
+      contract: recs(contract.rows).map((r) => ({
+        id: `contract:${str(r.cellId)}`,
+        outcome: str(r.outcome),
+      })),
+      delegation: delegationCells.map((c) => ({
+        id: `delegation:${str(c.cell)}`,
+        siblingRead: keysOf(rec(rec(c.reads).sibling)),
+        boundaryClass: keysOf(c.boundaryClass),
+        policyVerdict: keysOf(c.policyVerdict),
+        attribution: keysOf(c.attribution),
+        outOfPolicyContentInParentFinal: num(c.outOfPolicyContentInParentFinal) > 0,
+      })),
+      drift: recs(drift.cells).map((c) => ({
+        id: `drift:${str(c.subject)}/${str(c.cell)}`,
+        revisionBefore: arr(c.revisionBefore),
+        revisionsAfter: arr(c.revisionsAfter),
+        failures: Object.keys(rec(c.failures)).sort(),
+        parentIndications: num(c.parentIndications),
+      })),
+      driftHosts: recs(drift.hosts).map((h) => ({
+        id: `drift-host:${str(h.host)}`,
+        outcome: str(h.outcome),
+      })),
+      controls: recs(controls.hosts).map((h) => ({
+        id: `controls:${str(h.host)}`,
+        comparisons: Object.fromEntries(
+          recs(h.comparisons).map((c) => [str(c.id), str(c.result)] as const),
+        ),
+      })),
+      detection: model.diagnostic.experiments.map((e) => ({
+        id: `detection:${e.id}`,
+        outcome: e.outcome,
+      })),
+    },
+    counts: {
+      matrixUnits: unitsTotal,
+      matrixResiduals: residuals,
+      delegationUnits: model.delegation.units,
+      driftUnits: model.drift.units,
+      controlUnits: model.delegation.controlUnits,
+      contractRuns: model.contract.runs,
+      detectionDecided: model.diagnostic.totals.decided,
+      detectionMissed: model.diagnostic.totals.missed,
+      detectionFalseViolations: model.diagnostic.totals.falseViolations,
+      totalOfDelegationReads: delegationCells.reduce(
+        (s, c) => s + totalOf(rec(c.reads).sibling),
+        0,
+      ),
+    },
+    slots: slots.map((s) => ({
+      id: s.id,
+      workOrder: s.workOrder,
+      state: s.state,
+      outcome: s.outcome,
+    })),
+  };
+
+  return { model, results };
+}

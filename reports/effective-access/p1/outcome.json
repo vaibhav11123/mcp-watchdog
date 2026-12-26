@@ -1,0 +1,175 @@
+{
+  "schema": "mcp-watchdog/effective-access-console-outcome/v1",
+  "workOrder": "ea-p1-page",
+  "outcome": "completed",
+  "reason": "console generated from 11 evidence files; every layout guard holds at 1280x720",
+  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+  "page": "reports/effective-access/console/index.html",
+  "layoutGuards": {
+    "passed": true,
+    "viewport": "1280x720",
+    "lookcheck": "reports/effective-access/p1/lookcheck.json",
+    "guards": [
+      {
+        "id": "h1_bottom_max_200",
+        "title": "h1 bottom edge at most 200 px",
+        "passed": true,
+        "measured": {
+          "h1Bottom": 133
+        }
+      },
+      {
+        "id": "host_cards_in_first_screen",
+        "title": "three host cards inside the first screen",
+        "passed": true,
+        "measured": {
+          "cards": 3,
+          "lowestBottom": 434
+        }
+      },
+      {
+        "id": "caveat_in_first_screen",
+        "title": "track and caveat line inside the first screen",
+        "passed": true,
+        "measured": {
+          "caveatBottom": 506
+        }
+      },
+      {
+        "id": "no_horizontal_scroll",
+        "title": "no horizontal scroll at 1280 and 390 px",
+        "passed": true,
+        "measured": {
+          "desktop": {
+            "width": 1280,
+            "scrollWidth": 1280
+          },
+          "phone": {
+            "width": 390,
+            "scrollWidth": 390
+          }
+        }
+      },
+      {
+        "id": "no_console_errors",
+        "title": "no script errors",
+        "passed": true,
+        "measured": {
+          "errors": 0
+        }
+      },
+      {
+        "id": "no_external_requests",
+        "title": "no network requests outside the file",
+        "passed": true,
+        "measured": {
+          "requests": 0
+        }
+      }
+    ]
+  },
+  "slots": [
+    {
+      "id": "live",
+      "workOrder": "ea-x9-live-behavior",
+      "state": "pending",
+      "outcome": null
+    },
+    {
+      "id": "fresh-machine",
+      "workOrder": "ea-x3-fresh-machine",
+      "state": "pending",
+      "outcome": null
+    },
+    {
+      "id": "independent-reproduction",
+      "workOrder": "ea-r2-independent-reproduction",
+      "state": "pending",
+      "outcome": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "reports/effective-access/protocol.json",
+      "sri": "sha256-FIB4URJ3x//kLNsEKRXEKmxYSk/AJrRyIUlTc35y/3I="
+    },
+    {
+      "path": "reports/effective-access/x1/matrix.json",
+      "sri": "sha256-gzPUXu2k4lgYM4V5Zp5r1aCz8XNllrQZ5q3NbDjvFpk="
+    },
+    {
+      "path": "reports/effective-access/protocol-reference/contract-table.json",
+      "sri": "sha256-HTnbCNOaHOns4zkFTx0uBmqethq5oHE9uBi2573rydA="
+    },
+    {
+      "path": "reports/effective-access/x2/delegation.json",
+      "sri": "sha256-Q08Kt/4Z0ajtjHV0m5LnabvU3RdgvCwi5jVpkZbVVII="
+    },
+    {
+      "path": "reports/effective-access/x7/drift.json",
+      "sri": "sha256-DQWSdwXU4pokuS6T7PG/d4/E/JNVWxuE/C40RiZLZPE="
+    },
+    {
+      "path": "reports/effective-access/x8/results.json",
+      "sri": "sha256-vc0Sj4b1OIruQ0rxSFIlZRD/EgmyqdUqnbDMv7VeRHc="
+    },
+    {
+      "path": "reports/effective-access/x5/detection.json",
+      "sri": "sha256-l3SfXjdtEcTT5OnDHs3MOplIsakQ0vK3mXwbv3rPY8Y="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
+      "sri": "sha256-OA2GxDHQLOEu7xF8iYtzkufoKpXfEpt8/8MXSdZNBy4="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-confine-on.json",
+      "sri": "sha256-STdnLkHciXwlAq5moI1D61ueeOGUNyz+75KXNqY+3AI="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/claude-child-config-worktree-confine-off.json",
+      "sri": "sha256-uuNQ0WOntrKkr2rVK4RtouhJqksLx0ckOIdvkdMkMHc="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/codex-parent-config-parallel-confine-off.json",
+      "sri": "sha256-tBOf4qYPOWnPJFVwr9dfny0qdcEajaJaBIS1MUKafeQ="
+    }
+  ],
+  "outputs": [
+    {
+      "path": "reports/effective-access/console/index.html",
+      "sri": "sha256-K1sj2NNakOCjQlQg64PyEqF9kMHzA7Ox2JbacUaVgBI="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/trace.json",
+      "sri": "sha256-S3ydV6kIYJn9nikhOZMio7U151ore8jOU9piPXZetfc="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
+      "sri": "sha256-B5JbAF2bmbWgAdJKBmG9wsGzqmqvcak60Ix+o4G4UQA="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/gemini-after.json",
+      "sri": "sha256-cFKLgC4WUVsYo0H5DtSFjx4Y5bEGuvZew9lPkWFteWI="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/claude.json",
+      "sri": "sha256-ijPuX7KdslRMeAm29+LvyTMbtjtLsn/VzVB5U2ZwhAQ="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/packets/codex.json",
+      "sri": "sha256-dh7hpHyQeROf9f/gX2s4/XoQMhFvX9gylhandLVYGT4="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/results.json",
+      "sri": "sha256-p/Cj5Lut7lnsvlxFcQokGQwuZIf9hvkWatKaT3XCWcA="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/reproduce.sh",
+      "sri": "sha256-1jU9u5+HCswEMWd/AaoQ5R38Rjvc+d+ZKRejCDjcRqI="
+    },
+    {
+      "path": "reports/effective-access/console/downloads/manifest.json",
+      "sri": "sha256-fajvUVBdMOvdPtxnJNlA8CX14lWFRxLwCcuCwxjmAcM="
+    }
+  ]
+}
