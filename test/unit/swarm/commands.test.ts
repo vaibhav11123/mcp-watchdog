@@ -8,6 +8,10 @@ import {
   runBench,
   runReplay,
 } from '../../../packages/reliability-bench/src/swarm/commands';
+import {
+  recordingToolchain,
+  toolchainDifferences,
+} from '../../../packages/reliability-bench/src/swarm/investigationM019';
 import { REQUIRED_PACKET_FILES } from '../../../packages/reliability-bench/src/swarm/packet';
 import { main as swarmBenchMain } from '../../../scripts/swarm-bench';
 import { main as swarmCompareMain } from '../../../scripts/swarm-compare';
@@ -299,7 +303,8 @@ describe('swarm commands', () => {
 
   it('checks the generated report and investigates the stored study', () => {
     expect(swarmReportMain([], process.cwd())).toBe(0);
-    expect(swarmInvestigateMain([], process.cwd())).toBe(0);
+    const toolchainReady = toolchainDifferences(recordingToolchain()).length === 0;
+    expect(swarmInvestigateMain([], process.cwd())).toBe(toolchainReady ? 0 : 1);
   }, 120_000);
 
   it('keeps command modules importable without the vscode module', () => {
