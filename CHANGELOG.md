@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - README: the page renders once, with the Field study section, instead of twice.
+- `docs/engineering/RELIABILITY-SOLVE-PLAN.md` and `SUPPORT-MATRIX.md` now record the first vertical slice as complete (9/9) with Issue A (#28) closed: the historical Codex #43642 check at `0.153.4` resolved in `reproductions/MCP-002/` (thread-scoped status converges 3/3 under the shared-truth fixture), and `MCP-004` links its upstream report, `openai/codex#66039`. Documentation only; no runtime behavior change.
 
 ## [0.6.1] - 2026-12-07
 
