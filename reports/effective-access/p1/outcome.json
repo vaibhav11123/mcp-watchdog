@@ -2,8 +2,8 @@
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
   "outcome": "completed",
-  "reason": "console generated from 13 evidence files; every layout guard holds at 1280x720",
-  "sourceCommit": "33b4e88d0fdec9870a3a6206544c939a8d1d1079",
+  "reason": "console generated from 14 evidence files; every layout guard holds at 1280x720",
+  "sourceCommit": "5d601fd2adf1ea2550bc270120160e1c61ccad59",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
     "passed": true,
@@ -84,8 +84,8 @@
     {
       "id": "independent-reproduction",
       "workOrder": "ea-r2-independent-reproduction",
-      "state": "pending",
-      "outcome": null
+      "state": "recorded",
+      "outcome": "completed"
     }
   ],
   "inputs": [
@@ -140,16 +140,20 @@
     {
       "path": "test/unit/effective-access/x2/fixtures/codex-parent-config-parallel-confine-off.json",
       "sri": "sha256-tBOf4qYPOWnPJFVwr9dfny0qdcEajaJaBIS1MUKafeQ="
+    },
+    {
+      "path": "reports/effective-access/r2/outcome.json",
+      "sri": "sha256-Wkhn7wNZstDML/Bhr3Uf4S1hwi0MC4xpzKl5xUi2CXw="
     }
   ],
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-1uNfJlkKHn5CdKNCPtlOdjbqIcxYsVM6XbFDpAFB/xc="
+      "sri": "sha256-NCVRMEBYOgc51J6LhX5TAVO0G7nrwHCwvi9dwn6Puek="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-S3ydV6kIYJn9nikhOZMio7U151ore8jOU9piPXZetfc="
+      "sri": "sha256-R/bCts8dfieU5Q5VasiXraavd+NOcXVQMC8Oz0LLCUc="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
@@ -169,15 +173,15 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-G+xVKqh4xPamukNkJH2yEZgeQKsSYTEC6Q0jeWJrU6g="
+      "sri": "sha256-8RFZSLl9bnhhZ2KjAklC/8ymzoEgelW1hb0N/0HYa5Y="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-1jU9u5+HCswEMWd/AaoQ5R38Rjvc+d+ZKRejCDjcRqI="
+      "sri": "sha256-APMUe5Bu7GzzpdR/Or6upLw/6bzszoxV0pP3o99a+XU="
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-lnkFKI8kRgp5f/m+uKiEsgFyFkX1RMvdj7/H66NMNno="
+      "sri": "sha256-eme9TgC52Fk3SXOQ5bZ7K8wqlw54Nlq+DRHBT8svI3I="
     }
   ]
 }
