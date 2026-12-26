@@ -1,0 +1,36 @@
+{
+  "id": "ea-x3-fresh-machine",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "missing",
+      "reason": "producer ea-x1-core-matrix has not passed"
+    }
+  ],
+  "waitingOn": [
+    "x1/matrix"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

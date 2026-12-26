@@ -1,0 +1,25 @@
+{
+  "id": "ea-m0-historical-label",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "results_banner",
+    "page_banner"
+  ],
+  "predicateResults": [
+    {
+      "name": "results_banner",
+      "passed": true
+    },
+    {
+      "name": "page_banner",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

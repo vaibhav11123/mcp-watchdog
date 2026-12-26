@@ -1,0 +1,46 @@
+{
+  "id": "ea-g0-gates",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "outcomes_module",
+    "quality_gate_specs",
+    "package_script_ea_gate",
+    "outcome_and_dependency_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "outcomes_module",
+      "passed": true
+    },
+    {
+      "name": "quality_gate_specs",
+      "passed": true
+    },
+    {
+      "name": "package_script_ea_gate",
+      "passed": true
+    },
+    {
+      "name": "outcome_and_dependency_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

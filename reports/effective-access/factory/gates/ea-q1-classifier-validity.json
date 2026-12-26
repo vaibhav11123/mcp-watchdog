@@ -1,0 +1,46 @@
+{
+  "id": "ea-q1-classifier-validity",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "classifier/runtime",
+      "producer": "ea-k1-classifier-split",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "missing",
+      "reason": "producer ea-x1-core-matrix has not passed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [
+    "x1/matrix"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

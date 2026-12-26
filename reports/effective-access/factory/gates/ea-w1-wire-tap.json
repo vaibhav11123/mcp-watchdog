@@ -1,0 +1,31 @@
+{
+  "id": "ea-w1-wire-tap",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "wiretap_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "wiretap_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "hygiene/child-env",
+      "producer": "ea-h1-hygiene",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

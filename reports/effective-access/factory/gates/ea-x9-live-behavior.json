@@ -1,0 +1,36 @@
+{
+  "id": "ea-x9-live-behavior",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "release-task/signed",
+      "producer": "ea-x6-downstream-task",
+      "state": "completed"
+    },
+    {
+      "output": "d1/diagnostic",
+      "producer": "ea-d1-watchdog-diagnostic",
+      "state": "missing",
+      "reason": "producer ea-d1-watchdog-diagnostic has not passed"
+    }
+  ],
+  "waitingOn": [
+    "d1/diagnostic"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

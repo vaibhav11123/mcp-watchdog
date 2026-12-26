@@ -1,0 +1,31 @@
+{
+  "id": "ea-q1-adversarial-review",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on r1/review (producer ea-r1-adversarial-review has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on r1/review (producer ea-r1-adversarial-review has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "r1/review",
+      "producer": "ea-r1-adversarial-review",
+      "state": "missing",
+      "reason": "producer ea-r1-adversarial-review has not passed"
+    }
+  ],
+  "waitingOn": [
+    "r1/review"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

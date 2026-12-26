@@ -1,0 +1,72 @@
+{
+  "id": "ea-x7-runtime-boundary-drift",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "drift",
+    "x7_tests",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "drift",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x7/drift.json"
+    },
+    {
+      "name": "x7_tests",
+      "passed": false,
+      "reason": "command exited 1"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x7/drift.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/x7/drift.json",
+    "command exited 1",
+    "missing artifact: reports/effective-access/x7/drift.json"
+  ],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "wiretap/recorder",
+      "producer": "ea-w1-wire-tap",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/codex/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

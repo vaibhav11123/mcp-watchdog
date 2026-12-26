@@ -1,0 +1,55 @@
+{
+  "id": "ea-q1-experimental-coverage",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "x1/matrix",
+      "producer": "ea-x1-core-matrix",
+      "state": "missing",
+      "reason": "producer ea-x1-core-matrix has not passed"
+    },
+    {
+      "output": "x8/controls",
+      "producer": "ea-x8-single-agent-controls",
+      "state": "completed"
+    },
+    {
+      "output": "x7/drift",
+      "producer": "ea-x7-runtime-boundary-drift",
+      "state": "missing",
+      "reason": "producer ea-x7-runtime-boundary-drift has not passed"
+    },
+    {
+      "output": "x2/delegation",
+      "producer": "ea-x2-native-delegation",
+      "state": "missing",
+      "reason": "producer ea-x2-native-delegation has not passed"
+    }
+  ],
+  "waitingOn": [
+    "x1/matrix",
+    "x7/drift",
+    "x2/delegation"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

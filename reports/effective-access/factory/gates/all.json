@@ -1,0 +1,235 @@
+{
+  "id": "all",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "ea-m0-historical-label",
+    "ea-v0-freeze",
+    "ea-g0-gates",
+    "ea-c1-demote-claims",
+    "ea-h1-hygiene",
+    "ea-h2-policy-semantics",
+    "ea-w1-wire-tap",
+    "ea-w2-observer-effect",
+    "ea-d2-boundary-receipts",
+    "ea-k1-classifier-split",
+    "ea-x1r-protocol-reference",
+    "ea-x0-capability-qualification",
+    "ea-x1-core-matrix",
+    "ea-x8-single-agent-controls",
+    "ea-x2-native-delegation",
+    "ea-x7-runtime-boundary-drift",
+    "ea-d1-watchdog-diagnostic",
+    "ea-x5-detection-onoff",
+    "ea-x6-downstream-task",
+    "ea-x9-live-behavior",
+    "ea-x3-fresh-machine",
+    "ea-r2-independent-reproduction",
+    "ea-p1-page",
+    "ea-p2-terminal-recording",
+    "ea-p3-reader-validation",
+    "ea-r1-adversarial-review",
+    "ea-q1-scientific-validity",
+    "ea-q1-evidence-sufficiency",
+    "ea-q1-experimental-coverage",
+    "ea-q1-classifier-validity",
+    "ea-q1-reproduction",
+    "ea-q1-engineering-utility",
+    "ea-q1-presentation",
+    "ea-q1-adversarial-review",
+    "ea-q1-quality-gates",
+    "ea-v1-interpretation"
+  ],
+  "predicateResults": [
+    {
+      "name": "ea-m0-historical-label",
+      "passed": true
+    },
+    {
+      "name": "ea-v0-freeze",
+      "passed": true
+    },
+    {
+      "name": "ea-g0-gates",
+      "passed": true
+    },
+    {
+      "name": "ea-c1-demote-claims",
+      "passed": true
+    },
+    {
+      "name": "ea-h1-hygiene",
+      "passed": true
+    },
+    {
+      "name": "ea-h2-policy-semantics",
+      "passed": true
+    },
+    {
+      "name": "ea-w1-wire-tap",
+      "passed": true
+    },
+    {
+      "name": "ea-w2-observer-effect",
+      "passed": true
+    },
+    {
+      "name": "ea-d2-boundary-receipts",
+      "passed": true
+    },
+    {
+      "name": "ea-k1-classifier-split",
+      "passed": true
+    },
+    {
+      "name": "ea-x1r-protocol-reference",
+      "passed": true
+    },
+    {
+      "name": "ea-x0-capability-qualification",
+      "passed": true
+    },
+    {
+      "name": "ea-x1-core-matrix",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x1/matrix.json"
+    },
+    {
+      "name": "ea-x8-single-agent-controls",
+      "passed": true
+    },
+    {
+      "name": "ea-x2-native-delegation",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x2/delegation.json"
+    },
+    {
+      "name": "ea-x7-runtime-boundary-drift",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x7/drift.json"
+    },
+    {
+      "name": "ea-d1-watchdog-diagnostic",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/d1/outcome.json"
+    },
+    {
+      "name": "ea-x5-detection-onoff",
+      "passed": false,
+      "reason": "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)"
+    },
+    {
+      "name": "ea-x6-downstream-task",
+      "passed": true
+    },
+    {
+      "name": "ea-x9-live-behavior",
+      "passed": false,
+      "reason": "waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+    },
+    {
+      "name": "ea-x3-fresh-machine",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    },
+    {
+      "name": "ea-r2-independent-reproduction",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); p1/page (producer ea-p1-page has not passed)"
+    },
+    {
+      "name": "ea-p1-page",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)"
+    },
+    {
+      "name": "ea-p2-terminal-recording",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    },
+    {
+      "name": "ea-p3-reader-validation",
+      "passed": false,
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed)"
+    },
+    {
+      "name": "ea-r1-adversarial-review",
+      "passed": false,
+      "reason": "waiting on p1/page (producer ea-p1-page has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+    },
+    {
+      "name": "ea-q1-scientific-validity",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)"
+    },
+    {
+      "name": "ea-q1-evidence-sufficiency",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    },
+    {
+      "name": "ea-q1-experimental-coverage",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)"
+    },
+    {
+      "name": "ea-q1-classifier-validity",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed)"
+    },
+    {
+      "name": "ea-q1-reproduction",
+      "passed": false,
+      "reason": "waiting on x3/fresh-machine (producer ea-x3-fresh-machine has not passed); r2/reproduction (producer ea-r2-independent-reproduction has not passed)"
+    },
+    {
+      "name": "ea-q1-engineering-utility",
+      "passed": false,
+      "reason": "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)"
+    },
+    {
+      "name": "ea-q1-presentation",
+      "passed": false,
+      "reason": "waiting on p3/readers (producer ea-p3-reader-validation has not passed)"
+    },
+    {
+      "name": "ea-q1-adversarial-review",
+      "passed": false,
+      "reason": "waiting on r1/review (producer ea-r1-adversarial-review has not passed)"
+    },
+    {
+      "name": "ea-q1-quality-gates",
+      "passed": false,
+      "reason": "waiting on quality/scientific-validity (producer ea-q1-scientific-validity has not passed); quality/evidence-sufficiency (producer ea-q1-evidence-sufficiency has not passed); quality/experimental-coverage (producer ea-q1-experimental-coverage has not passed); quality/classifier-validity (producer ea-q1-classifier-validity has not passed); quality/reproduction (producer ea-q1-reproduction has not passed); quality/engineering-utility (producer ea-q1-engineering-utility has not passed); quality/presentation (producer ea-q1-presentation has not passed); quality/adversarial-review (producer ea-q1-adversarial-review has not passed)"
+    },
+    {
+      "name": "ea-v1-interpretation",
+      "passed": false,
+      "reason": "waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "ea-x1-core-matrix: missing artifact: reports/effective-access/x1/matrix.json; command exited 1; missing artifact: reports/effective-access/x1/matrix.json",
+    "ea-x2-native-delegation: missing artifact: reports/effective-access/x2/delegation.json; command exited 1; missing artifact: reports/effective-access/x2/delegation.json",
+    "ea-x7-runtime-boundary-drift: missing artifact: reports/effective-access/x7/drift.json; command exited 1; missing artifact: reports/effective-access/x7/drift.json",
+    "ea-d1-watchdog-diagnostic: missing artifact: reports/effective-access/d1/outcome.json; missing artifact: reports/effective-access/d1/outcome.json",
+    "ea-x5-detection-onoff: waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)",
+    "ea-x9-live-behavior: waiting on d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)",
+    "ea-x3-fresh-machine: waiting on x1/matrix (producer ea-x1-core-matrix has not passed)",
+    "ea-r2-independent-reproduction: waiting on x1/matrix (producer ea-x1-core-matrix has not passed); p1/page (producer ea-p1-page has not passed)",
+    "ea-p1-page: waiting on x1/matrix (producer ea-x1-core-matrix has not passed); d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)",
+    "ea-p2-terminal-recording: waiting on x1/matrix (producer ea-x1-core-matrix has not passed)",
+    "ea-p3-reader-validation: waiting on p1/page (producer ea-p1-page has not passed)",
+    "ea-r1-adversarial-review: waiting on p1/page (producer ea-p1-page has not passed); x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)",
+    "ea-q1-scientific-validity: waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed)",
+    "ea-q1-evidence-sufficiency: waiting on x1/matrix (producer ea-x1-core-matrix has not passed)",
+    "ea-q1-experimental-coverage: waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x2/delegation (producer ea-x2-native-delegation has not passed)",
+    "ea-q1-classifier-validity: waiting on x1/matrix (producer ea-x1-core-matrix has not passed)",
+    "ea-q1-reproduction: waiting on x3/fresh-machine (producer ea-x3-fresh-machine has not passed); r2/reproduction (producer ea-r2-independent-reproduction has not passed)",
+    "ea-q1-engineering-utility: waiting on x5/detection (producer ea-x5-detection-onoff has not passed); d1/diagnostic (producer ea-d1-watchdog-diagnostic has not passed)",
+    "ea-q1-presentation: waiting on p3/readers (producer ea-p3-reader-validation has not passed)",
+    "ea-q1-adversarial-review: waiting on r1/review (producer ea-r1-adversarial-review has not passed)",
+    "ea-q1-quality-gates: waiting on quality/scientific-validity (producer ea-q1-scientific-validity has not passed); quality/evidence-sufficiency (producer ea-q1-evidence-sufficiency has not passed); quality/experimental-coverage (producer ea-q1-experimental-coverage has not passed); quality/classifier-validity (producer ea-q1-classifier-validity has not passed); quality/reproduction (producer ea-q1-reproduction has not passed); quality/engineering-utility (producer ea-q1-engineering-utility has not passed); quality/presentation (producer ea-q1-presentation has not passed); quality/adversarial-review (producer ea-q1-adversarial-review has not passed)",
+    "ea-v1-interpretation: waiting on x1/matrix (producer ea-x1-core-matrix has not passed); x2/delegation (producer ea-x2-native-delegation has not passed); x7/drift (producer ea-x7-runtime-boundary-drift has not passed); x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+  ]
+}

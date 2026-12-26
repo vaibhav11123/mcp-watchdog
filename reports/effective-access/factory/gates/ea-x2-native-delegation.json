@@ -1,0 +1,89 @@
+{
+  "id": "ea-x2-native-delegation",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "delegation",
+    "x2_tests",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "delegation",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x2/delegation.json"
+    },
+    {
+      "name": "x2_tests",
+      "passed": false,
+      "reason": "command exited 1"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/x2/delegation.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/x2/delegation.json",
+    "command exited 1",
+    "missing artifact: reports/effective-access/x2/delegation.json"
+  ],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    },
+    {
+      "output": "evidence/receipts-v1",
+      "producer": "ea-d2-boundary-receipts",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/independent-child-mcp-config",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/independent-server-connection",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/codex/independent-child-mcp-config",
+      "producer": "ea-x0-capability-qualification",
+      "state": "unsupported"
+    },
+    {
+      "output": "x0/codex/independent-server-connection",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/independent-child-mcp-config",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/independent-server-connection",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": [
+    "x0/codex/independent-child-mcp-config"
+  ]
+}

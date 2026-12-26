@@ -1,0 +1,46 @@
+{
+  "id": "ea-x1r-protocol-reference",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "contract_table",
+    "observations",
+    "protocol_reference_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "contract_table",
+      "passed": true
+    },
+    {
+      "name": "observations",
+      "passed": true
+    },
+    {
+      "name": "protocol_reference_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "policy/semantics",
+      "producer": "ea-h2-policy-semantics",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

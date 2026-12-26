@@ -1,0 +1,80 @@
+{
+  "id": "ea-q1-quality-gates",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on quality/scientific-validity (producer ea-q1-scientific-validity has not passed); quality/evidence-sufficiency (producer ea-q1-evidence-sufficiency has not passed); quality/experimental-coverage (producer ea-q1-experimental-coverage has not passed); quality/classifier-validity (producer ea-q1-classifier-validity has not passed); quality/reproduction (producer ea-q1-reproduction has not passed); quality/engineering-utility (producer ea-q1-engineering-utility has not passed); quality/presentation (producer ea-q1-presentation has not passed); quality/adversarial-review (producer ea-q1-adversarial-review has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on quality/scientific-validity (producer ea-q1-scientific-validity has not passed); quality/evidence-sufficiency (producer ea-q1-evidence-sufficiency has not passed); quality/experimental-coverage (producer ea-q1-experimental-coverage has not passed); quality/classifier-validity (producer ea-q1-classifier-validity has not passed); quality/reproduction (producer ea-q1-reproduction has not passed); quality/engineering-utility (producer ea-q1-engineering-utility has not passed); quality/presentation (producer ea-q1-presentation has not passed); quality/adversarial-review (producer ea-q1-adversarial-review has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "quality/scientific-validity",
+      "producer": "ea-q1-scientific-validity",
+      "state": "missing",
+      "reason": "producer ea-q1-scientific-validity has not passed"
+    },
+    {
+      "output": "quality/evidence-sufficiency",
+      "producer": "ea-q1-evidence-sufficiency",
+      "state": "missing",
+      "reason": "producer ea-q1-evidence-sufficiency has not passed"
+    },
+    {
+      "output": "quality/experimental-coverage",
+      "producer": "ea-q1-experimental-coverage",
+      "state": "missing",
+      "reason": "producer ea-q1-experimental-coverage has not passed"
+    },
+    {
+      "output": "quality/classifier-validity",
+      "producer": "ea-q1-classifier-validity",
+      "state": "missing",
+      "reason": "producer ea-q1-classifier-validity has not passed"
+    },
+    {
+      "output": "quality/reproduction",
+      "producer": "ea-q1-reproduction",
+      "state": "missing",
+      "reason": "producer ea-q1-reproduction has not passed"
+    },
+    {
+      "output": "quality/engineering-utility",
+      "producer": "ea-q1-engineering-utility",
+      "state": "missing",
+      "reason": "producer ea-q1-engineering-utility has not passed"
+    },
+    {
+      "output": "quality/presentation",
+      "producer": "ea-q1-presentation",
+      "state": "missing",
+      "reason": "producer ea-q1-presentation has not passed"
+    },
+    {
+      "output": "quality/adversarial-review",
+      "producer": "ea-q1-adversarial-review",
+      "state": "missing",
+      "reason": "producer ea-q1-adversarial-review has not passed"
+    }
+  ],
+  "waitingOn": [
+    "quality/scientific-validity",
+    "quality/evidence-sufficiency",
+    "quality/experimental-coverage",
+    "quality/classifier-validity",
+    "quality/reproduction",
+    "quality/engineering-utility",
+    "quality/presentation",
+    "quality/adversarial-review"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,81 @@
+{
+  "id": "ea-x8-single-agent-controls",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "x8_results",
+    "x8_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "x8_results",
+      "passed": true
+    },
+    {
+      "name": "x8_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "protocol/signed",
+      "producer": "ea-v0-freeze",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/parent-consumes-child-result",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/claude/per-child-tool-attribution",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/codex/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/codex/parent-consumes-child-result",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/codex/per-child-tool-attribution",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/native-child-creation",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/parent-consumes-child-result",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    },
+    {
+      "output": "x0/gemini-cli/per-child-tool-attribution",
+      "producer": "ea-x0-capability-qualification",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

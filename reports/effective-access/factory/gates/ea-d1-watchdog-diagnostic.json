@@ -1,0 +1,50 @@
+{
+  "id": "ea-d1-watchdog-diagnostic",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes",
+    "d1_outcome",
+    "outcome"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "d1_outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/d1/outcome.json"
+    },
+    {
+      "name": "outcome",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/d1/outcome.json"
+    }
+  ],
+  "failingReasons": [
+    "missing artifact: reports/effective-access/d1/outcome.json",
+    "missing artifact: reports/effective-access/d1/outcome.json"
+  ],
+  "consumed": [
+    {
+      "output": "classifier/runtime",
+      "producer": "ea-k1-classifier-split",
+      "state": "completed"
+    },
+    {
+      "output": "evidence/receipts-v1",
+      "producer": "ea-d2-boundary-receipts",
+      "state": "completed"
+    },
+    {
+      "output": "x1r/contract-table",
+      "producer": "ea-x1r-protocol-reference",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

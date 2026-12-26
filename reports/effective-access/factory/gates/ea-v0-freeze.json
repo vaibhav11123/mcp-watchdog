@@ -1,0 +1,35 @@
+{
+  "id": "ea-v0-freeze",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "protocol_json",
+    "protocol_decided_by",
+    "protocol_decided_at",
+    "protocol_signed"
+  ],
+  "predicateResults": [
+    {
+      "name": "protocol_json",
+      "passed": true
+    },
+    {
+      "name": "protocol_decided_by",
+      "passed": true
+    },
+    {
+      "name": "protocol_decided_at",
+      "passed": true
+    },
+    {
+      "name": "protocol_signed",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ea-d2-boundary-receipts",
+  "passed": true,
+  "exitCode": 0,
+  "outcome": "completed",
+  "predicates": [
+    "consumes",
+    "receipt_tests"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "receipt_tests",
+      "passed": true
+    }
+  ],
+  "failingReasons": [],
+  "consumed": [
+    {
+      "output": "wiretap/recorder",
+      "producer": "ea-w1-wire-tap",
+      "state": "completed"
+    },
+    {
+      "output": "policy/semantics",
+      "producer": "ea-h2-policy-semantics",
+      "state": "completed"
+    }
+  ],
+  "waitingOn": [],
+  "stoppedBy": [],
+  "recordedStops": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ea-q1-presentation",
+  "passed": false,
+  "exitCode": 1,
+  "predicates": [
+    "consumes"
+  ],
+  "predicateResults": [
+    {
+      "name": "consumes",
+      "passed": false,
+      "reason": "waiting on p3/readers (producer ea-p3-reader-validation has not passed)"
+    }
+  ],
+  "failingReasons": [
+    "waiting on p3/readers (producer ea-p3-reader-validation has not passed)"
+  ],
+  "consumed": [
+    {
+      "output": "p3/readers",
+      "producer": "ea-p3-reader-validation",
+      "state": "missing",
+      "reason": "producer ea-p3-reader-validation has not passed"
+    }
+  ],
+  "waitingOn": [
+    "p3/readers"
+  ],
+  "stoppedBy": [],
+  "recordedStops": []
+}
