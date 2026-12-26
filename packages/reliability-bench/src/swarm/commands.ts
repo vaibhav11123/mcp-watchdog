@@ -553,18 +553,6 @@ function verifiedFinding(claims: Record<string, unknown>): string {
   return supported ? 'verified finding' : 'awaiting measurement';
 }
 
-export function runReport(argv: string[], repoRoot: string): CommandResult {
-  void argv;
-  const claims = loadClaims(repoRoot);
-  if (isCommandResult(claims)) {
-    return claims;
-  }
-  return ok({
-    command: 'swarm:report',
-    finding: verifiedFinding(claims),
-  });
-}
-
 export function runInvestigate(argv: string[], repoRoot: string): CommandResult {
   void argv;
   const claims = loadClaims(repoRoot);

@@ -297,7 +297,7 @@ describe('swarm commands', () => {
     expect(swarmInvestigateMain([], tempRoot())).toBe(1);
   });
 
-  it('reports awaiting measurement on the unmeasured claim ledger', () => {
+  it('checks the generated report and investigates the stored study', () => {
     expect(swarmReportMain([], process.cwd())).toBe(0);
     expect(swarmInvestigateMain([], process.cwd())).toBe(0);
   });

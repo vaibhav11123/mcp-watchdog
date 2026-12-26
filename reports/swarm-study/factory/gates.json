@@ -3120,6 +3120,116 @@
           "name": "figures_dir_marker",
           "kind": "artifact",
           "path": "reports/swarm-study/figures"
+        },
+        {
+          "name": "views_dir_marker",
+          "kind": "artifact",
+          "path": "reports/swarm-study/views"
+        },
+        {
+          "name": "leak_witness",
+          "kind": "artifact",
+          "path": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json"
+        },
+        {
+          "name": "summary_generator",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "generator",
+          "equals": "swarm-m018"
+        },
+        {
+          "name": "summary_metric_source",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "summary_verify_ok",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "verify.ok",
+          "equals": true
+        },
+        {
+          "name": "summary_cited_run_ids_verified",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "citedRunIdsVerified",
+          "equals": true
+        },
+        {
+          "name": "summary_publication_pending",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/summary.json",
+          "field": "publication",
+          "equals": "pending Vaibhav"
+        },
+        {
+          "name": "report_regenerates_from_verified_files",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-report.ts"
+          ]
+        },
+        {
+          "name": "swarm_verify",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-verify.ts"
+          ]
+        },
+        {
+          "name": "report_tests",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "vitest",
+            "run",
+            "test/unit/swarm/reportM018.test.ts"
+          ]
+        },
+        {
+          "name": "report_states_ledger_as_is",
+          "kind": "fileContains",
+          "path": "docs/engineering/swarm-study/RESULTS.md",
+          "needles": [
+            "inconclusive",
+            "unmeasured",
+            "not supported",
+            "rejected",
+            "weakened",
+            "M023",
+            "unproven",
+            "Proven: `station3-rerun-gemini-cli-30015`",
+            "not a general effectiveness result",
+            "Interpretation and publication are decided by Vaibhav."
+          ]
+        },
+        {
+          "name": "report_no_overclaim",
+          "kind": "fileNotContains",
+          "path": "docs/engineering/swarm-study/RESULTS.md",
+          "needles": [
+            "cannot fail",
+            "awaiting measurement"
+          ]
+        },
+        {
+          "name": "outputs_no_secrets",
+          "kind": "secretScan",
+          "paths": [
+            "docs/engineering/swarm-study/RESULTS.md",
+            "reports/swarm-study/summary.json",
+            "reports/swarm-study/figures",
+            "reports/swarm-study/views",
+            "reports/swarm-study/witnesses"
+          ]
         }
       ]
     },

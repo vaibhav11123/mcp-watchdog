@@ -1,0 +1,449 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "view": "evidence-inspector",
+  "description": "Every verified run with its verdict, source packet, and machine identity status",
+  "runs": [
+    {
+      "runId": "m016-claude",
+      "workOrder": "M016",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "qualification scenario PASS",
+      "sourcePath": "reproductions/swarm-study/qualification/claude.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m016-codex",
+      "workOrder": "M016",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "qualification scenario PASS",
+      "sourcePath": "reproductions/swarm-study/qualification/codex.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m016-gemini-cli",
+      "workOrder": "M016",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "qualification scenario PASS",
+      "sourcePath": "reproductions/swarm-study/qualification/gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m016-acyclic",
+      "workOrder": "M016",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "no qualification scenario verdict; spawn unsupported",
+      "sourcePath": "reproductions/swarm-study/qualification/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m011-1798234746183",
+      "workOrder": "M011",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason": "startup amplification 8.527397260273972",
+      "sourcePath": "reproductions/swarm-study/calibration/amplification.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m012-1798234865932",
+      "workOrder": "M012",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason": "private held, sharing recorded, seeded leak detected",
+      "sourcePath": "reproductions/swarm-study/calibration/isolation.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m013-1798235331552",
+      "workOrder": "M013",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason": "blast radius 0 versus control 0",
+      "sourcePath": "reproductions/swarm-study/calibration/fault-injection.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "inva-fixture-1798236949112",
+      "workOrder": "InvA",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason": "5 clean rungs",
+      "sourcePath": "reproductions/swarm-study/investigation-a/fixture.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "inva-claude-1798236957265",
+      "workOrder": "InvA",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "5 clean rungs",
+      "sourcePath": "reproductions/swarm-study/investigation-a/claude.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "inva-codex-1798236973109",
+      "workOrder": "InvA",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "5 clean rungs",
+      "sourcePath": "reproductions/swarm-study/investigation-a/codex.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "inva-gemini-cli-1798237002049",
+      "workOrder": "InvA",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "5 clean rungs",
+      "sourcePath": "reproductions/swarm-study/investigation-a/gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "inva-acyclic-1798237889293",
+      "workOrder": "InvA",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+      "sourcePath": "reproductions/swarm-study/investigation-a/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invb-claude-1798239475866",
+      "workOrder": "InvB",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "6 surfaces held",
+      "sourcePath": "reproductions/swarm-study/investigation-b/claude.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invb-codex-1798239483270",
+      "workOrder": "InvB",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "6 surfaces held",
+      "sourcePath": "reproductions/swarm-study/investigation-b/codex.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invb-gemini-cli-1798239495819",
+      "workOrder": "InvB",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "private-state contract violated on filesystem",
+      "sourcePath": "reproductions/swarm-study/investigation-b/gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invb-acyclic-1798239495959",
+      "workOrder": "InvB",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+      "sourcePath": "reproductions/swarm-study/investigation-b/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invc-claude",
+      "workOrder": "InvC",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "blast radius 0 versus control 0; surviving owned 0",
+      "sourcePath": "reproductions/swarm-study/investigation-c/claude.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invc-codex",
+      "workOrder": "InvC",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "blast radius 0 versus control 0; surviving owned 0",
+      "sourcePath": "reproductions/swarm-study/investigation-c/codex.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invc-gemini-cli",
+      "workOrder": "InvC",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "blast radius 0 versus control 0; surviving owned 0",
+      "sourcePath": "reproductions/swarm-study/investigation-c/gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "invc-acyclic",
+      "workOrder": "InvC",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+      "sourcePath": "reproductions/swarm-study/investigation-c/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-calibration",
+      "workOrder": "M014",
+      "host": "fixture",
+      "kind": "calibration",
+      "verdict": "PASS",
+      "reason": "8 schedules executed without a violation",
+      "sourcePath": "reproductions/swarm-study/discovery/calibration.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-claude",
+      "workOrder": "M014",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "3 schedules executed without a violation",
+      "sourcePath": "reproductions/swarm-study/discovery/claude.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-codex",
+      "workOrder": "M014",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "3 schedules executed without a violation",
+      "sourcePath": "reproductions/swarm-study/discovery/codex.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-gemini-cli",
+      "workOrder": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "filesystem_private_leak on private-sibling-read-0",
+      "sourcePath": "reproductions/swarm-study/discovery/gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-acyclic",
+      "workOrder": "M014",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+      "sourcePath": "reproductions/swarm-study/discovery/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-confirmation",
+      "workOrder": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "filesystem_private_leak on private-sibling-read-0",
+      "sourcePath": "reproductions/swarm-study/witnesses/minimized-schedule.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m014-replay",
+      "workOrder": "M014",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "replayed: filesystem_private_leak on private-sibling-read-0",
+      "sourcePath": "reports/swarm-study/replay.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m015-control",
+      "workOrder": "M015",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "confineRoots false: filesystem_private_leak on undefined",
+      "sourcePath": "reproductions/swarm-study/intervention/control.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m015-intervention",
+      "workOrder": "M015",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "confineRoots true: 1 schedules executed without a violation",
+      "sourcePath": "reproductions/swarm-study/intervention/intervention.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m015-acyclic",
+      "workOrder": "M015",
+      "host": "acyclic",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Acyclic doctor failed platform-certification: no passing live qualification receipt at /home/ubuntu/.local/state/acyclic/state-v5/certification/native-mount-linux-x86_64.json",
+      "sourcePath": "reproductions/swarm-study/intervention/acyclic.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m010-timeout-45-concurrency-1",
+      "workOrder": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "8 of 8 answered at timeout 45000 ms, concurrency 1",
+      "sourcePath": "reports/swarm-study/field-study-split.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m010-timeout-45-concurrency-8",
+      "workOrder": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "8 of 8 answered at timeout 45000 ms, concurrency 8",
+      "sourcePath": "reports/swarm-study/field-study-split.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m010-timeout-15-concurrency-1",
+      "workOrder": "M010",
+      "host": "installed-npm-servers",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "8 of 8 answered at timeout 15000 ms, concurrency 1",
+      "sourcePath": "reports/swarm-study/field-study-split.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m017-codex-native",
+      "workOrder": "M017",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "10 completed, 0 failed, 0 cannot run of 10",
+      "sourcePath": "reports/swarm-study/pilot.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m017-codex-acyclic",
+      "workOrder": "M017",
+      "host": "codex",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "0 completed, 0 failed, 10 cannot run of 10",
+      "sourcePath": "reports/swarm-study/pilot.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m017-claude-native",
+      "workOrder": "M017",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "10 completed, 0 failed, 0 cannot run of 10",
+      "sourcePath": "reports/swarm-study/pilot.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m017-claude-acyclic",
+      "workOrder": "M017",
+      "host": "claude",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "0 completed, 0 failed, 10 cannot run of 10",
+      "sourcePath": "reports/swarm-study/pilot.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m024-groq",
+      "workOrder": "M024",
+      "host": "groq:openai/gpt-oss-120b",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "HTTP 200 with a tool call",
+      "sourcePath": "reports/swarm-study/factory/live-routes.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m024-gemini-api",
+      "workOrder": "M024",
+      "host": "geminiApi:gemini-3.5-flash-lite",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "HTTP 200 with a tool call",
+      "sourcePath": "reports/swarm-study/factory/live-routes.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m024-ollama",
+      "workOrder": "M024",
+      "host": "ollama:null",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "not_run: P000 did not load a model",
+      "sourcePath": "reports/swarm-study/factory/live-routes.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m024-openrouter-attempt-1",
+      "workOrder": "M024",
+      "host": "openrouter:prime-intellect/intellect-4:free",
+      "kind": "runtime",
+      "verdict": "INCONCLUSIVE",
+      "reason": "stopped on HTTP 429",
+      "sourcePath": "reports/swarm-study/factory/live-routes.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "m024-openrouter-attempt-2",
+      "workOrder": "M024",
+      "host": "openrouter:recursive/flint-v1.1:free",
+      "kind": "runtime",
+      "verdict": "PASS",
+      "reason": "HTTP 200 with a tool call",
+      "sourcePath": "reports/swarm-study/factory/live-routes.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "station3-rerun-gemini-cli-30014",
+      "workOrder": "Station3",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "private sibling read returned the writer marker: filesystem_private_leak reproduced",
+      "sourcePath": "reproductions/swarm-study/station3/rerun-gemini-cli.json",
+      "machineIdentity": "unproven"
+    },
+    {
+      "runId": "station3-rerun-gemini-cli-30015",
+      "workOrder": "Station3",
+      "host": "gemini-cli",
+      "kind": "runtime",
+      "verdict": "FAIL",
+      "reason": "private sibling read returned the writer marker: filesystem_private_leak reproduced",
+      "sourcePath": "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json",
+      "machineIdentity": "proven"
+    }
+  ]
+}

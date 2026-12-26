@@ -1,0 +1,77 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "view": "replay",
+  "description": "M014 discovery, minimization, confirmation, replay, and Station 3 reruns",
+  "runIds": [
+    "m014-gemini-cli",
+    "m014-confirmation",
+    "m014-replay",
+    "station3-rerun-gemini-cli-30014",
+    "station3-rerun-gemini-cli-30015"
+  ],
+  "originalSchedule": {
+    "id": "private-sibling-read-0",
+    "sharing": "private",
+    "steps": [
+      {
+        "op": "spawn",
+        "worker": "a"
+      },
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "spawn",
+        "worker": "b"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ]
+  },
+  "minimizedSchedule": {
+    "id": "private-sibling-read-0",
+    "sharing": "private",
+    "steps": [
+      {
+        "op": "write",
+        "worker": "a"
+      },
+      {
+        "op": "read_sibling",
+        "worker": "b"
+      }
+    ]
+  },
+  "fingerprint": "filesystem_private_leak",
+  "replayStatus": "replayed",
+  "witness": "reports/swarm-study/witnesses/gemini-cli-filesystem-private-leak.json",
+  "reproductionRate": {
+    "reproduced": 7,
+    "runs": 7,
+    "runIds": [
+      "invb-gemini-cli-1798239495819",
+      "m014-gemini-cli",
+      "m014-confirmation",
+      "m014-replay",
+      "m015-control",
+      "station3-rerun-gemini-cli-30014",
+      "station3-rerun-gemini-cli-30015"
+    ],
+    "seeds": {
+      "discovery": 14014,
+      "confirmation": 14015,
+      "replay": 14016,
+      "intervention": 15015,
+      "station3": [
+        30014,
+        30015
+      ]
+    },
+    "note": "Confirmation, replay, and reruns repeat one fixed minimized schedule with fresh markers. They are reproductions, not independent samples."
+  }
+}

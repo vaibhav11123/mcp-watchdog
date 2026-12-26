@@ -230,21 +230,26 @@ function run(
   };
 }
 
-/** Summary rows of the M023 review, `| Finding | Verdict |`. */
-export function parseReviewVerdicts(markdown: string): ReviewVerdicts {
+/** Every summary row of the M023 review, `| Finding | Verdict |`, in order. */
+export function parseReviewRows(markdown: string): ReviewFinding[] {
   const start = markdown.indexOf('\n## Summary');
   if (start < 0) {
     throw new Error('adversarial review has no Summary section');
   }
   const next = markdown.indexOf('\n## ', start + 1);
   const section = markdown.slice(start, next < 0 ? undefined : next);
-  const rows = new Map<string, string>();
+  const rows: ReviewFinding[] = [];
   for (const line of section.split('\n')) {
     const match = /^\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/.exec(line);
     if (match && match[1] !== 'Finding' && !/^-+$/.test(match[1]!)) {
-      rows.set(match[1]!, match[2]!);
+      rows.push({ finding: match[1]!, verdict: match[2]! });
     }
   }
+  return rows;
+}
+
+export function parseReviewVerdicts(markdown: string): ReviewVerdicts {
+  const rows = new Map(parseReviewRows(markdown).map((row) => [row.finding, row.verdict]));
   const verdicts = {} as ReviewVerdicts;
   for (const [key, finding] of Object.entries(REVIEW_FINDINGS) as Array<[FindingKey, string]>) {
     const verdict = rows.get(finding);

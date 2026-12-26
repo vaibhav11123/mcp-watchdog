@@ -1,0 +1,69 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "view": "failure-propagation",
+  "description": "InvC fault against the matched no-fault control per host",
+  "couplingPathTested": false,
+  "review": {
+    "blastRadius": "weakened (no coupling path tested)",
+    "reclamation": "rejected as host reclamation",
+    "recovery": "weakened"
+  },
+  "hosts": [
+    {
+      "host": "claude",
+      "runId": "invc-claude",
+      "machineIdentity": "unproven",
+      "blastRadius": 0,
+      "controlBlastRadius": 0,
+      "lostWork": 0,
+      "containmentVerdict": "PASS",
+      "cancelStatus": "unsupported",
+      "reclamation": {
+        "timeToReclamationMs": 250,
+        "survivingOwnedProcessCount": 0
+      },
+      "recovery": {
+        "targetedRecoveryWallMs": 642,
+        "wholeWorkflowRestartWallMs": 1027
+      }
+    },
+    {
+      "host": "codex",
+      "runId": "invc-codex",
+      "machineIdentity": "unproven",
+      "blastRadius": 0,
+      "controlBlastRadius": 0,
+      "lostWork": 0,
+      "containmentVerdict": "PASS",
+      "cancelStatus": "observed",
+      "reclamation": {
+        "timeToReclamationMs": 250,
+        "survivingOwnedProcessCount": 0
+      },
+      "recovery": {
+        "targetedRecoveryWallMs": 529,
+        "wholeWorkflowRestartWallMs": 1127
+      }
+    },
+    {
+      "host": "gemini-cli",
+      "runId": "invc-gemini-cli",
+      "machineIdentity": "unproven",
+      "blastRadius": 0,
+      "controlBlastRadius": 0,
+      "lostWork": 0,
+      "containmentVerdict": "PASS",
+      "cancelStatus": "unsupported",
+      "reclamation": {
+        "timeToReclamationMs": 250,
+        "survivingOwnedProcessCount": 0
+      },
+      "recovery": {
+        "targetedRecoveryWallMs": 1720,
+        "wholeWorkflowRestartWallMs": 2773
+      }
+    }
+  ]
+}

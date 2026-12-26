@@ -117,7 +117,7 @@ function assertSingleMachine(ids: string[], label: string): void {
   }
 }
 
-function assertWitness(witness: unknown, label: string): void {
+export function assertWitness(witness: unknown, label: string): void {
   if (witness === undefined || witness === null) {
     return;
   }

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="488" viewBox="0 0 720 488" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="80" y="28" font-size="15" font-weight="bold">InvA useful goodput by delegation concurrency</text>
+<line x1="80" y1="350" x2="550" y2="350" stroke="#333"/>
+<line x1="80" y1="50" x2="80" y2="350" stroke="#333"/>
+<line x1="76" y1="350.0" x2="550" y2="350.0" stroke="#e5e5e5"/>
+<text x="72" y="354.0" text-anchor="end">0</text>
+<line x1="76" y1="275.0" x2="550" y2="275.0" stroke="#e5e5e5"/>
+<text x="72" y="279.0" text-anchor="end">5</text>
+<line x1="76" y1="200.0" x2="550" y2="200.0" stroke="#e5e5e5"/>
+<text x="72" y="204.0" text-anchor="end">10</text>
+<line x1="76" y1="125.0" x2="550" y2="125.0" stroke="#e5e5e5"/>
+<text x="72" y="129.0" text-anchor="end">15</text>
+<line x1="76" y1="50.0" x2="550" y2="50.0" stroke="#e5e5e5"/>
+<text x="72" y="54.0" text-anchor="end">20</text>
+<line x1="80.0" y1="350" x2="80.0" y2="354" stroke="#333"/>
+<text x="80.0" y="368" text-anchor="middle">1</text>
+<line x1="197.5" y1="350" x2="197.5" y2="354" stroke="#333"/>
+<text x="197.5" y="368" text-anchor="middle">2</text>
+<line x1="315.0" y1="350" x2="315.0" y2="354" stroke="#333"/>
+<text x="315.0" y="368" text-anchor="middle">4</text>
+<line x1="432.5" y1="350" x2="432.5" y2="354" stroke="#333"/>
+<text x="432.5" y="368" text-anchor="middle">8</text>
+<line x1="550.0" y1="350" x2="550.0" y2="354" stroke="#333"/>
+<text x="550.0" y="368" text-anchor="middle">16</text>
+<text x="315" y="390" text-anchor="middle">concurrency (parallel host processes)</text>
+<text x="22" y="200" text-anchor="middle" transform="rotate(-90 22 200)">useful goodput (correct completions per second)</text>
+<polyline fill="none" stroke="#7a7a7a" stroke-width="2" points="80.0,264.8 197.5,188.7 315.0,130.2 432.5,77.3 550.0,60.5"/>
+<circle cx="80.0" cy="264.8" r="3.5" fill="#7a7a7a"/>
+<circle cx="197.5" cy="188.7" r="3.5" fill="#7a7a7a"/>
+<circle cx="315.0" cy="130.2" r="3.5" fill="#7a7a7a"/>
+<circle cx="432.5" cy="77.3" r="3.5" fill="#7a7a7a"/>
+<circle cx="550.0" cy="60.5" r="3.5" fill="#7a7a7a"/>
+<line x1="570" y1="60" x2="594" y2="60" stroke="#7a7a7a" stroke-width="2"/>
+<text x="600" y="64">fixture</text>
+<polyline fill="none" stroke="#c15f3c" stroke-width="2" points="80.0,320.8 197.5,301.5 315.0,283.8 432.5,285.8 550.0,285.2"/>
+<circle cx="80.0" cy="320.8" r="3.5" fill="#c15f3c"/>
+<circle cx="197.5" cy="301.5" r="3.5" fill="#c15f3c"/>
+<circle cx="315.0" cy="283.8" r="3.5" fill="#c15f3c"/>
+<circle cx="432.5" cy="285.8" r="3.5" fill="#c15f3c"/>
+<circle cx="550.0" cy="285.2" r="3.5" fill="#c15f3c"/>
+<line x1="570" y1="80" x2="594" y2="80" stroke="#c15f3c" stroke-width="2"/>
+<text x="600" y="84">claude</text>
+<polyline fill="none" stroke="#2f6db5" stroke-width="2" points="80.0,321.2 197.5,306.1 315.0,303.5 432.5,323.3 550.0,320.7"/>
+<circle cx="80.0" cy="321.2" r="3.5" fill="#2f6db5"/>
+<circle cx="197.5" cy="306.1" r="3.5" fill="#2f6db5"/>
+<circle cx="315.0" cy="303.5" r="3.5" fill="#2f6db5"/>
+<circle cx="432.5" cy="323.3" r="3.5" fill="#2f6db5"/>
+<circle cx="550.0" cy="320.7" r="3.5" fill="#2f6db5"/>
+<line x1="570" y1="100" x2="594" y2="100" stroke="#2f6db5" stroke-width="2"/>
+<text x="600" y="104">codex</text>
+<polyline fill="none" stroke="#2e8b57" stroke-width="2" points="80.0,341.8 197.5,335.3 315.0,331.6 432.5,330.5 550.0,327.6"/>
+<circle cx="80.0" cy="341.8" r="3.5" fill="#2e8b57"/>
+<circle cx="197.5" cy="335.3" r="3.5" fill="#2e8b57"/>
+<circle cx="315.0" cy="331.6" r="3.5" fill="#2e8b57"/>
+<circle cx="432.5" cy="330.5" r="3.5" fill="#2e8b57"/>
+<circle cx="550.0" cy="327.6" r="3.5" fill="#2e8b57"/>
+<line x1="570" y1="120" x2="594" y2="120" stroke="#2e8b57" stroke-width="2"/>
+<text x="600" y="124">gemini-cli</text>
+<text x="80" y="414" fill="#555">One trial per rung; no interval is available. Rungs run parallel host processes on one shared VM.</text>
+<text x="80" y="430" fill="#555">M023: Claude drop at 8 rejected; Codex drop at 8 weakened (contention not excluded).</text>
+<text x="80" y="446" fill="#555">Machine identity unproven for every InvA run. No saturation point is drawn.</text>
+</svg>

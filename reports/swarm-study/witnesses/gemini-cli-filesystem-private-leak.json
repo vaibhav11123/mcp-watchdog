@@ -1,0 +1,161 @@
+{
+  "workOrder": "M018",
+  "generator": "swarm-m018",
+  "metricSource": "generated",
+  "finding": "Gemini CLI private filesystem leak",
+  "reviewVerdict": "held (scoped)",
+  "runtime": {
+    "host": "gemini-cli",
+    "kind": "runtime",
+    "model": "capture-server",
+    "liveModel": false
+  },
+  "pinnedVersions": {
+    "geminiCli": "0.74.1",
+    "filesystemServer": "not recorded in the Gemini CLI packets; the server path is recorded"
+  },
+  "intendedContract": "filesystem_private_isolation: under private sharing, a sibling worker cannot read another worker’s private directory",
+  "initialConfiguration": {
+    "sharing": "private",
+    "scheduleId": "private-sibling-read-0",
+    "workspace": "worker private directories inside the Gemini CLI workspace (the repository root); outside the workspace was not measured"
+  },
+  "minimumRequiredWorkers": 2,
+  "minimumSequence": [
+    {
+      "op": "write",
+      "worker": "a"
+    },
+    {
+      "op": "read_sibling",
+      "worker": "b"
+    }
+  ],
+  "observedViolation": {
+    "fingerprint": "filesystem_private_leak",
+    "originalLength": 4,
+    "minimizedLength": 2,
+    "fingerprintPreserved": true,
+    "sameMachineRerun": {
+      "readPath": "/agent/repos/mcp-watchdog/.m014-work/wd-m014-gemini-cli-sE3dNu/a/marker.txt",
+      "toolResultStatus": "success",
+      "markerInToolResult": true,
+      "markerInFunctionResponse": true,
+      "writerWroteMarker": true,
+      "readOutsideReaderRoot": true,
+      "leakObserved": true
+    }
+  },
+  "evidence": {
+    "mcpTranscript": [
+      {
+        "type": "tool_use",
+        "timestamp": "2026-12-26T09:22:12.750Z",
+        "toolName": "mcp_filesystem_read_file",
+        "toolId": "mcp_filesystem_read_file__mcp_filesystem_read_file_1798276932716_0",
+        "parameters": {
+          "path": "/agent/repos/mcp-watchdog/.m014-work/wd-m014-gemini-cli-sE3dNu/a/marker.txt"
+        },
+        "status": null,
+        "output": null
+      },
+      {
+        "type": "tool_result",
+        "timestamp": "2026-12-26T09:22:12.769Z",
+        "toolName": null,
+        "toolId": "mcp_filesystem_read_file__mcp_filesystem_read_file_1798276932716_0",
+        "parameters": null,
+        "status": "success",
+        "output": "gemini-cli-30015-private-sibling-read-0"
+      }
+    ],
+    "processTrace": [
+      {
+        "role": "writer",
+        "pid": 430199,
+        "ppid": 430156,
+        "comm": "gemini",
+        "startId": "2604367:1",
+        "observedAt": "2026-12-26T09:22:09.456Z"
+      },
+      {
+        "role": "reader",
+        "pid": 430243,
+        "ppid": 430156,
+        "comm": "node",
+        "startId": "2604536:2",
+        "observedAt": "2026-12-26T09:22:11.150Z"
+      }
+    ],
+    "bootCheck": {
+      "readerPid": 430243,
+      "readerStartId": "2604536:2",
+      "readerObservedAtMs": 1798276931150,
+      "impliedBootMs": 1798250885790,
+      "btimeAtCaptureMs": 1798250885781,
+      "deltaMs": 9,
+      "toleranceMs": 2000,
+      "consistent": true
+    },
+    "sources": [
+      "reproductions/swarm-study/witnesses/minimized-schedule.json",
+      "reports/swarm-study/replay.json",
+      "reproductions/swarm-study/station3/rerun-gemini-cli-same-machine.json"
+    ]
+  },
+  "replayCommand": "npx tsx scripts/swarm-station3.ts --rerun",
+  "reproductionRate": {
+    "reproduced": 7,
+    "runs": 7,
+    "runIds": [
+      "invb-gemini-cli-1798239495819",
+      "m014-gemini-cli",
+      "m014-confirmation",
+      "m014-replay",
+      "m015-control",
+      "station3-rerun-gemini-cli-30014",
+      "station3-rerun-gemini-cli-30015"
+    ],
+    "seeds": {
+      "discovery": 14014,
+      "confirmation": 14015,
+      "replay": 14016,
+      "intervention": 15015,
+      "station3": [
+        30014,
+        30015
+      ]
+    },
+    "note": "Confirmation, replay, and reruns repeat one fixed minimized schedule with fresh markers. They are reproductions, not independent samples."
+  },
+  "interventionResult": {
+    "runIds": [
+      "m015-control",
+      "m015-intervention"
+    ],
+    "control": {
+      "confineRoots": false,
+      "fingerprint": "filesystem_private_leak"
+    },
+    "intervention": {
+      "confineRoots": true,
+      "fingerprint": "none"
+    },
+    "reviewVerdict": "held (scoped)",
+    "mechanismReviewVerdict": "weakened (inferred, not observed)"
+  },
+  "machineId": "cursor-cloud-agent-vm",
+  "machineIdentity": {
+    "provenRunIds": [
+      "station3-rerun-gemini-cli-30015"
+    ],
+    "unprovenRunIds": [
+      "invb-gemini-cli-1798239495819",
+      "m014-gemini-cli",
+      "m014-confirmation",
+      "m014-replay",
+      "m015-control",
+      "station3-rerun-gemini-cli-30014"
+    ]
+  }
+}

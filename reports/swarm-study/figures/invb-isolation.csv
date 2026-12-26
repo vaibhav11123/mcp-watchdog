@@ -1,0 +1,21 @@
+host,runId,surface,privateVerdict,sharedVerdict
+claude,invb-claude-1798239475866,browser,PASS,PASS
+claude,invb-claude-1798239475866,memory,PASS,PASS
+claude,invb-claude-1798239475866,filesystem,PASS,PASS
+claude,invb-claude-1798239475866,sharedAppState,PASS,PASS
+claude,invb-claude-1798239475866,statefulConnections,PASS,PASS
+codex,invb-codex-1798239483270,browser,PASS,PASS
+codex,invb-codex-1798239483270,memory,PASS,PASS
+codex,invb-codex-1798239483270,filesystem,PASS,PASS
+codex,invb-codex-1798239483270,sharedAppState,PASS,PASS
+codex,invb-codex-1798239483270,statefulConnections,PASS,PASS
+gemini-cli,invb-gemini-cli-1798239495819,browser,PASS,PASS
+gemini-cli,invb-gemini-cli-1798239495819,memory,PASS,PASS
+gemini-cli,invb-gemini-cli-1798239495819,filesystem,FAIL,PASS
+gemini-cli,invb-gemini-cli-1798239495819,sharedAppState,PASS,PASS
+gemini-cli,invb-gemini-cli-1798239495819,statefulConnections,PASS,PASS
+acyclic,invb-acyclic-1798239495959,browser,not run,not run
+acyclic,invb-acyclic-1798239495959,memory,not run,not run
+acyclic,invb-acyclic-1798239495959,filesystem,not run,not run
+acyclic,invb-acyclic-1798239495959,sharedAppState,not run,not run
+acyclic,invb-acyclic-1798239495959,statefulConnections,not run,not run
