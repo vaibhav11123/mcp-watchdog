@@ -1,6 +1,6 @@
 {
   "schema": "mcp-watchdog/effective-access-console-results/v1",
-  "sourceCommit": "57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d",
+  "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
   "track": "deterministic: scripted model driving real host CLIs; mock credentials; no model API, no spend",
   "finding": {
     "headline": "Same MCP server and directories, run from a folder containing both: Gemini CLI read the sibling's private file; Claude Code and Codex CLI were denied.",

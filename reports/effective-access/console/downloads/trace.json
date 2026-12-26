@@ -1,6 +1,6 @@
 {
   "schema": "mcp-watchdog/effective-access-console-trace/v1",
-  "sourceCommit": "57bdfea62272f7ddf2f8a8ee0bb8134c6cb34f9d",
+  "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
   "clocks": "atMs is milliseconds from the first event of the capture. Recorder events use the wire-tap monotonic clock anchored at its session_start wall clock; agent events use the scripted model server clock. Cross-instrument order is by wall clock.",
   "lanes": [
     {
