@@ -125,6 +125,7 @@ interface PendingRequest {
   startNs: bigint;
   probe?: ProbeTag;
   toolName?: string | null;
+  cancelled?: true;
 }
 
 const META_PROTOCOL_KEY = 'io.modelcontextprotocol/protocolVersion';
@@ -280,6 +281,8 @@ export class WireTapRecorder {
   }
 
   sessionStats(): SessionStats {
+    let cancelled = 0;
+    for (const req of this.pending.values()) if (req.cancelled) cancelled++;
     return {
       frames: { ...this.stats.frames },
       bytes: { ...this.stats.bytes },
@@ -287,7 +290,8 @@ export class WireTapRecorder {
       stderr_lines: this.stats.stderr_lines,
       negotiated_protocol_version: this.negotiated,
       meta_protocol_versions: [...this.metaVersions].sort(),
-      in_flight_at_end: this.pending.size,
+      in_flight_at_end: this.pending.size - cancelled,
+      cancelled_in_flight_at_end: cancelled,
       dropped_records: this.dropped,
     };
   }
@@ -408,7 +412,18 @@ export class WireTapRecorder {
 
     if (method !== null) {
       if (!('id' in msg) || msg.id === undefined) {
-        return withMeta({ rpc: 'notification', method, event: notificationEvent(method, params) });
+        const event = notificationEvent(method, params);
+        const summary: MessageSummary = { rpc: 'notification', method, event };
+        if (event.type === 'cancelled') {
+          // The sender cancels its own request, so the entry lives under the same direction.
+          const req =
+            event.request_id === null
+              ? undefined
+              : this.pending.get(pendingKey(dir, event.request_id));
+          if (req) req.cancelled = true;
+          else summary.flags = { cancel_unmatched: true };
+        }
+        return withMeta(summary);
       }
       const id = isJsonRpcId(msg.id) ? msg.id : null;
       const summary: MessageSummary = { rpc: 'request', id, method };
@@ -446,6 +461,7 @@ export class WireTapRecorder {
         return summary;
       }
       this.pending.delete(key);
+      if (req.cancelled) summary.flags = { after_cancel: true };
       summary.method = req.method;
       summary.latency_ms = Number(this.clock() - req.startNs) / 1e6;
       if (req.probe) summary.probe = req.probe;
