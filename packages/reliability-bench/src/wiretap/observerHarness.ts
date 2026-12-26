@@ -20,6 +20,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 import { pathToFileURL } from 'node:url';
 import type { ProbeTag, WireTapRecord } from './format';
 import { parseWireTapLog } from './format';
@@ -193,8 +194,9 @@ export async function runObserverUnit(
     }
     stdoutRest = Buffer.from(buf);
   });
+  const stderrDecoder = new StringDecoder('utf8');
   child.stderr.on('data', (chunk: Buffer) => {
-    stderrRest += chunk.toString('utf8');
+    stderrRest += stderrDecoder.write(chunk);
     let nl = stderrRest.indexOf('\n');
     while (nl !== -1) {
       const signal = classifyStderrLine(stderrRest.slice(0, nl));
