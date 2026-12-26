@@ -461,6 +461,7 @@
     "swarm:m022": "tsx scripts/swarm-m022.ts",
     "swarm:m010": "tsx scripts/swarm-m010.ts",
     "swarm:m017": "tsx scripts/swarm-m017.ts",
+    "swarm:m024": "tsx scripts/swarm-m024.ts",
     "harness": "tsx packages/detection-harness/src/cli.ts",
     "harness:json": "tsx packages/detection-harness/src/cli.ts --json",
     "test:cli-recovery": "vitest run test/unit/cli",

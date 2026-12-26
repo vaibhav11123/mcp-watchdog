@@ -1,7 +1,7 @@
 {
   "board": "swarm-observatory-factory",
   "issueABoard": "reports/factory/",
-  "next_single_action": "M024 live-route probe",
+  "next_single_action": "Station 3 verify",
   "workOrders": {
     "G000": {
       "status": "passed",
@@ -133,7 +133,11 @@
       "gateExitCode": 0,
       "evidence": "reports/swarm-study/factory/gates/M017.json"
     },
-    "M024": { "status": "pending" },
+    "M024": {
+      "status": "passed",
+      "gateExitCode": 0,
+      "evidence": "reports/swarm-study/factory/gates/M024.json"
+    },
     "Station3": { "status": "pending" },
     "M023": { "status": "pending" },
     "M018": { "status": "pending" },

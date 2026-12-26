@@ -2873,6 +2873,44 @@
           "paths": [
             "reports/swarm-study/factory/live-routes.json"
           ]
+        },
+        {
+          "name": "m024_generated",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "metricSource",
+          "equals": "generated"
+        },
+        {
+          "name": "m024_machine",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "machineId",
+          "equals": "cursor-cloud-agent-vm"
+        },
+        {
+          "name": "m024_not_m017",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "replacesM017",
+          "equals": false
+        },
+        {
+          "name": "m024_label",
+          "kind": "jsonEquals",
+          "path": "reports/swarm-study/factory/live-routes.json",
+          "field": "label",
+          "equals": "live-route probe"
+        },
+        {
+          "name": "m024_recompute_routes",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/swarm-m024.ts",
+            "--check"
+          ]
         }
       ]
     },

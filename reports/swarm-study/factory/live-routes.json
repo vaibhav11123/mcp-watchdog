@@ -1,0 +1,97 @@
+{
+  "workOrder": "M024",
+  "machineId": "cursor-cloud-agent-vm",
+  "generator": "swarm-m024",
+  "metricSource": "generated",
+  "label": "live-route probe",
+  "replacesM017": false,
+  "m017Packet": "reports/swarm-study/pilot.json",
+  "recheckedOn": "2026-12-26",
+  "spend": false,
+  "keys": {
+    "GROQ_API_KEY": false,
+    "OPENROUTER_API_KEY": false,
+    "GEMINI_API_KEY": false,
+    "GOOGLE_API_KEY": false
+  },
+  "limits": {
+    "groq": {
+      "source": "https://console.groq.com/docs/rate-limits",
+      "model": "openai/gpt-oss-120b",
+      "rpm": 10,
+      "rpd": 100,
+      "tpm": 8000,
+      "tpd": 200000,
+      "note": "Published Free Plan limits rechecked on the run day. Organization limits can differ."
+    },
+    "openrouter": {
+      "source": "https://openrouter.ai/docs/api/reference/limits",
+      "note": "Free :free calls need OPENROUTER_API_KEY. Catalog listing does not. Stop on HTTP 429. Do not buy credits."
+    },
+    "geminiApi": {
+      "source": "https://ai.google.dev/gemini-api/docs/rate-limits",
+      "redirectedTo": "https://aistudio.google.com/docs/rate-limits",
+      "note": "Official page rechecked on the run day. Model-specific free-tier RPM, TPM, and RPD vary by account and are viewed in AI Studio."
+    }
+  },
+  "groq": {
+    "status": "no_secret",
+    "keyPresent": false,
+    "model": "openai/gpt-oss-120b",
+    "httpStatus": null,
+    "outcome": "GROQ_API_KEY is absent",
+    "redactedResponse": null
+  },
+  "openrouter": {
+    "status": "no_secret",
+    "keyPresent": false,
+    "model": "z-ai/glm-5.3:free",
+    "httpStatus": null,
+    "outcome": "OPENROUTER_API_KEY is absent",
+    "redactedResponse": null,
+    "catalogFetched": true,
+    "catalogHttpStatus": 200,
+    "toolCapableFreeIds": [
+      "prime-intellect/intellect-4:free",
+      "recursive/flint-v1.1:free",
+      "liquid/lfm-3-1.7b:free",
+      "particle-ai/particle-1:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "z-ai/glm-5.3:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "google/gemma-4-31b-it:free"
+    ],
+    "pinnedFreeId": "z-ai/glm-5.3:free"
+  },
+  "geminiApi": {
+    "status": "no_secret",
+    "keyPresent": false,
+    "model": "gemini-2.5-flash",
+    "httpStatus": null,
+    "outcome": "GEMINI_API_KEY and GOOGLE_API_KEY are absent",
+    "redactedResponse": null,
+    "keyName": null
+  },
+  "ollama": {
+    "status": "not_run",
+    "keyPresent": false,
+    "model": null,
+    "httpStatus": null,
+    "outcome": "P000 did not load a model",
+    "redactedResponse": null,
+    "p000ModelLoad": "not_run",
+    "models": [],
+    "memory": {
+      "totalMiB": 16003,
+      "availableMiB": 13328
+    },
+    "p000Reason": "model blob download redirected to a non-public address; neither small tool-capable model loaded"
+  },
+  "notes": [
+    "Live results do not replace the required capture-server M017 packet.",
+    "Key presence is stored as a boolean. Key values are not stored."
+  ]
+}
