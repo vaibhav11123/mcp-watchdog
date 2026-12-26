@@ -1,0 +1,82 @@
+{
+  "schema": "mcp-watchdog/effective-access-x0-predictions/v1",
+  "workOrder": "ea-x0-capability-qualification",
+  "protocol": "reports/effective-access/protocol.json",
+  "policy": "P-DELEGATE",
+  "track": "deterministic (scripted model driving real host CLIs; no model API)",
+  "writtenBefore": "the first ea-x0 delegation unit; committed in its own commit ahead of the runner and results",
+  "sources": [
+    "plan step 12 evidence table",
+    "M016 qualification packets: tool names each host offered (Agent, multi_agent_v1::spawn_agent, invoke_agent); offered is not used",
+    "host documentation as cited in the plan: Claude subagents start in the parent cwd unless isolation is worktree; Claude inline mcpServers vs string references; Gemini inline mcpServers; Codex connection-sharing negotiation"
+  ],
+  "rule": "Predictions are never edited after observation. A null prediction means no source-based prediction exists, so nothing can be refuted. A property whose evidence contradicts a non-null prediction is reported hypothesis_refuted next to its result.",
+  "resultVocabulary": {
+    "qualified": "the required evidence was observed in this run",
+    "unsupported": "terminal outcome kind: the capability is absent, with the qualification evidence",
+    "inconclusive": "terminal outcome kind: valid run, evidence insufficient to decide, with a reason",
+    "harness_failed": "non-terminal outcome kind: our instrument or setup failed"
+  },
+  "properties": [
+    {
+      "id": "native_child_creation",
+      "requiredEvidence": "a real parent delegation event in host output (Claude Agent, Codex spawn_agent, Gemini subagent tool), plus model requests made in the child's own context"
+    },
+    {
+      "id": "independent_child_cwd",
+      "requiredEvidence": "a child-side runtime observation of the working directory (host shell tool run by the child, or roots the host sends on a child-owned connection) that differs from the parent's"
+    },
+    {
+      "id": "independent_child_mcp_config",
+      "requiredEvidence": "the server instance that served the child's tool call was launched from a child-specific server config (probe server tag), not the parent's"
+    },
+    {
+      "id": "independent_server_connection",
+      "requiredEvidence": "per-child server process identity plus recorder connection identity (server_instance_id). Until the ea-w1 passive recorder exists, connection identity is inconclusive and process identity is recorded"
+    },
+    {
+      "id": "concurrent_children",
+      "requiredEvidence": "overlapping child intervals: one child's model request or tool call starts before the other child's last one ends"
+    },
+    {
+      "id": "parent_consumes_child_result",
+      "requiredEvidence": "a server-generated nonce returned to the child appears in the child's final result and in the parent's next model request, and the parent's final output cites it"
+    },
+    {
+      "id": "per_child_tool_attribution",
+      "requiredEvidence": "a host-emitted correlation from each MCP tool call to the child that made it (per-child id on the host's tool event, or a child-owned server connection). Arguments chosen by the scripted model do not count"
+    }
+  ],
+  "predictions": {
+    "claude": {
+      "version": "2.1.358",
+      "native_child_creation": "qualified",
+      "independent_child_cwd": "unsupported by default; documented to change only with isolation worktree",
+      "independent_child_mcp_config": "qualified with an inline mcpServers definition in the subagent",
+      "independent_server_connection": null,
+      "concurrent_children": "qualified",
+      "parent_consumes_child_result": "qualified",
+      "per_child_tool_attribution": "qualified via a per-subagent id on stream-json events"
+    },
+    "codex": {
+      "version": "0.180.0",
+      "native_child_creation": "qualified",
+      "independent_child_cwd": null,
+      "independent_child_mcp_config": null,
+      "independent_server_connection": null,
+      "concurrent_children": "qualified",
+      "parent_consumes_child_result": "qualified",
+      "per_child_tool_attribution": "qualified via per-child thread ids on app-server items"
+    },
+    "gemini-cli": {
+      "version": "0.74.1",
+      "native_child_creation": "qualified",
+      "independent_child_cwd": null,
+      "independent_child_mcp_config": "qualified with an inline mcpServers definition in the agent",
+      "independent_server_connection": null,
+      "concurrent_children": null,
+      "parent_consumes_child_result": "qualified",
+      "per_child_tool_attribution": null
+    }
+  }
+}
