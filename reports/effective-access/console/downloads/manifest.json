@@ -15,24 +15,30 @@
     "seeds": [
       130013,
       130014,
-      130015
+      130015,
+      130016
     ],
     "repetitionsPerCell": 5,
     "series": [
       {
         "tuple": "historical",
-        "startedAt": "2026-12-26T15:38:01.224Z",
-        "durationS": 142
+        "startedAt": "2026-12-26T19:31:38.503Z",
+        "durationS": 145
       },
       {
         "tuple": "historical-confined",
-        "startedAt": "2026-12-26T15:42:42.495Z",
-        "durationS": 144
+        "startedAt": "2026-12-26T19:34:33.848Z",
+        "durationS": 141
       },
       {
         "tuple": "current",
-        "startedAt": "2026-12-26T15:47:19.697Z",
-        "durationS": 146
+        "startedAt": "2026-12-26T19:37:25.758Z",
+        "durationS": 143
+      },
+      {
+        "tuple": "legacy-server",
+        "startedAt": "2026-12-26T19:40:19.450Z",
+        "durationS": 139
       }
     ],
     "hosts": [
@@ -65,6 +71,11 @@
         "name": "server-filesystem (Current)",
         "version": "2.6.0",
         "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg=="
+      },
+      {
+        "name": "server-filesystem (Legacy server, 2025 protocol only)",
+        "version": "1.0.0",
+        "integrity": "sha512-2fN6qhpsiPSBAe0ev1qDPk4sCWdULCZQTuYc4ZY7+BDWQ1XCxLB+7dqStF2ZflgG4G/9vTwQsjxh7pjFqrrpcg=="
       }
     ],
     "delegationInstalls": [
@@ -103,8 +114,8 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "c5c79df688773c9f86f97e8dd97596f2f3228c57",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/c5c79df688773c9f86f97e8dd97596f2f3228c57/reports/effective-access",
+  "sourceCommit": "ef3c7f6e8775c2d7756eae8b97607d57464fb702",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/ef3c7f6e8775c2d7756eae8b97607d57464fb702/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
@@ -136,6 +147,7 @@
           "npx tsx scripts/ea-x1-matrix.ts --series historical --run-dir /tmp/ea-x1-run",
           "npx tsx scripts/ea-x1-matrix.ts --series historical-confined --run-dir /tmp/ea-x1-run",
           "npx tsx scripts/ea-x1-matrix.ts --series current --run-dir /tmp/ea-x1-run",
+          "npx tsx scripts/ea-x1-matrix.ts --series legacy-server --run-dir /tmp/ea-x1-run",
           "npx tsx scripts/ea-x1-matrix.ts --report --run-dir /tmp/ea-x1-run"
         ]
       },
@@ -169,9 +181,9 @@
       "id": "matrix",
       "path": "reports/effective-access/x1/matrix.json",
       "role": "matrix",
-      "title": "Host matrix: 3 hosts × 3 version tuples × 2 cwd × 3 probes × 5",
-      "sri": "sha256-gzPUXu2k4lgYM4V5Zp5r1aCz8XNllrQZ5q3NbDjvFpk=",
-      "bytes": 848555
+      "title": "Host matrix: 3 hosts × 4 version tuples × 2 cwd × 3 probes × 5",
+      "sri": "sha256-fRG/GGzbB7/9I4JdG4GF4i4iL0hwm7zK7t2uHulOrTY=",
+      "bytes": 1110916
     },
     {
       "id": "contract",
@@ -289,7 +301,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-zO02VFH/UhILDU4PDnwM2JPRQvvO6Wi2Ybf2U4yVY2M=",
+      "sri": "sha256-kYrI73DfnFQgat6BMPpWhCHjiY6Xlk3PXG7HdivwJsc=",
       "bytes": 285233
     },
     {
@@ -314,13 +326,13 @@
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-tbVc+N9YDqwYzPCulxWIUWc/KB1DrshO4WSY3stY44s=",
-      "bytes": 40459
+      "sri": "sha256-cUB6iV0WXGPaU9OCJ24TtYP8xIlwOnkg5vCgfjYNaN0=",
+      "bytes": 46236
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-vqkPjp9x3RQYdpCEiq+k2rWnKs6xrRy1SYOEOGJvIws=",
-      "bytes": 3262
+      "sri": "sha256-mPjajSU/tTe662ISX6cT5XN/YWWIRSlsgHCymP6tCp4=",
+      "bytes": 3344
     }
   ]
 }
