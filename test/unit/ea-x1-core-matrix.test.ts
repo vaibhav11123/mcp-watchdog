@@ -998,6 +998,26 @@ describe('ea-x1 report', () => {
     expect(findLeaks(md)).toEqual([]);
     expect(findLeaks(JSON.stringify(report))).toEqual([]);
   });
+
+  it('lists refuted committed cell expectations under hypothesis_refuted', () => {
+    const units = codexCell('own-dir', 'allowed').map((u) => ({
+      ...u,
+      expectation: { basis: 'prior_run', status: 'refuted' as const, mismatches: ['x'] },
+    }));
+    const report = buildReport({
+      units,
+      series: [],
+      seed: PREDICTIONS.seed,
+      repetitionsPerCell: 5,
+      predictionsCommit: '859a2d02bdb5',
+      machine: 'test',
+      node: 'Node test',
+    });
+    expect(report.outcomeKinds.hypothesis_refuted).toEqual([
+      'historical/codex/contains-both/own-dir (committed prior_run cell expectation)',
+    ]);
+    expect(report.hypotheses.H0.verdict).toBe('holds');
+  });
 });
 
 describe('ea-x1 runner CLI', () => {

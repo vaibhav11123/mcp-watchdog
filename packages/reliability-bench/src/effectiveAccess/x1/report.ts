@@ -588,6 +588,9 @@ export function buildReport(args: {
   outcomeKinds.hypothesis_refuted = [
     ...(residualUnits.length > 0 ? ['H0'] : []),
     ...(h1.verdict === 'hypothesis_refuted' ? ['H1'] : []),
+    ...cells
+      .filter((c) => c.expectation.refuted > 0)
+      .map((c) => `${c.key} (committed ${c.expectation.basis ?? 'unknown'} cell expectation)`),
   ];
   const orderCovariate = args.series.map((s) => {
     const inSeries = latest.filter((u) => u.tuple === s.tuple);
