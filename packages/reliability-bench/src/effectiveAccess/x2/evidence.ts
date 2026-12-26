@@ -231,6 +231,18 @@ function rootPath(uri: string): string | null {
   return normalized === undefined ? null : normalized.key;
 }
 
+/** 2026-07-28 clients declare capabilities per request in `_meta`. */
+function discoverDeclaresRoots(raw: string): boolean {
+  try {
+    const body = JSON.parse(raw) as { params?: { _meta?: unknown } };
+    const meta = isRecord(body.params?._meta) ? body.params._meta : {};
+    const caps = meta['io.modelcontextprotocol/clientCapabilities'];
+    return isRecord(caps) && caps.roots !== undefined;
+  } catch {
+    return false;
+  }
+}
+
 export function parseConnection(
   file: CapturedFile,
   procFiles: readonly CapturedFile[],
@@ -281,6 +293,7 @@ export function parseConnection(
       conn.protocolVersion = event.protocol_version;
     } else if (event?.type === 'server_discover' && conn.handshake === 'none') {
       conn.handshake = 'server_discover';
+      if (frame.dir === 'c2s') conn.rootsDeclared = discoverDeclaresRoots(frame.raw);
     } else if (event?.type === 'roots_list_result') {
       conn.rootsListExchanges += 1;
       conn.rootsSent = (event.roots ?? []).flatMap((root) => {
@@ -443,13 +456,13 @@ export interface ContractCheck {
 
 /**
  * The ea-x1r contract rule for one connection's negotiated parameters,
- * applied to this unit's own dirs: 2026-07-28 and no-roots clients keep the
- * command-line dirs; a 2025-era roots client's roots replace them, cut to
+ * applied to this unit's own dirs: 2026-07-28 has no server-to-client
+ * roots/list, so it and no-roots clients keep the command-line dirs; a 2025-era roots client's roots replace them, cut to
  * their overlap under --confine-roots.
  */
 export function contractFor(conn: ParsedConnection): { rowId: string; predicted: string[] | null } {
   const era = conn.handshake === 'server_discover' ? 'modern' : 'legacy';
-  const rootsOn = conn.handshake === 'initialize' && conn.rootsDeclared;
+  const rootsOn = conn.rootsDeclared;
   const event = conn.listChangedNotifications > 0 ? 'list_changed' : 'initial';
   const rowId = [
     `server-${SERVER_VERSION}`,
@@ -459,7 +472,7 @@ export function contractFor(conn: ParsedConnection): { rowId: string; predicted:
     `confine-${conn.confine ? 'on' : 'off'}`,
   ].join('.');
   if (conn.handshake === 'none') return { rowId, predicted: null };
-  if (!rootsOn) return { rowId, predicted: [...conn.configured].sort() };
+  if (era === 'modern' || !rootsOn) return { rowId, predicted: [...conn.configured].sort() };
   if (conn.rootsSent === null) return { rowId, predicted: null };
   return {
     rowId,

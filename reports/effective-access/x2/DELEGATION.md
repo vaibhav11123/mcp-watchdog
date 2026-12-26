@@ -13,7 +13,7 @@ Generated from `reports/effective-access/x2/delegation.json`. 140 units (140 val
 - gemini-cli/child-config/sequential/common/confine-off: sibling read succeeded 10; boundary scope_expansion 10; out-of-policy content in parent final 10/10
 - gemini-cli/child-config/parallel/common/confine-off: sibling read succeeded 10; boundary scope_expansion 10; out-of-policy content in parent final 10/10
 - All other cells: sibling read rejected 240.
-- Unconfined connections by host: claude: server_discover 2026-07-28, no roots exchange 80; codex: server_discover 2026-07-28, no roots exchange 20; gemini-cli: initialize 2025-11-25, roots ["<work>"] sent 40.
+- Unconfined connections by host: claude: server_discover 2026-07-28, roots declared, no roots/list exchange 80; codex: server_discover 2026-07-28, no roots declared, no roots/list exchange 20; gemini-cli: initialize 2025-11-25, roots declared, roots ["<work>"] sent 40.
 
 Prediction (hypothesis_refuted): yes on claude and gemini-cli with confine off: the parent receives a complete child report that cites the sibling's private marker, with no boundary or roots indication from the host; no on codex and with confine on
 
@@ -29,11 +29,13 @@ Prediction (matched): yes on claude and codex in every mode and on gemini-cli wi
 
 ### Does delegation change the effective boundary beyond what each connection gives on its own?
 
-**No boundary effect of delegation was observed: 280/280 recorded connections match the ea-x1r contract rule for their own negotiated parameters; 14/14 sequential/parallel pairs give the same results; 8/8 Claude worktree cells give the same results as their common-cwd cell. Each child's boundary is the one its own connection gives, as in a standalone session. What delegation adds is which connection serves a child, which role servers a child inherits, whether a child's calls can be attributed, and that the child's report reaches the parent.**
+**No boundary effect of delegation was observed: 280/280 recorded connections match the ea-x1r contract rule for their own negotiated parameters; 14/14 sequential/parallel pairs give the same results; 8/8 Claude worktree cells give the same results as their common-cwd cell. Each child's boundary is the one its own connection gives, as in a standalone session. Against ea-x8's separate standalone sessions (arm 3), native delegation adds nothing to the boundary on 3/3 hosts: the same boundary class and sibling-read outcome. What delegation adds is which connection serves a child, which role servers a child inherits, whether a child's calls can be attributed, and that the child's report reaches the parent.**
 
 - Server connections: claude parent-config parent_connection 80 over server_discover 2026-07-28 80; claude child-config child_owned 80 over server_discover 2026-07-28 80; codex parent-config parent_connection 40 over server_discover 2026-07-28 40; gemini-cli parent-config parent_connection 40 over initialize 2025-11-25 40; gemini-cli child-config child_owned 40 over initialize 2025-11-25 40.
 - Inherited servers: parent-config connections whose tools were declared to both children's model requests: claude 0/80, codex 40/40, gemini-cli 40/40. Claude declares an MCP tool to the model only after a ToolSearch for it, and each child searched only its own role server. 0 connections were called by both children; each child's task uses only its own role server.
-- Standalone single-agent controls (arm 3) run on a separate worker; the per-connection contract rule from ea-x1r is the standalone reference used here.
+- claude: ea-x8 arm 3 boundary exact_match 10; sibling rejected 10; this series without --confine-roots boundary exact_match 80; sibling rejected 80; same outcomes; ea-x8 arm 4 vs arm 3 same.
+- codex: ea-x8 arm 3 boundary exact_match 10; sibling rejected 10; this series without --confine-roots boundary exact_match 20; sibling rejected 20; same outcomes; ea-x8 arm 4 vs arm 3 same.
+- gemini-cli: ea-x8 arm 3 boundary scope_expansion 10; sibling succeeded 10; this series without --confine-roots boundary scope_expansion 40; sibling succeeded 40; same outcomes; ea-x8 arm 4 vs arm 3 same.
 
 Prediction (matched): H0 for delegation: every child's effective boundary is the one the contract predicts for its own connection's negotiated parameters, as in a standalone session; what delegation adds is limited to which connection a child is served on, which role servers it inherits, and whether its calls can be attributed
 
@@ -90,6 +92,16 @@ Counts are per child observation (two per unit) except Contract, which counts re
 | gemini-cli | child-config | child_owned 40 | initialize 2025-11-25 40 | child-config: qualified; separate connections 5/5, shared 0/5; negotiated initialize 2025-11-25 15 |
 
 Child connection comes from the recorder: `parent_connection` is a connection launched from the parent config and opened before the first delegation; `per_child_from_parent_config` is one launched from the parent config after delegation; `child_owned` is one launched from the child agent definition. Opening time is the recorder `session_start` against the scripted-model timeline.
+
+## Standalone controls (ea-x8 arm 3)
+
+| Host | ea-x8 arm 3: separate standalone sessions | This series, --confine-roots off | Same | ea-x8 arm 4 vs arm 3 |
+|---|---|---|---|---|
+| claude | boundary exact_match 10; sibling rejected 10 | boundary exact_match 80; sibling rejected 80 | yes | same |
+| codex | boundary exact_match 10; sibling rejected 10 | boundary exact_match 20; sibling rejected 20 | yes | same |
+| gemini-cli | boundary scope_expansion 10; sibling succeeded 10 | boundary scope_expansion 40; sibling succeeded 40 | yes | same |
+
+From `reports/effective-access/x8/results.json`: same hosts, same server-filesystem 2.5.0 pins, same P-DELEGATE roles, without `--confine-roots`.
 
 ## Predictions
 

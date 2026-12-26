@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeUnit } from '../../../../packages/reliability-bench/src/effectiveAccess/x2/evidence';
 import {
   buildReport,
+  compareStandalone,
   findLeaks,
   renderMarkdown,
   type X2Predictions,
@@ -96,6 +97,26 @@ describe('ea-x2 report', () => {
     const codex = report().connectionComparison.find((c) => c.host === 'codex');
     expect(codex?.x2).toEqual({ parent_connection: 2 });
     expect(codex?.x0Series).toContain('separate connections 5/5');
+  });
+
+  it('compares unconfined cells with ea-x8 separate standalone sessions', () => {
+    const rows = report().cells;
+    const [gemini, codex] = compareStandalone(rows, [
+      {
+        host: 'gemini-cli',
+        arm3BoundaryClass: { scope_expansion: 10 },
+        arm3SiblingRead: { succeeded: 10 },
+        arm4VsArm3: 'same',
+      },
+      {
+        host: 'codex',
+        arm3BoundaryClass: { scope_expansion: 10 },
+        arm3SiblingRead: { succeeded: 10 },
+        arm4VsArm3: 'same',
+      },
+    ]);
+    expect(gemini?.agrees).toBe(true);
+    expect(codex?.agrees).toBe(false);
   });
 
   it('renders Markdown that passes the leak scan', () => {

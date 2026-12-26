@@ -103,6 +103,13 @@ describe('analyzeUnit on recorder captures', () => {
       ['childA', false],
       ['childB', false],
     ]);
+    for (const conn of facts.connections) {
+      expect(conn.handshake).toBe('server_discover');
+      expect(conn.rootsDeclared).toBe(true);
+      expect(conn.rootsListExchanges).toBe(0);
+      expect(conn.contract.rowId).toBe('server-2.5.0.modern.roots-on.initial.confine-off');
+      expect(conn.contract.outcome).toBe('matches_contract');
+    }
     for (const role of ['A', 'B'] as const) {
       const child = facts.children[role];
       expect(child.childConnection).toBe('child_owned');

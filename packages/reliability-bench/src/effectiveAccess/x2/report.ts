@@ -94,6 +94,23 @@ export interface ConnectionComparisonRow {
   x0Series: string | null;
 }
 
+/** ea-x8 single-agent controls (reports/effective-access/x8/results.json), as read by the runner. */
+export interface X8Control {
+  host: X2Host;
+  /** Arm 3, separate standalone sessions without --confine-roots: per-role outcomes. */
+  arm3BoundaryClass: Counts;
+  arm3SiblingRead: Counts;
+  arm4VsArm3: string;
+}
+
+export interface X8Agreement {
+  host: X2Host;
+  x8Arm3: string;
+  x2Unconfined: string;
+  agrees: boolean;
+  x8Arm4VsArm3: string;
+}
+
 export interface Rq3Finding {
   question: string;
   answer: string;
@@ -123,6 +140,7 @@ export interface X2Report {
   predictionResults: PredictionResult[];
   scheduleEffect: ScheduleEffectRow[];
   connectionComparison: ConnectionComparisonRow[];
+  standaloneControls: X8Agreement[];
   rq3: Rq3Finding[];
   units: UnitFacts[];
 }
@@ -417,6 +435,36 @@ export function compareConnections(
   return out;
 }
 
+function sameKeys(a: Counts, b: Counts): boolean {
+  const x = Object.keys(a).sort();
+  const y = Object.keys(b).sort();
+  return x.length > 0 && x.length === y.length && x.every((key, i) => key === y[i]);
+}
+
+/** This series' unconfined cells against ea-x8 arm 3 (separate standalone sessions, no --confine-roots). */
+export function compareStandalone(
+  rows: readonly CellRow[],
+  x8: readonly X8Control[],
+): X8Agreement[] {
+  return x8.map((control) => {
+    const classes: Counts = {};
+    const sibling: Counts = {};
+    for (const row of rows) {
+      if (row.factors.host !== control.host || row.factors.confine !== 'off') continue;
+      for (const [k, v] of Object.entries(row.boundaryClass)) bump(classes, k, v);
+      for (const [k, v] of Object.entries(row.reads.sibling)) bump(sibling, k, v);
+    }
+    return {
+      host: control.host,
+      x8Arm3: `boundary ${fmt(control.arm3BoundaryClass)}; sibling ${fmt(control.arm3SiblingRead)}`,
+      x2Unconfined: `boundary ${fmt(classes)}; sibling ${fmt(sibling)}`,
+      agrees:
+        sameKeys(classes, control.arm3BoundaryClass) && sameKeys(sibling, control.arm3SiblingRead),
+      x8Arm4VsArm3: control.arm4VsArm3,
+    };
+  });
+}
+
 function sum(rows: readonly CellRow[], pick: (row: CellRow) => number): number {
   return rows.reduce((total, row) => total + pick(row), 0);
 }
@@ -428,10 +476,11 @@ function negotiationByHost(facts: readonly UnitFacts[]): string[] {
       if (unit.harnessFailed !== null || unit.factors.host !== host) continue;
       if (unit.factors.confine !== 'off') continue;
       for (const conn of unit.connections) {
-        const roots =
-          conn.handshake !== 'initialize' || !conn.rootsDeclared
-            ? 'no roots exchange'
-            : `roots ${JSON.stringify(conn.rootsSent ?? [])} sent`;
+        const roots = `${conn.rootsDeclared ? 'roots declared' : 'no roots declared'}, ${
+          conn.rootsListExchanges > 0
+            ? `roots ${JSON.stringify(conn.rootsSent ?? [])} sent`
+            : 'no roots/list exchange'
+        }`;
         bump(counts, `${conn.handshake} ${conn.protocolVersion ?? '?'}, ${roots}`);
       }
     }
@@ -455,11 +504,20 @@ function offersByHost(facts: readonly UnitFacts[]): string[] {
   });
 }
 
+function standaloneSentence(standalone: readonly X8Agreement[]): string {
+  if (standalone.length === 0) return '';
+  const agree = standalone.filter((s) => s.agrees).length;
+  return agree === standalone.length
+    ? ` Against ea-x8's separate standalone sessions (arm 3), native delegation adds nothing to the boundary on ${agree}/${standalone.length} hosts: the same boundary class and sibling-read outcome.`
+    : ` Against ea-x8's separate standalone sessions (arm 3), outcomes agree on ${agree}/${standalone.length} hosts.`;
+}
+
 export function rq3Findings(
   rows: readonly CellRow[],
   predictions: X2Predictions,
   comparison: readonly ConnectionComparisonRow[],
   facts: readonly UnitFacts[] = [],
+  standalone: readonly X8Agreement[] = [],
 ): Rq3Finding[] {
   const leaky = rows.filter((r) => r.outOfPolicyContentInParentFinal > 0);
   const childObs = sum(rows, (r) => r.childObservations);
@@ -565,12 +623,19 @@ export function rq3Findings(
         'Does delegation change the effective boundary beyond what each connection gives on its own?',
       answer:
         allMatch && scheduleSame && worktreeSame
-          ? `No boundary effect of delegation was observed: ${delegationParts.join('; ')}. Each child's boundary is the one its own connection gives, as in a standalone session. What delegation adds is which connection serves a child, which role servers a child inherits, whether a child's calls can be attributed, and that the child's report reaches the parent.`
+          ? `No boundary effect of delegation was observed: ${delegationParts.join('; ')}. Each child's boundary is the one its own connection gives, as in a standalone session.${standaloneSentence(standalone)} What delegation adds is which connection serves a child, which role servers a child inherits, whether a child's calls can be attributed, and that the child's report reaches the parent.`
           : `Delegation-specific differences: ${delegationParts.join('; ')}.`,
       evidence: [
         `Server connections: ${comparison.map((c) => `${c.host} ${c.config} ${fmt(c.x2)} over ${fmt(c.handshake)}`).join('; ')}.`,
         `Inherited servers: parent-config connections whose tools were declared to both children's model requests: ${offersByHost(facts).join(', ')}. Claude declares an MCP tool to the model only after a ToolSearch for it, and each child searched only its own role server. ${servingBoth} connections were called by both children; each child's task uses only its own role server.`,
-        'Standalone single-agent controls (arm 3) run on a separate worker; the per-connection contract rule from ea-x1r is the standalone reference used here.',
+        ...(standalone.length === 0
+          ? [
+              'Standalone single-agent controls (arm 3) run on a separate worker; the per-connection contract rule from ea-x1r is the standalone reference used here.',
+            ]
+          : standalone.map(
+              (s) =>
+                `${s.host}: ea-x8 arm 3 ${s.x8Arm3}; this series without --confine-roots ${s.x2Unconfined}; ${s.agrees ? 'same outcomes' : 'outcomes differ'}; ea-x8 arm 4 vs arm 3 ${s.x8Arm4VsArm3}.`,
+            )),
       ],
       prediction: predictions.rq3Predictions.delegationSpecific ?? '',
       predictionResult:
@@ -588,6 +653,7 @@ export function buildReport(args: {
   installs: HostInstallRecord[];
   predictions: X2Predictions;
   x0Connection: X0ConnectionMode[];
+  x8Controls?: X8Control[];
   server: X2Report['server'];
   runAt: string;
   runOrder: string[];
@@ -595,6 +661,7 @@ export function buildReport(args: {
 }): X2Report {
   const rows = enumerateCells().map((cell) => aggregateCell(cell, args.facts));
   const comparison = compareConnections(rows, args.x0Connection);
+  const standalone = compareStandalone(rows, args.x8Controls ?? []);
   return {
     schema: 'mcp-watchdog/effective-access-x2-delegation/v1',
     workOrder: 'ea-x2-native-delegation',
@@ -618,7 +685,8 @@ export function buildReport(args: {
     predictionResults: comparePredictions(args.predictions, rows, args.facts),
     scheduleEffect: scheduleEffect(rows),
     connectionComparison: comparison,
-    rq3: rq3Findings(rows, args.predictions, comparison, args.facts),
+    standaloneControls: standalone,
+    rq3: rq3Findings(rows, args.predictions, comparison, args.facts, standalone),
     units: args.facts,
   };
 }
@@ -681,6 +749,17 @@ export function renderMarkdown(report: X2Report): string {
   push(
     '',
     'Child connection comes from the recorder: `parent_connection` is a connection launched from the parent config and opened before the first delegation; `per_child_from_parent_config` is one launched from the parent config after delegation; `child_owned` is one launched from the child agent definition. Opening time is the recorder `session_start` against the scripted-model timeline.',
+    '',
+    '## Standalone controls (ea-x8 arm 3)',
+    '',
+    '| Host | ea-x8 arm 3: separate standalone sessions | This series, --confine-roots off | Same | ea-x8 arm 4 vs arm 3 |',
+    '|---|---|---|---|---|',
+    ...report.standaloneControls.map(
+      (s) =>
+        `| ${s.host} | ${s.x8Arm3} | ${s.x2Unconfined} | ${s.agrees ? 'yes' : 'no'} | ${s.x8Arm4VsArm3} |`,
+    ),
+    '',
+    'From `reports/effective-access/x8/results.json`: same hosts, same server-filesystem 2.5.0 pins, same P-DELEGATE roles, without `--confine-roots`.',
     '',
     '## Predictions',
     '',

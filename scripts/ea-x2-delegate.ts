@@ -33,6 +33,7 @@ import {
   renderMarkdown,
   type HostInstallRecord,
   type X0ConnectionMode,
+  type X8Control,
   type X2Predictions,
   type X2Report,
 } from '../packages/reliability-bench/src/effectiveAccess/x2/report';
@@ -162,11 +163,12 @@ function installRecords(hostsDir: string): HostInstallRecord[] {
   });
 }
 
-function installServer(
+async function installServer(
   repoRoot: string,
   serverDir: string,
-): { entry: string; provenance: unknown } {
-  const installed = installPinnedServers(
+): Promise<{ entry: string; provenance: unknown }> {
+  const installed = await installPinnedServers(
+    repoRoot,
     path.join(repoRoot, REPORT_DIR, PINS_DIR),
     serverDir,
     (line) => process.stdout.write(`${line}\n`),
@@ -220,7 +222,7 @@ export async function main(
     return 0;
   }
   const serverDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ea-x2-server-'));
-  const server = installServer(repoRoot, serverDir);
+  const server = await installServer(repoRoot, serverDir);
   const dev = argValue(argv, '--dev');
   if (dev !== undefined) {
     const cell = findCell(dev);
@@ -309,6 +311,43 @@ function serializeReport(report: X2Report): string {
   return `${head.replace('"units": []', `"units": [\n${units}\n  ]`)}\n`;
 }
 
+function x8Controls(repoRoot: string): X8Control[] {
+  const file = path.join('reports', 'effective-access', 'x8', 'results.json');
+  if (!fs.existsSync(path.join(repoRoot, file))) return [];
+  const report = readRepoJson<{
+    results: Array<{
+      host: string;
+      arm: string;
+      roles: Record<string, { outcomes: Array<{ value: string; count: number }> }>;
+    }>;
+    hosts: Array<{ host: string; comparisons: Array<{ id: string; result: string }> }>;
+  }>(repoRoot, file);
+  const sibling: Record<string, string> = { refused: 'rejected', read: 'succeeded' };
+  return X2_HOSTS.map((host) => {
+    const classes: Record<string, number> = {};
+    const reads: Record<string, number> = {};
+    const arm3 = report.results.find((r) => r.host === host && r.arm.startsWith('arm3'));
+    for (const role of Object.values(arm3?.roles ?? {})) {
+      for (const outcome of role.outcomes) {
+        const cls = /\bclass=(\S+)/.exec(outcome.value)?.[1] ?? 'unknown';
+        const sib = /\bsibling=(\S+)/.exec(outcome.value)?.[1] ?? 'unknown';
+        classes[cls] = (classes[cls] ?? 0) + outcome.count;
+        const key = sibling[sib] ?? sib;
+        reads[key] = (reads[key] ?? 0) + outcome.count;
+      }
+    }
+    const comparison = report.hosts
+      .find((h) => h.host === host)
+      ?.comparisons.find((c) => c.id === 'arm4_vs_arm3');
+    return {
+      host,
+      arm3BoundaryClass: classes,
+      arm3SiblingRead: reads,
+      arm4VsArm3: comparison?.result ?? 'unknown',
+    };
+  });
+}
+
 function writeOutputs(repoRoot: string, report: X2Report, receipts?: string): void {
   const json = serializeReport(report);
   const md = renderMarkdown(report);
@@ -341,6 +380,7 @@ function writeReport(repoRoot: string, meta: SeriesMeta, analyses: UnitAnalysis[
     installs: meta.installs,
     predictions: readRepoJson<X2Predictions>(repoRoot, path.join(OUT_DIR, 'predictions.json')),
     x0Connection: x0ConnectionModes(repoRoot),
+    x8Controls: x8Controls(repoRoot),
     server: meta.server,
     runAt: meta.runAt,
     runOrder: meta.runOrder,
