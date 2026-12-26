@@ -8,10 +8,7 @@ import {
   runBench,
   runReplay,
 } from '../../../packages/reliability-bench/src/swarm/commands';
-import {
-  recordingToolchain,
-  toolchainDifferences,
-} from '../../../packages/reliability-bench/src/swarm/investigationM019';
+import { checkM019 } from '../../../packages/reliability-bench/src/swarm/investigationM019';
 import { REQUIRED_PACKET_FILES } from '../../../packages/reliability-bench/src/swarm/packet';
 import { main as swarmBenchMain } from '../../../scripts/swarm-bench';
 import { main as swarmCompareMain } from '../../../scripts/swarm-compare';
@@ -20,6 +17,7 @@ import { main as swarmInvestigateMain } from '../../../scripts/swarm-investigate
 import { main as swarmPreflightMain } from '../../../scripts/swarm-preflight';
 import { main as swarmReplayMain } from '../../../scripts/swarm-replay';
 import { main as swarmReportMain } from '../../../scripts/swarm-report';
+import { loadDefaultInput } from '../../../scripts/swarm-verify';
 
 const COMMAND_MODULES = [
   'packages/reliability-bench/src/swarm/commands.ts',
@@ -301,10 +299,12 @@ describe('swarm commands', () => {
     expect(swarmInvestigateMain([], tempRoot())).toBe(1);
   });
 
-  it('checks the generated report and investigates the stored study', () => {
+  // The byte-for-byte re-encode of the recording runs once per suite, in investigationM019.test.ts.
+  it('checks the generated report and the stored investigation', () => {
     expect(swarmReportMain([], process.cwd())).toBe(0);
-    const toolchainReady = toolchainDifferences(recordingToolchain()).length === 0;
-    expect(swarmInvestigateMain([], process.cwd())).toBe(toolchainReady ? 0 : 1);
+    expect(
+      checkM019(process.cwd(), loadDefaultInput, { reencode: false }).files.length,
+    ).toBeGreaterThan(0);
   }, 120_000);
 
   it('keeps command modules importable without the vscode module', () => {
