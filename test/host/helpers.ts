@@ -26,7 +26,22 @@ export interface McpWatchdogApi {
     serverName: string,
     outcome: 'resolved' | 'unresolved' | 'unknown' | 'worsened',
   ): void;
-  dispatchOverviewMessageForTests(msg: { type?: string; server?: string }): void;
+  dispatchOverviewMessageForTests(msg: {
+    type?: string;
+    server?: string;
+    fingerprint?: string;
+  }): void;
+  getOnboardingForTests(): {
+    stage: string;
+    installKind: 'fresh' | 'existing';
+    approvedOnce: boolean;
+    reviewFingerprint?: string;
+    monitorCount: number;
+    demoAvailable: boolean;
+    overviewBody?: string;
+  };
+  reloadOnboardingStateForTests(opts?: { clear?: boolean }): Promise<void>;
+  setWorkspaceTrustForTests(trusted: boolean | undefined): Promise<void>;
   getCatalogGuardStateForTests?: () => {
     provideCalls: number;
     resolveCalls: number;
