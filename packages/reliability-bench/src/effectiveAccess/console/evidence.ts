@@ -37,6 +37,7 @@ export type SourceRole =
   | 'qualification'
   | 'observer'
   | 'capture'
+  | 'live'
   | 'slot';
 
 export interface SourceSpec {
@@ -69,16 +70,16 @@ const CAPTURE_DIR = 'test/unit/effective-access/x2/fixtures';
 export const CAPTURES: readonly CaptureSpec[] = [
   {
     id: 'gemini-before',
-    fixture: `${CAPTURE_DIR}/gemini-parent-config-confine-off.json`,
-    caption: 'before mitigation',
-    short: 'Gemini CLI · before',
+    fixture: `${CAPTURE_DIR}/gemini-child-config-sequential-confine-off.json`,
+    caption: 'without --confine-roots',
+    short: 'Gemini CLI · off',
     mitigation: 'before',
   },
   {
     id: 'gemini-after',
-    fixture: `${CAPTURE_DIR}/gemini-child-config-confine-on.json`,
+    fixture: `${CAPTURE_DIR}/gemini-child-config-sequential-confine-on.json`,
     caption: 'with --confine-roots',
-    short: 'Gemini CLI · after',
+    short: 'Gemini CLI · on',
     mitigation: 'after',
   },
   {
@@ -185,6 +186,20 @@ export const SOURCES: readonly SourceSpec[] = [
     role: 'observer',
     required: true,
     title: 'Observer effect of the recorder and probe',
+  },
+  {
+    id: 'live-messages',
+    path: 'reports/effective-access/x9/watchdog-messages.json',
+    role: 'live',
+    required: false,
+    title: 'Live-model track: the Watchdog report text each monitored parent received',
+  },
+  {
+    id: 'release-task',
+    path: 'reports/effective-access/release-task.json',
+    role: 'live',
+    required: false,
+    title: 'Signed release-verification task, arms and ground truth',
   },
   ...CAPTURES.map(
     (c): SourceSpec => ({

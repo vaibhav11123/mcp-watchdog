@@ -33,6 +33,7 @@ import {
   type InputRecord,
   type Json,
 } from './evidence';
+import { loadFonts, type InlineFont } from './fonts';
 import { WORK_DIR_COMMAND, buildModel, type ConsoleModel } from './model';
 import {
   renderHtml,
@@ -53,12 +54,19 @@ export function sha256Hex(content: string): string {
   return createHash('sha256').update(content).digest('hex');
 }
 
-/** Layout guards from the plan, measured by the lookcheck script at 1280×720. */
+/** Layout guards, measured by the lookcheck script at 1280×720 and 390×844. */
 export const LAYOUT_GUARDS = [
   { id: 'h1_bottom_max_200', title: 'h1 bottom edge at most 200 px' },
   { id: 'host_cards_in_first_screen', title: 'three host cards inside the first screen' },
   { id: 'caveat_in_first_screen', title: 'track and caveat line inside the first screen' },
+  {
+    id: 'phone_outcomes_in_first_screen',
+    title: 'h1 and the three host outcomes inside the first 390×844 screen',
+  },
   { id: 'no_horizontal_scroll', title: 'no horizontal scroll at 1280 and 390 px' },
+  { id: 'no_wide_tables_on_phone', title: 'no table or figure wider than the 390 px viewport' },
+  { id: 'body_type', title: 'body text 15–17 px, prose 65–80 characters per line' },
+  { id: 'trace_replay', title: 'guided and full trace modes, permalinks and keys work' },
   { id: 'no_console_errors', title: 'no script errors' },
   { id: 'no_external_requests', title: 'no network requests outside the file' },
 ] as const;
@@ -153,6 +161,7 @@ function traceDownload(model: ConsoleModel): Json {
       serverOwner: c.serverOwner,
       diagnosis: { headline: c.headline, counts: c.counts, statements: c.statements },
       boundaries: c.boundaries,
+      guide: c.guide,
       events: c.events,
     })),
   };
@@ -163,6 +172,7 @@ function manifest(
   evidence: Evidence,
   outputs: ReadonlyArray<{ path: string; content: string }>,
   reproduction: ReproductionRef,
+  fonts: readonly InlineFont[],
 ): Json {
   const protocol = evidence.json('protocol');
   const matrix = evidence.json('matrix');
@@ -208,6 +218,14 @@ function manifest(
       compare: 'npx tsx scripts/ea-p1-console.ts --compare',
     },
     inputs: model.inputs,
+    fonts: fonts.map((f) => ({
+      family: f.family,
+      weight: f.weight,
+      package: f.package,
+      version: f.version,
+      file: f.file,
+      sri: f.sri,
+    })),
     outputs: outputs.map((o) => ({
       path: o.path,
       sri: sri(o.content),
@@ -313,6 +331,7 @@ export function buildConsole(
   reproductionCommit: string | null = null,
 ): BuiltConsole {
   const { model, results } = buildModel(evidence, sourceCommit);
+  const fonts = loadFonts();
   const downloads: Array<{ path: string; content: string; title: string }> = [
     {
       path: `${DOWNLOADS_REL}/trace.json`,
@@ -341,7 +360,7 @@ export function buildConsole(
     content: script,
     title: `${DOWNLOAD_TITLES['reproduce.sh']!} · sha256:${reproduction.sha256.slice(0, 12)}…`,
   });
-  const manifestContent = pretty(manifest(model, evidence, downloads, reproduction));
+  const manifestContent = pretty(manifest(model, evidence, downloads, reproduction, fonts));
   downloads.push({
     path: MANIFEST_REL,
     content: manifestContent,
@@ -353,7 +372,7 @@ export function buildConsole(
     title: d.title,
     bytes: Buffer.byteLength(d.content),
   }));
-  const html = renderHtml(model, entries, reproduction);
+  const html = renderHtml(model, entries, { fonts, reproduction });
   const outputs: ConsoleOutputs = new Map();
   outputs.set(HTML_REL, html);
   for (const d of downloads) outputs.set(d.path, d.content);

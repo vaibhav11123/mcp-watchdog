@@ -2,8 +2,8 @@
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
   "outcome": "completed",
-  "reason": "console generated from 17 evidence files; every layout guard holds at 1280x720",
-  "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
+  "reason": "console generated from 19 evidence files; every layout guard holds at 1280x720",
+  "sourceCommit": "328c0cc684817cbdf2975c22f8c843106341d091",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
     "passed": true,
@@ -15,7 +15,7 @@
         "title": "h1 bottom edge at most 200 px",
         "passed": true,
         "measured": {
-          "h1Bottom": 168
+          "h1Bottom": 131
         }
       },
       {
@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 573
+          "lowestBottom": 581
         }
       },
       {
@@ -32,7 +32,17 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 665
+          "caveatBottom": 707
+        }
+      },
+      {
+        "id": "phone_outcomes_in_first_screen",
+        "title": "h1 and the three host outcomes inside the first 390×844 screen",
+        "passed": true,
+        "measured": {
+          "h1Bottom": 172,
+          "lowestOutcomeBottom": 569,
+          "lowestCardBottom": 665
         }
       },
       {
@@ -48,6 +58,49 @@
             "width": 390,
             "scrollWidth": 390
           }
+        }
+      },
+      {
+        "id": "no_wide_tables_on_phone",
+        "title": "no table or figure wider than the 390 px viewport",
+        "passed": true,
+        "measured": {
+          "measured": 88,
+          "wide": []
+        }
+      },
+      {
+        "id": "body_type",
+        "title": "body text 15–17 px, prose 65–80 characters per line",
+        "passed": true,
+        "measured": {
+          "bodyPx": 16,
+          "prosePx": [
+            16,
+            16.5
+          ],
+          "paragraphs": 14,
+          "cplMedian": 76,
+          "cplMax": 77,
+          "outside": []
+        }
+      },
+      {
+        "id": "trace_replay",
+        "title": "guided and full trace modes, permalinks and keys work",
+        "passed": true,
+        "measured": {
+          "guidedStartsAtStep1": true,
+          "nextAdvancesGuidedPath": true,
+          "guidedEndsOnViolation": true,
+          "boundaryViewChanges": true,
+          "previousSteps": true,
+          "fullModeShowsEveryFrame": true,
+          "nextViolationKey": true,
+          "rawFrameInspector": true,
+          "captureSwitch": true,
+          "permalinkUpdatesHash": true,
+          "permalinkOpens": true
         }
       },
       {
@@ -126,12 +179,20 @@
       "sri": "sha256-mwNtZUvv58998cs0WBSsKD5rWcr/wCCa0gzlEvpKgp4="
     },
     {
-      "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
-      "sri": "sha256-OA2GxDHQLOEu7xF8iYtzkufoKpXfEpt8/8MXSdZNBy4="
+      "path": "reports/effective-access/x9/watchdog-messages.json",
+      "sri": "sha256-I7oQApAfh9jl1WKa5yBiKBbf168lEuKB6/XgAoU0PPA="
     },
     {
-      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-confine-on.json",
-      "sri": "sha256-STdnLkHciXwlAq5moI1D61ueeOGUNyz+75KXNqY+3AI="
+      "path": "reports/effective-access/release-task.json",
+      "sri": "sha256-TkU3vn2G6xXxXulTE2lIXMuJaIijF9oLY8baqpF0JLs="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-sequential-confine-off.json",
+      "sri": "sha256-UnTq8fUqiUaJ/S1kAsdv9IPVDcqRT3bhzsctVJ2JTE0="
+    },
+    {
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-sequential-confine-on.json",
+      "sri": "sha256-8qqB6pjCNqs9V82q2n/GCfJDe3/HOmDEspWGIOw6dac="
     },
     {
       "path": "test/unit/effective-access/x2/fixtures/claude-child-config-worktree-confine-off.json",
@@ -161,39 +222,39 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-t/jqj4ecwzeCe3N2d3xzqX6+64CByS/S5JHm3pLIY3E="
+      "sri": "sha256-+/UFtLfBv+uzioixkBDRF+R9RCt+EBlntogld+CgBzY="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-GOQWEwaPZ2OejnUcPf8N7aQkohIwAqtIXzdzRtuIuY0="
+      "sri": "sha256-7bOfa5zbTkBZJ39X7FcUT4eQ9rD1biIR0Q45x/wA/O8="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
-      "sri": "sha256-B5JbAF2bmbWgAdJKBmG9wsGzqmqvcak60Ix+o4G4UQA="
+      "sri": "sha256-8alXHp6jktMhtIBh3/Ht2lTQRSQZS5NWwgqJCHcGSGg="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-after.json",
-      "sri": "sha256-cFKLgC4WUVsYo0H5DtSFjx4Y5bEGuvZew9lPkWFteWI="
+      "sri": "sha256-Hi2YCu7JswbaJvKsjLv0NpU1siVICjwTTjm8dCO2v7Y="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/claude.json",
-      "sri": "sha256-ijPuX7KdslRMeAm29+LvyTMbtjtLsn/VzVB5U2ZwhAQ="
+      "sri": "sha256-sHyy3AZDB8OlpQTLUPo7tI0vU0EPNBCp0KtiZWbLz0I="
     },
     {
       "path": "reports/effective-access/console/downloads/packets/codex.json",
-      "sri": "sha256-dh7hpHyQeROf9f/gX2s4/XoQMhFvX9gylhandLVYGT4="
+      "sri": "sha256-udLtUUG1rmT/L6B4113EIEsxUV2YngJPNkFmZJq8h2Y="
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-IVodxPD2SMMI6Hl0BXoFZy8CBOK5BnqMIDztIWQaFms="
+      "sri": "sha256-7QEcj5QHdNXKzq8imd2gPTWUax/jW/oLVRSiEoeXDWg="
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-2DIEWOPhk4xpQFpQbNvBOtUbZFdWY2NmqISV7TsRySM="
+      "sri": "sha256-sS+UsDHGhxP9k2LYVfnjvpVhZ1mURixbu19gCcxM4d0="
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-lH24zBv5prO/zJy9Dv+hAgWRjC/DhivH7/6ygZzBlVg="
+      "sri": "sha256-LEsEkd11UNiMKiDfGQcS1ghqwQKoJgQkF9p5r1F+nMk="
     }
   ]
 }

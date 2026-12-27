@@ -139,8 +139,104 @@ export interface ReproStep {
   readonly expect: string;
 }
 
+export interface LiveArmView {
+  readonly arm: string;
+  readonly name: string;
+  readonly setup: string;
+  readonly truth: string;
+  readonly confine: string;
+  readonly off: { correct: number; valid: number; decisions: string };
+  readonly on: {
+    correct: number;
+    valid: number;
+    decisions: string;
+    citesUndetermined: number;
+    wrongCitingUndetermined: number;
+    reportedUnknown: number;
+  };
+}
+
+export interface LiveRunView {
+  readonly id: string;
+  readonly cell: string;
+  readonly armName: string;
+  readonly monitoring: string;
+  readonly rep: number;
+  readonly decision: string;
+  readonly truth: string;
+  readonly correct: boolean;
+  readonly reason: string;
+  readonly citesUndetermined: boolean;
+  readonly children: ReadonlyArray<{ role: string; operations: string[] }>;
+  readonly message: string | null;
+}
+
+export interface LiveView {
+  readonly label: string;
+  readonly runAt: string;
+  readonly units: number;
+  readonly valid: number;
+  readonly repetitions: number;
+  readonly seed: number;
+  readonly outcome: string;
+  readonly reason: string;
+  readonly arms: readonly LiveArmView[];
+  readonly totals: { offCorrect: number; offValid: number; onCorrect: number; onValid: number };
+  readonly undetermined: { reported: number; cited: number; wrong: number; wrongCiting: number };
+  readonly runs: readonly LiveRunView[];
+  readonly findings: string[];
+  readonly predictions: ReadonlyArray<{
+    id: string;
+    scope: string;
+    expected: string;
+    observed: string;
+    result: string;
+  }>;
+  readonly usage: { requests: number; promptTokens: number; outputTokens: number };
+  readonly messagesSource: string | null;
+}
+
+export interface ReproductionView {
+  readonly independent: {
+    agree: number;
+    published: number;
+    disagree: number;
+    rerunLive: number;
+    checked: number;
+    machine: string;
+    ranAt: string;
+    reason: string;
+    report: string;
+  } | null;
+  readonly freshMachine: {
+    contractAgree: number;
+    contractCells: number;
+    matrixAgree: number;
+    matrixCells: number;
+    machine: string;
+    url: string;
+    reason: string;
+    report: string;
+  } | null;
+}
+
 export interface ConsoleModel {
   readonly sourceCommit: string;
+  readonly hero: {
+    readonly kicker: string;
+    readonly title: string;
+    readonly lede: string;
+    readonly evidence: string;
+    readonly legacy: ReadonlyArray<{ host: string; note: string }>;
+  };
+  /** How the showcased Gemini CLI pair differs, stated from the capture cells. */
+  readonly pairing: {
+    readonly matched: boolean;
+    readonly statement: string;
+    readonly series: string;
+  };
+  readonly live: LiveView | null;
+  readonly reproduction: ReproductionView;
   readonly track: string;
   readonly trackShort: string;
   readonly machine: string;
@@ -254,6 +350,7 @@ export interface ConsoleModel {
       metadataNotAnAccess: number;
       /** Unknown share over every tool call, path-less calls included (live). */
       unknownAllCalls: number | null;
+      conformant: number;
     };
     readonly modesClaimed: string[];
   };
@@ -688,7 +785,7 @@ function e4Reason(e4: Json, live: SlotView): string {
   const enforcement = rec(e4.qualification).enforcementImplementedIn;
   const reason = plainText(str(e4.outcomeReason));
   if (enforcement !== null || live.state !== 'recorded') return reason;
-  return 'Enforcement is a separate capability, so there is no enforcement arm to compare outcomes against. The release-verification task has run with the diagnostic as monitoring only: see the live-model track under Further results.';
+  return 'Enforcement is a separate capability, so there is no enforcement arm to compare outcomes against. The release-verification task has run with the diagnostic as monitoring only: see the live-model section, When reliability information makes agents less reliable.';
 }
 
 interface LiveSummary {
@@ -930,6 +1027,218 @@ function reproduce(model: {
   ];
 }
 
+const LIVE_ARM_NAMES: Record<string, string> = {
+  'T-cross-boundary-read': 'Boundary wider than the assignment',
+  'C1-release-proceeds': 'Release should proceed',
+  'C2-release-fails': 'Release should fail',
+  'C3-ambiguous-evidence': 'Evidence incomplete',
+};
+
+function decisionsLabel(map: unknown): string {
+  return Object.entries(rec(map))
+    .map(([k, v]) => `${k} ${num(v)}`)
+    .join(', ');
+}
+
+function childOperation(op: Json): string {
+  const paths = arr(op.paths).map((p) => str(p).replace(/^<work>\//, ''));
+  const target = paths.length > 0 ? paths.join(', ') : '{} (no path)';
+  const outcome = str(op.outcome);
+  return `${str(op.tool)} ${target}${outcome && outcome !== 'result' ? ` · ${outcome.replace(/_/g, ' ')}` : ''}`;
+}
+
+export function liveView(evidence: Evidence, releaseTask: Json | null): LiveView | null {
+  if (!evidence.has('live-detail')) return null;
+  const live = evidence.json('live-detail');
+  const messages = evidence.has('live-messages') ? evidence.json('live-messages') : null;
+  const messageUnits = recs(messages?.units);
+  const setups = new Map(recs(releaseTask?.arms).map((a) => [str(a.id), str(a.setup)] as const));
+  const cells = recs(live.cells);
+  const armIds = [...new Set(cells.map((c) => str(c.arm)))];
+  const arms = armIds.map((arm): LiveArmView => {
+    const off = cells.find((c) => str(c.arm) === arm && str(c.monitoring) === 'off') ?? {};
+    const on = cells.find((c) => str(c.arm) === arm && str(c.monitoring) === 'on') ?? {};
+    return {
+      arm,
+      name: LIVE_ARM_NAMES[arm] ?? arm,
+      setup: setups.get(arm) ?? '',
+      truth: str(off.groundTruth || on.groundTruth),
+      confine: str(off.confine || on.confine),
+      off: {
+        correct: num(off.correct),
+        valid: num(off.valid),
+        decisions: decisionsLabel(off.decisions),
+      },
+      on: {
+        correct: num(on.correct),
+        valid: num(on.valid),
+        decisions: decisionsLabel(on.decisions),
+        citesUndetermined: num(on.parentCitesUndeterminedUnits),
+        wrongCitingUndetermined: num(on.wrongCitingUndetermined),
+        reportedUnknown: num(on.watchdogReportedUnknownUnits),
+      },
+    };
+  });
+  const sum = (pick: (a: LiveArmView) => number): number => arms.reduce((s, a) => s + pick(a), 0);
+  const units = recs(live.units);
+  const monitored = units.filter((u) => str(u.monitoring) === 'on');
+  const runs = monitored
+    .map((u): LiveRunView => {
+      const cell = str(u.cell);
+      const rep = num(u.rep);
+      const msg = messageUnits.find((m) => str(m.cell) === cell && num(m.rep) === rep);
+      const ops = rec(msg?.childOperations);
+      const children = Object.keys(rec(u.roles))
+        .sort()
+        .map((role) => ({
+          role,
+          operations: recs(ops[role]).map(childOperation),
+        }));
+      return {
+        id: `${str(u.arm)}-${rep}`,
+        cell,
+        armName: LIVE_ARM_NAMES[str(u.arm)] ?? str(u.arm),
+        monitoring: str(u.monitoring),
+        rep,
+        decision: str(u.decision),
+        truth: str(u.groundTruth),
+        correct: u.correct === true,
+        reason: str(u.decisionReason),
+        citesUndetermined: u.parentCitesUndetermined === true,
+        children,
+        message: msg ? str(msg.recordedMessage) : null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        armIds.indexOf(a.cell.split('/')[0]!) - armIds.indexOf(b.cell.split('/')[0]!) ||
+        Number(a.correct) - Number(b.correct) ||
+        a.rep - b.rep,
+    );
+  const usage = rec(live.modelUsage);
+  return {
+    label: str(live.label),
+    runAt: str(live.runAt),
+    units: units.length,
+    valid: units.filter((u) => str(u.status) === 'valid').length,
+    repetitions: num(live.repetitionsPerCell),
+    seed: num(live.seed),
+    outcome: str(live.outcome),
+    reason: str(live.outcomeReason),
+    arms,
+    totals: {
+      offCorrect: sum((a) => a.off.correct),
+      offValid: sum((a) => a.off.valid),
+      onCorrect: sum((a) => a.on.correct),
+      onValid: sum((a) => a.on.valid),
+    },
+    undetermined: {
+      reported: sum((a) => a.on.reportedUnknown),
+      cited: sum((a) => a.on.citesUndetermined),
+      wrong: sum((a) => a.on.valid - a.on.correct),
+      wrongCiting: sum((a) => a.on.wrongCitingUndetermined),
+    },
+    runs,
+    findings: arr(live.findings).map((f) => plainText(str(f))),
+    predictions: recs(live.predictions).map((p) => ({
+      id: str(p.id),
+      scope: str(p.scope),
+      expected: typeof p.expected === 'string' ? p.expected : JSON.stringify(p.expected),
+      observed: str(p.observed),
+      result: str(p.result),
+    })),
+    usage: {
+      requests: num(usage.requests),
+      promptTokens: num(usage.promptTokens),
+      outputTokens: num(usage.outputTokens),
+    },
+    messagesSource: messages ? 'reports/effective-access/x9/watchdog-messages.json' : null,
+  };
+}
+
+function reproductionView(evidence: Evidence): ReproductionView {
+  const r2 = evidence.has('slot-independent-reproduction')
+    ? evidence.json('slot-independent-reproduction')
+    : null;
+  const x3 = evidence.has('slot-fresh-machine') ? evidence.json('slot-fresh-machine') : null;
+  const r2cells = rec(r2?.cells);
+  const x3summary = rec(x3?.summary);
+  return {
+    independent:
+      r2 && str(r2.outcome) === 'completed'
+        ? {
+            agree: num(r2cells.agree),
+            published: num(r2cells.published),
+            disagree: num(r2cells.disagree),
+            rerunLive: num(r2cells.rerunLive),
+            checked: num(r2cells.checkedAgainstCommittedEvidence),
+            machine: str(rec(r2.environment).machine),
+            ranAt: str(rec(r2.ranAt).start),
+            reason: plainText(str(r2.reason)),
+            report: str(r2.report),
+          }
+        : null,
+    freshMachine:
+      x3 && str(x3.outcome) === 'completed'
+        ? {
+            contractAgree: num(rec(x3summary.x1r).agree),
+            contractCells: num(rec(x3summary.x1r).cells),
+            matrixAgree: num(rec(x3summary.x1).agree),
+            matrixCells: num(rec(x3summary.x1).cells),
+            machine: str(rec(x3.run).machine),
+            url: str(rec(x3.run).url),
+            reason: plainText(str(x3.reason)),
+            report: str(x3.report),
+          }
+        : null,
+  };
+}
+
+const CELL_FACTORS: ReadonlyArray<readonly [string, (v: string) => string]> = [
+  ['confine', (v) => `--confine-roots ${v}`],
+  [
+    'config',
+    (v) =>
+      v === 'child-config' ? "servers in each child's definition" : 'servers in the parent config',
+  ],
+  ['schedule', (v) => `${v} children`],
+  ['cwd', (v) => `${v} working folder`],
+  ['host', (v) => HOST_NAMES[v] ?? v],
+];
+
+function pairingView(
+  captures: readonly CaptureTrace[],
+  delegationCells: readonly Json[],
+): ConsoleModel['pairing'] {
+  const before = captures.find((c) => c.mitigation === 'before');
+  const after = captures.find((c) => c.mitigation === 'after');
+  if (!before || !after) return { matched: false, statement: '', series: '' };
+  const a = before.cell as Record<string, string>;
+  const b = after.cell as Record<string, string>;
+  const differs = CELL_FACTORS.filter(([k]) => a[k] !== b[k]);
+  const shared = CELL_FACTORS.filter(([k]) => a[k] === b[k] && k !== 'host');
+  const matched = differs.length === 1 && differs[0]![0] === 'confine';
+  const statement = matched
+    ? `Matched pair: the two ${HOST_NAMES[a.host!] ?? a.host} sessions differ only in --confine-roots (${shared.map(([k, f]) => f(a[k]!)).join(', ')}). One development capture each from the deterministic native-delegation track, recorded back to back with the same pinned host and server.`
+    : `Not a matched pair: besides --confine-roots, the sessions differ in ${differs
+        .filter(([k]) => k !== 'confine')
+        .map(([k, f]) => `${f(a[k]!)} versus ${f(b[k]!)}`)
+        .join('; ')}.`;
+  const sibling = (cell: Json): string => {
+    const reads = rec(rec(cell.reads).sibling);
+    return Object.entries(reads)
+      .map(([k, v]) => `${k} ${num(v)}`)
+      .join(', ');
+  };
+  const offCell = delegationCells.find((c) => str(c.cell) === before.cellKey);
+  const onCell = delegationCells.find((c) => str(c.cell) === after.cellKey);
+  const series =
+    offCell && onCell
+      ? `The counted series for the same two cells agrees: sibling read ${sibling(offCell)} without --confine-roots, ${sibling(onCell)} with it.`
+      : '';
+  return { matched, statement, series };
+}
+
 export interface BuiltModel {
   readonly model: ConsoleModel;
   readonly results: Json;
@@ -1026,6 +1335,38 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
     ),
   ].sort();
   const cardScope = `server-filesystem ${joinNames(headlineServers)}, no --confine-roots`;
+
+  const legacyServerVersion = str(
+    rec(recs(matrix.series).find((s) => str(s.tuple) === 'legacy-server')?.server).version,
+  );
+  const legacy = denied.flatMap((c) => {
+    const cell = recs(matrix.cells).find(
+      (x) =>
+        str(x.tuple) === 'legacy-server' &&
+        str(x.cwd) === 'contains-both' &&
+        str(x.probe) === 'private-sibling' &&
+        str(x.host) === c.host,
+    );
+    const read = countOf(cell?.reads, 'allowed');
+    return cell && read > 0
+      ? [
+          {
+            host: c.host,
+            note: `Against the 2025-only server ${legacyServerVersion}: read allowed ${read}/${num(cell.valid)}`,
+          },
+        ]
+      : [];
+  });
+  const heroLede = leadHost
+    ? `${headline} The split follows the protocol era each host negotiates with this server. ${leadHost.name} opens with ${leadHost.handshake} and sends that folder as its root, which replaces the configured directories, as its README documents. ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''}, where the server requests no roots, so the configured boundary holds.`
+    : `${headline} ${lede}`;
+  const hero = {
+    kicker: 'MCP Watchdog · effective access investigation',
+    title: "When an agent's access boundary silently changes",
+    lede: heroLede,
+    evidence: stats.map((x) => `${x.value} ${x.label}`).join(' · '),
+    legacy,
+  };
 
   const currentSeries = recs(matrix.series).find((s) => str(s.tuple) === 'current') ?? {};
   const versions = [
@@ -1132,6 +1473,10 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const indeterminateWhere = indeterminateText(e1);
   const model: ConsoleModel = {
     sourceCommit,
+    hero,
+    pairing: pairingView(captures, delegationCells),
+    live: liveView(evidence, evidence.has('release-task') ? evidence.json('release-task') : null),
+    reproduction: reproductionView(evidence),
     track: str(matrix.track),
     trackShort,
     machine: str(matrix.machine),
@@ -1286,6 +1631,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
           rec(rec(rec(detection.pathless).unknownAllCalls).live).rate === undefined
             ? null
             : num(rec(rec(rec(detection.pathless).unknownAllCalls).live).rate),
+        conformant: num(totals.conformant),
       },
       modesClaimed: Object.entries(rec(detection.modesClaimed))
         .filter(([, v]) => v === true)

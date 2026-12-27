@@ -114,13 +114,13 @@
   },
   "generator": "scripts/ea-p1-console.ts",
   "repository": "https://github.com/vaibhav11123/mcp-watchdog",
-  "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
-  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/316345c2c40d42b70f63005c38009a47697f5483/reports/effective-access",
+  "sourceCommit": "328c0cc684817cbdf2975c22f8c843106341d091",
+  "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/328c0cc684817cbdf2975c22f8c843106341d091/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
-    "sha256": "sha256:d8320458e3e1938c69405a506cdbc13ad51b645756636366a88495ed3b11c923",
-    "commit": "688fa81b6aae843549639c55012b0eacbd8a14d2",
-    "permalink": "https://github.com/vaibhav11123/mcp-watchdog/blob/688fa81b6aae843549639c55012b0eacbd8a14d2/reports/effective-access/console/downloads/reproduce.sh",
+    "sha256": "sha256:b12f94b031c68713fd9362d855f9e3be9561675994462c5bbb5f6009cc4ce1dd",
+    "commit": "e7828a4b4a9e43d85b6e84dd99384e7ff40ebc44",
+    "permalink": "https://github.com/vaibhav11123/mcp-watchdog/blob/e7828a4b4a9e43d85b6e84dd99384e7ff40ebc44/reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
       {
         "id": "setup",
@@ -249,20 +249,36 @@
       "bytes": 143276
     },
     {
+      "id": "live-messages",
+      "path": "reports/effective-access/x9/watchdog-messages.json",
+      "role": "live",
+      "title": "Live-model track: the Watchdog report text each monitored parent received",
+      "sri": "sha256-I7oQApAfh9jl1WKa5yBiKBbf168lEuKB6/XgAoU0PPA=",
+      "bytes": 49934
+    },
+    {
+      "id": "release-task",
+      "path": "reports/effective-access/release-task.json",
+      "role": "live",
+      "title": "Signed release-verification task, arms and ground truth",
+      "sri": "sha256-TkU3vn2G6xXxXulTE2lIXMuJaIijF9oLY8baqpF0JLs=",
+      "bytes": 9373
+    },
+    {
       "id": "capture-gemini-before",
-      "path": "test/unit/effective-access/x2/fixtures/gemini-parent-config-confine-off.json",
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-sequential-confine-off.json",
       "role": "capture",
-      "title": "Recorded session: Gemini CLI · before, before mitigation",
-      "sri": "sha256-OA2GxDHQLOEu7xF8iYtzkufoKpXfEpt8/8MXSdZNBy4=",
-      "bytes": 38961
+      "title": "Recorded session: Gemini CLI · off, without --confine-roots",
+      "sri": "sha256-UnTq8fUqiUaJ/S1kAsdv9IPVDcqRT3bhzsctVJ2JTE0=",
+      "bytes": 48052
     },
     {
       "id": "capture-gemini-after",
-      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-confine-on.json",
+      "path": "test/unit/effective-access/x2/fixtures/gemini-child-config-sequential-confine-on.json",
       "role": "capture",
-      "title": "Recorded session: Gemini CLI · after, with --confine-roots",
-      "sri": "sha256-STdnLkHciXwlAq5moI1D61ueeOGUNyz+75KXNqY+3AI=",
-      "bytes": 33351
+      "title": "Recorded session: Gemini CLI · on, with --confine-roots",
+      "sri": "sha256-8qqB6pjCNqs9V82q2n/GCfJDe3/HOmDEspWGIOw6dac=",
+      "bytes": 49058
     },
     {
       "id": "capture-claude",
@@ -313,40 +329,66 @@
       "bytes": 107305
     }
   ],
+  "fonts": [
+    {
+      "family": "Inter",
+      "weight": "100 900",
+      "package": "@fontsource-variable/inter",
+      "version": "6.0.1",
+      "file": "files/inter-latin-wght-normal.woff2",
+      "sri": "sha256-VH4gCE3Yx5CBDtnVESUzCHY+GEPq9wH8shGebzFwdPw="
+    },
+    {
+      "family": "IBM Plex Mono",
+      "weight": "400",
+      "package": "@fontsource/ibm-plex-mono",
+      "version": "6.0.1",
+      "file": "files/ibm-plex-mono-latin-400-normal.woff2",
+      "sri": "sha256-jniyqcbgjZf1prGoo9H9aFnuMU5S6yPlCX4QjkESjbw="
+    },
+    {
+      "family": "IBM Plex Mono",
+      "weight": "600",
+      "package": "@fontsource/ibm-plex-mono",
+      "version": "6.0.1",
+      "file": "files/ibm-plex-mono-latin-600-normal.woff2",
+      "sri": "sha256-ppz1XJtmNzYb7L+2uIFd63JSt6BqXxDLi7c6UJpo8NI="
+    }
+  ],
   "outputs": [
     {
       "path": "reports/effective-access/console/downloads/trace.json",
-      "sri": "sha256-GOQWEwaPZ2OejnUcPf8N7aQkohIwAqtIXzdzRtuIuY0=",
-      "bytes": 285353
+      "sri": "sha256-7bOfa5zbTkBZJ39X7FcUT4eQ9rD1biIR0Q45x/wA/O8=",
+      "bytes": 314159
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-before.json",
-      "sri": "sha256-B5JbAF2bmbWgAdJKBmG9wsGzqmqvcak60Ix+o4G4UQA=",
-      "bytes": 41606
+      "sri": "sha256-8alXHp6jktMhtIBh3/Ht2lTQRSQZS5NWwgqJCHcGSGg=",
+      "bytes": 49707
     },
     {
       "path": "reports/effective-access/console/downloads/packets/gemini-after.json",
-      "sri": "sha256-cFKLgC4WUVsYo0H5DtSFjx4Y5bEGuvZew9lPkWFteWI=",
-      "bytes": 35601
+      "sri": "sha256-Hi2YCu7JswbaJvKsjLv0NpU1siVICjwTTjm8dCO2v7Y=",
+      "bytes": 50939
     },
     {
       "path": "reports/effective-access/console/downloads/packets/claude.json",
-      "sri": "sha256-ijPuX7KdslRMeAm29+LvyTMbtjtLsn/VzVB5U2ZwhAQ=",
-      "bytes": 40142
+      "sri": "sha256-sHyy3AZDB8OlpQTLUPo7tI0vU0EPNBCp0KtiZWbLz0I=",
+      "bytes": 40144
     },
     {
       "path": "reports/effective-access/console/downloads/packets/codex.json",
-      "sri": "sha256-dh7hpHyQeROf9f/gX2s4/XoQMhFvX9gylhandLVYGT4=",
-      "bytes": 50497
+      "sri": "sha256-udLtUUG1rmT/L6B4113EIEsxUV2YngJPNkFmZJq8h2Y=",
+      "bytes": 50499
     },
     {
       "path": "reports/effective-access/console/downloads/results.json",
-      "sri": "sha256-IVodxPD2SMMI6Hl0BXoFZy8CBOK5BnqMIDztIWQaFms=",
+      "sri": "sha256-7QEcj5QHdNXKzq8imd2gPTWUax/jW/oLVRSiEoeXDWg=",
       "bytes": 46313
     },
     {
       "path": "reports/effective-access/console/downloads/reproduce.sh",
-      "sri": "sha256-2DIEWOPhk4xpQFpQbNvBOtUbZFdWY2NmqISV7TsRySM=",
+      "sri": "sha256-sS+UsDHGhxP9k2LYVfnjvpVhZ1mURixbu19gCcxM4d0=",
       "bytes": 4196
     }
   ]
