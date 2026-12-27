@@ -86,10 +86,19 @@ export const DEFAULT_LAUNCHERS: Readonly<Record<ServerFixture, ServerLauncher>> 
     cwd: ctx.episodeRoot,
     env: { ...ctx.env, FD_SYNTHETIC_CONFIG: ctx.configPath },
   }),
-  /** Live tier: `FLEET_FILESYSTEM_SERVER_<VERSION>` may point at an installed entry, else npx. */
+  /**
+   * `FLEET_FILESYSTEM_SERVER_<VERSION>` may point at an installed entry; else
+   * the pinned devDependency `fleet-filesystem-server-<version>`; else npx.
+   */
   'server-filesystem': (ctx) => {
     const key = `FLEET_FILESYSTEM_SERVER_${ctx.spec.server_version.replace(/\./g, '_')}`;
-    const entry = process.env[key];
+    const pinned = path.join(
+      ctx.repoRoot,
+      'node_modules',
+      `fleet-filesystem-server-${ctx.spec.server_version}`,
+      'dist/index.js',
+    );
+    const entry = process.env[key] ?? (fs.existsSync(pinned) ? pinned : undefined);
     return entry
       ? {
           command: process.execPath,
@@ -176,6 +185,11 @@ interface Options {
   readonly launchers?: Partial<Record<ServerFixture, ServerLauncher>>;
   readonly callTimeoutMs?: number;
   readonly ackTimeoutMs?: number;
+  /**
+   * Record wire traffic (default true). `false` keeps the tap in the path but
+   * records nothing, to check that recording does not change the episode.
+   */
+  readonly recordWire?: boolean;
 }
 
 function readJsonl(file: string): Record<string, unknown>[] {
@@ -226,6 +240,8 @@ class ConnectionRuntime implements FleetConnectionHandle {
   tools: string[];
   roots: string[];
   private controlRevision = 0;
+  /** Non-synthetic servers: roots updates the server announced on stderr, all generations. */
+  private rootsUpdates = 0;
   connected = false;
   handshake: ConnectionSnapshot['handshake'] = null;
   /** Warm-up tools the server refused as unknown in the current generation. */
@@ -309,15 +325,7 @@ class ConnectionRuntime implements FleetConnectionHandle {
   private adoptedRoots(): number {
     if (this.synthetic)
       return this.fixtureEvents().filter((e) => e.kind === 'roots_adopted').length;
-    let n = 0;
-    for (let g = 1; g <= this.generation; g += 1)
-      for (const r of readJsonl(this.wireLog(g)))
-        if (
-          r.kind === 'stderr' &&
-          String(r.line ?? r.text ?? '').includes('Updated allowed directories')
-        )
-          n += 1;
-    return n;
+    return this.rootsUpdates;
   }
 
   async launch(): Promise<ConnectOutcome> {
@@ -348,7 +356,10 @@ class ConnectionRuntime implements FleetConnectionHandle {
     const tapGeneration = this.generation;
     const host = new ReferenceHost({
       launch,
-      wireLogPath: this.wireLog(this.generation),
+      wireLogPath: this.ctl.recordWire ? this.wireLog(this.generation) : null,
+      onStderrLine: (line) => {
+        if (line.includes('Updated allowed directories')) this.rootsUpdates += 1;
+      },
       session: `${this.ctl.manifest.episode_id}/${this.connection_id}/g${this.generation}`,
       roots: this.roots,
       refreshOnListChanged: true,
@@ -621,6 +632,7 @@ export class EpisodeController {
   readonly manifest: FleetEpisodeManifest;
   readonly callTimeoutMs: number;
   readonly ackTimeoutMs: number;
+  readonly recordWire: boolean;
   readonly serverEnv: Readonly<Record<string, string>>;
   private readonly conns = new Map<string, ConnectionRuntime>();
   private readonly detail: ControllerTraceEvent[] = [];
@@ -637,6 +649,7 @@ export class EpisodeController {
     this.repoRoot = opts.repoRoot;
     this.callTimeoutMs = opts.callTimeoutMs ?? 1500;
     this.ackTimeoutMs = opts.ackTimeoutMs ?? 10_000;
+    this.recordWire = opts.recordWire ?? true;
     this.root =
       opts.root ?? fs.mkdtempSync(path.join(os.tmpdir(), `fleet-${opts.manifest.episode_id}-`));
     for (const d of ['home', 'tmp', 'ws', 'conn'])

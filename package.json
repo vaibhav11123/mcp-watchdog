@@ -499,6 +499,8 @@
     "ajv": "^8.20.0",
     "esbuild": "^0.28.1",
     "eslint": "^9.28.0",
+    "fleet-filesystem-server-2.5.0": "npm:@modelcontextprotocol/server-filesystem@2.5.0",
+    "fleet-filesystem-server-2.6.0": "npm:@modelcontextprotocol/server-filesystem@2.6.0",
     "mocha": "^11.2.2",
     "prettier": "^3.5.3",
     "tsx": "^4.23.15",
