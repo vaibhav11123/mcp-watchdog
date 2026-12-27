@@ -22,12 +22,14 @@ export interface ActiveInvestigation {
   addedEnvKeys: string[];
 }
 
+/** `ok` is false for a failing verdict too, so a written report is keyed on `report`. */
 interface InvestigateCliResult {
   ok: boolean;
   verdict?: 'ok' | 'failing' | 'inconclusive';
   counts?: { outside_policy: number; superseded: number; unknown: number; holds: number };
   report?: { dir: string; index: string } | null;
   message?: string;
+  summary?: string;
 }
 
 export interface StopResult {
@@ -251,9 +253,9 @@ export class InvestigationHost {
     const stamp = inv.startedAtIso.replace(/[:.]/g, '-');
     const reportDir = path.join(path.dirname(inv.logDir), `${serverName}-${stamp}-report`);
     const result = await this.runInvestigate(logs, reportDir, inv.workspaceRoot);
-    if (!result.ok || !result.report) {
+    if (!result.report) {
       void vscode.window.showErrorMessage(
-        `Investigation report for "${serverName}" was not written: ${result.message ?? 'unknown error'}`,
+        `Investigation report for "${serverName}" was not written: ${result.message ?? result.summary ?? 'unknown error'}`,
       );
       return { stopped: true, launches: logs.length };
     }
@@ -285,6 +287,8 @@ export class InvestigationHost {
       'local',
       '--cwd',
       cwd,
+      '--json',
+      '--full',
     ];
     const env = nodeInfo.needsElectronAsNode
       ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' }

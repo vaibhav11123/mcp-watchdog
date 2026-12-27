@@ -70,7 +70,15 @@ describe('mcp-watchdog investigate', () => {
     ]);
     expect(code).toBe(1);
     const out = lastJson();
-    expect(out).toMatchObject({ ok: true, command: 'investigate', verdict: 'failing' });
+    expect(out).toMatchObject({
+      schema: 'mcp-watchdog/cli/v1',
+      ok: false,
+      outcome: 'failing',
+      exitCode: 1,
+      command: 'investigate',
+      verdict: 'failing',
+    });
+    expect(out.findings.some((f: { severity: string }) => f.severity === 'fail')).toBe(true);
     expect(out.counts.outside_policy).toBe(1);
     expect(out.report.profile).toBe('local');
     expect(fs.existsSync(path.join(tmp, 'report', 'index.html'))).toBe(true);

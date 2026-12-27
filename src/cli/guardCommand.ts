@@ -84,11 +84,15 @@ export function parseGuardArgs(argv: readonly string[]): ParsedGuardArgs {
   };
 }
 
-export function guardUsage(): string {
-  return `mcp-watchdog guard — Catalog Guard stdio MCP proxy
+/** `prog` is how the user runs Watchdog; the command registry passes `$0`. */
+export function guardUsage(prog = 'mcp-watchdog'): string {
+  return `Usage: ${prog} guard [--off] [--strict-tools-only] [--cwd <dir>] -- <command> [args...]
 
-Usage:
-  node bin/mcp-watchdog.mjs guard [--off] [--strict-tools-only] [--cwd <dir>] -- <command> [args...]
+Catalog Guard stdio MCP proxy. Configure this as the MCP server in your host, in front of
+the real server.
+
+Exit codes: 0 the session ended, 1 the server failed to start, 2 usage error,
+3 --strict-tools-only refused a server that offers more than tools.
 
 Notes:
   - Prevents in-flight generation-stale tools/list responses from overwriting newer catalogs.

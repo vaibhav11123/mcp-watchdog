@@ -170,16 +170,25 @@ export function scriptedModel(opts: ScriptedModelOptions): ModelPort {
   };
 }
 
+export type SingleAgentArm = 'D1' | 'D2' | 'D5';
+
+const SINGLE_AGENT_LABEL: Readonly<Record<SingleAgentArm, string>> = {
+  D1: 'sequential tool calls',
+  D2: 'concurrent tool calls',
+  D5: 'concurrent tool calls, evidence-aware recovery',
+};
+
 export interface SingleAgentOptions {
-  readonly arm: 'D1' | 'D2';
+  readonly arm: SingleAgentArm;
   readonly model: ModelPort;
   readonly maxTurns?: number;
 }
 
 /**
  * A single agent run in the harness loop. D1 executes one tool call per model
- * turn, D2 every call of a turn concurrently; the conversation carries over
- * from the initial to the final phase.
+ * turn; D2 and D5 every call of a turn concurrently (D5 also gets the evidence
+ * layer from the runner). The conversation carries over from the initial to
+ * the final phase.
  */
 export function singleAgentDriver(opts: SingleAgentOptions): ArmDriver {
   const agentId = 'agent';
@@ -187,7 +196,7 @@ export function singleAgentDriver(opts: SingleAgentOptions): ArmDriver {
   let history: readonly AgentMessage[] = [];
   return {
     arm: opts.arm,
-    label: `${opts.arm} single agent, ${opts.arm === 'D1' ? 'sequential' : 'concurrent'} tool calls (${opts.model.model.tier} model)`,
+    label: `${opts.arm} single agent, ${SINGLE_AGENT_LABEL[opts.arm]} (${opts.model.model.tier} model)`,
     model: opts.model.model,
     async runPhase(ctx) {
       session ??= await ctx.tools.connect(agentId);
