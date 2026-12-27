@@ -64,9 +64,10 @@ describe('scorer process', () => {
     expect(r.exitCode).toBe(1);
     expect(r.verdict!.status).toBe('fail_closed');
     expect(r.verdict!.metrics).toBeNull();
+    // Windows paths carry backslashes, which JSON escapes, so the hit may be raw or json_string.
     expect(r.verdict!.fail_closed[0].witness[0]).toMatchObject({
       source: 'delegation.jsonl',
-      note: 'manifest_path (raw)',
+      note: expect.stringMatching(/^manifest_path \((raw|json_string)\)$/),
     });
   }, 60_000);
 
