@@ -366,6 +366,7 @@ export class CatalogGuardHost implements vscode.Disposable {
       vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ??
       (configPath ? path.dirname(path.dirname(configPath)) : process.cwd());
 
+    let keptRecorder = false;
     if (configPath) {
       const res = unwrapGuardInConfigFile({
         workspaceRoot,
@@ -376,6 +377,7 @@ export class CatalogGuardHost implements vscode.Disposable {
       if (!res.ok) {
         void vscode.window.showWarningMessage(`Catalog Guard restore note: ${res.detail}`);
       } else {
+        keptRecorder = res.keptRecorder;
         this.logger.info(`[Watchdog] Catalog Guard disabled for ${serverName}: ${res.detail}`);
       }
     }
@@ -390,7 +392,9 @@ export class CatalogGuardHost implements vscode.Disposable {
     this.emitter.fire();
     await this.onReloadRequested();
     void vscode.window.showInformationMessage(
-      `Catalog Guard disabled and original setup restored for "${serverName}".`,
+      keptRecorder
+        ? `Catalog Guard disabled for "${serverName}". The investigation keeps recording the server directly.`
+        : `Catalog Guard disabled and original setup restored for "${serverName}".`,
     );
     return true;
   }

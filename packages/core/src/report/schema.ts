@@ -78,6 +78,11 @@ export interface ReportConnection {
   readonly evidence_scope: EvidenceScope;
   readonly records: number;
   readonly limitations: readonly string[];
+  /**
+   * The recorded session ran host → recorder → Catalog Guard → server, so its frames show the
+   * traffic with Catalog Guard in place rather than the server's raw traffic. Absent otherwise.
+   */
+  readonly through_catalog_guard?: true;
 }
 
 export type TraceDirection = 'c2s' | 's2c' | 'stderr' | 'lifecycle';
@@ -167,6 +172,7 @@ export interface ConnectionSummary {
   readonly evidence_scope: EvidenceScope;
   readonly transport: ReportConnection['transport'];
   readonly findings: Readonly<Record<FindingSeverity, number>>;
+  readonly through_catalog_guard?: true;
 }
 
 export interface ReportSummary {

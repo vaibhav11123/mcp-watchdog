@@ -5,8 +5,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { recorderUpstream } from './config-core';
-import { backupConfigFile, isGuardedRawEntry, writeFileAtomic } from './guardConfigEdit';
+import { recorderUpstream, watchdogLayers } from './config-core';
+import { backupConfigFile, writeFileAtomic } from './guardConfigEdit';
 
 export interface RecordWrapPreview {
   ok: true;
@@ -26,7 +26,7 @@ export interface RecordWrapFailure {
     | 'server_not_found'
     | 'not_stdio'
     | 'already_recording'
-    | 'catalog_guard_active';
+    | 'unrecognised_wrapper';
   detail: string;
 }
 
@@ -43,6 +43,19 @@ export interface RecordWrapArgs {
 
 export function isRecordingRawEntry(entry: unknown): boolean {
   return recorderUpstream(entry) !== null;
+}
+
+/**
+ * Why Watchdog will not add or remove the recorder layer of this entry, or null when it can.
+ * The recorder is always outermost and wraps either the server or Catalog Guard around it.
+ */
+function unrecognisedStack(entry: unknown, recorderOutermost: boolean): string | null {
+  const { layers, complete } = watchdogLayers(entry);
+  const stack = [...layers.map((l) => l.kind), 'server'].join(' → ');
+  if (!complete) return `a Watchdog wrapper with no server command (${stack})`;
+  const below = recorderOutermost ? layers.slice(1) : layers;
+  if (below.length === 0 || (below.length === 1 && below[0]!.kind === 'guard')) return null;
+  return `wrappers in an order Watchdog does not edit (${stack})`;
 }
 
 function summarize(entry: Record<string, unknown>): string {
@@ -119,11 +132,12 @@ export function previewRecordWrapForConfig(
       detail: `Server "${args.serverName}" is already being recorded.`,
     };
   }
-  if (isGuardedRawEntry(e)) {
+  const unrecognised = unrecognisedStack(e, false);
+  if (unrecognised) {
     return {
       ok: false,
-      reason: 'catalog_guard_active',
-      detail: `Server "${args.serverName}" runs through Catalog Guard. Disable Catalog Guard first.`,
+      reason: 'unrecognised_wrapper',
+      detail: `Server "${args.serverName}" runs through ${unrecognised}. Watchdog leaves it untouched.`,
     };
   }
   const command = typeof e.command === 'string' ? e.command : '';
@@ -188,8 +202,9 @@ export function applyRecordWrapToConfigFile(
 }
 
 /**
- * Restores the one recorded entry in place, keeping any other edits made to the file while
- * the investigation ran. Env keys the wrap added (`extraEnv`) are removed again.
+ * Removes only the recorder layer of one entry, in place, keeping any other edits made to the
+ * file while the investigation ran and any Catalog Guard inside the recorder. Env keys the wrap
+ * added (`extraEnv`) are removed again.
  */
 export function unwrapRecordInConfigFile(args: {
   configPath: string;
@@ -207,6 +222,13 @@ export function unwrapRecordInConfigFile(args: {
   const upstream = recorderUpstream(entry);
   if (!found || !upstream) {
     return { ok: false, detail: `Server "${args.serverName}" is not being recorded.` };
+  }
+  const unrecognised = unrecognisedStack(entry, true);
+  if (unrecognised) {
+    return {
+      ok: false,
+      detail: `Server "${args.serverName}" runs through ${unrecognised}. Watchdog leaves it untouched.`,
+    };
   }
   const restored: Record<string, unknown> = {
     ...(entry as Record<string, unknown>),

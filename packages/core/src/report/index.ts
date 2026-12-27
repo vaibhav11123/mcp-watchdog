@@ -18,6 +18,7 @@ export {
 } from './build';
 export { REPORT_CSP, renderReportHtml, type RenderModel } from './render';
 export {
+  recordedThroughCatalogGuard,
   reportFromDiagnosis,
   type FromDiagnosisOptions,
   type RecordedSession,
