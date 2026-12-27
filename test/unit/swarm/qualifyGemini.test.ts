@@ -114,6 +114,21 @@ describe('Gemini CLI swarm qualification (pure)', () => {
     ).toBe('not_delegated');
   });
 
+  it('writes timeout_mins only when the definition sets it', () => {
+    const def = {
+      name: 'child-1',
+      description: 'A child',
+      model: 'm',
+      tools: ['mcp_s1_*'],
+      mcpServers: { s1: { command: 'node', args: ['a.js'] } },
+      body: 'Body text.',
+    };
+    expect(agentDefinitionMarkdown({ ...def, timeoutMins: 60 })).toContain(
+      'tools:\n  - "mcp_s1_*"\ntimeout_mins: 60\nmcp_servers:\n',
+    );
+    expect(agentDefinitionMarkdown(def)).toContain('tools:\n  - "mcp_s1_*"\nmcp_servers:\n');
+  });
+
   it('writes agent definitions with per-server env, cwd and excluded tools', () => {
     const md = agentDefinitionMarkdown({
       name: 'child-1',

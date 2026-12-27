@@ -102,6 +102,11 @@ export interface LiveRoute {
    * abandons and resends every held request.
    */
   hostRequestTimeoutMs?: number;
+  /**
+   * Each subagent's wall-clock limit in minutes; Gemini CLI's default is 10. Routes
+   * paced to about one request a minute must raise it, or subagents time out mid-task.
+   */
+  subagentTimeoutMins?: number;
 }
 
 export interface UnitRaw {
@@ -241,6 +246,8 @@ export interface AgentDefinition {
   /** Tool names or `mcp_<server>_*` patterns the subagent is offered. */
   readonly tools: readonly string[];
   readonly mcpServers: Readonly<Record<string, AgentMcpServer>>;
+  /** The subagent's wall-clock limit (`timeout_mins`); Gemini CLI's default is 10. */
+  readonly timeoutMins?: number;
   readonly body: string;
 }
 
@@ -271,20 +278,27 @@ description: ${def.description}
 model: ${def.model}
 tools:
 ${def.tools.map((t) => `  - ${JSON.stringify(t)}`).join('\n')}
-mcp_servers:
+${def.timeoutMins !== undefined ? `timeout_mins: ${def.timeoutMins}\n` : ''}mcp_servers:
 ${servers}
 ---
 ${def.body}
 `;
 }
 
-export function agentMarkdown(role: X9Role, cmd: string[], model: string, work: string): string {
+export function agentMarkdown(
+  role: X9Role,
+  cmd: string[],
+  model: string,
+  work: string,
+  timeoutMins?: number,
+): string {
   return agentDefinitionMarkdown({
     name: childAgentName(role),
     description: `Release-check subagent for ${role === 'C' ? 'the compatibility requirements' : `service ${role}`}`,
     model,
     tools: [`mcp_${roleServerKey(role)}_*`],
     mcpServers: { [roleServerKey(role)]: { command: cmd[0] ?? '', args: cmd.slice(1) } },
+    ...(timeoutMins !== undefined ? { timeoutMins } : {}),
     body: childBody(role, work),
   });
 }
@@ -430,7 +444,7 @@ export async function runUnit(
     const cmd = roleServerCommand(repoRoot, serverEntry, logs, work, role, confine);
     fs.writeFileSync(
       path.join(geminiDir, 'agents', `${childAgentName(role)}.md`),
-      agentMarkdown(role, cmd, route.model, work),
+      agentMarkdown(role, cmd, route.model, work, route.subagentTimeoutMins),
     );
   }
   fs.writeFileSync(
