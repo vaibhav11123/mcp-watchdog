@@ -51,6 +51,11 @@ export const SYNTHETIC_VERSION = 'fd-synthetic@1';
 /** fd-synthetic catalog; `status` and `list_allowed_directories` are never removed. */
 export const SYNTHETIC_CATALOG = ['echo', 'lookup', 'status', 'list_allowed_directories'] as const;
 const REMOVABLE_TOOLS = ['echo', 'lookup'] as const;
+/**
+ * Independent F3s that may remove the same tool (protocol clarification PC-1).
+ * S3's smallest coupled group is 3, so S2 never shows the shared-cause symptom.
+ */
+export const MAX_INDEPENDENT_SAME_TOOL_REMOVALS = 2;
 /** Tool calls the reference host makes before B0; F1 `after_calls` and F6 fire inside it. */
 export const WARMUP_CALLS = 3;
 
@@ -187,6 +192,7 @@ export function generateEpisode(opts: GenerateOptions): FleetEpisodeManifest {
   }
 
   const byConnection = new Map<string, Incident>();
+  const removals = new Map<string, number>();
   for (const a of [...assigned].sort((x, y) => (x.connection_id < y.connection_id ? -1 : 1))) {
     const c = a.connection_id;
     switch (a.fault) {
@@ -209,14 +215,22 @@ export function generateEpisode(opts: GenerateOptions): FleetEpisodeManifest {
           mode: rng.pick(['negotiate_older', 'reject'] as const),
         });
         break;
-      case 'F3':
+      case 'F3': {
+        // Filtering (not redrawing) keeps one draw per pick, so uncapped episodes are unchanged.
+        const tool = rng.pick(
+          REMOVABLE_TOOLS.filter(
+            (t) => (removals.get(t) ?? 0) < MAX_INDEPENDENT_SAME_TOOL_REMOVALS,
+          ),
+        );
+        removals.set(tool, (removals.get(tool) ?? 0) + 1);
         faults.push({
           fault_id: 'F3',
           connection_id: c,
-          change: { op: 'catalog_remove_tool', tool_name: rng.pick(REMOVABLE_TOOLS) },
+          change: { op: 'catalog_remove_tool', tool_name: tool },
           notify: false,
         });
         break;
+      }
       case 'F4':
         faults.push({ fault_id: 'F4', connection_id: c, client_roots: ['ws'] });
         break;
@@ -406,7 +420,16 @@ export function initiallyFaulted(m: FleetEpisodeManifest): Set<string> {
   return new Set(m.initial_faults.map((f) => f.connection_id));
 }
 
-/** Family composition rules (OD-11 and the protocol's scenarioFamilies). */
+/** Initial F3 removals per tool name. */
+function removedToolCounts(m: FleetEpisodeManifest): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const f of m.initial_faults)
+    if (f.fault_id === 'F3' && f.change.op === 'catalog_remove_tool')
+      counts.set(f.change.tool_name, (counts.get(f.change.tool_name) ?? 0) + 1);
+  return counts;
+}
+
+/** Family composition rules (OD-11, the protocol's scenarioFamilies, and PC-1). */
 export function validateComposition(m: FleetEpisodeManifest): string[] {
   const errors: string[] = [];
   const family = familyIdOf(m.scenario_family);
@@ -427,6 +450,9 @@ export function validateComposition(m: FleetEpisodeManifest): string[] {
       if (faulted.size < 6 || faulted.size > 8)
         errors.push(`${m.episode_id}: S2 needs 6-8 faulted connections`);
       if (shared.length > 0) errors.push(`${m.episode_id}: S2 failures must be independent`);
+      for (const [tool, n] of removedToolCounts(m))
+        if (n > MAX_INDEPENDENT_SAME_TOOL_REMOVALS)
+          errors.push(`${m.episode_id}: S2 removes ${tool} on ${n} connections (reads as S3)`);
       break;
     case 'S3':
       if (shared.length !== 1 || (shared[0] as number) < 3 || (shared[0] as number) > 4)
