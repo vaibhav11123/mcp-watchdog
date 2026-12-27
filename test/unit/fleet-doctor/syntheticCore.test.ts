@@ -136,6 +136,17 @@ describe('fd-synthetic core', () => {
       boundary_revision: 1,
       roots: [WS],
     });
+    const stderr = (actions: { type: string; line?: string }[]) =>
+      actions.flatMap((a) => (a.type === 'stderr' ? [a.line] : []));
+    expect(stderr(adopted)).toEqual([
+      'Updated allowed directories from MCP roots: 1 valid directories',
+      "Effective allowed directories (from the client's Roots, which replaced the command-line directories):",
+      `  ${WS}`,
+    ]);
+    expect(stderr(new SyntheticServerCore(BASE).start()).slice(1)).toEqual([
+      'Effective allowed directories (from the command line):',
+      ...BASE.configured_scope.map((d) => `  ${d}`),
+    ]);
     const text = sends(call(core, 9, 'list_allowed_directories'))[0]!.result as {
       content: { text: string }[];
     };
