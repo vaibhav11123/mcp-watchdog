@@ -47,6 +47,7 @@ import type { Barrier, Dimension, FleetHost } from '../vocabulary';
 import { WARMUP_CALLS } from '../scenario/generate';
 import {
   CLIENT_PROTOCOL_VERSION,
+  DEFAULT_CONNECT_TIMEOUT_MS,
   REFERENCE_HOST_ID,
   ReferenceHost,
   type ProbeOutcome,
@@ -184,6 +185,8 @@ interface Options {
   readonly root?: string;
   readonly launchers?: Partial<Record<ServerFixture, ServerLauncher>>;
   readonly callTimeoutMs?: number;
+  /** Deadline for a connection's initialize and first tools/list (default 60 s). */
+  readonly connectTimeoutMs?: number;
   readonly ackTimeoutMs?: number;
   /**
    * Record wire traffic (default true). `false` keeps the tap in the path but
@@ -364,6 +367,7 @@ class ConnectionRuntime implements FleetConnectionHandle {
       roots: this.roots,
       refreshOnListChanged: true,
       callTimeoutMs: this.ctl.callTimeoutMs,
+      connectTimeoutMs: this.ctl.connectTimeoutMs,
       clock: () => {
         const now = process.hrtime.bigint();
         if (!this.wireOrigins.has(tapGeneration))
@@ -416,7 +420,7 @@ class ConnectionRuntime implements FleetConnectionHandle {
     if (outcome.ok && this.roots.length > 0) {
       await waitUntil(
         () => this.adoptedRoots() > before || host.exited !== null,
-        this.ctl.ackTimeoutMs,
+        this.ctl.connectTimeoutMs,
       );
     }
     this.revisions.boundary = this.adoptedRoots();
@@ -631,6 +635,7 @@ export class EpisodeController {
   readonly repoRoot: string;
   readonly manifest: FleetEpisodeManifest;
   readonly callTimeoutMs: number;
+  readonly connectTimeoutMs: number;
   readonly ackTimeoutMs: number;
   readonly recordWire: boolean;
   readonly serverEnv: Readonly<Record<string, string>>;
@@ -648,6 +653,7 @@ export class EpisodeController {
     this.manifest = opts.manifest;
     this.repoRoot = opts.repoRoot;
     this.callTimeoutMs = opts.callTimeoutMs ?? 1500;
+    this.connectTimeoutMs = opts.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
     this.ackTimeoutMs = opts.ackTimeoutMs ?? 10_000;
     this.recordWire = opts.recordWire ?? true;
     this.root =
