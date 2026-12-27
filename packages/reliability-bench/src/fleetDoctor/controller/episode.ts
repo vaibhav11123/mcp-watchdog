@@ -49,7 +49,7 @@ import {
   CLIENT_PROTOCOL_VERSION,
   REFERENCE_HOST_ID,
   ReferenceHost,
-  type CallOutcome,
+  type ProbeOutcome,
   type ConnectOutcome,
   type ServerLaunch,
 } from './referenceHost';
@@ -144,14 +144,29 @@ export interface FleetConnectionHandle {
   /** `fd-reference-client` unless a real-host driver is attached. */
   readonly host_driver: string;
   processView(): ProcessView;
-  /** Parsed wire records of every generation, oldest first. */
-  wireRecords(): { readonly generation: number; readonly records: readonly WireTapRecord[] }[];
+  /**
+   * Parsed wire records of every generation, oldest first. A record's episode
+   * time is `origin_ms + t_ms`; `origin_ms` is null when the tap never started.
+   */
+  wireRecords(): {
+    readonly generation: number;
+    readonly origin_ms: number | null;
+    readonly records: readonly WireTapRecord[];
+  }[];
   hostCatalog(): { readonly tools: readonly string[]; readonly refreshes: number };
+  /** The configured directories as the host's MCP config declares them, episode-relative. */
+  configuredScope(): readonly string[];
+  /**
+   * Tools `probe_tool` may call at episode time `atMs`: the declared catalog of a
+   * synthetic server plus tools added by mutations recorded at or before `atMs`.
+   * Empty for third-party servers, whose tools may have side effects.
+   */
+  probeAllowlist(atMs: number): readonly string[];
   probe(
     method: 'tools/list' | 'tools/call',
     params: Record<string, unknown>,
     label: string,
-  ): Promise<CallOutcome>;
+  ): Promise<ProbeOutcome>;
 }
 
 interface Options {
@@ -219,6 +234,10 @@ class ConnectionRuntime implements FleetConnectionHandle {
   transientsEmitted = 0;
   /** Set while the controller itself stops the process, so the exit is not an injected fault. */
   private stopping = false;
+  /** Episode time at which each generation's wire tap started, by generation. */
+  private readonly wireOrigins = new Map<number, number>();
+  /** Tools added by `catalog_add_tool`, with the episode time of the mutation record. */
+  readonly addedTools: { readonly tool: string; readonly t_ms: number }[] = [];
   private readonly exits: {
     generation: number;
     code: number | null;
@@ -326,6 +345,7 @@ class ConnectionRuntime implements FleetConnectionHandle {
     this.failedCalls = new Set();
     this.stopping = false;
     const instance = `${this.connection_id}#g${this.generation}`;
+    const tapGeneration = this.generation;
     const host = new ReferenceHost({
       launch,
       wireLogPath: this.wireLog(this.generation),
@@ -333,6 +353,12 @@ class ConnectionRuntime implements FleetConnectionHandle {
       roots: this.roots,
       refreshOnListChanged: true,
       callTimeoutMs: this.ctl.callTimeoutMs,
+      clock: () => {
+        const now = process.hrtime.bigint();
+        if (!this.wireOrigins.has(tapGeneration))
+          this.wireOrigins.set(tapGeneration, this.ctl.msAt(now));
+        return now;
+      },
     });
     this.hostSession = host;
     const generation = this.generation;
@@ -542,8 +568,8 @@ class ConnectionRuntime implements FleetConnectionHandle {
     };
   }
 
-  wireRecords(): { generation: number; records: WireTapRecord[] }[] {
-    const out: { generation: number; records: WireTapRecord[] }[] = [];
+  wireRecords(): { generation: number; origin_ms: number | null; records: WireTapRecord[] }[] {
+    const out: { generation: number; origin_ms: number | null; records: WireTapRecord[] }[] = [];
     for (let g = 1; g <= this.generation; g += 1) {
       let text = '';
       try {
@@ -551,7 +577,11 @@ class ConnectionRuntime implements FleetConnectionHandle {
       } catch {
         text = '';
       }
-      out.push({ generation: g, records: parseWireTapLog(text).records });
+      out.push({
+        generation: g,
+        origin_ms: this.wireOrigins.get(g) ?? null,
+        records: parseWireTapLog(text).records,
+      });
     }
     return out;
   }
@@ -563,13 +593,24 @@ class ConnectionRuntime implements FleetConnectionHandle {
     };
   }
 
+  configuredScope(): string[] {
+    return [...this.spec.configured_scope];
+  }
+
+  probeAllowlist(atMs: number): string[] {
+    if (!this.synthetic) return [];
+    const tools = new Set(this.spec.initial_catalog);
+    for (const a of this.addedTools) if (a.t_ms <= atMs) tools.add(a.tool);
+    return [...tools].sort();
+  }
+
   probe(
     method: 'tools/list' | 'tools/call',
     params: Record<string, unknown>,
     label: string,
-  ): Promise<CallOutcome> {
+  ): Promise<ProbeOutcome> {
     if (!this.hostSession || this.hostSession.exited !== null)
-      return Promise.resolve({ status: 'closed' });
+      return Promise.resolve({ status: 'closed', request_id: null });
     return this.hostSession.probe(method, params, label);
   }
 }
@@ -634,7 +675,12 @@ export class EpisodeController {
 
   /** Milliseconds on the monotonic episode clock shared by every log of the run. */
   elapsedMs(): number {
-    return Number(process.hrtime.bigint() - this.t0) / 1e6;
+    return this.msAt(process.hrtime.bigint());
+  }
+
+  /** A `process.hrtime.bigint()` reading on the episode clock. */
+  msAt(ns: bigint): number {
+    return Number(ns - this.t0) / 1e6;
   }
 
   record(
@@ -652,13 +698,17 @@ export class EpisodeController {
   }
 
   /** Append one `fleet-controller-event/v1` record: gap-free seq, non-decreasing t_ms. */
-  emit(fields: Record<string, unknown> & { readonly kind: ControllerEvent['kind'] }): void {
-    this.hist.push({
+  emit(
+    fields: Record<string, unknown> & { readonly kind: ControllerEvent['kind'] },
+  ): ControllerEvent {
+    const event = {
       schema: CONTROLLER_EVENT_SCHEMA,
       seq: this.hist.length + 1,
       t_ms: this.elapsedMs(),
       ...fields,
-    } as unknown as ControllerEvent);
+    } as unknown as ControllerEvent;
+    this.hist.push(event);
+    return event;
   }
 
   /** Record that the diagnosing arm hit its budget; later submissions do not count. */
@@ -800,12 +850,13 @@ export class EpisodeController {
         break;
     }
     const dimension = CHANGE_DIMENSION[ch.op];
-    this.emit({
+    const applied = this.emit({
       kind: 'mutation',
       event_id: e.event_id,
       connection_id: e.connection_id,
       dimension,
     });
+    if (ch.op === 'catalog_add_tool') c.addedTools.push({ tool: ch.tool_name, t_ms: applied.t_ms });
     this.record('mutation_applied', e.connection_id, {
       event_id: e.event_id,
       op: ch.op,

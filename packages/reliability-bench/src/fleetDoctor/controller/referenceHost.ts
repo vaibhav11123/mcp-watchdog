@@ -37,6 +37,8 @@ export interface ReferenceHostOptions {
   readonly roots: readonly string[] | null;
   readonly refreshOnListChanged: boolean;
   readonly callTimeoutMs: number;
+  /** Monotonic clock for the wire tap, so its origin can be placed on the episode clock. */
+  readonly clock?: () => bigint;
 }
 
 export type CallOutcome =
@@ -44,6 +46,9 @@ export type CallOutcome =
   | { readonly status: 'error'; readonly error: { code: number | null; message: string } }
   | { readonly status: 'timeout' }
   | { readonly status: 'closed' };
+
+/** A diagnostic probe's outcome with the wire id it was sent under; `null` when never sent. */
+export type ProbeOutcome = CallOutcome & { readonly request_id: string | null };
 
 export type ConnectOutcome =
   | {
@@ -118,6 +123,7 @@ export class ReferenceHost {
       clientOut: this.fromServer,
       clientErr: this.serverErr,
       closeGraceMs: 2000,
+      ...(this.opts.clock ? { clock: this.opts.clock } : {}),
     });
     void this.proxy.done.then((exit) => {
       this.exitInfo = exit;
@@ -275,18 +281,19 @@ export class ReferenceHost {
   }
 
   /** A tagged diagnostic request; the id and `_meta` both carry the probe tag. */
-  probe(
+  async probe(
     method: 'tools/list' | 'tools/call',
     params: Record<string, unknown>,
     label: string,
-  ): Promise<CallOutcome> {
+  ): Promise<ProbeOutcome> {
     this.probeSeq += 1;
     const id = `${FLEET_PROBE_ID_PREFIX}${this.probeSeq}`;
-    return this.request(
+    const out = await this.request(
       method,
       { ...params, _meta: { [FLEET_PROBE_META_KEY]: { seq: this.probeSeq, label } } },
       id,
     );
+    return { ...out, request_id: id };
   }
 
   /** Replace the offered roots and announce the change. */
