@@ -547,6 +547,41 @@ describe('input-token pacing', () => {
     expect(c.slept).toEqual([60_000]);
   });
 
+  it('never sends a request still waiting for its slot once the proxy is closed', async () => {
+    const shared = new TokenWindow();
+    let count = 0;
+    const fetchImpl = (async () => {
+      count += 1;
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    let clock = 0;
+    let closing: Promise<void> | null = null;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000, window: shared },
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        closing ??= proxy!.close();
+        await closing;
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 600)).toBe(200);
+    await postBytes(base, 600).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(count).toBe(1);
+    expect(shared.charges).toHaveLength(1);
+    proxy = null;
+  });
+
   it('holds the next send while a long request is still in flight', async () => {
     let clock = 0;
     const slept: number[] = [];

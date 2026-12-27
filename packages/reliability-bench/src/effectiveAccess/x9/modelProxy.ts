@@ -240,6 +240,7 @@ export class ModelProxy {
   private reserved = 0;
   private overBudget = false;
   private undercount = false;
+  private closed = false;
   private chain: Promise<void> = Promise.resolve();
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -297,7 +298,9 @@ export class ModelProxy {
     return `http://127.0.0.1:${address.port}`;
   }
 
+  /** Stops the server; requests still waiting for a pacing slot are dropped, never sent. */
   async close(): Promise<void> {
+    this.closed = true;
     this.server.closeAllConnections();
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
   }
@@ -310,12 +313,14 @@ export class ModelProxy {
     const turn = this.chain.then(async () => {
       const wait = this.nextSlot - this.now();
       if (wait > 0) await this.sleep(wait);
+      if (this.closed) return null;
       let entry: TokenCharge | null = null;
       const pacing = this.opts.inputTokens;
       if (pacing !== undefined) {
         const windowMs = pacing.windowMs ?? DEFAULT_TOKEN_WINDOW_MS;
         const tokenWindow = this.tokenWindow;
         for (;;) {
+          if (this.closed) return null;
           const now = this.now();
           const at = tokenSlotMs(tokenWindow.charges, charge, now, pacing.perMinute, windowMs);
           if (at <= now) break;
@@ -401,6 +406,10 @@ export class ModelProxy {
     const charged = budget !== undefined && !probe;
     if (charged) this.reserved += 1;
     let slot = !this.stopped && !probe ? await this.pace(charge) : null;
+    if (this.closed) {
+      if (charged) this.reserved -= 1;
+      return;
+    }
     if (charged && this.spent.tokens >= budget.tokens) {
       this.reserved -= 1;
       this.answerBudgetSpent(res, base);
@@ -471,6 +480,10 @@ export class ModelProxy {
         this.record({ ...exchange, route: 'upstream_retried' });
         this.nextSlot = Math.max(this.nextSlot, this.now() + delay);
         slot = await this.pace(charge);
+        if (this.closed) {
+          if (charged) this.reserved -= 1;
+          return;
+        }
         attemptStart = this.now();
         continue;
       }
@@ -478,6 +491,10 @@ export class ModelProxy {
         unavailable -= 1;
         this.record({ ...exchange, route: 'upstream_retried' });
         slot = await this.pace(charge);
+        if (this.closed) {
+          if (charged) this.reserved -= 1;
+          return;
+        }
         attemptStart = this.now();
         continue;
       }
