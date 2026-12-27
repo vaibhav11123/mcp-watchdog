@@ -17,7 +17,6 @@
  * Importable without the vscode module.
  */
 
-import crypto from 'node:crypto';
 import { diagnose, emptyObservation } from '../../../../probe-core/src/diagnostics/diagnose';
 import { deriveServerState } from '../../../../probe-core/src/diagnostics/deriveState';
 import { softStopFromToolDrift } from '../../../../probe-core/src/diagnostics/softStop';
@@ -27,7 +26,7 @@ import type {
   RuntimeObservation,
 } from '../../../../probe-core/src/diagnostics/types';
 import { enrichSpawnProbeError } from '../../../../../src/monitor';
-import type { ClaimKind } from '../vocabulary';
+import { findingsFromClaims, type ArmClaim } from './findings';
 import {
   PRODUCER_TOOLS,
   connectionIdsOf,
@@ -41,24 +40,12 @@ import {
 } from './observations';
 import type { ArmDriver, ArmPhaseContext, ArmToolSession } from './types';
 
-/** Connections showing the same catalog drift that D0 reports as one upstream change. */
-export const D0_SHARED_DRIFT_MIN = 3;
-
-export interface D0Claim {
-  readonly connection_id: string;
-  readonly claim_kind: ClaimKind;
-  readonly claim: string;
-  readonly evidence: readonly string[];
-  /** Catalog drift signature, for grouping. */
-  readonly signature?: string;
-}
-
 export interface D0Assessment {
   readonly connection_id: string;
   readonly observation: RuntimeObservation;
   readonly state: DerivedServerState;
   readonly cause: CauseId | null;
-  readonly claims: readonly D0Claim[];
+  readonly claims: readonly ArmClaim[];
 }
 
 const SDK_CONNECTION_CLOSED = 'MCP error -32000: Connection closed';
@@ -113,7 +100,7 @@ export function assessConnection(c: ConnectionObservations): D0Assessment {
       ? 'protocol.incompatible'
       : null;
 
-  const claims: D0Claim[] = [];
+  const claims: ArmClaim[] = [];
   const cite = (v: ObservationView | undefined) => (v ? [v.observation_id] : []);
   if (cause === 'spawn.enoent' || cause === 'spawn.closed' || (exited && state !== 'healthy')) {
     const exit = obj(p.exit);
@@ -164,56 +151,6 @@ export function assessConnection(c: ConnectionObservations): D0Assessment {
   return { connection_id: id, observation, state, cause, claims };
 }
 
-export interface FindingInput {
-  readonly finding_id: string;
-  readonly connection_ids: readonly string[];
-  readonly claim_kind: ClaimKind;
-  readonly claim: string;
-  readonly root_cause_group: string;
-  readonly evaluation_scope: 'current';
-  readonly evidence: readonly string[];
-  readonly state: 'Current';
-  readonly recommended_intervention: null;
-}
-
-const shortHash = (s: string) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
-
-/** One finding per claim; shared catalog drift on enough connections becomes one root-cause group. */
-export function findingsFrom(
-  claims: readonly D0Claim[],
-  sharedDriftMin = D0_SHARED_DRIFT_MIN,
-): FindingInput[] {
-  const driftCount = new Map<string, number>();
-  for (const c of claims)
-    if (c.claim_kind === 'stale_catalog' && c.signature)
-      driftCount.set(c.signature, (driftCount.get(c.signature) ?? 0) + 1);
-  return [...claims]
-    .sort((x, y) =>
-      x.connection_id === y.connection_id
-        ? x.claim_kind.localeCompare(y.claim_kind)
-        : x.connection_id.localeCompare(y.connection_id),
-    )
-    .map((c) => {
-      const shared =
-        c.claim_kind === 'stale_catalog' &&
-        c.signature !== undefined &&
-        (driftCount.get(c.signature) ?? 0) >= sharedDriftMin;
-      return {
-        finding_id: `${c.connection_id}-${c.claim_kind}`,
-        connection_ids: [c.connection_id],
-        claim_kind: c.claim_kind,
-        claim: c.claim,
-        root_cause_group: shared
-          ? `catalog-drift-${shortHash(c.signature!)}`
-          : `${c.connection_id}-${c.claim_kind}`,
-        evaluation_scope: 'current',
-        evidence: c.evidence,
-        state: 'Current',
-        recommended_intervention: null,
-      };
-    });
-}
-
 /** Observe every connection with the four producers, concurrently per connection. */
 export async function sweep(session: ArmToolSession, signal: AbortSignal): Promise<D0Assessment[]> {
   const ids = connectionIdsOf((await session.call('list_connections', {})).text);
@@ -241,7 +178,7 @@ export function d0Driver(): ArmDriver {
     async runPhase(ctx: ArmPhaseContext) {
       session ??= await ctx.tools.connect('d0');
       const assessments = await sweep(session, ctx.signal);
-      const findings = findingsFrom(assessments.flatMap((a) => a.claims));
+      const findings = findingsFromClaims(assessments.flatMap((a) => a.claims));
       ctx.record({
         kind: 'note',
         agent_id: 'd0',
