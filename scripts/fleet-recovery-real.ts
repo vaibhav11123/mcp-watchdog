@@ -187,22 +187,21 @@ class StdioClient {
   }
 }
 
+/** Wall clock only: a CPU reading per call would add overhead in proportion to call count. */
 interface Acc {
   wall_ns: number;
-  cpu_us: number;
   calls: number;
 }
 
-const acc = (): Acc => ({ wall_ns: 0, cpu_us: 0, calls: 0 });
+const acc = (): Acc => ({ wall_ns: 0, calls: 0 });
 
 function cpuUs(): number {
   const u = process.cpuUsage();
   return u.user + u.system;
 }
 
-function add(into: Acc, wall0: bigint, cpu0: number): void {
+function add(into: Acc, wall0: bigint): void {
   into.wall_ns += Number(process.hrtime.bigint() - wall0);
-  into.cpu_us += cpuUs() - cpu0;
   into.calls += 1;
 }
 
@@ -214,16 +213,15 @@ function timed<T extends object>(target: T, methods: readonly string[], into: Ac
       if (typeof v !== 'function' || !methods.includes(String(key))) return v;
       return (...a: unknown[]) => {
         const w = process.hrtime.bigint();
-        const c = cpuUs();
         let out: unknown;
         try {
           out = (v as (...x: unknown[]) => unknown).apply(t, a);
         } catch (err) {
-          add(into, w, c);
+          add(into, w);
           throw err;
         }
-        if (out instanceof Promise) return out.finally(() => add(into, w, c));
-        add(into, w, c);
+        if (out instanceof Promise) return out.finally(() => add(into, w));
+        add(into, w);
         return out;
       };
     },
@@ -231,7 +229,7 @@ function timed<T extends object>(target: T, methods: readonly string[], into: Ac
 }
 
 function delta(a: Acc, b: Acc): Acc {
-  return { wall_ns: a.wall_ns - b.wall_ns, cpu_us: a.cpu_us - b.cpu_us, calls: a.calls - b.calls };
+  return { wall_ns: a.wall_ns - b.wall_ns, calls: a.calls - b.calls };
 }
 
 type Timers = Record<'layer' | 'wire' | 'process' | 'probe' | 'server', Acc>;
@@ -337,17 +335,15 @@ async function recover(r: ArmRuntime, changed: ReadonlySet<string>, profileDir: 
   await withProfile(profileDir, r.arm.id, async () => {
     for (;;) {
       let w = process.hrtime.bigint();
-      let c = cpuUs();
       history = await r.shim.call('inspect_history', {});
-      add(client.history, w, c);
+      add(client.history, w);
       const plan = history.revalidation_plan as { observation_id: string }[];
       if (plan.length === 0 || rounds >= SWEEP.maxRounds) break;
       rounds += 1;
       for (const req of plan) {
         w = process.hrtime.bigint();
-        c = cpuUs();
         await r.shim.call('revalidate', { observation_id: req.observation_id });
-        add(client.revalidate, w, c);
+        add(client.revalidate, w);
       }
     }
   });
