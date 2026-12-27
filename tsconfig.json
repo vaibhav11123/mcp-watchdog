@@ -51,7 +51,8 @@
     "scripts/ea-p2-recording.ts",
     "scripts/ea-x3-fresh-machine.ts",
     "scripts/ea-x7-drift.ts",
-    "scripts/ea-x10-live-arms.ts"
+    "scripts/ea-x10-live-arms.ts",
+    "scripts/measure/*.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
