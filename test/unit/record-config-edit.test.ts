@@ -93,21 +93,39 @@ describe('previewRecordWrapForConfig', () => {
     expect(`${p.beforeSummary}${p.afterSummary}`).not.toContain('value-never-shown');
   });
 
-  it('refuses HTTP servers, recorded servers and Catalog Guard servers', () => {
+  it('refuses HTTP servers and recorded servers', () => {
     const http = previewRecordWrapForConfig({ ...base, rawJson: config({ url: 'https://x' }) });
     expect(http).toMatchObject({ ok: false, reason: 'not_stdio' });
     const again = previewRecordWrapForConfig({ ...base, rawJson: config(recorded()) });
     expect(again).toMatchObject({ ok: false, reason: 'already_recording' });
-    const guarded = { command: NODE, args: [CLI, 'guard', '--', 'npx'] };
-    const g = previewRecordWrapForConfig({ ...base, rawJson: config(guarded) });
-    expect(g).toMatchObject({ ok: false, reason: 'catalog_guard_active' });
     expect(previewRecordWrapForConfig({ ...base, rawJson: '{' })).toMatchObject({
       ok: false,
       reason: 'malformed_config',
     });
   });
 
-  it('Catalog Guard refuses a server that is being recorded', () => {
+  it('records a Catalog Guard server around the guard, recorder outermost', () => {
+    const guarded = { command: NODE, args: [CLI, 'guard', '--', 'npx'] };
+    const g = previewRecordWrapForConfig({ ...base, rawJson: config(guarded) });
+    expect(g.ok).toBe(true);
+    if (!g.ok) return;
+    expect(g.wrappedEntry.args).toEqual([
+      CLI,
+      'record',
+      '--log-dir',
+      base.logDir,
+      '--session',
+      'fs',
+      '--',
+      NODE,
+      CLI,
+      'guard',
+      '--',
+      'npx',
+    ]);
+  });
+
+  it('Catalog Guard on a recorded server goes inside the recorder', () => {
     const g = previewGuardWrapForConfig({
       rawJson: config(recorded()),
       configPath: base.configPath,
@@ -115,7 +133,14 @@ describe('previewRecordWrapForConfig', () => {
       nodeExecutable: NODE,
       cliEntryPath: CLI,
     });
-    expect(g).toMatchObject({ ok: false, reason: 'investigation_active' });
+    expect(g.ok).toBe(true);
+    if (!g.ok) return;
+    expect(g.wrappedEntry.command).toBe(NODE);
+    expect((g.wrappedEntry.args as string[]).slice(0, 2)).toEqual([CLI, 'record']);
+    expect(recorderUpstream(g.wrappedEntry)).toMatchObject({
+      command: NODE,
+      args: [CLI, 'guard', '--', 'npx', ...fsEntry.args],
+    });
   });
 });
 
