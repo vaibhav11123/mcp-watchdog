@@ -52,7 +52,9 @@
     "scripts/ea-x3-fresh-machine.ts",
     "scripts/ea-x7-drift.ts",
     "scripts/ea-x10-live-arms.ts",
-    "scripts/measure/*.ts"
+    "scripts/measure/*.ts",
+    "scripts/fleet-swarm-arms.ts",
+    "scripts/fleet-swarm-live.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

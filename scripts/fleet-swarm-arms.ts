@@ -83,10 +83,8 @@ export async function main(
         const member = arm === 'D3' ? /^d3-worker-/ : /^d4-child-/;
         const count = (action: string) =>
           events.filter((e) => e.kind === 'delegation' && e.action === action).length;
-        const metric = (id: string) =>
-          (result.verdict.metrics as Record<string, { value?: number } | undefined> | undefined)?.[
-            id
-          ]?.value ?? null;
+        const metric = (id: 'diagnosis_recall' | 'diagnosis_precision' | 'root_cause_accuracy') =>
+          result.verdict.metrics?.[id].value ?? null;
         runs.push({
           episode_id: manifest.episode_id,
           arm,
