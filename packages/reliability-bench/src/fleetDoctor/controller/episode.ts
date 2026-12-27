@@ -255,6 +255,8 @@ class ConnectionRuntime implements FleetConnectionHandle {
   private stopping = false;
   /** Episode time at which each generation's wire tap started, by generation. */
   private readonly wireOrigins = new Map<number, number>();
+  /** Wire records parsed so far per generation, and the byte offset after the last complete line. */
+  private readonly wireParsed = new Map<number, { offset: number; records: WireTapRecord[] }>();
   /** Tools added by `catalog_add_tool`, with the episode time of the mutation record. */
   readonly addedTools: { readonly tool: string; readonly t_ms: number }[] = [];
   private readonly exits: {
@@ -585,20 +587,46 @@ class ConnectionRuntime implements FleetConnectionHandle {
 
   wireRecords(): { generation: number; origin_ms: number | null; records: WireTapRecord[] }[] {
     const out: { generation: number; origin_ms: number | null; records: WireTapRecord[] }[] = [];
-    for (let g = 1; g <= this.generation; g += 1) {
-      let text = '';
-      try {
-        text = fs.readFileSync(this.wireLog(g), 'utf8');
-      } catch {
-        text = '';
-      }
+    for (let g = 1; g <= this.generation; g += 1)
       out.push({
         generation: g,
         origin_ms: this.wireOrigins.get(g) ?? null,
-        records: parseWireTapLog(text).records,
+        records: [...this.readWire(g)],
       });
-    }
     return out;
+  }
+
+  /**
+   * The tap only appends whole lines, so only the bytes after the last complete
+   * line are read and parsed; a trailing partial line waits for the next read.
+   * A log that shrank (replaced) is parsed again from the start.
+   */
+  private readWire(generation: number): readonly WireTapRecord[] {
+    let fd: number;
+    try {
+      fd = fs.openSync(this.wireLog(generation), 'r');
+    } catch {
+      this.wireParsed.delete(generation);
+      return [];
+    }
+    try {
+      const size = fs.fstatSync(fd).size;
+      let parsed = this.wireParsed.get(generation);
+      if (!parsed || size < parsed.offset) parsed = { offset: 0, records: [] };
+      if (size > parsed.offset) {
+        const buf = Buffer.alloc(size - parsed.offset);
+        const read = fs.readSync(fd, buf, 0, buf.length, parsed.offset);
+        const end = read > 0 ? buf.lastIndexOf(0x0a, read - 1) : -1;
+        if (end >= 0) {
+          parsed.records.push(...parseWireTapLog(buf.toString('utf8', 0, end + 1)).records);
+          parsed.offset += end + 1;
+        }
+      }
+      this.wireParsed.set(generation, parsed);
+      return parsed.records;
+    } finally {
+      fs.closeSync(fd);
+    }
   }
 
   hostCatalog(): { tools: string[]; refreshes: number } {
