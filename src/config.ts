@@ -101,45 +101,65 @@ function readConfigFile(
  * Each workspace layer expands using that folder’s path.
  * Same server name across folders: later folder wins.
  */
-export function loadMcpConfig(): McpConfigResult {
-  const workspaceFolders = vscode.workspace.workspaceFolders;
-  if (!workspaceFolders?.length) {
-    return { status: { kind: 'no_workspace' }, config: null, origins: {} };
-  }
+export interface ConfigSearchLocation {
+  label: string;
+  path: string;
+  /** Folder `${workspaceFolder}` expands to for this layer. */
+  root: string;
+}
 
+/** Every file loadMcpConfig reads, in merge order (lowest priority first). */
+export function configSearchLocations(): ConfigSearchLocation[] {
+  const workspaceFolders = vscode.workspace.workspaceFolders ?? [];
+  if (workspaceFolders.length === 0) return [];
   const home = os.homedir();
   const primaryRoot = workspaceFolders[0].uri.fsPath;
   const skipGlobal = process.env.MCP_WATCHDOG_WORKSPACE_ONLY === '1';
-  const layers = skipGlobal
+  const locations: ConfigSearchLocation[] = skipGlobal
     ? []
     : [
-        readConfigFile(vscodeUserMcpPath(home), 'VS Code user mcp.json', primaryRoot),
-        readConfigFile(windsurfMcpPath(home), 'Windsurf mcp_config.json', primaryRoot),
-        readConfigFile(claudeCodeMcpPath(home), 'Claude Code (~/.claude.json)', primaryRoot),
-        readConfigFile(
-          claudeDesktopMcpPath(home),
-          'Claude Desktop (claude_desktop_config.json)',
-          primaryRoot,
-        ),
-        readConfigFile(path.join(home, '.cursor', 'mcp.json'), '~/.cursor/mcp.json', primaryRoot),
+        { label: 'VS Code user mcp.json', path: vscodeUserMcpPath(home), root: primaryRoot },
+        { label: 'Windsurf mcp_config.json', path: windsurfMcpPath(home), root: primaryRoot },
+        {
+          label: 'Claude Code (~/.claude.json)',
+          path: claudeCodeMcpPath(home),
+          root: primaryRoot,
+        },
+        {
+          label: 'Claude Desktop (claude_desktop_config.json)',
+          path: claudeDesktopMcpPath(home),
+          root: primaryRoot,
+        },
+        {
+          label: '~/.cursor/mcp.json',
+          path: path.join(home, '.cursor', 'mcp.json'),
+          root: primaryRoot,
+        },
       ];
-
   for (const folder of workspaceFolders) {
     const root = folder.uri.fsPath;
-    const folderLabel = folder.name;
-    layers.push(
-      readConfigFile(
-        path.join(root, '.vscode', 'mcp.json'),
-        `${folderLabel}/.vscode/mcp.json`,
+    locations.push(
+      {
+        label: `${folder.name}/.vscode/mcp.json`,
+        path: path.join(root, '.vscode', 'mcp.json'),
         root,
-      ),
-      readConfigFile(
-        path.join(root, '.cursor', 'mcp.json'),
-        `${folderLabel}/.cursor/mcp.json`,
+      },
+      {
+        label: `${folder.name}/.cursor/mcp.json`,
+        path: path.join(root, '.cursor', 'mcp.json'),
         root,
-      ),
+      },
     );
   }
+  return locations;
+}
+
+export function loadMcpConfig(): McpConfigResult {
+  if (!vscode.workspace.workspaceFolders?.length) {
+    return { status: { kind: 'no_workspace' }, config: null, origins: {} };
+  }
+
+  const layers = configSearchLocations().map((l) => readConfigFile(l.path, l.label, l.root));
 
   const anyFileFound = layers.some((l) => l !== null);
   if (!anyFileFound) {

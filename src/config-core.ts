@@ -33,6 +33,7 @@ export interface McpConfig {
 }
 
 export type McpConfigStatus =
+  | { kind: 'restricted' }
   | { kind: 'no_workspace' }
   | { kind: 'no_config' }
   | { kind: 'empty_servers'; sources: string[] }
@@ -311,6 +312,8 @@ export function mergeConfigLayers(layers: (ConfigLayer | null)[]): {
 
 export function emptyViewMessage(status: McpConfigStatus): string {
   switch (status.kind) {
+    case 'restricted':
+      return 'Restricted Mode: Watchdog does not read MCP config or start servers in a folder you have not trusted.';
     case 'no_workspace':
       return 'Open a folder to monitor MCP servers.';
     case 'no_config':
@@ -318,7 +321,7 @@ export function emptyViewMessage(status: McpConfigStatus): string {
     case 'empty_servers':
       return 'mcp.json found but no valid servers. Use a "servers" or "mcpServers" object with stdio (command), http (url), or sse (url) entries.';
     case 'untrusted':
-      return 'Approval required before MCP Watchdog connects to your MCP servers. Run "Review Trusted Servers" or click the status bar.';
+      return 'Approval required before Watchdog connects. Review these servers in Overview to run the first check.';
     default:
       return '';
   }
