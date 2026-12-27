@@ -126,6 +126,29 @@ export function loadCliConfig(host: CliHost, ctx: LoaderContext): CliConfig {
   };
 }
 
+export type NameMatch =
+  | { kind: 'match'; name: string }
+  | { kind: 'ambiguous'; names: string[] }
+  | { kind: 'none' };
+
+/**
+ * A server named the way the user wrote it: the check name, `<name>@<host>` for a server
+ * checked under its plain name, or the plain name when only one check carries it.
+ */
+export function resolveServerName(config: CliConfig, requested: string): NameMatch {
+  if (Object.hasOwn(config.servers, requested)) return { kind: 'match', name: requested };
+  const at = requested.lastIndexOf('@');
+  const host = at > 0 ? requested.slice(at + 1) : '';
+  const [base, onHost] = isMcpHostId(host)
+    ? [requested.slice(0, at), host]
+    : [requested, undefined];
+  const names = Object.keys(config.origins).filter((check) =>
+    config.origins[check]!.some((o) => o.name === base && (!onHost || o.host === onHost)),
+  );
+  if (names.length === 1) return { kind: 'match', name: names[0]! };
+  return names.length ? { kind: 'ambiguous', names } : { kind: 'none' };
+}
+
 /** The winning layer in words, e.g. "Cursor .cursor/mcp.json, overriding Cursor ~/.cursor/mcp.json". */
 export function originText(origin: ServerOriginInfo): string {
   const over = origin.shadowed.length

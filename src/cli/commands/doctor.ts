@@ -4,6 +4,7 @@ import {
   checkServers,
   checkedText,
   configFindings,
+  configProblemCount,
   dualTruthOf,
   hostKey,
   hostSessionFinding,
@@ -67,14 +68,14 @@ export async function runDoctor(ctx: CommandContext, name: string): Promise<Comm
     .map((r) => r.origin!.name);
   const fixCmd = fixable.length ? ctx.cmd('fix', '--approve', fixable.join(',')) : undefined;
   const checkedCount = check.reports.length;
-  const unreadable = check.config.unreadable.length;
+  const unreadable = configProblemCount(check.config);
   const failing = failed > 0 || unreadable > 0;
 
   let summary: string;
   if (failed > 0) {
     summary = `${failed} of ${checkedCount} checked MCP server${checkedCount === 1 ? '' : 's'} failed Watchdog's probe: ${failedNames.join(', ')}.`;
   } else if (unreadable > 0) {
-    summary = `Every checked MCP server answered Watchdog's probe, but ${unreadable} config file${unreadable === 1 ? '' : 's'} could not be read, so ${unreadable === 1 ? 'its' : 'their'} servers were not checked.`;
+    summary = `Every checked MCP server answered Watchdog's probe, but ${unreadable} config problem${unreadable === 1 ? '' : 's'} (a file that could not be read, or an entry its host refuses) kept servers from being checked.`;
   } else if (check.skipped.length > 0) {
     summary = `${checkedCount} of ${check.configured.length} MCP servers checked, and each answered Watchdog's probe. ${check.skipped.length} not approved, so not checked.`;
   } else {
@@ -111,7 +112,7 @@ export async function runDoctor(ctx: CommandContext, name: string): Promise<Comm
             }
           : unreadable > 0
             ? {
-                description: 'Fix the config file at the line Watchdog names, then run this again.',
+                description: 'Fix the config file or entry Watchdog names, then run this again.',
                 requiresApproval: false,
               }
             : check.skipped.length

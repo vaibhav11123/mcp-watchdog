@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isCliHost, loadCliConfig, originText } from '../../src/cli/hostConfig';
+import { isCliHost, loadCliConfig, originText, resolveServerName } from '../../src/cli/hostConfig';
 import { tempMachine, type TempMachine } from './core/config/helpers';
 
 let m: TempMachine;
@@ -79,6 +79,24 @@ describe('loadCliConfig', () => {
     expect(originText(c.origins.a![0]!)).toBe(
       'Cursor .cursor/mcp.json, overriding Cursor ~/.cursor/mcp.json',
     );
+  });
+
+  it('resolves a plain name or <name>@<host> to the one check it names', () => {
+    m = tempMachine();
+    m.write('.cursor/mcp.json', { mcpServers: { same: { command: 's' }, db: { command: 'd1' } } });
+    m.write('.gemini/settings.json', {
+      mcpServers: { same: { command: 's' }, db: { command: 'd2' } },
+    });
+    const c = loadCliConfig('auto', m.ctx);
+    expect(resolveServerName(c, 'same')).toEqual({ kind: 'match', name: 'same' });
+    expect(resolveServerName(c, 'same@gemini')).toEqual({ kind: 'match', name: 'same' });
+    expect(resolveServerName(c, 'db@cursor')).toEqual({ kind: 'match', name: 'db@cursor' });
+    expect(resolveServerName(c, 'db')).toEqual({
+      kind: 'ambiguous',
+      names: ['db@cursor', 'db@gemini'],
+    });
+    expect(resolveServerName(c, 'same@codex')).toEqual({ kind: 'none' });
+    expect(resolveServerName(c, 'nope')).toEqual({ kind: 'none' });
   });
 
   it('accepts auto and the seven host ids', () => {

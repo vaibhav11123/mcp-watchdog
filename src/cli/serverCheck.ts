@@ -24,6 +24,7 @@ import {
   isCliHost,
   loadCliConfig,
   originText,
+  resolveServerName,
   type CliConfig,
   type CliHost,
   type ServerOriginInfo,
@@ -277,6 +278,7 @@ const SKIP_TEXT: Record<string, string> = {
   unsupported_transport: 'uses a transport Watchdog does not check',
   untrusted_project: 'is ignored by its host until the project is trusted',
   same_file_as_user: 'is the same file as the user config',
+  rejected_by_host: 'is refused by its host',
   disabled_in_host: 'is turned off in its host',
 };
 
@@ -286,10 +288,23 @@ function warningText(name: string, w: string): string {
   if (kind === 'needs_input') {
     return `${name} uses VS Code input "${arg}", which only VS Code prompts for; Watchdog checks it without that value.`;
   }
-  if (kind === 'url_without_type') {
-    return `${name} has a "url" but no "type". Claude Code skips such entries; add "type": "http" (or "sse").`;
-  }
   return `${name}: ${w}.`;
+}
+
+function rejectedText(s: ConfigSection['skipped'][number], where: string): string {
+  const host = HOST_LABELS[s.host];
+  const entry = s.name ? `${s.name} in ${where}` : where;
+  if (s.detail === 'missing_type') {
+    return `${host} refuses ${entry}: it has a "url" but no "type". Add "type": "http" (or "sse") to the entry. Watchdog did not check it, because ${host} would not start it.`;
+  }
+  return `${host} refuses ${entry}${s.detail ? ` (${s.detail})` : ''}, so Watchdog did not check it.`;
+}
+
+/** Config files that could not be read, plus entries their host refuses: each fails the check. */
+export function configProblemCount(config: ConfigSection): number {
+  return (
+    config.unreadable.length + config.skipped.filter((s) => s.reason === 'rejected_by_host').length
+  );
 }
 
 /** Config problems as findings, with pointers into the document's `config` section. */
@@ -318,6 +333,20 @@ export function configFindings(
   config.skipped.forEach((s, i) => {
     if (s.reason === 'same_file_as_user') return;
     const where = sourcesText([s.path], home, cwd);
+    if (s.reason === 'rejected_by_host') {
+      out.push(
+        finding({
+          id: `config:rejected:${s.host}:${s.name ?? s.path}`,
+          subject: s.name ?? where,
+          severity: 'fail',
+          statement: rejectedText(s, where),
+          basis: 'observed',
+          evidence: [`${pointer}/skipped/${i}`],
+          source: 'config_files',
+        }),
+      );
+      return;
+    }
     out.push(
       finding({
         id: `config:skipped:${s.host}:${s.name ?? s.path}`,
@@ -369,6 +398,71 @@ export function layerFindings(
   return out;
 }
 
+/** `--approve` names as check names: `<name>@<host>` and plain names resolve when unambiguous. */
+function resolveApprovedNames(
+  spec: ApprovalSpec,
+  config: CliConfig,
+  command: string,
+): ApprovalSpec {
+  if (spec.kind !== 'names') return spec;
+  const names = spec.names.map((n) => {
+    const match = resolveServerName(config, n);
+    if (match.kind === 'ambiguous') {
+      throw new UsageError(
+        `--approve ${n} matches servers defined differently in several hosts: ${match.names.join(', ')}. Name the one to check.`,
+        { helpFor: command },
+      );
+    }
+    return match.kind === 'match' ? match.name : n;
+  });
+  return { kind: 'names', names: [...new Set(names)] };
+}
+
+/**
+ * Commands that edit one host's config (`fix`: Claude Code) say so, and name the file to edit
+ * by hand, when asked about another host or a server that only another host configures.
+ */
+function refuseOtherHosts(
+  ctx: CommandContext,
+  command: string,
+  only: McpHostId,
+  requested: CliHost,
+  spec: ApprovalSpec | null,
+  loaderCtx: Parameters<typeof loadCliConfig>[1],
+): void {
+  const own = HOST_LABELS[only];
+  const filesOf = (config: CliConfig, host: McpHostId) => {
+    const found = config.files.filter((f) => f.host === host).map((f) => f.path);
+    const paths = found.length
+      ? found
+      : config.searched.filter((s) => s.host === host).map((s) => s.path);
+    return sourcesText([...new Set(paths)], ctx.io.home, ctx.cwd);
+  };
+  if (requested !== 'auto' && requested !== only) {
+    const config = loadCliConfig(requested, loaderCtx);
+    throw new UsageError(
+      `${command} edits ${own} configs only; Watchdog cannot edit ${HOST_LABELS[requested]}'s config. Edit ${filesOf(config, requested)} yourself; doctor --host ${requested} names what to change.`,
+      { next: ['doctor', '--host', requested] },
+    );
+  }
+  if (spec?.kind !== 'names') return;
+  const mine = loadCliConfig(only, loaderCtx);
+  const foreign = spec.names.filter((n) => resolveServerName(mine, n).kind === 'none');
+  if (!foreign.length) return;
+  const all = loadCliConfig('auto', loaderCtx);
+  for (const n of foreign) {
+    const match = resolveServerName(all, n);
+    const names =
+      match.kind === 'match' ? [match.name] : match.kind === 'ambiguous' ? match.names : [];
+    const origin = names.flatMap((c) => all.origins[c] ?? []).find((o) => o.host !== only);
+    if (!origin) continue;
+    throw new UsageError(
+      `${command} edits ${own} configs only; Watchdog cannot edit ${HOST_LABELS[origin.host]}'s config, where ${origin.name} is defined. Edit ${sourcesText([origin.path], ctx.io.home, ctx.cwd)} yourself; doctor --host ${origin.host} names what to change.`,
+      { next: ['doctor', '--host', origin.host, '--approve', origin.name] },
+    );
+  }
+}
+
 function approvalSpecs(ctx: CommandContext, flagValues: readonly string[]) {
   if (flagValues.length) {
     return { spec: mergeApprovals(flagValues.map(parseApproveValue)), by: 'flag' as const };
@@ -389,20 +483,22 @@ export async function checkServers(
   command: string,
   opts: { host: string; approve: readonly string[]; only?: McpHostId },
 ): Promise<CheckStep> {
-  const allowed: readonly string[] = opts.only ? ['auto', opts.only] : HOSTS;
-  if (!isCliHost(opts.host) || !allowed.includes(opts.host)) {
-    throw new UsageError(`unknown --host ${opts.host}. Hosts: ${allowed.join(', ')}`, {
+  if (!isCliHost(opts.host)) {
+    throw new UsageError(`unknown --host ${opts.host}. Hosts: ${HOSTS.join(', ')}`, {
       helpFor: command,
     });
   }
-  const host: CliHost = opts.only && opts.host === 'auto' ? opts.only : opts.host;
-  const base = { command, version: ctx.version, now: ctx.io.now() };
-  const loaded = loadCliConfig(host, {
+  const loaderCtx = {
     cwd: ctx.cwd,
     home: ctx.io.home,
     platform: process.platform,
     env: ctx.io.env,
-  });
+  };
+  const { spec, by } = approvalSpecs(ctx, opts.approve);
+  if (opts.only) refuseOtherHosts(ctx, command, opts.only, opts.host, spec, loaderCtx);
+  const host: CliHost = opts.only ?? opts.host;
+  const base = { command, version: ctx.version, now: ctx.io.now() };
+  const loaded = loadCliConfig(host, loaderCtx);
   const config = configSection(loaded);
   const legacyHost = hostKey({ host, hosts: loaded.hosts });
   const label = hostsLabel(loaded.hosts);
@@ -460,9 +556,10 @@ export async function checkServers(
   const configured = Object.keys(loaded.servers);
   const where = sourcesText(loaded.sources, ctx.io.home, ctx.cwd);
   if (configured.length === 0) {
-    const unreadable = loaded.unreadable.length > 0;
+    const problems = configProblemCount(config);
+    const unreadable = problems > 0;
     const message = unreadable
-      ? `No MCP server could be loaded: ${loaded.unreadable.length} config file${loaded.unreadable.length === 1 ? '' : 's'} could not be read.`
+      ? `No MCP server could be loaded: ${problems} config problem${problems === 1 ? '' : 's'} (a file that could not be read, or an entry its host refuses).`
       : `No MCP server entries found in ${label} configs.`;
     return {
       kind: 'stopped',
@@ -492,8 +589,7 @@ export async function checkServers(
             ],
             nextAction: unreadable
               ? {
-                  description:
-                    'Fix the config file at the line Watchdog names, then run this again.',
+                  description: 'Fix the config file or entry Watchdog names, then run this again.',
                   requiresApproval: false,
                 }
               : {
@@ -509,10 +605,9 @@ export async function checkServers(
   }
 
   const items = configured.map((n) => describeServer(n, loaded.servers[n]!));
-  const { spec, by } = approvalSpecs(ctx, opts.approve);
   let approved: string[];
   if (spec) {
-    approved = approvedServers(spec, configured, command);
+    approved = approvedServers(resolveApprovedNames(spec, loaded, command), configured, command);
   } else if (ctx.interactive) {
     approved = await askApproval(ctx.io.ask, items, where);
     ctx.io.stderr('\n');

@@ -182,10 +182,75 @@ describe('doctor --host', () => {
     expect(doc.nextAction!.command).toBe('mcp-watchdog fix --approve db');
   }, 30_000);
 
-  it('fix reads Claude Code only: another --host is a usage error', async () => {
+  it('a Claude Code url entry without type fails as Claude Code refuses it, and is not started', async () => {
+    write(cwd, '.mcp.json', {
+      mcpServers: {
+        remote: { url: 'https://remote.example.com/mcp', headers: { A: SECRET_HEADER } },
+        ok: echoServer('ok'),
+      },
+    });
+    const { code, doc } = await run(['doctor', '--approve', 'all']);
+    expect(code).toBe(EXIT.failing);
+    expect((doc.servers as Server[]).map((s) => [s.name, s.state])).toEqual([['ok', 'healthy']]);
+    const rejected = doc.findings.find((f) => f.id === 'config:rejected:claude-code:remote')!;
+    expect(rejected).toMatchObject({ severity: 'fail', subject: 'remote', source: 'config_files' });
+    expect(rejected.statement).toBe(
+      'Claude Code refuses remote in ./.mcp.json: it has a "url" but no "type". Add "type": "http" (or "sse") to the entry. Watchdog did not check it, because Claude Code would not start it.',
+    );
+    expect(doc.config).toMatchObject({
+      skipped: [{ name: 'remote', reason: 'rejected_by_host', detail: 'missing_type' }],
+    });
+  }, 30_000);
+
+  it('a refused entry alone fails without asking to start anything', async () => {
+    write(cwd, '.mcp.json', { mcpServers: { remote: { url: 'https://remote.example.com/mcp' } } });
+    const { code, doc } = await run(['doctor']);
+    expect(code).toBe(EXIT.failing);
+    expect(doc.approval.required).toBe(false);
+    expect(doc.findings.map((f) => f.id)).toContain('config:rejected:claude-code:remote');
+  });
+
+  it('--approve takes a plain name or <name>@<host> when it names one server', async () => {
+    write(home, '.cursor/mcp.json', { mcpServers: { tools: echoServer('t') } });
+    write(cwd, '.mcp.json', { mcpServers: { tools: echoServer('t'), db: echoServer('db1') } });
+    write(home, '.gemini/settings.json', { mcpServers: { db: echoServer('db2') } });
+    const byHost = await run(['doctor', '--approve', 'tools@cursor,db@gemini']);
+    expect(byHost.code).toBe(EXIT.ok);
+    expect((byHost.doc.servers as Server[]).map((s) => [s.name, s.state]).sort()).toEqual([
+      ['db@gemini', 'healthy'],
+      ['tools', 'healthy'],
+    ]);
+    expect(byHost.doc.skipped).toEqual([{ name: 'db@claude-code', reason: 'not_approved' }]);
+    const ambiguous = await run(['doctor', '--approve', 'db']);
+    expect(ambiguous.code).toBe(EXIT.usage);
+    expect(ambiguous.doc.summary).toContain('db@claude-code, db@gemini');
+  }, 30_000);
+
+  it('fix for another host says it cannot edit that config and names the file', async () => {
     write(home, '.cursor/mcp.json', { mcpServers: { a: echoServer('a') } });
     const { code, doc } = await run(['fix', '--host', 'cursor']);
     expect(code).toBe(EXIT.usage);
-    expect(doc.summary).toContain('unknown --host cursor');
+    expect(doc.summary).toBe(
+      "fix edits Claude Code configs only; Watchdog cannot edit Cursor's config. Edit ~/.cursor/mcp.json yourself; doctor --host cursor names what to change.",
+    );
+    expect(doc.nextAction!.command).toBe('mcp-watchdog doctor --host cursor');
   });
+
+  it("fix for a server only another host configures names that host's file", async () => {
+    write(home, '.codex/config.toml', '[mcp_servers.search]\ncommand = "node"\n');
+    write(cwd, '.mcp.json', { mcpServers: { a: echoServer('a') } });
+    const { code, doc } = await run(['fix', '--approve', 'search']);
+    expect(code).toBe(EXIT.usage);
+    expect(doc.summary).toBe(
+      "fix edits Claude Code configs only; Watchdog cannot edit Codex CLI's config, where search is defined. Edit ~/.codex/config.toml yourself; doctor --host codex names what to change.",
+    );
+    expect(doc.nextAction!.command).toBe('mcp-watchdog doctor --host codex --approve search');
+  });
+
+  it('fix accepts the <name>@claude-code form doctor prints', async () => {
+    write(cwd, '.mcp.json', { mcpServers: { a: echoServer('a') } });
+    const { code, doc } = await run(['fix', '--approve', 'a@claude-code']);
+    expect(code).toBe(EXIT.ok);
+    expect(doc.summary).toContain('Nothing to fix');
+  }, 30_000);
 });
