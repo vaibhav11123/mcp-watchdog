@@ -8,7 +8,10 @@
  *   npx tsx scripts/ea-x10-live-arms.ts --install                  # pinned Gemini CLI into an empty <tmp>/ea-x10-hosts
  *   npx tsx scripts/ea-x10-live-arms.ts --routes                   # free-route qualification -> x10/routes.json
  *   npx tsx scripts/ea-x10-live-arms.ts --pilot --route <id> [--per-arm 1|2] [--rpd <n>]   # uncounted pilot + budget proposal -> x10/pilot.json
- *   npx tsx scripts/ea-x10-live-arms.ts --series --route <id>      # counted series; refuses unless predictions are signed with a frozen budget
+ *   npx tsx scripts/ea-x10-live-arms.ts --series --state-dir <dir> --ledger <file.jsonl> [--daily-cap n]
+ *       # counted series, resumable; refuses unless predictions are signed with a frozen budget;
+ *       # exits at the day's allowance in the shared ledger or on a provider 429; rerun to resume
+ *   npx tsx scripts/ea-x10-live-arms.ts --series-status --state-dir <dir> --ledger <file.jsonl>   # coverage so far
  *   npx tsx scripts/ea-x10-live-arms.ts --reanalyze <dir>          # rebuild pilot.json from a run's raw captures
  *   npx tsx scripts/ea-x10-live-arms.ts --evidence <dir> <out>     # redacted evidence bundle (gzipped JSONL)
  *
@@ -52,6 +55,21 @@ import {
   x10Facts,
   type X10UnitFacts,
 } from '../packages/reliability-bench/src/effectiveAccess/x10/score';
+import {
+  SERIES_WORKER,
+  campaignSpent,
+  dayExhausted,
+  dayRequests,
+  finalAttempts,
+  fitsToday,
+  nextAction,
+  nextPacificDayMs,
+  pacificDay,
+  parseLedger,
+  quotaPauses,
+  type AttemptSummary,
+  type LedgerEntry,
+} from '../packages/reliability-bench/src/effectiveAccess/x10/series';
 
 const OUT_DIR = path.join('reports', 'effective-access', 'x10');
 const MACHINE = 'Cursor Cloud VM (Linux x64, 4 vCPU)';
@@ -557,6 +575,224 @@ function evidenceBundle(dir: string, out: string): void {
   process.stdout.write(`${out}: ${lines.length} units\n`);
 }
 
+// --- counted series -----------------------------------------------------------
+
+interface SignedSeries {
+  seed: number;
+  reps: number;
+  budget: Budget;
+  dailyRequestCap: number;
+  order: PlannedUnit[];
+}
+
+function signedSeries(repoRoot: string, route: RouteId): SignedSeries {
+  const predictions = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, OUT_DIR, 'predictions.json'), 'utf8'),
+  ) as {
+    status?: string;
+    seed: number;
+    repetitionsPerCell: { signed?: number };
+    budget?: { frozen?: Record<string, (Budget & { dailyRequestCap?: number }) | undefined> };
+  };
+  if (predictions.status !== 'signed') {
+    throw new Error(
+      `predictions.json status is ${String(predictions.status)}; no counted unit runs before it is signed`,
+    );
+  }
+  const budget = predictions.budget?.frozen?.[route];
+  if (budget === undefined) {
+    throw new Error(
+      `predictions.json has no frozen budget for ${route}; no counted unit runs without one`,
+    );
+  }
+  const reps = predictions.repetitionsPerCell.signed;
+  if (reps === undefined) throw new Error('predictions.json has no signed repetitionsPerCell');
+  if (budget.dailyRequestCap === undefined) throw new Error('frozen budget has no dailyRequestCap');
+  return {
+    seed: predictions.seed,
+    reps,
+    budget: { perEpisode: budget.perEpisode, campaign: budget.campaign },
+    dailyRequestCap: budget.dailyRequestCap,
+    order: blockedRunOrder(predictions.seed, reps),
+  };
+}
+
+interface SeriesAttempt extends AttemptSummary {
+  cell: string;
+  rep: number;
+  startedAt: string;
+  durationMs: number;
+  decision: string | null;
+  correct: boolean;
+  reason: string | null;
+  file: string;
+}
+
+function readAttempts(stateDir: string): SeriesAttempt[] {
+  const file = path.join(stateDir, 'attempts.jsonl');
+  if (!fs.existsSync(file)) return [];
+  return fs
+    .readFileSync(file, 'utf8')
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line) as SeriesAttempt);
+}
+
+function readLedger(ledgerPath: string): LedgerEntry[] {
+  return fs.existsSync(ledgerPath) ? parseLedger(fs.readFileSync(ledgerPath, 'utf8')) : [];
+}
+
+function istTime(ms: number): string {
+  return `${new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(ms))} IST`;
+}
+
+function seriesStatus(
+  signed: SignedSeries,
+  stateDir: string,
+  ledgerPath: string,
+  dailyCap: number,
+): void {
+  const attempts = readAttempts(stateDir);
+  const final = finalAttempts(attempts);
+  const byCell = new Map<string, { valid: number; planned: number }>();
+  for (const unit of signed.order) {
+    const id = x10CellId(unit.cell);
+    byCell.set(id, { valid: 0, planned: (byCell.get(id)?.planned ?? 0) + 1 });
+  }
+  for (const a of final) if (a.status === 'valid') byCell.get(a.cell)!.valid += 1;
+  const now = Date.now();
+  const day = pacificDay(now);
+  const ledger = readLedger(ledgerPath);
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        plannedEpisodes: signed.order.length,
+        episodesWithAnAttempt: final.length,
+        validEpisodes: final.filter((a) => a.status === 'valid').length,
+        attempts: attempts.length,
+        quotaPauses: quotaPauses(attempts),
+        campaignSpent: campaignSpent(attempts),
+        campaignCaps: signed.budget.campaign,
+        next: nextAction(signed.order, attempts, signed.budget.campaign),
+        pacificDay: day,
+        ledgerToday: { requests: dayRequests(ledger, day), cap: dailyCap },
+        nextPacificDay: istTime(nextPacificDayMs(now)),
+        cells: Object.fromEntries(
+          [...byCell].map(([cell, c]) => [cell, `${c.valid}/${c.planned}`]),
+        ),
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+/**
+ * Runs counted episodes until the series is done, a stop rule fires, the
+ * day's allowance in the shared ledger is used, or the provider refuses with
+ * a 429; then exits. Rerun it on the next Pacific day to resume.
+ */
+async function runSeries(
+  repoRoot: string,
+  hostsDir: string,
+  route: RouteId,
+  signed: SignedSeries,
+  stateDir: string,
+  ledgerPath: string,
+  dailyCap: number,
+): Promise<number> {
+  fs.mkdirSync(stateDir, { recursive: true });
+  if (!fs.existsSync(path.join(hostsDir, 'package-lock.json'))) install(hostsDir);
+  const host = installRecord(hostsDir);
+  if (host.version !== GEMINI_CLI.version) throw new Error(`host is not ${GEMINI_CLI.version}`);
+  fs.appendFileSync(
+    path.join(stateDir, 'sessions.jsonl'),
+    `${JSON.stringify({ startedAt: new Date().toISOString(), route, machine: MACHINE, host, seed: signed.seed, reps: signed.reps, dailyCap })}\n`,
+  );
+  const apiKey = secret(ROUTES[route].secret);
+  const server = await installServer(repoRoot);
+  for (;;) {
+    const attempts = readAttempts(stateDir);
+    const action = nextAction(signed.order, attempts, signed.budget.campaign);
+    if (action.kind === 'done') {
+      process.stdout.write('SERIES DONE: every planned episode has its final attempt\n');
+      return 0;
+    }
+    if (action.kind === 'stop') {
+      process.stdout.write(`SERIES STOPPED: ${action.reason}; coverage is incomplete\n`);
+      return 0;
+    }
+    const startMs = Date.now();
+    const day = pacificDay(startMs);
+    const ledger = readLedger(ledgerPath);
+    if (!fitsToday(ledger, day, dailyCap, signed.budget.perEpisode.requests)) {
+      process.stdout.write(
+        `DAILY ALLOWANCE USED: ${dayRequests(ledger, day)}/${dailyCap} requests on Pacific day ${day}${dayExhausted(ledger, day) ? ' (provider 429)' : ''}; resume after ${istTime(nextPacificDayMs(startMs))}\n`,
+      );
+      return 0;
+    }
+    const { unit, index, attempt } = action;
+    const plan = unitPlan(unit.cell);
+    const episode = `${x10CellId(unit.cell)}#${unit.rep}`;
+    const raw = await runUnit(
+      repoRoot,
+      liveRoute(hostsDir, route, signed.budget.perEpisode),
+      apiKey,
+      server.entry,
+      plan.x9Cell,
+      unit.rep,
+      { ...plan.options, episodeId: episode },
+    );
+    const text = JSON.stringify({ planned: unit, raw });
+    if (text.includes(apiKey)) throw new Error('secret in raw capture');
+    const file = `unit-${String(index + 1).padStart(3, '0')}-a${attempt}.json.gz`;
+    fs.writeFileSync(path.join(stateDir, file), zlib.gzipSync(text));
+    const f = factsOf({ cell: unit.cell, raw }, route);
+    const record: SeriesAttempt = {
+      index,
+      attempt,
+      cell: x10CellId(unit.cell),
+      rep: unit.rep,
+      startedAt: raw.startedAtIso,
+      durationMs: raw.durationMs,
+      status: f.status,
+      reason: f.reason,
+      decision: f.decision,
+      correct: f.correct,
+      rateLimited: raw.rateLimited,
+      budgetExceeded: raw.budgetExceeded === true,
+      upstream: f.model.upstream,
+      retried: f.model.retried,
+      totalTokens: f.model.totalTokens,
+      file,
+    };
+    fs.appendFileSync(path.join(stateDir, 'attempts.jsonl'), `${JSON.stringify(record)}\n`);
+    const entry: LedgerEntry = {
+      worker: SERIES_WORKER,
+      pacificDay: day,
+      atIso: new Date().toISOString(),
+      requests: f.model.upstream + f.model.retried,
+      tokens: f.model.totalTokens,
+      episode: `${episode} attempt ${attempt}`,
+      ...(raw.rateLimited ? { dailyQuotaExhausted: true } : {}),
+    };
+    fs.appendFileSync(ledgerPath, `${JSON.stringify(entry)}\n`);
+    process.stdout.write(
+      `${index + 1}/${signed.order.length} a${attempt} ${episode}: ${f.status}${f.reason ? ` (${f.reason})` : ''} decision=${f.decision ?? 'none'} correct=${String(f.correct)} (${raw.durationMs} ms, ${f.model.upstream} req, ${f.model.totalTokens} tok, ${f.model.retried} retried)\n`,
+    );
+    if (raw.rateLimited) {
+      process.stdout.write(
+        `QUOTA PAUSE: provider 429 on Pacific day ${day}; resume after ${istTime(nextPacificDayMs(startMs))}\n`,
+      );
+      return 0;
+    }
+  }
+}
+
 export async function main(
   argv = process.argv.slice(2),
   repoRoot = process.cwd(),
@@ -588,39 +824,20 @@ export async function main(
     pilotReport(repoRoot, route, readRuns(reanalyze), meta, rpdArg(argv));
     return 0;
   }
-  if (argv.includes('--series')) {
-    const predictions = JSON.parse(
-      fs.readFileSync(path.join(repoRoot, OUT_DIR, 'predictions.json'), 'utf8'),
-    ) as {
-      status?: string;
-      seed: number;
-      repetitionsPerCell: number;
-      budget?: { frozen?: Record<string, Budget | undefined> };
-    };
-    if (predictions.status !== 'signed') {
-      throw new Error(
-        `predictions.json status is ${String(predictions.status)}; no counted unit runs before it is signed`,
-      );
+  if (argv.includes('--series') || argv.includes('--series-status')) {
+    const signed = signedSeries(repoRoot, route);
+    const stateDir = argValue(argv, '--state-dir');
+    const ledgerPath = argValue(argv, '--ledger');
+    if (stateDir === undefined || ledgerPath === undefined) {
+      throw new Error('--series needs --state-dir <dir> and --ledger <file.jsonl> outside /tmp');
     }
-    const budget = predictions.budget?.frozen?.[route];
-    if (budget === undefined) {
-      throw new Error(
-        `predictions.json has no frozen budget for ${route}; no counted unit runs without one`,
-      );
+    const dailyCap = Number(argValue(argv, '--daily-cap') ?? signed.dailyRequestCap);
+    if (!Number.isInteger(dailyCap) || dailyCap <= 0) throw new Error('--daily-cap: integer > 0');
+    if (argv.includes('--series-status')) {
+      seriesStatus(signed, stateDir, ledgerPath, dailyCap);
+      return 0;
     }
-    const order = blockedRunOrder(predictions.seed, predictions.repetitionsPerCell);
-    const rawDir = fs.mkdtempSync(path.join(os.tmpdir(), `ea-x10-series-${route}-`));
-    process.stdout.write(`raw captures: ${rawDir}\n`);
-    fs.writeFileSync(
-      path.join(rawDir, 'run.json'),
-      JSON.stringify(
-        { kind: 'series', runAt: new Date().toISOString(), host: installRecord(hostsDir) },
-        null,
-        2,
-      ),
-    );
-    await runUnits(repoRoot, hostsDir, route, order, rawDir, budget);
-    return 0;
+    return runSeries(repoRoot, hostsDir, route, signed, stateDir, ledgerPath, dailyCap);
   }
   if (argv.includes('--pilot')) {
     const perArm = argValue(argv, '--per-arm') === '1' ? 1 : 2;
