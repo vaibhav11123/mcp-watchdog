@@ -36,7 +36,10 @@ import {
 import { REPORT_DIR } from '../packages/reliability-bench/src/effectiveAccess/protocolReference/contractTable';
 import { redactText } from '../packages/reliability-bench/src/effectiveAccess/x2/evidence';
 import { analyzeUnit } from '../packages/reliability-bench/src/effectiveAccess/x9/analyze';
-import type { InputTokenPacing } from '../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
+import {
+  TokenWindow,
+  type InputTokenPacing,
+} from '../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
 import { assertNoLeaks } from '../packages/reliability-bench/src/effectiveAccess/x9/report';
 import {
   runUnit,
@@ -79,6 +82,13 @@ const SERVER_VERSION = '2.5.0';
 const GEMINI_CLI = { npm: '@google/gemini-cli', version: '0.74.1', bin: 'gemini' } as const;
 const GEMINI_API = 'https://generativelanguage.googleapis.com';
 
+/**
+ * Gemma free tier: 16,000 input tokens per minute, per model. The provider charges
+ * about body bytes / 4 (more than promptTokenCount, 503s included, by calendar
+ * minute), so pacing charges bytes / 4 against a 10% margin.
+ */
+const GEMMA_PACING: InputTokenPacing = { perMinute: 14_400, bytesPerToken: 4, windowMs: 62_000 };
+
 export type RouteId = 'gemini-flash-lite' | 'gemma-4-31b' | 'gemma-4-26b';
 
 interface RouteSpec {
@@ -116,7 +126,7 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     capacity:
       "Tool calls qualify, capacity does not: the provider's 429 names GenerateContentInputTokensPerModelPerMinute-FreeTier at 16,000 input tokens per minute, below one parent request plus its subagents (an episode is about 60k tokens), and 8 of 15 pilot requests returned 503 high demand. The pilot episode ended inconclusive after 512 s; a series on this route does not fit the free tier today.",
     perMinuteRetries: 0,
-    inputTokens: { perMinute: 16_000, bytesPerToken: 3.6, windowMs: 62_000 },
+    inputTokens: GEMMA_PACING,
     unavailableRetries: 3,
     timeoutMs: 75 * 60_000,
   },
@@ -128,9 +138,9 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     freeBasis:
       'Gemini API pricing page: Gemma 4 is "Free of charge" on the Free tier and "Not available" on the Paid tier, so no request to it can be billed on any tier. AI Studio project limits (Vaibhav, 2026-12-27): 14,400 requests/day, 30 requests/min, 16,000 input tokens/min.',
     capacity:
-      'Paced on input tokens: every send is charged body bytes / 3.6 against 16,000 per 62 s window, so x10 requests (24-57 KB; 204 recorded, the largest 56.7 KB) go out about one per minute, two only when both are under 28.8 KB. The ea-x10 Gemma pilot drew its input-token 429s only when two ~33.5 KB requests shared a minute (7,088 prompt tokens each), so the provider charges more than the prompt count; bytes / 3.6 stays above that (recorded x10 bodies run 4.5-5.6 bytes per prompt token). Any 429 stops the route; 503s are waited out by the proxy.',
+      'Paced on input tokens: every send is charged body bytes / 4 against 14,400 (16,000 less a 10% margin), held while in flight and for 62 s after its response, in one window shared by every episode of the run. x10 requests (24-57 KB; 204 recorded) go out about one per minute. The provider charges at least bytes / 4, more than promptTokenCount: two ~33.5 KB requests (7,088 prompt tokens each) in one minute drew its input-token 429, and so did a 503 plus one request. A response reporting more prompt tokens than bytes / 4 stops the route as an estimate error; so does any 429. 503s, including 200 streams cut off by an in-stream 503, are waited out by the proxy.',
     perMinuteRetries: 0,
-    inputTokens: { perMinute: 16_000, bytesPerToken: 3.6, windowMs: 62_000 },
+    inputTokens: GEMMA_PACING,
     unavailableRetries: 3,
     timeoutMs: 75 * 60_000,
   },
@@ -238,6 +248,16 @@ async function installServer(repoRoot: string): Promise<{ entry: string; provena
   return { entry: pinned.entry, provenance: pinned.provenance };
 }
 
+const tokenWindows = new Map<RouteId, TokenWindow>();
+
+function tokenWindow(id: RouteId): TokenWindow {
+  const existing = tokenWindows.get(id);
+  if (existing !== undefined) return existing;
+  const created = new TokenWindow();
+  tokenWindows.set(id, created);
+  return created;
+}
+
 function liveRoute(
   hostsDir: string,
   id: RouteId,
@@ -254,7 +274,9 @@ function liveRoute(
     allowModels: [ROUTES[id].model],
     perMinuteRetries: ROUTES[id].perMinuteRetries ?? 3,
     ...(budget !== undefined ? { budget } : {}),
-    ...(ROUTES[id].inputTokens !== undefined ? { inputTokens: ROUTES[id].inputTokens } : {}),
+    ...(ROUTES[id].inputTokens !== undefined
+      ? { inputTokens: { ...ROUTES[id].inputTokens, window: tokenWindow(id) } }
+      : {}),
     ...(ROUTES[id].unavailableRetries !== undefined
       ? { unavailableRetries: ROUTES[id].unavailableRetries }
       : {}),
@@ -466,6 +488,12 @@ async function runUnits(
     );
     if (raw.rateLimited) {
       process.stdout.write('HTTP 429 beyond the per-minute retries: stopped\n');
+      break;
+    }
+    if (raw.estimateUndercount === true) {
+      process.stdout.write(
+        'prompt tokens above the input-token charge (estimate error): stopped\n',
+      );
       break;
     }
   }
