@@ -18,6 +18,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ModelProxy, type ModelExchange } from './modelProxy';
 import { roleSession, type CapturedLog } from './evidence';
+import type { WatchdogFormat } from './watchdogReport';
 import {
   ARM_SPECS,
   ROLE_DIRS,
@@ -72,6 +73,12 @@ export interface LiveRoute {
   model: string;
   upstreamBase: string;
   minIntervalMs: number;
+  /** When set, the proxy answers any other model locally (ea-x10 pins one model per route). */
+  allowModels?: readonly string[];
+  /** Per-minute 429s the proxy may wait out per request (ea-x10); default 0 stops on any 429. */
+  perMinuteRetries?: number;
+  /** Per-episode budget (ea-x10): past it the proxy answers locally and the host is stopped. */
+  budget?: { requests: number; tokens: number };
 }
 
 export interface UnitRaw {
@@ -84,6 +91,8 @@ export interface UnitRaw {
   signal: string | null;
   timedOut: boolean;
   rateLimited: boolean;
+  /** The per-episode budget was spent (ea-x10); absent on ea-x9 captures. */
+  budgetExceeded?: boolean;
   stdout: string;
   stderrTail: string;
   exchanges: ModelExchange[];
@@ -135,13 +144,32 @@ export function roleServerCommand(
   ];
 }
 
-export function watchdogCommand(repoRoot: string, logs: string, work: string): string[] {
+/** ea-x10 flags; the defaults reproduce the ea-x9 unit on main. */
+export interface UnitOptions {
+  watchdogFormat?: WatchdogFormat;
+  /** The Watchdog's view of this role's logs lacks the tools/call responses. */
+  missingResponses?: X9Role;
+  /** Episode id the Watchdog writes into its evidence records. */
+  episodeId?: string;
+}
+
+export function watchdogCommand(
+  repoRoot: string,
+  logs: string,
+  work: string,
+  options: UnitOptions = {},
+): string[] {
   return [
     ...tsxCommand(repoRoot, path.join(repoRoot, ...SRC, 'x9', 'watchdogServerMain.ts')),
     '--log-dir',
     logs,
     '--work',
     work,
+    ...(options.watchdogFormat !== undefined ? ['--format', options.watchdogFormat] : []),
+    ...(options.missingResponses !== undefined
+      ? ['--missing-layer', `${options.missingResponses}:responses`]
+      : []),
+    ...(options.episodeId !== undefined ? ['--episode-id', options.episodeId] : []),
   ];
 }
 
@@ -198,6 +226,7 @@ export async function runUnit(
   serverEntry: string,
   cell: X9Cell,
   rep: number,
+  options: UnitOptions = {},
 ): Promise<UnitRaw> {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eax9-unit-')));
   const work = path.join(root, 'work');
@@ -222,7 +251,7 @@ export async function runUnit(
   }
   fs.writeFileSync(
     path.join(geminiDir, 'settings.json'),
-    JSON.stringify(geminiSettings(cell, watchdogCommand(repoRoot, logs, work)), null, 2),
+    JSON.stringify(geminiSettings(cell, watchdogCommand(repoRoot, logs, work, options)), null, 2),
   );
 
   let child: ReturnType<typeof spawn> | null = null;
@@ -232,6 +261,11 @@ export async function runUnit(
     apiKey,
     minIntervalMs: route.minIntervalMs,
     onRateLimited: () => child?.kill('SIGTERM'),
+    ...(route.allowModels !== undefined ? { allowModels: route.allowModels } : {}),
+    ...(route.perMinuteRetries !== undefined ? { perMinuteRetries: route.perMinuteRetries } : {}),
+    ...(route.budget !== undefined
+      ? { budget: route.budget, onBudgetExceeded: () => child?.kill('SIGTERM') }
+      : {}),
   });
   const baseUrl = await proxy.start();
   const startedAtIso = new Date().toISOString();
@@ -297,6 +331,7 @@ export async function runUnit(
     signal: exit.signal,
     timedOut,
     rateLimited: proxy.rateLimited,
+    budgetExceeded: proxy.budgetExceeded,
     stdout,
     stderrTail: stderr.slice(-4000),
     exchanges: proxy.getExchanges(),

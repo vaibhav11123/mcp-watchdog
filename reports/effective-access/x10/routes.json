@@ -1,0 +1,64 @@
+{
+  "schema": "mcp-watchdog/effective-access-x10-routes/v1",
+  "host": {
+    "host": "gemini-cli",
+    "npmPackage": "@google/gemini-cli",
+    "version": "0.74.1",
+    "reportedVersion": "0.74.1",
+    "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+    "binarySha256": "sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA="
+  },
+  "pricingSource": "https://ai.google.dev/gemini-api/docs/pricing (fetched 2026-12-27)",
+  "routes": [
+    {
+      "id": "gemini-flash-lite",
+      "label": "Gemini CLI 0.74.1 with model gemini-3.5-flash-lite",
+      "provider": "Gemini Developer API (generativelanguage.googleapis.com/v1beta), AI Studio key",
+      "model": "gemini-3.5-flash-lite",
+      "listedVersion": "3.5-flash-lite-07-2026",
+      "displayName": "Gemini 3.5 Flash Lite",
+      "reportedModelVersion": "gemini-3.5-flash-lite",
+      "probeHttpStatus": 200,
+      "toolCallReturned": true,
+      "probeError": null,
+      "minIntervalMs": 10000,
+      "freeBasis": "Gemini API pricing page: gemini-3.5-flash-lite input and output are \"Free of charge\" on the Free tier. The provider's own 429 on this key (2026-12-27) names quota GenerateRequestsPerMinutePerProjectPerModel-FreeTier, metric generate_content_free_tier_requests, limit 15 per minute: the key's project is on the Free tier. The account owner confirms at signing that no billing account is linked.",
+      "capacity": "Pilot: 8 of 8 episodes valid at 10 s pacing, 8-11 requests and 56-82k total tokens each, no 429. 15 requests per minute (provider 429); at least 370 requests per day (ea-x9, no daily 429).",
+      "checkedAt": "2026-12-27T10:07:21.389Z"
+    },
+    {
+      "id": "gemma-4-31b",
+      "label": "Gemini CLI 0.74.1 with model gemma-4-31b-it",
+      "provider": "Gemini Developer API (generativelanguage.googleapis.com/v1beta), AI Studio key",
+      "model": "gemma-4-31b-it",
+      "listedVersion": "001",
+      "displayName": "Gemma 4 31B IT",
+      "reportedModelVersion": "gemma-4-31b-it",
+      "probeHttpStatus": 200,
+      "toolCallReturned": true,
+      "probeError": null,
+      "minIntervalMs": 30000,
+      "freeBasis": "Gemini API pricing page: Gemma 4 is \"Free of charge\" on the Free tier and \"Not available\" on the Paid tier, so no request to it can be billed on any tier.",
+      "capacity": "Tool calls qualify, capacity does not: the provider's 429 names GenerateContentInputTokensPerModelPerMinute-FreeTier at 16,000 input tokens per minute, below one parent request plus its subagents (an episode is about 60k tokens), and 8 of 15 pilot requests returned 503 high demand. The pilot episode ended inconclusive after 512 s; a series on this route does not fit the free tier today.",
+      "checkedAt": "2026-12-27T10:08:05.445Z"
+    }
+  ],
+  "notQualified": [
+    {
+      "id": "groq",
+      "reason": "Groq free plan (console.groq.com/docs/rate-limits, fetched 2026-12-27): every chat model is capped at 8K TPM and 200K tokens/day; one ea-x9 unit averages about 60K prompt tokens, so the plan carries about 3 units a day. Plan membership is not readable without a billable request. No request sent."
+    },
+    {
+      "id": "openrouter",
+      "reason": "Free by construction for :free models (pricing 0) on a free-tier key (fields below), but capped at 50 free-model requests a day (about 5 units), and Gemini CLI speaks only the Gemini wire. Not used in this design. No generation request sent.",
+      "key": {
+        "checked": true,
+        "httpStatus": 200,
+        "isFreeTier": true,
+        "usageUsd": 0,
+        "freeModelDailyRequests": 50,
+        "checkedAt": "2026-12-27T10:08:05.554Z"
+      }
+    }
+  ]
+}

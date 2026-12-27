@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ModelProxy,
+  perMinuteRetryDelayMs,
   redactModelText,
+  totalTokensOf,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
 
 const KEY = 'real-key-value-0123456789';
@@ -163,5 +165,196 @@ describe('ea-x9 model proxy', () => {
     expect(redactModelText('{"thoughtSignature":"abc","text":"keep"}')).toBe(
       '{"thoughtSignature":"<redacted>","text":"keep"}',
     );
+  });
+});
+
+function quota429(quotaId: string, retryDelay = '23s'): string {
+  return JSON.stringify({
+    error: {
+      code: 429,
+      status: 'RESOURCE_EXHAUSTED',
+      details: [
+        { '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaId }] },
+        { '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay },
+      ],
+    },
+  });
+}
+
+function scriptedUpstream(replies: Array<{ status: number; body: string }>): {
+  fetchImpl: typeof fetch;
+  calls: () => number;
+} {
+  let count = 0;
+  const fetchImpl = (async () => {
+    const reply = replies[count] ?? { status: 200, body: '{"ok":true}' };
+    count += 1;
+    return new Response(reply.body, {
+      status: reply.status,
+      headers: { 'content-type': 'application/json' },
+    });
+  }) as typeof fetch;
+  return { fetchImpl, calls: () => count };
+}
+
+describe('ea-x10 model proxy options', () => {
+  it('answers an unpinned model locally and never sends it', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      allowModels: ['pinned-model'],
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect((await post(base, '/v1beta/models/other-model:generateContent')).status).toBe(403);
+    expect((await post(base, '/v1beta/models/pinned-model:generateContent')).status).toBe(200);
+    expect(calls()).toBe(1);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual(['local_block', 'upstream']);
+    expect(JSON.stringify(proxy.getExchanges())).not.toContain(KEY);
+  });
+
+  it('reads the retry delay of per-minute quotas only', () => {
+    expect(
+      perMinuteRetryDelayMs(quota429('GenerateRequestsPerMinutePerProjectPerModel-FreeTier')),
+    ).toBe(25000);
+    expect(
+      perMinuteRetryDelayMs(quota429('GenerateRequestsPerDayPerProjectPerModel-FreeTier')),
+    ).toBeNull();
+    expect(perMinuteRetryDelayMs('{"error":{"code":429}}')).toBeNull();
+  });
+
+  it('waits out a per-minute 429 and resends; the host sees only the answer', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([
+      { status: 429, body: quota429('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', '5s') },
+      { status: 200, body: '{"ok":true}' },
+    ]);
+    let clock = 0;
+    const slept: number[] = [];
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      perMinuteRetries: 3,
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        slept.push(ms);
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    const res = await post(base, '/v1beta/models/m:generateContent');
+    expect(res.status).toBe(200);
+    expect(calls()).toBe(2);
+    expect(slept).toEqual([7000]);
+    expect(proxy.rateLimited).toBe(false);
+    expect(proxy.getExchanges().map((e) => [e.status, e.route])).toEqual([
+      [429, 'upstream_retried'],
+      [200, 'upstream'],
+    ]);
+  });
+
+  it('stops on a daily 429 and once the per-minute retries are spent', async () => {
+    const daily = scriptedUpstream([
+      { status: 429, body: quota429('GenerateRequestsPerDayPerProjectPerModel-FreeTier') },
+    ]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      perMinuteRetries: 3,
+      fetchImpl: daily.fetchImpl,
+      sleep: async () => undefined,
+    });
+    let base = await proxy.start();
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect(proxy.rateLimited).toBe(true);
+    await proxy.close();
+
+    const minute = quota429('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', '1s');
+    const spent = scriptedUpstream([
+      { status: 429, body: minute },
+      { status: 429, body: minute },
+    ]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      perMinuteRetries: 1,
+      fetchImpl: spent.fetchImpl,
+      sleep: async () => undefined,
+    });
+    base = await proxy.start();
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect(spent.calls()).toBe(2);
+    expect(proxy.rateLimited).toBe(true);
+  });
+
+  it('reads the last provider-reported total of a streamed response', () => {
+    const stream = [
+      'data: {"usageMetadata":{"promptTokenCount":10,"totalTokenCount":12}}',
+      'data: {"usageMetadata":{"promptTokenCount":10,"totalTokenCount":57}}',
+    ].join('\n\n');
+    expect(totalTokensOf(stream)).toBe(57);
+    expect(totalTokensOf('{"ok":true}')).toBe(0);
+  });
+
+  it('answers locally once the episode budget is spent and reports it once', async () => {
+    const usage = '{"usageMetadata":{"totalTokenCount":400}}';
+    const { fetchImpl, calls } = scriptedUpstream([
+      { status: 200, body: usage },
+      { status: 200, body: usage },
+      { status: 200, body: usage },
+    ]);
+    let exceeded = 0;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      budget: { requests: 10, tokens: 800 },
+      onBudgetExceeded: () => (exceeded += 1),
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect(proxy.budgetExceeded).toBe(false);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect(calls()).toBe(2);
+    expect(exceeded).toBe(1);
+    expect(proxy.budgetExceeded).toBe(true);
+    expect(proxy.rateLimited).toBe(false);
+    expect(proxy.usage).toEqual({ requests: 2, tokens: 800 });
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual([
+      'upstream',
+      'upstream',
+      'local_budget',
+      'local_budget',
+    ]);
+  });
+
+  it('caps requests independently of tokens', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      budget: { requests: 1, tokens: 1_000_000 },
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect(calls()).toBe(1);
+    expect(proxy.budgetExceeded).toBe(true);
   });
 });

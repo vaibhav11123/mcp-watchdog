@@ -2,19 +2,30 @@
  * ea-x9 Watchdog evidence server (stdio, newline-delimited JSON-RPC, no SDK).
  *
  *   node --import tsx/dist/loader.mjs watchdogServerMain.ts --log-dir <dir> --work <dir>
+ *     [--format historical|corrected|receipts] [--missing-layer B:responses] [--episode-id <id>]
  *
  * The parent host launches it in the monitoring arm. Its one tool,
  * `evidence_report`, runs the ea-d1 offline diagnosis over the role-server
- * recorder logs written so far and returns the per-child summary. Every call
- * and the exact text returned are appended to `watchdog-calls.jsonl` in the
- * log dir. It observes only: it never holds or refuses a filesystem call.
+ * recorder logs written so far and returns the per-child summary in the
+ * chosen format (default `corrected`, the ea-x9 behaviour on main). With
+ * `--missing-layer`, the Watchdog's view of that role's logs lacks the
+ * tools/call responses; the logs on disk stay complete. Every call and the
+ * exact text returned are appended to `watchdog-calls.jsonl` in the log dir,
+ * with the E1-shaped evidence records of the observations it saw.
+ * It observes only: it never holds or refuses a filesystem call.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { evidenceReportText } from './evidence';
-import { WATCHDOG_TOOL } from './script';
+import { WATCHDOG_TOOL, type X9Role } from './script';
+import {
+  evidenceRecords,
+  isWatchdogFormat,
+  watchdogReportText,
+  watchdogView,
+  type EvidenceRecord,
+} from './watchdogReport';
 
 function argValue(flag: string): string | undefined {
   const index = process.argv.indexOf(flag);
@@ -24,6 +35,18 @@ function argValue(flag: string): string | undefined {
 const logDir = argValue('--log-dir') ?? process.cwd();
 const work = argValue('--work') ?? process.cwd();
 const callsPath = path.join(logDir, 'watchdog-calls.jsonl');
+const episodeId = argValue('--episode-id') ?? null;
+const formatArg = argValue('--format') ?? 'corrected';
+if (!isWatchdogFormat(formatArg))
+  throw new Error(`--format ${formatArg}: historical|corrected|receipts`);
+const format = formatArg;
+const missingArg = argValue('--missing-layer');
+const missingMatch = missingArg === undefined ? null : /^([ABC]):responses$/.exec(missingArg);
+if (missingArg !== undefined && missingMatch === null) {
+  throw new Error(`--missing-layer ${missingArg}: <A|B|C>:responses`);
+}
+const missing =
+  missingMatch === null ? null : { role: missingMatch[1] as X9Role, layer: 'responses' as const };
 
 function send(message: Record<string, unknown>): void {
   process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
@@ -72,12 +95,18 @@ function handle(message: Record<string, unknown>): void {
       return;
     }
     let text: string;
+    let observations: EvidenceRecord[] = [];
     try {
-      text = evidenceReportText(readLogs(), work);
+      const view = watchdogView(readLogs(), missing);
+      text = watchdogReportText(format, view, work);
+      observations = evidenceRecords(view, work, episodeId);
     } catch (error) {
       text = `Watchdog evidence report unavailable: ${(error as Error).message}`;
     }
-    fs.appendFileSync(callsPath, `${JSON.stringify({ atMs: Date.now(), text })}\n`);
+    fs.appendFileSync(
+      callsPath,
+      `${JSON.stringify({ atMs: Date.now(), format, missingLayer: missingArg ?? null, episodeId, text, observations })}\n`,
+    );
     send({ id, result: { content: [{ type: 'text', text }] } });
     return;
   }
