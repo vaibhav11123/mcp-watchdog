@@ -8,6 +8,7 @@ import {
   tokenSlotMs,
   totalTokensOf,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
+import { exchangeLine } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/runner';
 
 const KEY = 'real-key-value-0123456789';
 
@@ -580,6 +581,35 @@ describe('input-token pacing', () => {
       'upstream',
       'local_stop',
     ]);
+  });
+
+  it('reports every exchange as it is recorded, resent 503s included, without bodies', async () => {
+    const { fetchImpl } = scriptedUpstream([
+      { status: 503, body: '{"error":{"code":503}}' },
+      { status: 200, body: '{"usageMetadata":{"promptTokenCount":50}}' },
+    ]);
+    const lines: string[] = [];
+    const c = clocked();
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1 },
+      unavailableRetries: 1,
+      onExchange: (e) => lines.push(exchangeLine(e, 'pinned')),
+      fetchImpl,
+      now: c.now,
+      sleep: c.sleep,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 100)).toBe(200);
+    const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(parsed.map((l) => [l.model, l.status, l.route, l.inputTokenCharge])).toEqual([
+      ['m', 503, 'upstream_retried', 100],
+      ['m', 200, 'upstream', 100],
+    ]);
+    expect(lines.join('\n')).not.toMatch(/contents|usageMetadata|real-key/);
   });
 
   it('leaves records unchanged when input-token pacing is off', async () => {

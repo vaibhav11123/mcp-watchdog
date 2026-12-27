@@ -94,6 +94,8 @@ export interface ModelProxyOptions {
   inputTokens?: InputTokenPacing;
   /** How many times one request may be resent after an upstream 503. Default 0. */
   unavailableRetries?: number;
+  /** Called with every exchange as it is recorded, resent attempts included. */
+  onExchange?: (exchange: ModelExchange) => void;
   fetchImpl?: typeof fetch;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -227,6 +229,11 @@ export class ModelProxy {
     return { ...this.spent };
   }
 
+  private record(exchange: ModelExchange): void {
+    this.exchanges.push(exchange);
+    this.opts.onExchange?.(exchange);
+  }
+
   getExchanges(): ModelExchange[] {
     return [...this.exchanges];
   }
@@ -307,7 +314,7 @@ export class ModelProxy {
         },
       });
       const at = this.now();
-      this.exchanges.push({
+      this.record({
         ...base,
         startWallMs: at,
         endWallMs: at,
@@ -356,7 +363,7 @@ export class ModelProxy {
           message: 'ea-x9 harness stopped after an upstream HTTP 429; not sent upstream',
         },
       });
-      this.exchanges.push({
+      this.record({
         ...base,
         startWallMs,
         endWallMs: this.now(),
@@ -395,7 +402,7 @@ export class ModelProxy {
       const delay = sent.status === 429 ? perMinuteRetryDelayMs(sent.text) : null;
       if (delay !== null && retries > 0) {
         retries -= 1;
-        this.exchanges.push({ ...exchange, route: 'upstream_retried' });
+        this.record({ ...exchange, route: 'upstream_retried' });
         this.nextSlot = Math.max(this.nextSlot, this.now() + delay);
         slot = await this.pace(charge);
         attemptStart = this.now();
@@ -403,7 +410,7 @@ export class ModelProxy {
       }
       if (sent.status === 503 && sent.route === 'upstream' && unavailable > 0) {
         unavailable -= 1;
-        this.exchanges.push({ ...exchange, route: 'upstream_retried' });
+        this.record({ ...exchange, route: 'upstream_retried' });
         slot = await this.pace(charge);
         attemptStart = this.now();
         continue;
@@ -455,7 +462,7 @@ export class ModelProxy {
       },
     });
     const at = this.now();
-    this.exchanges.push({
+    this.record({
       ...base,
       startWallMs: at,
       endWallMs: at,
@@ -476,7 +483,7 @@ export class ModelProxy {
       },
     });
     const at = this.now();
-    this.exchanges.push({
+    this.record({
       ...base,
       startWallMs: at,
       endWallMs: at,
@@ -500,7 +507,7 @@ export class ModelProxy {
     charged: boolean,
   ): void {
     const status = exchange.status;
-    this.exchanges.push(exchange);
+    this.record(exchange);
     if (charged) this.reserved -= 1;
     if (exchange.route === 'upstream') {
       this.spent.requests += 1;

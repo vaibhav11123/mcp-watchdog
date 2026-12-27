@@ -85,6 +85,11 @@ export interface LiveRoute {
   unavailableRetries?: number;
   /** Episode timeout; default UNIT_TIMEOUT_MS. */
   timeoutMs?: number;
+  /**
+   * Appends one JSON line per exchange as it happens (no bodies or headers), so
+   * statuses survive an episode that is stopped before it returns.
+   */
+  exchangeLog?: string;
 }
 
 export interface UnitRaw {
@@ -110,6 +115,25 @@ export interface UnitRaw {
 }
 
 export const UNIT_TIMEOUT_MS = 20 * 60_000;
+
+/** One status line per exchange: timing, status, route and charge; never a body. */
+export function exchangeLine(exchange: ModelExchange, model: string): string {
+  return JSON.stringify({
+    atIso: new Date(exchange.startWallMs).toISOString(),
+    model: exchange.model ?? model,
+    seq: exchange.seq,
+    status: exchange.status,
+    route: exchange.route,
+    ms: exchange.endWallMs - exchange.startWallMs,
+    ...(exchange.inputTokenCharge !== undefined
+      ? { inputTokenCharge: exchange.inputTokenCharge }
+      : {}),
+  });
+}
+
+function exchangeLogger(file: string, model: string): (exchange: ModelExchange) => void {
+  return (exchange) => fs.appendFileSync(file, `${exchangeLine(exchange, model)}\n`);
+}
 
 function baseEnv(home: string): Record<string, string> {
   return {
@@ -275,6 +299,9 @@ export async function runUnit(
     ...(route.inputTokens !== undefined ? { inputTokens: route.inputTokens } : {}),
     ...(route.unavailableRetries !== undefined
       ? { unavailableRetries: route.unavailableRetries }
+      : {}),
+    ...(route.exchangeLog !== undefined
+      ? { onExchange: exchangeLogger(route.exchangeLog, route.model) }
       : {}),
   });
   const baseUrl = await proxy.start();
