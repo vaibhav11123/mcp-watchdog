@@ -1,5 +1,5 @@
 {
-  "note": "Size budget for the npm CLI tarball, checked by scripts/pack-cli.mjs. Measured 27 Dec 2026 with record/investigate/report (0.6.1): 222,827 B tarball, 1,046,800 B unpacked, 5 files. The Agent Skill (skills/mcp-watchdog, 4 files) ships with the CLI it describes: +5,295 B tarball, +17,365 B unpacked (244,940 B / 1,126,006 B, 9 files). Raise deliberately, with the reason in the PR.",
+  "note": "Size budget for the npm CLI tarball, checked by scripts/pack-cli.mjs. Measured 27 Dec 2026 with record/investigate/report (0.6.1): 222,827 B tarball, 1,046,800 B unpacked, 5 files. The Agent Skill (skills/mcp-watchdog, 4 files) ships with the CLI it describes: +5,295 B tarball, +17,365 B unpacked (244,940 B / 1,126,006 B, 9 files). With the MCP adapter (mcp-watchdog mcp): 249,310 B / 1,140,470 B. Raise deliberately, with the reason in the PR.",
   "maxTarballBytes": 350000,
   "maxUnpackedBytes": 1600000,
   "maxFiles": 9

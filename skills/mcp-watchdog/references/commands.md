@@ -62,4 +62,5 @@ Prints the commands that rerun a published demonstration. It never runs them; th
 ## Not for agents to run directly
 
 - `record` and `guard` are stdio proxies. The user puts them in a host's MCP config in front of a real server; their stdout is the MCP channel, so they print no document.
+- `mcp` runs Watchdog as an MCP server for clients without a shell. Its `list_servers` tool reads config only; its `doctor` tool takes `approve` (the names the user chose), `cursor` and `limit`, and returns the `doctor` document one page of findings at a time. It ignores `MCP_WATCHDOG_APPROVE` and never edits config.
 - `rate` stars the repository and opens a store page. Run it only when the user asks.

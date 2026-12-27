@@ -20,7 +20,7 @@ Run the first of these that prints a version, and use that same prefix for every
 - `node bin/mcp-watchdog.mjs --version` (inside a clone of the repository, after `npm ci && npm run build`)
 - `npx mcp-watchdog --version` downloads the package: ask the user before the first run.
 
-If none works, tell the user the CLI is not installed, point them to the README, and stop. Commands in the output (`nextAction.command`, `approval.command`) already use the right prefix: run them as printed.
+If none works, tell the user the CLI is not installed, point them to the README, and stop. If you have no shell but the `mcp-watchdog` MCP server is connected, use its `list_servers` and `doctor` tools with the same loop and rules: `doctor` takes the user's chosen names in its `approve` argument and returns the same JSON document. Commands in the output (`nextAction.command`, `approval.command`) already use the right prefix: run them as printed.
 
 ## 2. The loop
 
@@ -41,7 +41,7 @@ Stop when `nextAction` is null, or when `nextAction.requiresApproval` is true an
 - **Never print secret values.** Do not print, cat or paste `.mcp.json`, `~/.claude.json` or environment variables to inspect a server. Watchdog's output carries env and header names only; quote those.
 - **Unknown is not healthy.** The `host-session` finding is always unknown: a passing Watchdog probe does not prove the user's host session works. Say so when you report success.
 - **Do not hand-edit configs** as part of this skill unless the user asks. `fix --yes` makes allowlisted changes and backs up `.mcp.json` first.
-- Do not run `record` or `guard` from your shell: they are stdio proxies that go in a host's MCP config. Do not run `rate` unless the user asks.
+- Do not run `record`, `guard` or `mcp` from your shell: they are stdio servers that go in a client's MCP config. Do not run `rate` unless the user asks.
 
 ## 4. When to stop and ask
 

@@ -3,6 +3,7 @@ import { fixCommand } from './fix';
 import { guardCommand } from './guard';
 import { investigateCommand } from './investigate';
 import { labCommand } from './lab';
+import { mcpCommand } from './mcp';
 import { rateCommand } from './rate';
 import { recordCommand } from './record';
 import { reportCommand } from './report';
@@ -20,6 +21,7 @@ export const COMMANDS: readonly CliCommand[] = [
   reportCommand,
   recordCommand,
   guardCommand,
+  mcpCommand,
   labCommand,
   rateCommand,
 ];

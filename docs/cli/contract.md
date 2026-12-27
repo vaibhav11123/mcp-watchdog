@@ -158,16 +158,17 @@ An agent's loop: run `doctor`; on exit 4, show `approval.items` to the user and 
 
 ## Commands
 
-| Command                      | Starts servers       | Notes                                                        |
-| ---------------------------- | -------------------- | ------------------------------------------------------------ |
-| `doctor` (default), `status` | Yes, after approval  | Reads Claude Code configs                                    |
-| `fix`                        | Yes, after approval  | `--yes` applies; backs up `.mcp.json` first                  |
-| `restore --from <backup>`    | No                   | Only from `.mcp-watchdog/backups/`                           |
-| `investigate --log <file>`   | No                   | Reads recordings offline; `--report <dir>`                   |
-| `report --check <dir>`       | No                   | Verifies a report against its manifest                       |
-| `lab reproduce <id>`         | No                   | Prints commands; never runs them                             |
-| `record`, `guard`            | The host starts them | Stdio proxies placed in a host config; no document on stdout |
-| `rate`                       | No                   | Stars with `gh` when signed in; opens one store page         |
+| Command                      | Starts servers                    | Notes                                                                                                                           |
+| ---------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `doctor` (default), `status` | Yes, after approval               | Reads Claude Code configs                                                                                                       |
+| `fix`                        | Yes, after approval               | `--yes` applies; backs up `.mcp.json` first                                                                                     |
+| `restore --from <backup>`    | No                                | Only from `.mcp-watchdog/backups/`                                                                                              |
+| `investigate --log <file>`   | No                                | Reads recordings offline; `--report <dir>`                                                                                      |
+| `report --check <dir>`       | No                                | Verifies a report against its manifest                                                                                          |
+| `lab reproduce <id>`         | No                                | Prints commands; never runs them                                                                                                |
+| `record`, `guard`            | The host starts them              | Stdio proxies placed in a host config; no document on stdout                                                                    |
+| `mcp`                        | After approval, per `doctor` call | Stdio MCP server for clients without a shell: `list_servers` and `doctor` ([ADR 0006](../engineering/adrs/0006-mcp-adapter.md)) |
+| `rate`                       | No                                | Stars with `gh` when signed in; opens one store page                                                                            |
 
 `mcp-watchdog --help`, `mcp-watchdog <command> --help` (or `mcp-watchdog help <command>`) and `mcp-watchdog --version` work everywhere. `--version` prints the bare version (`0.6.1`); `--version --json` prints a v1 document.
 

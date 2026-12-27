@@ -175,6 +175,20 @@ The npm package carries the same folder, matched to its version, under `skills/m
 
 Then ask the agent something like "why is my github MCP server failing?". It runs `mcp-watchdog doctor --json`, lists the configured servers for you to approve, checks the ones you name, explains each failure and its likely cause, and plans a fix that applies only after you say yes. The skill follows the [`mcp-watchdog/cli/v1` contract](docs/cli/contract.md), and a unit test keeps every command, option and exit code it names in step with the CLI.
 
+### MCP server, for clients without a shell
+
+`mcp-watchdog mcp` runs the same doctor as an MCP server on stdio, with two tools: `list_servers` reads the Claude Code configs and starts nothing, and `doctor` checks exactly the servers named in its `approve` argument. Without `approve` it lists what it would start. It ignores `MCP_WATCHDOG_APPROVE`, never edits config, starts with no config at all, and returns the same `mcp-watchdog/cli/v1` JSON, paged and at most 24,000 characters per call. Design: [ADR 0006](docs/engineering/adrs/0006-mcp-adapter.md).
+
+With the CLI on your `PATH` (see [Install the terminal CLI](#install-the-terminal-cli)):
+
+```bash
+claude mcp add mcp-watchdog -- mcp-watchdog mcp        # Claude Code
+codex mcp add mcp-watchdog -- mcp-watchdog mcp         # Codex
+gemini mcp add mcp-watchdog mcp-watchdog mcp           # Gemini CLI
+```
+
+Any other client: `{"mcpServers": {"mcp-watchdog": {"command": "mcp-watchdog", "args": ["mcp"]}}}`. Add `"--cwd", "<project dir>"` to `args` when the client does not start servers in your project folder.
+
 ## Demo
 
 ![MCP Watchdog demo — failure toast and recovery](./images/demo.gif)
