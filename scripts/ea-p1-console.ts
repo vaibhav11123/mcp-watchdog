@@ -15,16 +15,21 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  REPRODUCE_REL,
   RESULTS_REL,
+  buildConsole,
   checkConsole,
   compareResults,
   generateConsole,
+  storedManifest,
   writeConsole,
 } from '../packages/reliability-bench/src/effectiveAccess/console';
 import {
   Evidence,
   SOURCES,
   isRecord,
+  rec,
+  str,
 } from '../packages/reliability-bench/src/effectiveAccess/console/evidence';
 import { buildModel } from '../packages/reliability-bench/src/effectiveAccess/console/model';
 
@@ -40,6 +45,31 @@ export function evidenceCommit(repoRoot: string): string {
     throw new Error('could not resolve the commit of the evidence inputs');
   }
   return sha;
+}
+
+/** `git show <commit>:<rel>`, or null when the commit is not in this clone (shallow CI checkouts). */
+function committedFile(repoRoot: string, commit: string, rel: string): string | null {
+  try {
+    return execFileSync('git', ['show', `${commit}:${rel}`], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 16 * 1024 * 1024,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Last commit that touched reproduce.sh, provided its bytes there equal the
+ * script the generator emits now; otherwise null, so the page never names a
+ * commit whose script differs from the download.
+ */
+export function reproductionCommit(repoRoot: string, script: string): string | null {
+  const sha = git(repoRoot, ['log', '-1', '--format=%H', '--', REPRODUCE_REL]);
+  if (!/^[0-9a-f]{40}$/.test(sha)) return null;
+  return committedFile(repoRoot, sha, REPRODUCE_REL) === script ? sha : null;
 }
 
 function uncommittedInputs(repoRoot: string): string[] {
@@ -80,19 +110,28 @@ export function main(argv: string[], repoRoot = process.cwd()): number {
       return 0;
     }
     if (argv.includes('--write')) {
-      const built = generateConsole(repoRoot, evidenceCommit(repoRoot));
+      const sourceCommit = evidenceCommit(repoRoot);
+      const script = buildConsole(Evidence.load(repoRoot), sourceCommit, null).outputs.get(
+        REPRODUCE_REL,
+      )!;
+      const scriptCommit = reproductionCommit(repoRoot, script);
+      const built = generateConsole(repoRoot, sourceCommit, scriptCommit);
       const files = writeConsole(repoRoot, built);
-      const uncommitted = uncommittedInputs(repoRoot);
+      const uncommitted = [
+        ...uncommittedInputs(repoRoot),
+        ...(scriptCommit === null ? [REPRODUCE_REL] : []),
+      ];
       process.stdout.write(
         `${JSON.stringify({
           command: 'ea:p1-console',
           write: true,
           ok: true,
           sourceCommit: built.model.sourceCommit,
+          reproductionCommit: scriptCommit,
           files,
           ...(uncommitted.length > 0
             ? {
-                note: 'commit these inputs and rerun --write so the permalink includes them',
+                note: 'commit these files and rerun --write so the permalinks include them',
                 uncommitted,
               }
             : {}),
@@ -101,9 +140,25 @@ export function main(argv: string[], repoRoot = process.cwd()): number {
       return 0;
     }
     const check = checkConsole(repoRoot);
+    const scriptCommit = str(rec(storedManifest(repoRoot)?.reproduce).commit);
+    const atCommit = scriptCommit ? committedFile(repoRoot, scriptCommit, REPRODUCE_REL) : null;
+    const scriptDiffers =
+      atCommit !== null && atCommit !== fs.readFileSync(path.join(repoRoot, REPRODUCE_REL), 'utf8');
     process.stdout.write(
-      `${JSON.stringify({ command: 'ea:p1-console', check: true, ...check })}\n`,
+      `${JSON.stringify({
+        command: 'ea:p1-console',
+        check: true,
+        ...check,
+        reproductionCommit: scriptCommit || null,
+        reproductionVerified: atCommit === null ? 'commit not in this clone' : !scriptDiffers,
+      })}\n`,
     );
+    if (scriptDiffers) {
+      process.stderr.write(
+        `reproduce.sh differs from the file at the recorded reproduction commit ${scriptCommit}\n`,
+      );
+      return 1;
+    }
     if (check.status !== 'current') {
       process.stderr.write(
         'the committed console is stale: run npx tsx scripts/ea-p1-console.ts --write\n',

@@ -204,6 +204,13 @@ export const SOURCES: readonly SourceSpec[] = [
       title: s.title,
     }),
   ),
+  {
+    id: 'live-detail',
+    path: 'reports/effective-access/x9/live.json',
+    role: 'slot',
+    required: false,
+    title: 'Live-model track: per-cell decisions',
+  },
 ];
 
 export interface InputRecord {

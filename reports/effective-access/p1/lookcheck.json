@@ -1,7 +1,7 @@
 {
   "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
   "html": "reports/effective-access/console/index.html",
-  "htmlSri": "sha256-Kh5J34Q+lqyDCL5exrZQZZMALf21r4iN9bsFZZmX61o=",
+  "htmlSri": "sha256-t/jqj4ecwzeCe3N2d3xzqX6+64CByS/S5JHm3pLIY3E=",
   "viewport": "1280x720",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headless",
@@ -18,14 +18,14 @@
       "passed": true,
       "measured": {
         "cards": 3,
-        "lowestBottom": 555
+        "lowestBottom": 573
       }
     },
     {
       "id": "caveat_in_first_screen",
       "passed": true,
       "measured": {
-        "caveatBottom": 647
+        "caveatBottom": 665
       }
     },
     {

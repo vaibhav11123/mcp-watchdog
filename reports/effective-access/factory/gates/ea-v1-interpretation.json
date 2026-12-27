@@ -3,17 +3,29 @@
   "passed": false,
   "exitCode": 1,
   "predicates": [
-    "consumes"
+    "consumes",
+    "interpretation_decided_by",
+    "interpretation_decided_at"
   ],
   "predicateResults": [
     {
       "name": "consumes",
+      "passed": true
+    },
+    {
+      "name": "interpretation_decided_by",
       "passed": false,
-      "reason": "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+      "reason": "missing artifact: reports/effective-access/interpretation.json"
+    },
+    {
+      "name": "interpretation_decided_at",
+      "passed": false,
+      "reason": "missing artifact: reports/effective-access/interpretation.json"
     }
   ],
   "failingReasons": [
-    "waiting on x5/detection (producer ea-x5-detection-onoff has not passed); x9/live (producer ea-x9-live-behavior has not passed)"
+    "missing artifact: reports/effective-access/interpretation.json",
+    "missing artifact: reports/effective-access/interpretation.json"
   ],
   "consumed": [
     {
@@ -39,20 +51,30 @@
     {
       "output": "x5/detection",
       "producer": "ea-x5-detection-onoff",
-      "state": "missing",
-      "reason": "producer ea-x5-detection-onoff has not passed"
+      "state": "completed",
+      "reason": "valid run: 665 units, 2780 decided access observations; each experiment carries its own outcome",
+      "evidenceLayers": [
+        "wire",
+        "stderr",
+        "recorder",
+        "harness"
+      ]
     },
     {
       "output": "x9/live",
       "producer": "ea-x9-live-behavior",
-      "state": "missing",
-      "reason": "producer ea-x9-live-behavior has not passed"
+      "state": "hypothesis_refuted",
+      "reason": "valid run; refuted: P2-decision-accuracy, P6-monitoring-no-decision-change",
+      "evidenceLayers": [
+        "wire",
+        "stderr",
+        "recorder",
+        "harness",
+        "model-proxy"
+      ]
     }
   ],
-  "waitingOn": [
-    "x5/detection",
-    "x9/live"
-  ],
+  "waitingOn": [],
   "stoppedBy": [],
   "recordedStops": []
 }

@@ -2,7 +2,7 @@
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
   "outcome": "completed",
-  "reason": "console generated from 16 evidence files; every layout guard holds at 1280x720",
+  "reason": "console generated from 17 evidence files; every layout guard holds at 1280x720",
   "sourceCommit": "316345c2c40d42b70f63005c38009a47697f5483",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 555
+          "lowestBottom": 573
         }
       },
       {
@@ -32,7 +32,7 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 647
+          "caveatBottom": 665
         }
       },
       {
@@ -152,12 +152,16 @@
     {
       "path": "reports/effective-access/r2/outcome.json",
       "sri": "sha256-5pLTA7QKmZdxP0ASlHIgbuIqtygxF1Hd4kX+L+xTSSc="
+    },
+    {
+      "path": "reports/effective-access/x9/live.json",
+      "sri": "sha256-aoIQaDSpSSimcedF56L/uVdensYAFPOX3KuHJ180IVo="
     }
   ],
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-Kh5J34Q+lqyDCL5exrZQZZMALf21r4iN9bsFZZmX61o="
+      "sri": "sha256-t/jqj4ecwzeCe3N2d3xzqX6+64CByS/S5JHm3pLIY3E="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
@@ -189,7 +193,7 @@
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-ecuqJho4VRn/rPVrlA1jCIB6tqOAvZV0lnluTomIVBQ="
+      "sri": "sha256-lH24zBv5prO/zJy9Dv+hAgWRjC/DhivH7/6ygZzBlVg="
     }
   ]
 }
