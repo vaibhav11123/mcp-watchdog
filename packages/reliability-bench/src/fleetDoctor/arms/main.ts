@@ -3,10 +3,12 @@
  * oracle (FD-09).
  *
  *   npx tsx packages/reliability-bench/src/fleetDoctor/arms/main.ts \
- *     [--arms D0,D1,D2] [--split development] [--per-family N] \
- *     [--campaign-seed N] [--episode S2/0[,S3/1...]] [--out results.json]
+ *     [--arms D0,D1,D2,D5] [--recovery selective|broad] [--split development] \
+ *     [--per-family N] [--campaign-seed N] [--episode S2/0[,S3/1...]] [--out results.json]
  *
- * The arms here are D0 and the scripted-tier D1/D2; no live model is used.
+ * The arms here are D0 and the scripted-tier D1, D2 and D5; no live model is
+ * used. `--recovery broad` runs the evidence-aware arms with the broad-restart
+ * comparator (the recovery ablation). Held-out splits are refused.
  * Prints one line per run and a per-arm summary. Exit 0 when every run was
  * scored (correct or not), 1 when any run failed closed or errored.
  *
@@ -25,7 +27,11 @@ import {
   type Split,
 } from '../vocabulary';
 import type { FleetEpisodeManifest } from '../manifest';
+import { evidenceLayerFromHook } from '../diagnosticTools/evidenceSeam';
+import { createEvidenceHook } from '../recovery/hook';
+import type { RecoveryMode } from '../recovery/plan';
 import { d0Driver } from './d0';
+import { scriptedEvidenceAwareAgent } from './evidenceAware';
 import { runArmEpisode, type ArmEpisodeResult } from './runner';
 import { scriptedSingleAgent } from './scripted';
 import type { ArmDriver } from './types';
@@ -42,11 +48,22 @@ export const BASELINE_DRIVERS: Readonly<Record<'D0' | 'D1' | 'D2', () => ArmDriv
 };
 export type BaselineArm = keyof typeof BASELINE_DRIVERS;
 
+/** Every arm this CLI runs without a live model. */
+export const SCRIPTED_DRIVERS: Readonly<Record<BaselineArm | 'D5', () => ArmDriver>> = {
+  ...BASELINE_DRIVERS,
+  D5: () => scriptedEvidenceAwareAgent(),
+};
+export type ScriptedArm = keyof typeof SCRIPTED_DRIVERS;
+
+const EVIDENCE_ARMS: readonly string[] = ['D5', 'D6'];
+
 export interface ArmRunRecord {
   readonly episode_id: string;
   readonly family: ScenarioFamilyId;
   readonly arm: string;
   readonly model: string;
+  /** Evidence-aware arms only: the recovery mode the evidence layer ran in. */
+  readonly recovery?: RecoveryMode;
   readonly status: 'scored' | 'fail_closed' | 'error';
   readonly end_to_end_correct: boolean;
   readonly failed_predicates: readonly string[];
@@ -100,6 +117,7 @@ export function toRecord(
   manifest: FleetEpisodeManifest,
   r: ArmEpisodeResult,
   wall_ms: number,
+  recovery?: RecoveryMode,
 ): ArmRunRecord {
   const m = r.verdict.metrics;
   return {
@@ -107,6 +125,7 @@ export function toRecord(
     family: familyOf(manifest),
     arm: r.arm,
     model: `${r.usage.model.tier}:${r.usage.model.id}`,
+    ...(recovery ? { recovery } : {}),
     status: r.verdict.status,
     end_to_end_correct: r.end_to_end_correct,
     failed_predicates: [...r.verdict.fail_closed, ...r.verdict.predicates]
@@ -150,8 +169,10 @@ export function summarize(runs: readonly ArmRunRecord[]): ArmSummary[] {
 }
 
 export interface RunArmsOptions {
-  readonly arms: readonly BaselineArm[];
+  readonly arms: readonly ScriptedArm[];
   readonly manifests: readonly FleetEpisodeManifest[];
+  /** Recovery mode for the evidence-aware arms (default selective; broad is the restart ablation). */
+  readonly recovery?: RecoveryMode;
   readonly repoRoot?: string;
   readonly onRun?: (r: ArmRunRecord) => void;
 }
@@ -161,20 +182,25 @@ export async function runArms(opts: RunArmsOptions): Promise<ArmRunRecord[]> {
   for (const manifest of opts.manifests)
     for (const arm of opts.arms) {
       const started = Date.now();
+      const recovery = EVIDENCE_ARMS.includes(arm) ? (opts.recovery ?? 'selective') : undefined;
       let record: ArmRunRecord;
       try {
         const r = await runArmEpisode({
           manifest,
-          driver: BASELINE_DRIVERS[arm](),
+          driver: SCRIPTED_DRIVERS[arm](),
           repoRoot: opts.repoRoot ?? REPO_ROOT,
+          ...(recovery
+            ? { evidenceLayer: () => evidenceLayerFromHook(createEvidenceHook(recovery)) }
+            : {}),
         });
-        record = toRecord(manifest, r, Date.now() - started);
+        record = toRecord(manifest, r, Date.now() - started, recovery);
       } catch (err) {
         record = {
           episode_id: manifest.episode_id,
           family: familyOf(manifest),
           arm,
           model: '',
+          ...(recovery ? { recovery } : {}),
           status: 'error',
           end_to_end_correct: false,
           failed_predicates: [],
@@ -203,9 +229,15 @@ export async function main(argv: readonly string[]): Promise<number> {
   };
   const arms = (value('--arms') ?? 'D0,D1,D2').split(',').map((a) => a.trim());
   for (const a of arms)
-    if (!(a in BASELINE_DRIVERS)) throw new Error(`unknown arm ${a} (have D0, D1, D2)`);
+    if (!(a in SCRIPTED_DRIVERS))
+      throw new Error(`unknown arm ${a} (have ${Object.keys(SCRIPTED_DRIVERS).join(', ')})`);
+  const recovery = (value('--recovery') ?? 'selective') as RecoveryMode;
+  if (recovery !== 'selective' && recovery !== 'broad')
+    throw new Error(`--recovery must be selective or broad`);
   const split = (value('--split') ?? 'development') as Split;
   if (!SPLITS.includes(split)) throw new Error(`unknown split ${split}`);
+  if (split.startsWith('heldout'))
+    throw new Error(`${split} is held out; this CLI does not run it`);
   const campaignSeed = Number(value('--campaign-seed') ?? DEFAULT_CAMPAIGN_SEED);
   const perFamily = value('--per-family');
   const episode = value('--episode');
@@ -228,8 +260,9 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
 
   const runs = await runArms({
-    arms: arms as BaselineArm[],
+    arms: arms as ScriptedArm[],
     manifests,
+    recovery,
     onRun: (r) =>
       process.stdout.write(
         `${r.arm} ${r.episode_id} ${r.status} end_to_end_correct=${r.end_to_end_correct} calls=${r.diagnostic_calls} model_requests=${r.model_requests} ${r.wall_ms}ms${r.failed_predicates.length ? ` failed=${r.failed_predicates.join(',')}` : ''}${r.error ? ` error=${r.error}` : ''}\n`,
