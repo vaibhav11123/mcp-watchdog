@@ -1,7 +1,8 @@
 name: Cadence release (every 2h)
 
 # Patch-publish when main has moved since the last v* tag and CI is green.
-# No GTM / Instinct announce. Disable via repo variable ENABLE_CADENCE_RELEASE=false.
+# No GTM / Instinct announce. Runs only when repo variable ENABLE_CADENCE_RELEASE is exactly "true";
+# unset or any other value skips.
 
 on:
   schedule:
@@ -25,11 +26,11 @@ jobs:
         env:
           ENABLE_CADENCE_RELEASE: ${{ vars.ENABLE_CADENCE_RELEASE }}
         run: |
-          FLAG="${ENABLE_CADENCE_RELEASE:-true}"
-          echo "ENABLE_CADENCE_RELEASE=${FLAG}"
+          FLAG="${ENABLE_CADENCE_RELEASE:-}"
+          echo "ENABLE_CADENCE_RELEASE=${FLAG:-<unset>}"
           if [ "$FLAG" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Cadence disabled via repo variable ENABLE_CADENCE_RELEASE"
+            echo "Cadence off: repo variable ENABLE_CADENCE_RELEASE is not \"true\""
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
