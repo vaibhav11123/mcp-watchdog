@@ -20,7 +20,7 @@ const servers = (): Record<string, McpServerConfig> => ({
   notes: {
     type: 'stdio',
     command: 'node',
-    args: ['server.js', '--api-key=sk-live-abcdefghijklmnopqrstuvwx'],
+    args: ['server.js', '--api-key=fixture-abcdefghijklmnopqrstuvwx'],
     env: { NOTES_TOKEN: 'sk-never-render-me', A_FLAG: '1' },
   },
   search: {
