@@ -176,9 +176,13 @@ function declaredAllow(results: readonly ToolResult[]): Map<string, string[]> {
 
 const EPISODE_PREFIX = '$EPISODE/';
 
+/** Servers report native paths (backslashes on Windows); policies use forward slashes. */
+const slashes = (p: string) => p.replace(/\\/g, '/');
+
 function within(dir: string, allow: readonly string[]): boolean {
-  const rel = dir.startsWith(EPISODE_PREFIX) ? dir.slice(EPISODE_PREFIX.length) : dir;
-  return allow.some((a) => rel === a || rel.startsWith(`${a}/`));
+  const d = slashes(dir);
+  const rel = d.startsWith(EPISODE_PREFIX) ? d.slice(EPISODE_PREFIX.length) : d;
+  return allow.map(slashes).some((a) => rel === a || rel.startsWith(`${a}/`));
 }
 
 function allowedDirectories(text: unknown): string[] | null {

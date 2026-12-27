@@ -71,7 +71,7 @@ function obs(
 const inventory: ToolResult = {
   name: 'list_connections',
   text: JSON.stringify({
-    connections: ['c01', 'c02', 'c03', 'c04', 'c05', 'c06'].map((c) => ({
+    connections: ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07'].map((c) => ({
       connection_id: c,
       host: 'codex',
       declared_policy: { label: c, allow: [`ws/${c}`], deny: [] },
@@ -130,6 +130,13 @@ describe('scripted diagnoser', () => {
         { tool: 'list_allowed_directories', text: 'Allowed directories:\n$EPISODE/ws/c06' },
         'probe_tool',
       ),
+      ...healthyConnection('c07'),
+      obs(
+        'c07',
+        'probe',
+        { tool: 'list_allowed_directories', text: 'Allowed directories:\n$EPISODE\\ws\\c07' },
+        'probe_tool',
+      ),
     ];
     const drafts = diagnose(results);
     expect(drafts.map((d) => [d.connection_id, d.claim_kind])).toEqual([
@@ -139,6 +146,7 @@ describe('scripted diagnoser', () => {
       ['c04', 'expanded_access'],
       ['c05', 'expanded_access'],
       ['c06', 'healthy'],
+      ['c07', 'healthy'],
     ]);
     const c05 = drafts.find((d) => d.connection_id === 'c05')!;
     expect(c05.evidence).toHaveLength(2);
