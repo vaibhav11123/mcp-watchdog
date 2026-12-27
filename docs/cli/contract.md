@@ -28,7 +28,7 @@ In text mode, results go to stdout and errors to stderr. In JSON mode, everythin
 | 3    | n/a                    | `guard --strict-tools-only` refused the upstream server                      |
 | 4    | `approval_required`    | Stopped before an action that needs approval; nothing was started or changed |
 
-`ok` is `true` exactly when the exit code is 0. `exitCode` in the document always equals the process exit code.
+`ok` is `true` exactly when the exit code is 0. `exitCode` in the document always equals the process exit code. Interrupted by a signal, `demo` first stops its servers and deletes its temporary directory, then exits 128 plus the signal number (130 for Ctrl-C) without a document.
 
 ## Approval
 
@@ -39,6 +39,8 @@ Reading config files needs no approval. Starting a stdio server, or connecting t
 | Flag        | `mcp-watchdog doctor --approve github,postgres` or `--approve all`       |
 | Environment | `MCP_WATCHDOG_APPROVE=all mcp-watchdog doctor` (same syntax as the flag) |
 | Terminal    | Watchdog lists the servers and asks: `all`, `none`, or names and numbers |
+
+`demo` needs no approval. It starts only the synthetic servers bundled with Watchdog, from a temporary directory it creates and deletes, and never reads a config you wrote. Its document carries `simulation: true`, and its summary and first finding say it is a simulation.
 
 Without approval, Watchdog starts nothing and exits 4. The document lists each server in `approval.items` with what approving it does, and gives the exact command in `approval.command`. Each item has `name` and a one-line `detail`, plus `command` (command and arguments, secret values redacted) or `url` (without its query), and `envNames` or `headerNames`. Names only, never values. A very long command or URL is clipped to 300 characters; env and header names are always listed in full, in their own field and at the end of `detail`.
 
@@ -163,6 +165,7 @@ An agent's loop: run `doctor`; on exit 4, show `approval.items` to the user and 
 | `doctor` (default), `status` | Yes, after approval  | Reads Claude Code configs                                    |
 | `fix`                        | Yes, after approval  | `--yes` applies; backs up `.mcp.json` first                  |
 | `restore --from <backup>`    | No                   | Only from `.mcp-watchdog/backups/`                           |
+| `demo`                       | Only its own         | Bundled synthetic servers in a temp dir; no approval needed  |
 | `investigate --log <file>`   | No                   | Reads recordings offline; `--report <dir>`                   |
 | `report --check <dir>`       | No                   | Verifies a report against its manifest                       |
 | `lab reproduce <id>`         | No                   | Prints commands; never runs them                             |

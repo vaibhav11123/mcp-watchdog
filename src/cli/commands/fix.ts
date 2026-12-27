@@ -132,6 +132,7 @@ async function runFix(ctx: CommandContext): Promise<CommandResult> {
     beforeReports: [...servers],
     plan,
     yes: true,
+    env: ctx.io.env,
   });
   if (applied.blocked) {
     const doc = document(
