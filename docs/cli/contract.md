@@ -6,13 +6,13 @@ Commands below use `mcp-watchdog`. From a repository clone, run `node bin/mcp-wa
 
 ## Output modes
 
-| Situation | Output |
-|---|---|
-| stdout is a terminal | Text |
-| stdout is piped or redirected | JSON (compact) |
-| `--json` | JSON, even on a terminal (and Watchdog never prompts) |
-| `--text` | Text, even when piped |
-| `--full` or `--pretty` | Indented JSON, never shortened |
+| Situation                     | Output                                                |
+| ----------------------------- | ----------------------------------------------------- |
+| stdout is a terminal          | Text                                                  |
+| stdout is piped or redirected | JSON (compact)                                        |
+| `--json`                      | JSON, even on a terminal (and Watchdog never prompts) |
+| `--text`                      | Text, even when piped                                 |
+| `--full` or `--pretty`        | Indented JSON, never shortened                        |
 
 Compact JSON over 8 KB is written in full to `.mcp-watchdog/last-run.json`. stdout then gets a stub with `spilled: true`, `path`, the whole envelope, and as many findings as fit (failing and unknown first) with `findingsOmitted`.
 
@@ -20,13 +20,13 @@ In text mode, results go to stdout and errors to stderr. In JSON mode, everythin
 
 ## Exit codes
 
-| Code | `outcome` | Meaning |
-|---|---|---|
-| 0 | `ok`, `inconclusive` | Ran; no failing finding |
-| 1 | `failing` | A check failed, a fix did not verify, or there was nothing to check |
-| 2 | `usage_error`, `error` | Bad command, option or input; refused output; internal error |
-| 3 | n/a | `guard --strict-tools-only` refused the upstream server |
-| 4 | `approval_required` | Stopped before an action that needs approval; nothing was started or changed |
+| Code | `outcome`              | Meaning                                                                      |
+| ---- | ---------------------- | ---------------------------------------------------------------------------- |
+| 0    | `ok`, `inconclusive`   | Ran; no failing finding                                                      |
+| 1    | `failing`              | A check failed, a fix did not verify, or there was nothing to check          |
+| 2    | `usage_error`, `error` | Bad command, option or input; refused output; internal error                 |
+| 3    | n/a                    | `guard --strict-tools-only` refused the upstream server                      |
+| 4    | `approval_required`    | Stopped before an action that needs approval; nothing was started or changed |
 
 `ok` is `true` exactly when the exit code is 0. `exitCode` in the document always equals the process exit code.
 
@@ -34,11 +34,11 @@ In text mode, results go to stdout and errors to stderr. In JSON mode, everythin
 
 Reading config files needs no approval. Starting a stdio server, or connecting to a remote URL with the configured headers, does.
 
-| How | Example |
-|---|---|
-| Flag | `mcp-watchdog doctor --approve github,postgres` or `--approve all` |
+| How         | Example                                                                  |
+| ----------- | ------------------------------------------------------------------------ |
+| Flag        | `mcp-watchdog doctor --approve github,postgres` or `--approve all`       |
 | Environment | `MCP_WATCHDOG_APPROVE=all mcp-watchdog doctor` (same syntax as the flag) |
-| Terminal | Watchdog lists the servers and asks: `all`, `none`, or names and numbers |
+| Terminal    | Watchdog lists the servers and asks: `all`, `none`, or names and numbers |
 
 Without approval, Watchdog starts nothing and exits 4. The document lists each server in `approval.items` with what approving it does (command and arguments with secret values redacted, env and header names only, URLs without their query), and gives the exact command in `approval.command`.
 
@@ -48,38 +48,38 @@ Without approval, Watchdog starts nothing and exits 4. The document lists each s
 
 Every command prints the envelope below next to its own keys. Keys a command printed before v1 keep their names and meaning.
 
-| Key | Type | Meaning |
-|---|---|---|
-| `schema` | `"mcp-watchdog/cli/v1"` | Contract version |
-| `command` | string | The command that ran (`doctor`, `fix`, `lab reproduce`, …) |
-| `ok` | boolean | `exitCode === 0` |
-| `outcome` | `ok` \| `inconclusive` \| `failing` \| `approval_required` \| `usage_error` \| `error` | What happened |
-| `exitCode` | number | The process exit code |
-| `summary` | string | One plain sentence |
-| `checked` | string | What Watchdog looked at, and how |
-| `findings` | Finding[] | At most 50; see below |
-| `findingsOmitted` | number? | Findings left out by the size cap |
-| `approval` | `{ required, action?, reason?, items?, command? }` | Whether the next step needs approval, for what, and the exact command |
-| `nextAction` | `{ description, command?, requiresApproval }` \| null | What to do next |
-| `verification` | `{ outcome: resolved\|partial\|unresolved, method, at }` \| null | Set after `fix --yes` re-checks |
-| `generator` | `{ name, version }` | Watchdog version |
-| `generatedAt` | ISO time | When the document was made |
+| Key               | Type                                                                                   | Meaning                                                               |
+| ----------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `schema`          | `"mcp-watchdog/cli/v1"`                                                                | Contract version                                                      |
+| `command`         | string                                                                                 | The command that ran (`doctor`, `fix`, `lab reproduce`, …)            |
+| `ok`              | boolean                                                                                | `exitCode === 0`                                                      |
+| `outcome`         | `ok` \| `inconclusive` \| `failing` \| `approval_required` \| `usage_error` \| `error` | What happened                                                         |
+| `exitCode`        | number                                                                                 | The process exit code                                                 |
+| `summary`         | string                                                                                 | One plain sentence                                                    |
+| `checked`         | string                                                                                 | What Watchdog looked at, and how                                      |
+| `findings`        | Finding[]                                                                              | At most 50; see below                                                 |
+| `findingsOmitted` | number?                                                                                | Findings left out by the size cap                                     |
+| `approval`        | `{ required, action?, reason?, items?, command? }`                                     | Whether the next step needs approval, for what, and the exact command |
+| `nextAction`      | `{ description, command?, requiresApproval }` \| null                                  | What to do next                                                       |
+| `verification`    | `{ outcome: resolved\|partial\|unresolved, method, at }` \| null                       | Set after `fix --yes` re-checks                                       |
+| `generator`       | `{ name, version }`                                                                    | Watchdog version                                                      |
+| `generatedAt`     | ISO time                                                                               | When the document was made                                            |
 
 ### Finding
 
-| Key | Meaning |
-|---|---|
-| `id` | Stable within the run, for example `probe:github`, `cause:github`, `host-session` |
-| `subject` | A server, a session, a file |
-| `severity` | `fail`, `warn`, `pass`, `unknown`, `info` |
-| `statement` | Plain sentence, at most 300 characters |
-| `basis` | `observed` (Watchdog saw it), `inferred` (concluded from what it saw), `unknown` (not observed) |
-| `observed` | The literal observation, redacted, at most 200 characters |
-| `evidence` | JSON Pointers (RFC 6901) into this document, for example `/servers/1/evidence` |
-| `source` | `watchdog_probe`, `recorded_session`, `config_files`, `report_manifest`, `backup_file`, `lab_catalog`, `not_observed` |
-| `observedAt` | ISO time of the observation, when known |
-| `confidence` | `high`, `medium`, `low`; set when `basis` is observed or inferred |
-| `indeterminate` | Why it is unknown; set when `basis` is `unknown` |
+| Key             | Meaning                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`            | Stable within the run, for example `probe:github`, `cause:github`, `host-session`                                     |
+| `subject`       | A server, a session, a file                                                                                           |
+| `severity`      | `fail`, `warn`, `pass`, `unknown`, `info`                                                                             |
+| `statement`     | Plain sentence, at most 300 characters                                                                                |
+| `basis`         | `observed` (Watchdog saw it), `inferred` (concluded from what it saw), `unknown` (not observed)                       |
+| `observed`      | The literal observation, redacted, at most 200 characters                                                             |
+| `evidence`      | JSON Pointers (RFC 6901) into this document, for example `/servers/1/evidence`                                        |
+| `source`        | `watchdog_probe`, `recorded_session`, `config_files`, `report_manifest`, `backup_file`, `lab_catalog`, `not_observed` |
+| `observedAt`    | ISO time of the observation, when known                                                                               |
+| `confidence`    | `high`, `medium`, `low`; set when `basis` is observed or inferred                                                     |
+| `indeterminate` | Why it is unknown; set when `basis` is `unknown`                                                                      |
 
 Watchdog's probe is its own connection. `doctor` and `fix` always include a `host-session` finding with basis `unknown`: a green probe never claims the host's own session works. Servers that were not approved appear with `indeterminate: "not_approved"`, never as passing.
 
@@ -158,18 +158,18 @@ An agent's loop: run `doctor`; on exit 4, show `approval.items` to the user and 
 
 ## Commands
 
-| Command | Starts servers | Notes |
-|---|---|---|
-| `doctor` (default), `status` | Yes, after approval | Reads Claude Code configs |
-| `fix` | Yes, after approval | `--yes` applies; backs up `.mcp.json` first |
-| `restore --from <backup>` | No | Only from `.mcp-watchdog/backups/` |
-| `investigate --log <file>` | No | Reads recordings offline; `--report <dir>` |
-| `report --check <dir>` | No | Verifies a report against its manifest |
-| `lab reproduce <id>` | No | Prints commands; never runs them |
-| `record`, `guard` | The host starts them | Stdio proxies placed in a host config; no document on stdout |
-| `rate` | No | Stars with `gh` when signed in; opens one store page |
+| Command                      | Starts servers       | Notes                                                        |
+| ---------------------------- | -------------------- | ------------------------------------------------------------ |
+| `doctor` (default), `status` | Yes, after approval  | Reads Claude Code configs                                    |
+| `fix`                        | Yes, after approval  | `--yes` applies; backs up `.mcp.json` first                  |
+| `restore --from <backup>`    | No                   | Only from `.mcp-watchdog/backups/`                           |
+| `investigate --log <file>`   | No                   | Reads recordings offline; `--report <dir>`                   |
+| `report --check <dir>`       | No                   | Verifies a report against its manifest                       |
+| `lab reproduce <id>`         | No                   | Prints commands; never runs them                             |
+| `record`, `guard`            | The host starts them | Stdio proxies placed in a host config; no document on stdout |
+| `rate`                       | No                   | Stars with `gh` when signed in; opens one store page         |
 
-`mcp-watchdog --help`, `mcp-watchdog <command> --help` (or `mcp-watchdog help <command>`) and `mcp-watchdog --version` work everywhere; `--version --json` prints a v1 document.
+`mcp-watchdog --help`, `mcp-watchdog <command> --help` (or `mcp-watchdog help <command>`) and `mcp-watchdog --version` work everywhere. `--version` prints the bare version (`0.6.1`); `--version --json` prints a v1 document.
 
 ## Adding a command
 

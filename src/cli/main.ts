@@ -256,7 +256,7 @@ export async function runCli(argv: readonly string[], io: Partial<CliIo> = {}): 
       );
       printResult(ctx, { exitCode: 0, document: doc });
     } else {
-      env.stdout(`mcp-watchdog ${version}\n`);
+      env.stdout(`${version}\n`);
     }
     return EXIT.ok;
   }

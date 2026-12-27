@@ -408,7 +408,7 @@ describe('exit codes and errors', () => {
 describe('help and version', () => {
   it('--version prints the version; --version --json prints a v1 document', async () => {
     expect(await runCli(['--version'], io())).toBe(0);
-    expect(out).toMatch(/^mcp-watchdog \d+\.\d+\.\d+\n$/);
+    expect(out).toMatch(/^\d+\.\d+\.\d+\S*\n$/);
     const { code, doc } = await run(['--version', '--json']);
     expect(code).toBe(0);
     expectContract(doc!, code);

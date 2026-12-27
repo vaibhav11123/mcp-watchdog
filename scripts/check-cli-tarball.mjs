@@ -319,7 +319,10 @@ async function main() {
       JSON.stringify({ mcpServers: { 'fixture-stdio': stdioServer, 'fixture-http': httpServer } }),
     );
     const requestsBefore = http.requests;
-    const ok = await runShim(layout.shim, ['doctor'], { cwd: healthyDir, env });
+    const ok = await runShim(layout.shim, ['doctor', '--approve', 'all'], {
+      cwd: healthyDir,
+      env,
+    });
     timings.doctorHealthyMs = ok.ms;
     const okJson = parseJson(ok.stdout);
     check(okJson !== undefined, `doctor (healthy): stdout is not JSON: ${ok.stdout.slice(0, 300)}`);
@@ -355,7 +358,10 @@ async function main() {
       }),
     );
     fs.rmSync(pidFile, { force: true });
-    const bad = await runShim(layout.shim, ['doctor'], { cwd: failingDir, env });
+    const bad = await runShim(layout.shim, ['doctor', '--approve', 'all'], {
+      cwd: failingDir,
+      env,
+    });
     timings.doctorFailingMs = bad.ms;
     const badJson = parseJson(bad.stdout);
     check(
