@@ -2,17 +2,20 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { runWireTapProxyMain } from '../../packages/core/src/wiretap/proxyMain';
 
-export const RECORD_USAGE = `mcp-watchdog record --log <file.jsonl> [--session <label>] -- <server cmd> [args...]
+export const RECORD_USAGE = `mcp-watchdog record (--log <file.jsonl> | --log-dir <dir>) [--session <label>] -- <server cmd> [args...]
 
 Passive stdio recorder. Configure this as the MCP server in your host: it starts the real
 server, forwards every byte unchanged in both directions, and appends one
 mcp-watchdog/wire-tap/v1 JSON line per frame, stderr line and lifecycle event to --log.
+--log-dir writes one new file per launch instead, named <session>-<time>-<pid>.jsonl, so
+restarts and concurrent launches never share a log.
 Env var names are recorded; values never are, and credential-looking values are scrubbed
 from frames, stderr and arguments. Diagnose a recording with \`mcp-watchdog investigate\`.
 `;
 
 export interface RecordArgs {
   log: string | null;
+  logDir: string | null;
   session: string | null;
   command: string | null;
   args: string[];
@@ -21,7 +24,14 @@ export interface RecordArgs {
 
 /** Validates `record` arguments. The proxy itself parses them again; this only rejects early, on stderr. */
 export function parseRecordArgs(argv: readonly string[]): RecordArgs {
-  const out: RecordArgs = { log: null, session: null, command: null, args: [], help: false };
+  const out: RecordArgs = {
+    log: null,
+    logDir: null,
+    session: null,
+    command: null,
+    args: [],
+    help: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--') {
@@ -32,19 +42,36 @@ export function parseRecordArgs(argv: readonly string[]): RecordArgs {
     if (a === 'record') continue;
     if (a === '-h' || a === '--help') out.help = true;
     else if (a === '--log') out.log = argv[++i] ?? null;
+    else if (a === '--log-dir') out.logDir = argv[++i] ?? null;
     else if (a === '--session') out.session = argv[++i] ?? null;
     else if (a === '--cwd') i++;
     else throw new Error(`unknown argument: ${a}`);
   }
   if (out.help) return out;
-  if (!out.log) throw new Error('record needs --log <file.jsonl>');
+  if (!out.log === !out.logDir) {
+    throw new Error('record needs exactly one of --log <file.jsonl> or --log-dir <dir>');
+  }
   if (!out.command) throw new Error('record needs the server command after --');
   return out;
 }
 
-/** The proxy's own argv: everything after `record`, with --log made absolute. */
-export function proxyArgv(parsed: RecordArgs, cwd: string): string[] {
-  const out = ['--log', path.resolve(cwd, parsed.log!)];
+/** File name for one launch under --log-dir: sortable by time, unique per process. */
+export function launchLogName(session: string | null, now: Date, pid: number): string {
+  const label = (session ?? 'session').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 64) || 'session';
+  return `${label}-${now.toISOString().replace(/[:.]/g, '-')}-${pid}.jsonl`;
+}
+
+/** The proxy's own argv: everything after `record`, with the log path made absolute. */
+export function proxyArgv(
+  parsed: RecordArgs,
+  cwd: string,
+  now = new Date(),
+  pid = process.pid,
+): string[] {
+  const log = parsed.log
+    ? path.resolve(cwd, parsed.log)
+    : path.join(path.resolve(cwd, parsed.logDir!), launchLogName(parsed.session, now, pid));
+  const out = ['--log', log];
   if (parsed.session) out.push('--session', parsed.session);
   return [...out, '--', parsed.command!, ...parsed.args];
 }

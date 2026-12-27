@@ -137,6 +137,14 @@
       {
         "command": "mcpWatchdog.disableCatalogGuard",
         "title": "MCP Watchdog: Disable Catalog Guard & Restore…"
+      },
+      {
+        "command": "mcpWatchdog.investigateServer",
+        "title": "MCP Watchdog: Investigate Server…"
+      },
+      {
+        "command": "mcpWatchdog.stopInvestigation",
+        "title": "MCP Watchdog: Stop Investigation & Open Report"
       }
     ],
     "menus": {
@@ -428,6 +436,16 @@
           },
           "default": [],
           "description": "Opt-in stdio servers routed through Watchdog's Catalog Guard proxy to block generation-stale tools/list overwrites. Managed via Enable/Disable Catalog Guard commands with reversible .mcp-watchdog/backups/ snapshots."
+        },
+        "mcpWatchdog.investigation.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow Investigate Server…: route one stdio server through Watchdog's passive recorder (with a backup of mcp.json), then Stop Investigation & Open Report diagnoses the recorded sessions and opens a watchdog-report/. Off by default."
+        },
+        "mcpWatchdog.investigation.recordingsDir": {
+          "type": "string",
+          "default": ".mcp-watchdog/recordings",
+          "description": "Where investigations write recordings and reports, relative to the first workspace folder. Each server gets its own folder with one log per launch. Env var values are never recorded."
         }
       }
     }

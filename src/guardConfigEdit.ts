@@ -6,6 +6,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { recorderUpstream } from './config-core';
 
 export interface GuardWrapPreview {
   ok: true;
@@ -25,7 +26,8 @@ export interface GuardWrapFailure {
     | 'missing_servers_block'
     | 'server_not_found'
     | 'http_sse_unsupported_in_stdio_guard_v1'
-    | 'already_guarded';
+    | 'already_guarded'
+    | 'investigation_active';
   detail: string;
 }
 
@@ -138,6 +140,14 @@ export function previewGuardWrapForConfig(args: {
       ok: false,
       reason: 'already_guarded',
       detail: `Server "${args.serverName}" is already routed through Watchdog Catalog Guard.`,
+    };
+  }
+
+  if (recorderUpstream(e)) {
+    return {
+      ok: false,
+      reason: 'investigation_active',
+      detail: `Server "${args.serverName}" is being recorded for an investigation. Stop the investigation first.`,
     };
   }
 

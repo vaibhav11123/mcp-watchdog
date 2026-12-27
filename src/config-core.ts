@@ -118,9 +118,33 @@ export function extractServersBlock(parsed: unknown): Record<string, unknown> | 
   return block as Record<string, unknown>;
 }
 
+/**
+ * The upstream server of an entry wrapped as `<node> <watchdog cli> record ... -- <cmd> [args]`,
+ * or null when the entry is not a recorder wrapper. Watchdog monitors the upstream directly so
+ * its own health probes never land in the host's recording.
+ */
+export function recorderUpstream(
+  entry: unknown,
+): { command: string; args: string[]; env?: unknown; cwd?: unknown } | null {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const e = entry as Record<string, unknown>;
+  if (!Array.isArray(e.args) || !e.args.every((a) => typeof a === 'string')) return null;
+  const args = e.args as string[];
+  const cli = (args[0] ?? '').replace(/\\/g, '/');
+  if (!cli.endsWith('/dist/cli.js') && !cli.endsWith('/bin/mcp-watchdog.mjs')) return null;
+  if (args[1] !== 'record') return null;
+  const sep = args.indexOf('--');
+  const command = sep > 1 ? args[sep + 1] : undefined;
+  if (!command) return null;
+  return { command, args: args.slice(sep + 2), env: e.env, cwd: e.cwd };
+}
+
 export function normalizeServerEntry(entry: unknown): McpServerConfig | null {
   if (!entry || typeof entry !== 'object') return null;
-  const e = entry as Record<string, unknown>;
+  const upstream = recorderUpstream(entry);
+  const e = upstream
+    ? { ...(entry as Record<string, unknown>), ...upstream }
+    : (entry as Record<string, unknown>);
 
   const explicitType = e.type;
   const transport = typeof e.transport === 'string' ? e.transport : undefined;

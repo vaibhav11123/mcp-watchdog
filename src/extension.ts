@@ -58,6 +58,7 @@ import {
   registerReviewAskCommands,
 } from './reviewAsk';
 import { CatalogGuardHost, type CatalogGuardProviderEntry } from './catalogGuardHost';
+import { InvestigationHost } from './investigationHost';
 
 function trackUi(command: UiCommandName): void {
   telemetry.track('ui_command', { command });
@@ -111,6 +112,7 @@ const doctorMetrics = new DoctorMetrics();
 /** Survives reloadServers/status clear so Overview can keep Verified: after Fix (O4). */
 const stickyVerified = new Map<string, VerifiedOutcome>();
 let catalogGuardHost: CatalogGuardHost | undefined;
+let investigationHost: InvestigationHost | undefined;
 
 /** Joined sorted folder paths — trust key covers the full multi-root workspace. */
 function workspacePath(): string {
@@ -865,6 +867,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
       const name = resolveServerArg(arg);
       await catalogGuardHost?.disableCatalogGuardInteractive(name);
     }),
+    vscode.commands.registerCommand('mcpWatchdog.investigateServer', async (arg: unknown) => {
+      trackUi('investigateServer');
+      await investigationHost?.startInteractive(resolveServerArg(arg));
+    }),
+    vscode.commands.registerCommand('mcpWatchdog.stopInvestigation', async (arg: unknown) => {
+      trackUi('stopInvestigation');
+      await investigationHost?.stopInteractive(resolveServerArg(arg));
+    }),
   );
 
   context.subscriptions.push(
@@ -915,6 +925,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     () => reloadServers(),
   );
   context.subscriptions.push(catalogGuardHost);
+  investigationHost = new InvestigationHost(
+    context,
+    logger,
+    () => ({ configs: serverConfigs, origins: serverOrigins }),
+    () => reloadServers(),
+  );
 
   const debouncedSettingsReload = debounce(() => {
     logger.info('[Watchdog] Settings changed — reloading servers');

@@ -51,7 +51,9 @@ export type UiCommandName =
   | 'rateWatchdog'
   | 'showReviewAskPreview'
   | 'enableCatalogGuard'
-  | 'disableCatalogGuard';
+  | 'disableCatalogGuard'
+  | 'investigateServer'
+  | 'stopInvestigation';
 
 export type StarMethod =
   | 'gh_api'
