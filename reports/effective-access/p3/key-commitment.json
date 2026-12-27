@@ -1,0 +1,18 @@
+{
+  "schema": "mcp-watchdog/effective-access-reader-key-commitment/v1",
+  "workOrder": "ea-p3-reader-validation",
+  "algorithm": "sha256(salt || key bytes)",
+  "salt": {
+    "bytes": 32,
+    "encoding": "base64url",
+    "revealAt": "reports/effective-access/p3/key-salt.txt"
+  },
+  "key": {
+    "schema": "mcp-watchdog/effective-access-reader-key/v2",
+    "revision": 2,
+    "revealAt": "reports/effective-access/p3/answer-key.json"
+  },
+  "digest": "sha256:f38b7c14b1d84c0bf8fed1f3591052140e14a919c975190bd726df986558dba7",
+  "committedAt": "2026-12-27T12:09:09.671Z",
+  "rule": "Committed before the first reader. The key and the salt stay private until every reader of the round is scored; then both land at revealAt and the digest is recomputed from them."
+}
