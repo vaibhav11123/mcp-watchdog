@@ -12,6 +12,12 @@ import {
   evidenceNotTested,
   evidenceSuccess,
 } from '../packages/probe-core/src/index';
+import {
+  buildCatalogSnapshot,
+  type CatalogSnapshot,
+  type ListingOutcome,
+  type RawCatalogObservation,
+} from '../packages/core/src/catalog';
 import { classifyProbeError } from './authError';
 import type { McpServerConfig } from './config-core';
 import { jittered, type MonitorOptions } from './options';
@@ -61,6 +67,8 @@ export interface ServerStatus {
   guardNote?: string;
   /** Typed evidence for observationFromStatus (never invent success without these). */
   evidence?: ProbeEvidenceBundle;
+  /** What the server declared in the last probe; set only with `options.captureCatalog`. */
+  catalog?: CatalogSnapshot;
 }
 
 export interface MonitorClock {
@@ -72,12 +80,58 @@ export interface MonitorClock {
 export interface MonitorClient {
   connect(transport: unknown): Promise<void>;
   ping(opts: { timeout: number }): Promise<unknown>;
-  listTools?: () => Promise<{ tools: unknown[] }>;
+  listTools?: (params?: { cursor?: string }) => Promise<{ tools: unknown[]; nextCursor?: string }>;
   callTool?: (args: {
     name: string;
     arguments?: Record<string, unknown>;
   }) => Promise<{ isError?: boolean; content?: unknown }>;
+  /** Used only with `captureCatalog`. */
+  listResources?: (params?: {
+    cursor?: string;
+  }) => Promise<{ resources: unknown[]; nextCursor?: string }>;
+  listPrompts?: (params?: {
+    cursor?: string;
+  }) => Promise<{ prompts: unknown[]; nextCursor?: string }>;
+  getServerVersion?: () => unknown;
+  getServerCapabilities?: () => Record<string, unknown> | undefined;
   close(): Promise<void>;
+}
+
+/** Bounds one catalog capture: list requests beyond this many pages are reported as truncated. */
+export const CATALOG_MAX_PAGES = 20;
+
+async function collectPages(
+  fetchPage: (cursor?: string) => Promise<Record<string, unknown>>,
+  key: string,
+): Promise<{ items: unknown[]; truncated: boolean }> {
+  const items: unknown[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < CATALOG_MAX_PAGES; page++) {
+    const result = await fetchPage(cursor);
+    const batch = result[key];
+    if (Array.isArray(batch)) items.push(...batch);
+    const next = result.nextCursor;
+    if (typeof next !== 'string' || next === '' || next === cursor) {
+      return { items, truncated: false };
+    }
+    cursor = next;
+  }
+  return { items, truncated: true };
+}
+
+/**
+ * The SDK client hands the negotiated protocol version to transports that define
+ * `setProtocolVersion` (HTTP ones do; stdio does not). Defining or wrapping it records
+ * the version for every transport without changing what the transport sends.
+ */
+function tapProtocolVersion(transport: unknown, onVersion: (version: string) => void): void {
+  if (!transport || typeof transport !== 'object') return;
+  const t = transport as { setProtocolVersion?: (version: string) => void };
+  const original = typeof t.setProtocolVersion === 'function' ? t.setProtocolVersion : undefined;
+  t.setProtocolVersion = (version: string) => {
+    onVersion(version);
+    original?.call(transport, version);
+  };
 }
 
 export type MonitorClientFactory = (
@@ -197,6 +251,7 @@ export class ServerMonitor {
   private lastToolCount: number | undefined;
   private lastSchemaHash: string | undefined;
   private lastToolsSnapshot: ToolDefinition[] | undefined;
+  private negotiatedProtocolVersion: string | undefined;
 
   constructor(
     private readonly name: string,
@@ -313,6 +368,83 @@ export class ServerMonitor {
     return !!(this.options.checkEmptyTools || this.options.detectToolDrift);
   }
 
+  private catalogPatch(catalog: CatalogSnapshot | undefined): Partial<ServerStatus> {
+    return this.options.captureCatalog ? { catalog } : {};
+  }
+
+  private beginAttempt(transport: unknown): void {
+    this.negotiatedProtocolVersion = undefined;
+    if (this.options.captureCatalog) {
+      tapProtocolVersion(transport, (v) => {
+        this.negotiatedProtocolVersion = v;
+      });
+    }
+  }
+
+  private async countListing(
+    capabilities: Record<string, unknown> | undefined,
+    capability: 'resources' | 'prompts',
+    list: ((params?: { cursor?: string }) => Promise<Record<string, unknown>>) | undefined,
+  ): Promise<ListingOutcome> {
+    if (!capabilities?.[capability]) return { status: 'not_advertised' };
+    if (!list) return { status: 'failed', error: `${capability}/list is not available` };
+    try {
+      const { items, truncated } = await collectPages(
+        (cursor) => list(cursor ? { cursor } : undefined),
+        capability,
+      );
+      return { status: 'listed', count: items.length, truncated };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.recordLog(`[${this.name}] ${capability}/list failed: ${msg}`);
+      return { status: 'failed', error: redactSecrets(msg).slice(0, 200) };
+    }
+  }
+
+  private async buildCatalog(
+    client: MonitorClient,
+    tools: RawCatalogObservation['tools'],
+  ): Promise<CatalogSnapshot> {
+    const capabilities = client.getServerCapabilities?.();
+    const resources = await this.countListing(
+      capabilities,
+      'resources',
+      client.listResources?.bind(client),
+    );
+    const prompts = await this.countListing(
+      capabilities,
+      'prompts',
+      client.listPrompts?.bind(client),
+    );
+    return buildCatalogSnapshot(
+      {
+        transport: this.config.type,
+        observedAtMs: this.clock.now(),
+        serverInfo: client.getServerVersion?.(),
+        protocolVersion: this.negotiatedProtocolVersion,
+        capabilities,
+        tools,
+        resources,
+        prompts,
+      },
+      { includeSchemas: this.options.captureCatalog === 'schemas' },
+    );
+  }
+
+  /** With captureCatalog: every tools/list page, unless the server declared no tools at all. */
+  private async listToolsForCatalog(
+    client: MonitorClient,
+  ): Promise<{ tools: unknown[]; truncated: boolean } | 'not_advertised'> {
+    const capabilities = client.getServerCapabilities?.();
+    if (capabilities && !capabilities.tools && !this.wantsListTools()) return 'not_advertised';
+    const listTools = client.listTools!.bind(client);
+    const { items, truncated } = await collectPages(
+      (cursor) => listTools(cursor ? { cursor } : undefined),
+      'tools',
+    );
+    return { tools: items, truncated };
+  }
+
   private async maybeListTools(client: MonitorClient): Promise<{
     toolCount?: number;
     toolDrift?: boolean;
@@ -322,13 +454,34 @@ export class ServerMonitor {
     listToolsFailed?: boolean;
     listToolsError?: string;
     listToolsSkipped?: boolean;
+    catalog?: CatalogSnapshot;
   }> {
-    if (!this.wantsListTools() || !client.listTools) {
+    const capture = !!this.options.captureCatalog && !!client.listTools;
+    if ((!this.wantsListTools() && !capture) || !client.listTools) {
       return { listToolsSkipped: true };
     }
     try {
-      const result = await client.listTools();
-      const tools = Array.isArray(result.tools) ? result.tools : [];
+      let tools: unknown[];
+      let catalog: CatalogSnapshot | undefined;
+      if (capture) {
+        const listed = await this.listToolsForCatalog(client);
+        if (listed === 'not_advertised') {
+          this.recordLog(`[${this.name}] tools/list skipped: server declares no tools capability`);
+          return {
+            listToolsSkipped: true,
+            catalog: await this.buildCatalog(client, { status: 'not_advertised' }),
+          };
+        }
+        tools = listed.tools;
+        catalog = await this.buildCatalog(client, {
+          status: 'listed',
+          items: listed.tools,
+          truncated: listed.truncated,
+        });
+      } else {
+        const result = await client.listTools();
+        tools = Array.isArray(result.tools) ? result.tools : [];
+      }
       const { fingerprint, count } = computeToolsFingerprint(tools);
       this.recordLog(`[${this.name}] tools/list → ${count} tool(s)`);
 
@@ -358,11 +511,24 @@ export class ServerMonitor {
       this.lastSchemaHash = hash;
       this.lastToolsSnapshot = asDefs;
 
-      return { toolCount: count, toolDrift, driftNote, schemaDrift, schemaDriftSeverity };
+      return {
+        toolCount: count,
+        toolDrift,
+        driftNote,
+        schemaDrift,
+        schemaDriftSeverity,
+        ...(catalog ? { catalog } : {}),
+      };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.recordLog(`[${this.name}] tools/list failed: ${msg}`);
-      return { listToolsFailed: true, listToolsError: msg };
+      const catalog = capture
+        ? await this.buildCatalog(client, {
+            status: 'failed',
+            error: redactSecrets(msg).slice(0, 200),
+          }).catch(() => undefined)
+        : undefined;
+      return { listToolsFailed: true, listToolsError: msg, ...(catalog ? { catalog } : {}) };
     }
   }
 
@@ -400,6 +566,7 @@ export class ServerMonitor {
       // Attach before connect: SDK PassThrough exists immediately when stderr:'pipe',
       // so Windows cmd missing-binary lines are not lost to the Connection closed race.
       attachStderrCapture(transport, (line) => this.recordLog(`[${this.name}] stderr: ${line}`));
+      this.beginAttempt(transport);
       await client.connect(transport);
       if (this.closing || generation !== this.probeGeneration) {
         await client.close().catch(() => {});
@@ -454,6 +621,7 @@ export class ServerMonitor {
           toolDrift: false,
           probeGeneration: generation,
           evidence,
+          ...this.catalogPatch(listed.catalog),
         });
         this.scheduleRetry();
         return;
@@ -472,6 +640,7 @@ export class ServerMonitor {
         schemaDriftSeverity: listed.schemaDriftSeverity,
         probeGeneration: generation,
         evidence,
+        ...this.catalogPatch(listed.catalog),
       });
       this.scheduleIntervalProbe();
     } catch (err) {
@@ -498,6 +667,7 @@ export class ServerMonitor {
           generation,
           ping: evidenceFailure('ping', generation, classified, this.clock.now()),
         },
+        ...this.catalogPatch(undefined),
       });
       this.scheduleRetry();
     }
@@ -519,6 +689,7 @@ export class ServerMonitor {
     try {
       const { client, transport } = this.clientFactory(this.config, this.options);
       attachStderrCapture(transport, (line) => this.recordLog(`[${this.name}] stderr: ${line}`));
+      this.beginAttempt(transport);
       await client.connect(transport);
       if (this.closing || generation !== this.probeGeneration) {
         await client.close().catch(() => {});
@@ -559,6 +730,7 @@ export class ServerMonitor {
           generation,
           connect: evidenceFailure('connect', generation, lastError, this.clock.now()),
         },
+        ...this.catalogPatch(undefined),
       });
       this.scheduleRetry();
     }
@@ -620,6 +792,7 @@ export class ServerMonitor {
           toolDrift: false,
           probeGeneration: generation,
           evidence,
+          ...this.catalogPatch(listed.catalog),
         });
         await client.close().catch(() => {});
         this.client = null;
@@ -638,6 +811,7 @@ export class ServerMonitor {
         schemaDriftSeverity: listed.schemaDriftSeverity,
         probeGeneration: generation,
         evidence,
+        ...this.catalogPatch(listed.catalog),
       });
       this.schedulePing();
     } catch (err) {
@@ -655,6 +829,7 @@ export class ServerMonitor {
           generation,
           ping: evidenceFailure('ping', generation, lastError, this.clock.now()),
         },
+        ...this.catalogPatch(undefined),
       });
 
       await client.close().catch(() => {});

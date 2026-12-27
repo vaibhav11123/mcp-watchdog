@@ -29,6 +29,13 @@ export interface MonitorOptions {
    * May have side effects or cost. Off unless set.
    */
   authProbe?: AuthProbeConfig;
+  /**
+   * One-shot callers only (CLI inspect): keep what the server declared in this probe as
+   * `ServerStatus.catalog` — every tools/list page, resources and prompts counts, and
+   * initialize identity. `schemas` also keeps full tool schemas for schema-level diffs.
+   * Off by default, so periodic probes keep no catalog in memory.
+   */
+  captureCatalog?: 'summary' | 'schemas';
 }
 
 /** ±10% jitter on scheduled delays to avoid thundering herd. */
