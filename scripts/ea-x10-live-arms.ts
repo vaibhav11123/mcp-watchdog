@@ -67,6 +67,7 @@ interface RouteSpec {
   secret: string;
   minIntervalMs: number;
   freeBasis: string;
+  capacity: string;
 }
 
 export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
@@ -76,7 +77,9 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     secret: 'gemini',
     minIntervalMs: 10000,
     freeBasis:
-      'Gemini API pricing page: gemini-3.5-flash-lite input and output are "Free of charge" on the Free tier. The provider\'s own 429 on this key (2026-12-27) names quota GenerateRequestsPerMinutePerProjectPerModel-FreeTier, metric generate_content_free_tier_requests, limit 15 per minute: the key\'s project is on the Free tier. The account owner confirms no billing account is linked.',
+      'Gemini API pricing page: gemini-3.5-flash-lite input and output are "Free of charge" on the Free tier. The provider\'s own 429 on this key (2026-12-27) names quota GenerateRequestsPerMinutePerProjectPerModel-FreeTier, metric generate_content_free_tier_requests, limit 15 per minute: the key\'s project is on the Free tier. The account owner confirms at signing that no billing account is linked.',
+    capacity:
+      'Pilot: 8 of 8 episodes valid at 10 s pacing, 8-11 requests and 56-82k total tokens each, no 429. 15 requests per minute (provider 429); at least 370 requests per day (ea-x9, no daily 429).',
   },
   'gemma-4-31b': {
     provider: 'Gemini Developer API (generativelanguage.googleapis.com/v1beta), AI Studio key',
@@ -85,6 +88,8 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     minIntervalMs: 30000,
     freeBasis:
       'Gemini API pricing page: Gemma 4 is "Free of charge" on the Free tier and "Not available" on the Paid tier, so no request to it can be billed on any tier.',
+    capacity:
+      "Tool calls qualify, capacity does not: the provider's 429 names GenerateContentInputTokensPerModelPerMinute-FreeTier at 16,000 input tokens per minute, below one parent request plus its subagents (an episode is about 60k tokens), and 8 of 15 pilot requests returned 503 high demand. The pilot episode ended inconclusive after 512 s; a series on this route does not fit the free tier today.",
   },
 };
 
@@ -279,6 +284,7 @@ async function qualifyRoutes(repoRoot: string, hostsDir: string): Promise<void> 
       probeError: probe.status >= 400 ? (/"message":"([^"]{0,200})/.exec(text)?.[1] ?? null) : null,
       minIntervalMs: spec.minIntervalMs,
       freeBasis: spec.freeBasis,
+      capacity: spec.capacity,
       checkedAt: new Date().toISOString(),
     });
   }
@@ -415,6 +421,18 @@ async function runUnits(
   return records;
 }
 
+/** Provider quota ids and limits named by the unit's upstream 429s, e.g. "…-FreeTier (16000)". */
+function quotasHit(raw: UnitRaw): string[] {
+  const out = new Set<string>();
+  for (const e of raw.exchanges) {
+    if (e.status !== 429 || !e.route.startsWith('upstream')) continue;
+    const id = /"quotaId"\s*:\s*"([^"]+)"/.exec(e.responseText)?.[1];
+    const limit = /"quotaValue"\s*:\s*"([^"]+)"/.exec(e.responseText)?.[1];
+    if (id !== undefined) out.add(limit !== undefined ? `${id} (${limit})` : id);
+  }
+  return [...out].sort();
+}
+
 function pilotReport(
   repoRoot: string,
   route: RouteId,
@@ -462,6 +480,7 @@ function pilotReport(
         retriedPerMinute: f.model.retried,
         statuses: f.model.statuses,
         blockedLocally: raw.exchanges.filter((e) => e.route === 'local_block').length,
+        quotasHit: quotasHit(raw),
         promptTokens: f.model.promptTokens,
         outputTokens: f.model.outputTokens,
         totalTokens: f.model.totalTokens,

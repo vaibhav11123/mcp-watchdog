@@ -176,7 +176,8 @@
       "id": "gemma-4-31b",
       "label": "Gemini CLI 0.74.1 with model gemma-4-31b-it",
       "freeBasis": "Gemma 4 is free of charge on the Free tier and not available on the Paid tier, so no request to it can be billed.",
-      "rule": "Optional separate series, decided at the freeze: analysed with the same rules, never pooled with the primary route."
+      "capacity": "Not capacity-qualified today: the free tier allows 16,000 input tokens per minute (provider 429), below one episode's request sizes, and 8 of 15 pilot requests returned 503 high demand; the one pilot episode ended inconclusive (pilot.json).",
+      "rule": "Not run in this series. If its free-tier capacity changes, it may run later as a separate replication series under these rules, never pooled with the primary route."
     },
     "notUsed": [
       "OpenRouter :free models: free on a free-tier key, but 50 free-model requests a day (about 5 episodes) and Gemini CLI speaks only the Gemini API; a second host would confound host with model.",
