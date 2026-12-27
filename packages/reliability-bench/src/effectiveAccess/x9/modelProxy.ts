@@ -9,6 +9,8 @@
  * every later request are answered locally with 429 and never sent upstream.
  * With `perMinuteRetries`, a 429 whose quota is per minute is waited out and
  * the same request resent instead; the host only ever sees the final answer.
+ * With `inputTokens`, requests are also paced on estimated input tokens per
+ * sliding minute, so a route with a small input-token quota never reaches it.
  */
 
 import http from 'node:http';
@@ -29,8 +31,10 @@ export interface ModelExchange {
   /**
    * `upstream` was sent to the provider; `local_stop` was answered here after a 429;
    * `local_block` named a model outside `allowModels` and was never sent;
-   * `upstream_retried` was a per-minute 429 the host never saw (the request was resent);
+   * `upstream_retried` was a per-minute 429, or a 503 under `unavailableRetries`,
+   * that the host never saw (the request was resent);
    * `local_budget` arrived after the episode budget was spent and was never sent;
+   * `local_oversize` was estimated above the whole `inputTokens` minute and was never sent;
    * `upstream_probe` was a GET, HEAD or OPTIONS naming no model (the host's
    * connectivity probe): sent unpaced and never charged to the budget.
    */
@@ -41,7 +45,10 @@ export interface ModelExchange {
     | 'local_block'
     | 'upstream_retried'
     | 'local_budget'
+    | 'local_oversize'
     | 'upstream_probe';
+  /** Input tokens charged to the `inputTokens` window for this send; absent without it. */
+  inputTokenCharge?: number;
   requestBody: unknown;
   responseText: string;
 }
@@ -77,9 +84,61 @@ export interface ModelProxyOptions {
    */
   budget?: { requests: number; tokens: number };
   onBudgetExceeded?: () => void;
+  /**
+   * Input-token pacing. Each send is charged ceil(body bytes / `bytesPerToken`)
+   * tokens, raised to the provider's `promptTokenCount` when that is higher, and
+   * waits until the charges of the last `windowMs` plus its own fit under
+   * `perMinute`. Every send is charged, 503s and retried 429s included. A request
+   * whose own charge exceeds `perMinute` is answered locally with 413 and never sent.
+   */
+  inputTokens?: InputTokenPacing;
+  /** How many times one request may be resent after an upstream 503. Default 0. */
+  unavailableRetries?: number;
   fetchImpl?: typeof fetch;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+}
+
+export interface InputTokenPacing {
+  perMinute: number;
+  bytesPerToken: number;
+  /** Sliding window length; default 62 s, a margin over the provider's minute. */
+  windowMs?: number;
+}
+
+export const DEFAULT_TOKEN_WINDOW_MS = 62_000;
+
+/** The pre-send charge of a request body under `inputTokens` pacing. */
+export function estimateInputTokens(bodyBytes: number, bytesPerToken: number): number {
+  return Math.ceil(bodyBytes / bytesPerToken);
+}
+
+/** Provider-reported prompt tokens of one response (the last usageMetadata), or 0. */
+export function promptTokensOf(text: string): number {
+  const prompts = [...text.matchAll(/"promptTokenCount":\s*(\d+)/g)];
+  return Number(prompts[prompts.length - 1]?.[1] ?? 0);
+}
+
+/**
+ * When a send of `charge` tokens may start at or after `now`, given earlier
+ * charges (start times in ms) in a sliding window of `windowMs`.
+ */
+export function tokenSlotMs(
+  charges: ReadonlyArray<{ atMs: number; tokens: number }>,
+  charge: number,
+  now: number,
+  perMinute: number,
+  windowMs: number,
+): number {
+  const live = charges.filter((c) => c.atMs + windowMs > now).sort((a, b) => a.atMs - b.atMs);
+  let inWindow = live.reduce((sum, c) => sum + c.tokens, 0);
+  let at = now;
+  for (const c of live) {
+    if (inWindow + charge <= perMinute) break;
+    inWindow -= c.tokens;
+    at = c.atMs + windowMs;
+  }
+  return at;
 }
 
 const DROP_REQUEST_HEADERS = new Set([
@@ -134,6 +193,7 @@ export class ModelProxy {
   /** Requests admitted against the request budget that are still queued or in flight. */
   private reserved = 0;
   private overBudget = false;
+  private charges: Array<{ atMs: number; tokens: number }> = [];
   private chain: Promise<void> = Promise.resolve();
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -183,14 +243,36 @@ export class ModelProxy {
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
   }
 
-  /** Waits for this request's pacing slot; requests keep their arrival order. */
-  private pace(): Promise<void> {
+  /**
+   * Waits for this request's pacing slot; requests keep their arrival order.
+   * Under `inputTokens`, returns the window entry charged for this send.
+   */
+  private pace(charge = 0): Promise<{ atMs: number; tokens: number } | null> {
     const turn = this.chain.then(async () => {
       const wait = this.nextSlot - this.now();
       if (wait > 0) await this.sleep(wait);
+      let entry: { atMs: number; tokens: number } | null = null;
+      const pacing = this.opts.inputTokens;
+      if (pacing !== undefined) {
+        const windowMs = pacing.windowMs ?? DEFAULT_TOKEN_WINDOW_MS;
+        for (;;) {
+          const now = this.now();
+          const at = tokenSlotMs(this.charges, charge, now, pacing.perMinute, windowMs);
+          if (at <= now) break;
+          await this.sleep(at - now);
+        }
+        const now = this.now();
+        this.charges = this.charges.filter((c) => c.atMs + windowMs > now);
+        entry = { atMs: now, tokens: charge };
+        this.charges.push(entry);
+      }
       this.nextSlot = this.now() + this.opts.minIntervalMs;
+      return entry;
     });
-    this.chain = turn.catch(() => undefined);
+    this.chain = turn.then(
+      () => undefined,
+      () => undefined,
+    );
     return turn;
   }
 
@@ -238,6 +320,12 @@ export class ModelProxy {
       return;
     }
     const probe = base.model === null && PROBE_METHODS.has(base.method);
+    const pacing = probe ? undefined : this.opts.inputTokens;
+    const charge = pacing !== undefined ? estimateInputTokens(raw.length, pacing.bytesPerToken) : 0;
+    if (pacing !== undefined && charge > pacing.perMinute) {
+      this.answerOversize(res, base, charge, pacing.perMinute);
+      return;
+    }
     const budget = this.opts.budget;
     // Requests are reserved on admission so concurrent requests cannot overshoot the
     // request budget. Tokens are only known from responses, so in-flight requests can
@@ -252,7 +340,7 @@ export class ModelProxy {
     }
     const charged = budget !== undefined && !probe;
     if (charged) this.reserved += 1;
-    if (!this.stopped && !probe) await this.pace();
+    let slot = !this.stopped && !probe ? await this.pace(charge) : null;
     if (charged && this.spent.tokens >= budget.tokens) {
       this.reserved -= 1;
       this.answerBudgetSpent(res, base);
@@ -290,9 +378,11 @@ export class ModelProxy {
     const qs = query.toString();
     const target = `${this.opts.upstreamBase.replace(/\/$/, '')}${urlPath}${qs ? `?${qs}` : ''}`;
     let retries = this.opts.perMinuteRetries ?? 0;
+    let unavailable = probe ? 0 : (this.opts.unavailableRetries ?? 0);
     let attemptStart = startWallMs;
     for (;;) {
       const sent = await this.send(target, req.method ?? 'GET', headers, raw);
+      if (slot !== null) slot.tokens = Math.max(slot.tokens, promptTokensOf(sent.text));
       const exchange: ModelExchange = {
         ...base,
         startWallMs: attemptStart,
@@ -300,13 +390,21 @@ export class ModelProxy {
         status: sent.status,
         route: probe && sent.route === 'upstream' ? 'upstream_probe' : sent.route,
         responseText: redactModelText(sent.text),
+        ...(slot !== null ? { inputTokenCharge: slot.tokens } : {}),
       };
       const delay = sent.status === 429 ? perMinuteRetryDelayMs(sent.text) : null;
       if (delay !== null && retries > 0) {
         retries -= 1;
         this.exchanges.push({ ...exchange, route: 'upstream_retried' });
         this.nextSlot = Math.max(this.nextSlot, this.now() + delay);
-        await this.pace();
+        slot = await this.pace(charge);
+        attemptStart = this.now();
+        continue;
+      }
+      if (sent.status === 503 && sent.route === 'upstream' && unavailable > 0) {
+        unavailable -= 1;
+        this.exchanges.push({ ...exchange, route: 'upstream_retried' });
+        slot = await this.pace(charge);
         attemptStart = this.now();
         continue;
       }
@@ -341,6 +439,32 @@ export class ModelProxy {
         route: 'upstream_error',
       };
     }
+  }
+
+  private answerOversize(
+    res: http.ServerResponse,
+    base: ExchangeBase,
+    charge: number,
+    perMinute: number,
+  ): void {
+    const text = JSON.stringify({
+      error: {
+        code: 413,
+        status: 'INVALID_ARGUMENT',
+        message: `ea-x10 harness: request estimated at ${charge} input tokens, over the ${perMinute} per-minute pacing limit; not sent upstream`,
+      },
+    });
+    const at = this.now();
+    this.exchanges.push({
+      ...base,
+      startWallMs: at,
+      endWallMs: at,
+      status: 413,
+      route: 'local_oversize',
+      responseText: text,
+    });
+    res.writeHead(413, { 'content-type': 'application/json', connection: 'close' });
+    res.end(text);
   }
 
   private answerBudgetSpent(res: http.ServerResponse, base: ExchangeBase): void {

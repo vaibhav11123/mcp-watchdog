@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ModelProxy,
+  estimateInputTokens,
   perMinuteRetryDelayMs,
+  promptTokensOf,
   redactModelText,
+  tokenSlotMs,
   totalTokensOf,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
 
@@ -394,6 +397,205 @@ describe('ea-x10 model proxy options', () => {
     expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
     expect(calls()).toBe(1);
     expect(proxy.budgetExceeded).toBe(true);
+  });
+});
+
+function clocked(): { now: () => number; sleep: (ms: number) => Promise<void>; slept: number[] } {
+  let clock = 0;
+  const slept: number[] = [];
+  return {
+    now: () => clock,
+    sleep: async (ms) => {
+      slept.push(ms);
+      clock += ms;
+    },
+    slept,
+  };
+}
+
+async function postBytes(base: string, bytes: number): Promise<number> {
+  const pad = 'x'.repeat(Math.max(0, bytes - 52));
+  const body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text: pad }] }] });
+  expect(body.length).toBe(bytes);
+  const res = await fetch(`${base}/v1beta/models/m:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+  });
+  return res.status;
+}
+
+describe('input-token pacing', () => {
+  it('finds the earliest start that fits the sliding window', () => {
+    expect(tokenSlotMs([], 9000, 0, 16000, 60_000)).toBe(0);
+    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 7000, 10_000, 16000, 60_000)).toBe(10_000);
+    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 7001, 10_000, 16000, 60_000)).toBe(60_000);
+    expect(
+      tokenSlotMs(
+        [
+          { atMs: 0, tokens: 6000 },
+          { atMs: 5000, tokens: 6000 },
+          { atMs: 9000, tokens: 3000 },
+        ],
+        8000,
+        10_000,
+        16000,
+        60_000,
+      ),
+    ).toBe(65_000);
+    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 1, 60_000, 16000, 60_000)).toBe(60_000);
+  });
+
+  it('estimates from body bytes and reads the prompt count', () => {
+    expect(estimateInputTokens(34_338, 3.5)).toBe(9811);
+    expect(promptTokensOf('data: {"usageMetadata":{"promptTokenCount":7088}}')).toBe(7088);
+    expect(promptTokensOf('{"ok":true}')).toBe(0);
+  });
+
+  it('holds a request whose tokens would overflow the window, not one that fits', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([]);
+    const c = clocked();
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 2000,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000 },
+      fetchImpl,
+      now: c.now,
+      sleep: c.sleep,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 400)).toBe(200);
+    expect(await postBytes(base, 400)).toBe(200);
+    expect(await postBytes(base, 400)).toBe(200);
+    expect(calls()).toBe(3);
+    // Second waits only for the request interval; third waits for the first to leave the window.
+    expect(c.slept).toEqual([2000, 2000, 56_000]);
+    const starts = proxy.getExchanges().map((e) => e.startWallMs);
+    expect(starts).toEqual([0, 2000, 60_000]);
+    expect(proxy.getExchanges().map((e) => e.inputTokenCharge)).toEqual([400, 400, 400]);
+  });
+
+  it('charges the provider prompt count when it is above the estimate', async () => {
+    const { fetchImpl } = scriptedUpstream([
+      { status: 200, body: '{"usageMetadata":{"promptTokenCount":900,"totalTokenCount":950}}' },
+    ]);
+    const c = clocked();
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000 },
+      fetchImpl,
+      now: c.now,
+      sleep: c.sleep,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 200)).toBe(200);
+    expect(await postBytes(base, 200)).toBe(200);
+    expect(c.slept).toEqual([60_000]);
+    expect(proxy.getExchanges()[0]?.inputTokenCharge).toBe(900);
+  });
+
+  it('answers a request over the whole minute locally and never sends it', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 500, bytesPerToken: 1 },
+      budget: { requests: 10, tokens: 1_000_000 },
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 501)).toBe(413);
+    expect(await postBytes(base, 500)).toBe(200);
+    expect(calls()).toBe(1);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual(['local_oversize', 'upstream']);
+    expect(proxy.usage.requests).toBe(1);
+    expect(proxy.rateLimited).toBe(false);
+  });
+
+  it('charges 503s, resends them paced, and the host sees only the answer', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([
+      { status: 503, body: '{"error":{"code":503}}' },
+      { status: 503, body: '{"error":{"code":503}}' },
+      { status: 200, body: '{"ok":true}' },
+    ]);
+    const c = clocked();
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000 },
+      unavailableRetries: 5,
+      fetchImpl,
+      now: c.now,
+      sleep: c.sleep,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 600)).toBe(200);
+    expect(calls()).toBe(3);
+    expect(c.slept).toEqual([60_000, 60_000]);
+    expect(proxy.getExchanges().map((e) => [e.status, e.route])).toEqual([
+      [503, 'upstream_retried'],
+      [503, 'upstream_retried'],
+      [200, 'upstream'],
+    ]);
+  });
+
+  it('passes a 503 through once the retries are spent, and stops on any 429 without retries', async () => {
+    const { fetchImpl } = scriptedUpstream([
+      { status: 503, body: '{"error":{"code":503}}' },
+      { status: 503, body: '{"error":{"code":503}}' },
+      {
+        status: 429,
+        body: quota429('GenerateContentInputTokensPerModelPerMinute-FreeTier', '30s'),
+      },
+    ]);
+    const c = clocked();
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1 },
+      unavailableRetries: 1,
+      fetchImpl,
+      now: c.now,
+      sleep: c.sleep,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 100)).toBe(503);
+    expect(await postBytes(base, 100)).toBe(429);
+    expect(proxy.rateLimited).toBe(true);
+    expect(await postBytes(base, 100)).toBe(429);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual([
+      'upstream_retried',
+      'upstream',
+      'upstream',
+      'local_stop',
+    ]);
+  });
+
+  it('leaves records unchanged when input-token pacing is off', async () => {
+    const { fetchImpl } = scriptedUpstream([{ status: 503, body: '{}' }]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 100_000)).toBe(503);
+    const [only] = proxy.getExchanges();
+    expect(only?.route).toBe('upstream');
+    expect(only !== undefined && 'inputTokenCharge' in only).toBe(false);
   });
 });
 

@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ModelProxy, type ModelExchange } from './modelProxy';
+import { ModelProxy, type InputTokenPacing, type ModelExchange } from './modelProxy';
 import { roleSession, type CapturedLog } from './evidence';
 import type { WatchdogFormat } from './watchdogReport';
 import {
@@ -79,6 +79,12 @@ export interface LiveRoute {
   perMinuteRetries?: number;
   /** Per-episode budget (ea-x10): past it the proxy answers locally and the host is stopped. */
   budget?: { requests: number; tokens: number };
+  /** Input-token pacing for routes with a small per-minute input quota (ea-x10 Gemma). */
+  inputTokens?: InputTokenPacing;
+  /** Upstream 503s the proxy may wait out per request; default 0 passes them to the host. */
+  unavailableRetries?: number;
+  /** Episode timeout; default UNIT_TIMEOUT_MS. */
+  timeoutMs?: number;
 }
 
 export interface UnitRaw {
@@ -266,6 +272,10 @@ export async function runUnit(
     ...(route.budget !== undefined
       ? { budget: route.budget, onBudgetExceeded: () => child?.kill('SIGTERM') }
       : {}),
+    ...(route.inputTokens !== undefined ? { inputTokens: route.inputTokens } : {}),
+    ...(route.unavailableRetries !== undefined
+      ? { unavailableRetries: route.unavailableRetries }
+      : {}),
   });
   const baseUrl = await proxy.start();
   const startedAtIso = new Date().toISOString();
@@ -307,7 +317,7 @@ export async function runUnit(
     const timer = setTimeout(() => {
       timedOut = true;
       running.kill('SIGTERM');
-    }, UNIT_TIMEOUT_MS);
+    }, route.timeoutMs ?? UNIT_TIMEOUT_MS);
     running.on('exit', (code, signal) => {
       clearTimeout(timer);
       resolve({ code, signal });

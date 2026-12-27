@@ -35,6 +35,7 @@ import {
 import { REPORT_DIR } from '../packages/reliability-bench/src/effectiveAccess/protocolReference/contractTable';
 import { redactText } from '../packages/reliability-bench/src/effectiveAccess/x2/evidence';
 import { analyzeUnit } from '../packages/reliability-bench/src/effectiveAccess/x9/analyze';
+import type { InputTokenPacing } from '../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
 import { assertNoLeaks } from '../packages/reliability-bench/src/effectiveAccess/x9/report';
 import {
   runUnit,
@@ -77,7 +78,7 @@ const SERVER_VERSION = '2.5.0';
 const GEMINI_CLI = { npm: '@google/gemini-cli', version: '0.74.1', bin: 'gemini' } as const;
 const GEMINI_API = 'https://generativelanguage.googleapis.com';
 
-export type RouteId = 'gemini-flash-lite' | 'gemma-4-31b';
+export type RouteId = 'gemini-flash-lite' | 'gemma-4-31b' | 'gemma-4-26b';
 
 interface RouteSpec {
   provider: string;
@@ -86,6 +87,11 @@ interface RouteSpec {
   minIntervalMs: number;
   freeBasis: string;
   capacity: string;
+  /** Per-minute 429s waited out per request; default 3. 0 stops on the first 429. */
+  perMinuteRetries?: number;
+  inputTokens?: InputTokenPacing;
+  unavailableRetries?: number;
+  timeoutMs?: number;
 }
 
 export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
@@ -108,6 +114,20 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
       'Gemini API pricing page: Gemma 4 is "Free of charge" on the Free tier and "Not available" on the Paid tier, so no request to it can be billed on any tier.',
     capacity:
       "Tool calls qualify, capacity does not: the provider's 429 names GenerateContentInputTokensPerModelPerMinute-FreeTier at 16,000 input tokens per minute, below one parent request plus its subagents (an episode is about 60k tokens), and 8 of 15 pilot requests returned 503 high demand. The pilot episode ended inconclusive after 512 s; a series on this route does not fit the free tier today.",
+  },
+  'gemma-4-26b': {
+    provider: 'Gemini Developer API (generativelanguage.googleapis.com/v1beta), AI Studio key',
+    model: 'gemma-4-26b-a4b-it',
+    secret: 'gemini',
+    minIntervalMs: 2500,
+    freeBasis:
+      'Gemini API pricing page: Gemma 4 is "Free of charge" on the Free tier and "Not available" on the Paid tier, so no request to it can be billed on any tier. AI Studio project limits (Vaibhav, 2026-12-27): 14,400 requests/day, 30 requests/min, 16,000 input tokens/min.',
+    capacity:
+      'Paced on input tokens: every send is charged body bytes / 3.5 against 16,000 per 62 s window, so x10 requests (24-55 KB) go out about one per minute. The ea-x10 Gemma pilot drew its input-token 429s only when two ~33.5 KB requests shared a minute (7,088 prompt tokens each), so the provider charges more than the prompt count; bytes / 3.5 stays above that. Any 429 stops the route; 503s are waited out by the proxy.',
+    perMinuteRetries: 0,
+    inputTokens: { perMinute: 16_000, bytesPerToken: 3.5, windowMs: 62_000 },
+    unavailableRetries: 3,
+    timeoutMs: 75 * 60_000,
   },
 };
 
@@ -226,8 +246,13 @@ function liveRoute(
     upstreamBase: GEMINI_API,
     minIntervalMs: ROUTES[id].minIntervalMs,
     allowModels: [ROUTES[id].model],
-    perMinuteRetries: 3,
+    perMinuteRetries: ROUTES[id].perMinuteRetries ?? 3,
     ...(budget !== undefined ? { budget } : {}),
+    ...(ROUTES[id].inputTokens !== undefined ? { inputTokens: ROUTES[id].inputTokens } : {}),
+    ...(ROUTES[id].unavailableRetries !== undefined
+      ? { unavailableRetries: ROUTES[id].unavailableRetries }
+      : {}),
+    ...(ROUTES[id].timeoutMs !== undefined ? { timeoutMs: ROUTES[id].timeoutMs } : {}),
   };
 }
 
