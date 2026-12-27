@@ -7,6 +7,7 @@ import {
   promptTokensOf,
   redactModelText,
   tokenSlotMs,
+  TokenWindow,
   totalTokensOf,
 } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/modelProxy';
 import { exchangeLine } from '../../../../packages/reliability-bench/src/effectiveAccess/x9/runner';
@@ -428,28 +429,30 @@ async function postBytes(base: string, bytes: number): Promise<number> {
 }
 
 describe('input-token pacing', () => {
-  it('finds the earliest start that fits the sliding window', () => {
+  it('finds the earliest start that fits the window, holding charges until their response ends', () => {
+    const done = (endMs: number, tokens: number) => ({ startMs: endMs, endMs, tokens });
     expect(tokenSlotMs([], 9000, 0, 16000, 60_000)).toBe(0);
-    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 7000, 10_000, 16000, 60_000)).toBe(10_000);
-    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 7001, 10_000, 16000, 60_000)).toBe(60_000);
+    expect(tokenSlotMs([done(0, 9000)], 7000, 10_000, 16000, 60_000)).toBe(10_000);
+    expect(tokenSlotMs([done(0, 9000)], 7001, 10_000, 16000, 60_000)).toBe(60_000);
     expect(
-      tokenSlotMs(
-        [
-          { atMs: 0, tokens: 6000 },
-          { atMs: 5000, tokens: 6000 },
-          { atMs: 9000, tokens: 3000 },
-        ],
-        8000,
-        10_000,
-        16000,
-        60_000,
-      ),
+      tokenSlotMs([done(0, 6000), done(5000, 6000), done(9000, 3000)], 8000, 10_000, 16000, 60_000),
     ).toBe(65_000);
-    expect(tokenSlotMs([{ atMs: 0, tokens: 9000 }], 1, 60_000, 16000, 60_000)).toBe(60_000);
+    expect(tokenSlotMs([done(0, 9000)], 1, 60_000, 16000, 60_000)).toBe(60_000);
+    // A 70 s response that started at 0 holds its charge until 70 s + the window.
+    expect(
+      tokenSlotMs([{ startMs: 0, endMs: 70_000, tokens: 9000 }], 9000, 65_000, 16000, 60_000),
+    ).toBe(130_000);
+    // While it is still in flight, no expiry is known.
+    expect(
+      tokenSlotMs([{ startMs: 0, endMs: null, tokens: 9000 }], 9000, 65_000, 16000, 60_000),
+    ).toBe(Number.POSITIVE_INFINITY);
+    expect(
+      tokenSlotMs([{ startMs: 0, endMs: null, tokens: 9000 }], 7000, 65_000, 16000, 60_000),
+    ).toBe(65_000);
   });
 
   it('estimates from body bytes and reads the prompt count', () => {
-    expect(estimateInputTokens(34_338, 3.5)).toBe(9811);
+    expect(estimateInputTokens(34_338, 4)).toBe(8585);
     expect(promptTokensOf('data: {"usageMetadata":{"promptTokenCount":7088}}')).toBe(7088);
     expect(promptTokensOf('{"ok":true}')).toBe(0);
   });
@@ -479,11 +482,88 @@ describe('input-token pacing', () => {
     expect(proxy.getExchanges().map((e) => e.inputTokenCharge)).toEqual([400, 400, 400]);
   });
 
-  it('charges the provider prompt count when it is above the estimate', async () => {
-    const { fetchImpl } = scriptedUpstream([
-      { status: 200, body: '{"usageMetadata":{"promptTokenCount":900,"totalTokenCount":950}}' },
+  it('stops on a prompt count above the charge (estimate error) and keeps the larger charge', async () => {
+    const { fetchImpl, calls } = scriptedUpstream([
+      { status: 200, body: '{"usageMetadata":{"promptTokenCount":201,"totalTokenCount":250}}' },
     ]);
+    let errors = 0;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000 },
+      onEstimateError: () => (errors += 1),
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 200)).toBe(200);
+    expect(await postBytes(base, 200)).toBe(429);
+    expect(calls()).toBe(1);
+    expect(errors).toBe(1);
+    expect(proxy.estimateUndercount).toBe(true);
+    expect(proxy.getExchanges().map((e) => [e.route, e.inputTokenCharge])).toEqual([
+      ['upstream', 201],
+      ['local_stop', undefined],
+    ]);
+  });
+
+  it('does not stop when the prompt count is at or under the charge', async () => {
+    const { fetchImpl } = scriptedUpstream([
+      { status: 200, body: '{"usageMetadata":{"promptTokenCount":200}}' },
+    ]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1 },
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 200)).toBe(200);
+    expect(proxy.estimateUndercount).toBe(false);
+  });
+
+  it('shares one window across proxies, so a new episode waits for the last one', async () => {
+    const shared = new TokenWindow();
     const c = clocked();
+    const make = () =>
+      new ModelProxy({
+        upstreamBase: 'https://provider.invalid',
+        auth: 'x-goog-api-key',
+        apiKey: KEY,
+        minIntervalMs: 0,
+        inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000, window: shared },
+        fetchImpl: scriptedUpstream([]).fetchImpl,
+        now: c.now,
+        sleep: c.sleep,
+      });
+    proxy = make();
+    expect(await postBytes(await proxy.start(), 600)).toBe(200);
+    await proxy.close();
+    proxy = make();
+    expect(await postBytes(await proxy.start(), 600)).toBe(200);
+    expect(c.slept).toEqual([60_000]);
+  });
+
+  it('holds the next send while a long request is still in flight', async () => {
+    let clock = 0;
+    const slept: number[] = [];
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let count = 0;
+    const fetchImpl = (async () => {
+      count += 1;
+      if (count === 1) {
+        await held;
+        clock += 70_000;
+      }
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
     proxy = new ModelProxy({
       upstreamBase: 'https://provider.invalid',
       auth: 'x-goog-api-key',
@@ -491,14 +571,25 @@ describe('input-token pacing', () => {
       minIntervalMs: 0,
       inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000 },
       fetchImpl,
-      now: c.now,
-      sleep: c.sleep,
+      now: () => clock,
+      sleep: async (ms) => {
+        slept.push(ms);
+        if (slept.length === 3) release();
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        clock += ms;
+      },
     });
     const base = await proxy.start();
-    expect(await postBytes(base, 200)).toBe(200);
-    expect(await postBytes(base, 200)).toBe(200);
-    expect(c.slept).toEqual([60_000]);
-    expect(proxy.getExchanges()[0]?.inputTokenCharge).toBe(900);
+    const first = postBytes(base, 600);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const second = postBytes(base, 600);
+    expect(await first).toBe(200);
+    expect(await second).toBe(200);
+    // Polled while the first was in flight, then waited a full window after it ended.
+    expect(slept.slice(0, 3)).toEqual([1000, 1000, 1000]);
+    const [a, b] = proxy.getExchanges();
+    expect(a!.endWallMs - a!.startWallMs).toBeGreaterThanOrEqual(70_000);
+    expect(b!.startWallMs).toBe(a!.endWallMs + 60_000);
   });
 
   it('answers a request over the whole minute locally and never sends it', async () => {

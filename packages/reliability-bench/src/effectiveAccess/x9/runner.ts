@@ -18,6 +18,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   ModelProxy,
+  promptTokensOf,
   streamErrorCode,
   type InputTokenPacing,
   type ModelExchange,
@@ -109,6 +110,8 @@ export interface UnitRaw {
   rateLimited: boolean;
   /** The per-episode budget was spent (ea-x10); absent on ea-x9 captures. */
   budgetExceeded?: boolean;
+  /** A response reported more prompt tokens than its input-token charge; the proxy stopped. */
+  estimateUndercount?: boolean;
   stdout: string;
   stderrTail: string;
   exchanges: ModelExchange[];
@@ -130,6 +133,9 @@ export function exchangeLine(exchange: ModelExchange, model: string): string {
     status: exchange.status,
     route: exchange.route,
     ms: exchange.endWallMs - exchange.startWallMs,
+    ...(promptTokensOf(exchange.responseText) > 0
+      ? { promptTokens: promptTokensOf(exchange.responseText) }
+      : {}),
     ...(exchange.status === 200 && streamErrorCode(exchange.responseText) !== null
       ? { streamError: streamErrorCode(exchange.responseText) }
       : {}),
@@ -308,6 +314,7 @@ export async function runUnit(
     ...(route.unavailableRetries !== undefined
       ? { unavailableRetries: route.unavailableRetries }
       : {}),
+    ...(route.inputTokens !== undefined ? { onEstimateError: () => child?.kill('SIGTERM') } : {}),
     ...(route.exchangeLog !== undefined
       ? { onExchange: exchangeLogger(route.exchangeLog, route.model) }
       : {}),
@@ -377,6 +384,7 @@ export async function runUnit(
     timedOut,
     rateLimited: proxy.rateLimited,
     budgetExceeded: proxy.budgetExceeded,
+    ...(proxy.estimateUndercount ? { estimateUndercount: true } : {}),
     stdout,
     stderrTail: stderr.slice(-4000),
     exchanges: proxy.getExchanges(),
