@@ -120,3 +120,55 @@ describe('decideAlert', () => {
     }
   });
 });
+
+describe('retrying a server that never answered', () => {
+  it('is not a flap: the failed alert names the cause instead', () => {
+    let flap = { ...emptyFlap };
+    for (let i = 0; i < 6; i++) {
+      const r = decideAlert(
+        base('connecting'),
+        base('degraded'),
+        undefined,
+        'failures',
+        i * 1_000,
+        flap,
+      );
+      flap = r.flap;
+      expect(r.alert).toBeUndefined();
+    }
+    expect(flap.flapping).toBe(false);
+    const failed = decideAlert(
+      base('degraded'),
+      base('failed'),
+      undefined,
+      'failures',
+      7_000,
+      flap,
+    );
+    expect(failed.alert?.kind).toBe('error');
+  });
+
+  it('counts retry failures once the server has answered before', () => {
+    let flap = decideAlert(
+      base('connecting'),
+      base('healthy'),
+      undefined,
+      'failures',
+      0,
+      emptyFlap,
+    ).flap;
+    let last;
+    for (let i = 1; i <= 4; i++) {
+      last = decideAlert(
+        base('connecting'),
+        base('degraded'),
+        undefined,
+        'failures',
+        i * 1_000,
+        flap,
+      );
+      flap = last.flap;
+    }
+    expect(last?.alert?.kind).toBe('flap');
+  });
+});
