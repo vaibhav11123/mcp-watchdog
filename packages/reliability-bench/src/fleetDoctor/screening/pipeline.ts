@@ -485,7 +485,7 @@ export function runPipeline(opts: PipelineOptions): PipelineResult {
         },
         status: 'blocked',
         blocked_by:
-          'D5/D6 live arms (arm interface PR #136 and the swarm arms) and the FD-14 budget approval; shares the Gemini quota after A3',
+          'D5/D6 drivers and the FD-14 live budget approval; shares the daily Gemini quota with A3',
       }),
     ),
     {
@@ -498,7 +498,8 @@ export function runPipeline(opts: PipelineOptions): PipelineResult {
       engineering_value: 0.7,
       cost: { compute_s: finalists.length * 15 * 5, live_requests: 0, live_tokens: 0 },
       status: 'blocked',
-      blocked_by: 'arm interface and scripted-model runner (PR #136, not merged)',
+      blocked_by:
+        'scripted model and D0 diagnosis rules (PR #146, open); the arm interface and runner (PR #136) are merged',
     },
     {
       id: 'latency-model-by-role',
