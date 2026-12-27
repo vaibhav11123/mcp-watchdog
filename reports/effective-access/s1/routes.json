@@ -1,0 +1,78 @@
+{
+  "schema": "mcp-watchdog/effective-access-s1-routes/v1",
+  "freeChecks": [
+    {
+      "provider": "gemini",
+      "checkedAt": "2026-12-27T10:01:34.517Z",
+      "free": true,
+      "basis": "HTTP 429 quota ids GenerateRequestsPerMinutePerProjectPerModel-FreeTier (Free Tier: the project has no billing account, so no request can be charged)",
+      "requestsSent": 20
+    },
+    {
+      "provider": "groq",
+      "checkedAt": "2026-12-27T10:01:29.928Z",
+      "free": true,
+      "basis": "HTTP 200; x-ratelimit-limit-requests=100 per day, x-ratelimit-limit-tokens=8000 per minute, the Free Plan limits for openai/gpt-oss-120b (paid tiers have higher limits)",
+      "requestsSent": 1
+    },
+    {
+      "provider": "openrouter",
+      "checkedAt": "2026-12-27T10:01:29.200Z",
+      "free": true,
+      "basis": "key is_free_tier=true, usage=0; account total_credits=0, total_usage=0. With zero credits no request can be charged; only :free models answer. Free accounts get 50 :free requests per day.",
+      "requestsSent": 2
+    }
+  ],
+  "qualifications": [
+    {
+      "route": "claude-code/openrouter-nemotron-3.5-super",
+      "client": "claude-code",
+      "clientVersion": "2.1.358",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "checkedAt": "2026-12-27T10:01:41.698Z",
+      "outcome": "qualified",
+      "reason": "client exited 0; a model response carried a tool call (statuses 200,200)",
+      "requestsSent": 2
+    },
+    {
+      "route": "codex/groq-gpt-oss-120b",
+      "client": "codex",
+      "clientVersion": "0.180.0",
+      "model": "openai/gpt-oss-120b",
+      "checkedAt": "2026-12-27T10:01:47.370Z",
+      "outcome": "not_qualified",
+      "reason": "client exited 1; no tool call in any model response (statuses 400); first error HTTP 400: {\"error\":{\"message\":\"invalid JSON body\",\"type\":\"invalid_request_error\"}} ",
+      "requestsSent": 1
+    },
+    {
+      "route": "codex/openrouter-nemotron-3.5-super",
+      "client": "codex",
+      "clientVersion": "0.180.0",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "checkedAt": "2026-12-27T10:01:46.496Z",
+      "outcome": "qualified",
+      "reason": "client exited 0; a model response carried a tool call (statuses 200,200)",
+      "requestsSent": 2
+    },
+    {
+      "route": "gemini-cli/gemini-3.5-flash-lite",
+      "client": "gemini-cli",
+      "clientVersion": "0.74.1",
+      "model": "gemini-3.5-flash-lite",
+      "checkedAt": "2026-12-27T10:02:42.581Z",
+      "outcome": "qualified",
+      "reason": "client exited 0; a model response carried a tool call (statuses 200,200)",
+      "requestsSent": 2
+    },
+    {
+      "route": "gemini-cli/gemini-3.8-flash",
+      "client": "gemini-cli",
+      "clientVersion": "0.74.1",
+      "model": "gemini-3.8-flash",
+      "checkedAt": "2026-12-27T10:03:57.364Z",
+      "outcome": "qualified",
+      "reason": "client exited 0; a model response carried a tool call (statuses 200,200)",
+      "requestsSent": 2
+    }
+  ]
+}

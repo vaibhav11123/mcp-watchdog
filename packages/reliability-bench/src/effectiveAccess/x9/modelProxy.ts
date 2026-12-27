@@ -19,11 +19,16 @@ export interface ModelExchange {
   /** Path without the query string, so no key-bearing query is ever kept. */
   path: string;
   model: string | null;
+  /** When the request reached the proxy, before pacing; absent in captures that predate it. */
+  arrivalWallMs?: number;
   startWallMs: number;
   endWallMs: number;
   status: number;
-  /** `upstream` was sent to the provider; `local_stop` was answered here after a 429. */
-  route: 'upstream' | 'local_stop' | 'upstream_error';
+  /**
+   * `upstream` was sent to the provider; `local_stop` was answered here after a 429;
+   * `budget_stop` was answered here because the unit's request budget was spent.
+   */
+  route: 'upstream' | 'local_stop' | 'upstream_error' | 'budget_stop';
   requestBody: unknown;
   responseText: string;
 }
@@ -35,6 +40,8 @@ export interface ModelProxyOptions {
   apiKey: string;
   /** Minimum time between the starts of two upstream requests. */
   minIntervalMs: number;
+  /** Upstream requests allowed; later requests are answered locally with HTTP 400. */
+  maxUpstreamRequests?: number;
   onRateLimited?: (exchange: ModelExchange) => void;
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -72,6 +79,8 @@ export class ModelProxy {
   private seq = 0;
   private nextSlot = 0;
   private stopped = false;
+  private upstreamSent = 0;
+  private budgetSpent = false;
   private chain: Promise<void> = Promise.resolve();
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -95,6 +104,10 @@ export class ModelProxy {
 
   get rateLimited(): boolean {
     return this.stopped;
+  }
+
+  get budgetExhausted(): boolean {
+    return this.budgetSpent;
   }
 
   getExchanges(): ModelExchange[] {
@@ -137,8 +150,10 @@ export class ModelProxy {
     }
     this.seq += 1;
     const seq = this.seq;
+    const arrivalWallMs = this.now();
     const base = {
       seq,
+      arrivalWallMs,
       method: req.method ?? 'GET',
       path: urlPath,
       model: modelOf(urlPath, requestBody),
@@ -166,6 +181,29 @@ export class ModelProxy {
       res.end(text);
       return;
     }
+    const cap = this.opts.maxUpstreamRequests;
+    if (cap !== undefined && this.upstreamSent >= cap) {
+      this.budgetSpent = true;
+      const text = JSON.stringify({
+        error: {
+          code: 400,
+          status: 'FAILED_PRECONDITION',
+          message: `harness request budget of ${cap} model requests is spent; not sent upstream`,
+        },
+      });
+      this.exchanges.push({
+        ...base,
+        startWallMs,
+        endWallMs: this.now(),
+        status: 400,
+        route: 'budget_stop',
+        responseText: text,
+      });
+      res.writeHead(400, { 'content-type': 'application/json', connection: 'close' });
+      res.end(text);
+      return;
+    }
+    this.upstreamSent += 1;
     const headers: Record<string, string> = {};
     for (const [name, value] of Object.entries(req.headers)) {
       if (DROP_REQUEST_HEADERS.has(name) || value === undefined) continue;

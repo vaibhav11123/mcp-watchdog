@@ -140,6 +140,33 @@ describe('ea-x9 model proxy', () => {
     expect(waits).toEqual([5_000, 6_000]);
     const starts = proxy.getExchanges().map((e) => e.startWallMs);
     expect(starts).toEqual([1_000, 7_000, 13_000]);
+    const arrivals = proxy.getExchanges().map((e) => e.arrivalWallMs);
+    expect(arrivals).toEqual([1_000, 2_000, 7_000]);
+  });
+
+  it('answers locally once the request budget is spent and never sends it upstream', async () => {
+    const { fetchImpl, seen } = stubUpstream([200, 200, 200]);
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      maxUpstreamRequests: 2,
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect(proxy.budgetExhausted).toBe(false);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(400);
+    expect(seen).toHaveLength(2);
+    expect(proxy.budgetExhausted).toBe(true);
+    expect(proxy.rateLimited).toBe(false);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual([
+      'upstream',
+      'upstream',
+      'budget_stop',
+    ]);
   });
 
   it('records a network failure as upstream_error without a key', async () => {
