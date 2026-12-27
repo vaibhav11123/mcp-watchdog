@@ -18,6 +18,7 @@
   "include": [
     "src/**/*.ts",
     "packages/probe-core/src/**/*.ts",
+    "packages/core/src/**/*.ts",
     "packages/reliability-bench/src/**/*.ts",
     "packages/detection-harness/src/**/*.ts",
     "scripts/reliability-bench.ts",

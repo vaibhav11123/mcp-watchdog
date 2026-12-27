@@ -10,6 +10,7 @@ export default tseslint.config(
   {
     files: [
       'src/**/*.ts',
+      'packages/core/src/**/*.ts',
       'packages/reliability-bench/src/**/*.ts',
       'packages/detection-harness/src/**/*.ts',
       'scripts/reliability-bench.ts',
@@ -33,6 +34,58 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  // The shipped extension and CLI bundle src/ and packages/core; research packages stay out.
+  {
+    files: ['src/**/*.ts', 'packages/core/src/**/*.ts'],
+    ignores: ['src/effectiveAccess.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/reliability-bench/**',
+                '@mcp-watchdog/reliability-bench',
+                '**/detection-harness/**',
+                '@mcp-watchdog/detection-harness',
+              ],
+              message:
+                'Research packages stay out of the shipped extension and CLI. Move the capability into packages/core.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/core/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'vscode', message: 'packages/core must stay importable without vscode.' },
+          ],
+          patterns: [
+            {
+              group: [
+                '**/reliability-bench/**',
+                '@mcp-watchdog/reliability-bench',
+                '**/detection-harness/**',
+                '@mcp-watchdog/detection-harness',
+                '../../../src/*',
+                '../../../../src/*',
+                '../../../../../src/*',
+              ],
+              message:
+                'packages/core must not import the extension (src/) or the research packages.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
