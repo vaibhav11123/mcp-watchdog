@@ -44,12 +44,12 @@ The 31-entry harness measures Watchdog's probes against servers built to test th
 
 On 18 December 2026 I pulled the official MCP registry (40,000 records), kept the **677** servers that publish a stdio package with no required credentials and no required arguments, and probed a systematic **150** of them with the same one-shot probe `doctor` uses.
 
-| | |
-| --- | --- |
-| Installed | 144 |
-| **Answered with tools** | **78 — 54.2%** |
-| Started and closed the connection | 62 |
-| No handshake inside 45 s | 4 |
+|                                   |                |
+| --------------------------------- | -------------- |
+| Installed                         | 144            |
+| **Answered with tools**           | **78 — 54.2%** |
+| Started and closed the connection | 62             |
+| No handshake inside 45 s          | 4              |
 
 A client that approves a credential-free stdio server from the registry has slightly better than a coin flip of it answering on the first try. Tool counts on the ones that answered: 1 to 89, median 7.
 
@@ -65,7 +65,7 @@ Method, the two passes and every per-server row: [docs/engineering/FIELD-STUDY-2
 
 1. Install from **[Open VSX](https://open-vsx.org/extension/mcp-watchdog/mcp-watchdog)** (Cursor / forks) or the [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=mcp-watchdog.mcp-watchdog) (VS Code).
 2. **Reload**, open a folder, then click the **activity bar MCP Watchdog** icon → **Overview** (not the Extensions detail page).
-3. Approve servers when prompted. On failure: toast names the cause → **Fix…** → look for **Verified:** on the Overview row after recovery.
+3. Overview lists the MCP servers Watchdog found and the file each came from. Click **Allow and run first check**; the first check starts right away. On failure: toast names the cause → **Fix…** → look for **Verified:** on the Overview row after recovery.
 
 ## Install channels
 
@@ -163,7 +163,7 @@ Independent probe → cause sentence → Fix… → **Verified:** on Overview wh
 | **Extensions** → click **MCP Watchdog**  | Store **README** only — not the live dashboard. |
 | **Activity bar** → **MCP Watchdog** icon | **Overview** + **Servers** — the real UI.       |
 
-Walkthrough: **Help → Welcome → MCP Watchdog: Get started**, or **MCP Watchdog: Open Servers View**.
+Walkthrough: **Help → Welcome → Get started with MCP Watchdog** (find servers → review once → read the result), or **MCP Watchdog: Review Servers and Run First Check**.
 
 ## Requirements
 
@@ -209,13 +209,19 @@ If you self-host later: remote health checks, schema change alerts, and configur
 }
 ```
 
-**Security:** only configure servers you trust. This extension runs **`command`** (e.g. `npx`, `node`) and opens **HTTP(S)** URLs you specify. It declares **`untrustedWorkspaces.supported: false`**, so it does **not** activate in VS Code **Restricted Mode**; open a trusted folder (and use Watchdog’s own approval gate) before monitoring.
+**Security:** only configure servers you trust. This extension runs **`command`** (e.g. `npx`, `node`) and opens **HTTP(S)** URLs you specify. In VS Code **Restricted Mode** it does not read the folder's MCP config or start anything (`untrustedWorkspaces.supported: "limited"`); Overview explains why and links to **Manage Workspace Trust**. Trust the folder, then approve servers through Watchdog's own review.
 
 Config strings expand **`${workspaceFolder}`**, **`${userHome}`**, and **`${env:NAME}`** (see below). A third transport is **SSE**: `type: "sse"` (or `url` plus `transport: "sse"`); prefer Streamable HTTP when the server supports it.
 
 ### Trust & consent
 
-By default (**`mcpWatchdog.requireApproval`**: `true`), Watchdog **does not** spawn stdio processes or open HTTP connections until you approve. On first load (or after `mcp.json` changes), you get a notification with **Review & Allow** / **Not now**. **Review & Allow** opens a multi-select list of every server (`name — command args` or `name — url`); only the subset you confirm is monitored. Approval is stored per workspace folder and survives reloads. Changing a command, arg, or URL in config re-prompts. **Not now** leaves the status bar at `$(shield) Watchdog: untrusted` — click it to review again. Set **`requireApproval`** to `false` on a trusted single-user machine to auto-connect like 0.1.x.
+By default (**`mcpWatchdog.requireApproval`**: `true`), Watchdog **does not** spawn stdio processes or open HTTP connections until you approve. Approval happens in one review on **Overview**, with no pop-ups:
+
+- **What it found:** each server with the command it starts or the URL it connects to, the config file it came from, and env/header **names** (values are never shown).
+- **What approval allows:** how often Watchdog connects, that it sends MCP `initialize` and `ping`, and that it never calls a tool (unless you configured an auth probe).
+- **What it cannot see:** your editor's own MCP session. A healthy Watchdog row means Watchdog's check answered; the editor can still differ.
+
+**Allow and run first check** approves every listed server and starts the first check. **Choose servers…** approves a subset. **Not now** starts nothing; the status bar shows `$(shield) Watchdog: needs review` and the Servers rows read **Awaiting approval** until you come back. Approval is stored per workspace folder and survives reloads. Adding a server or changing a command, arg, or URL brings the review back with the new or changed servers marked. Set **`requireApproval`** to `false` on a trusted single-user machine to auto-connect like 0.1.x.
 
 ### Config lint
 
@@ -249,6 +255,7 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 - **MCP Watchdog: Accept Failure** / **Unaccept Failure** — Drop or restore a failed server on the status-bar chip.
 - **MCP Watchdog: Fix Failure…** — Guided remediation QuickPick.
 - **MCP Watchdog: Remove Server** — Delete the key from the owning mcp.json (or Disable monitoring).
+- **MCP Watchdog: Review Servers and Run First Check** — Open the review on Overview (or the next setup step: trust the folder, open a folder, add MCP config).
 - **MCP Watchdog: Review Trusted Servers** — Change the approved subset or revoke trust.
 - **MCP Watchdog: Enable Catalog Guard (Opt-in)…** — Inspect exact config diff, save `.mcp-watchdog/backups/` snapshot, and wrap a `stdio` server through Watchdog's generation-fenced `CatalogGuardBridge` (`stdio` only; HTTP/SSE entries remain unsupported in v1).
 - **MCP Watchdog: Disable Catalog Guard & Restore…** — Remove the guard from the entry in place, or restore the original `mcp.json` from `.mcp-watchdog/backups/` when nothing else in the file changed since. A running investigation keeps recording.
@@ -262,32 +269,32 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 
 ## Settings (`mcpWatchdog.*`)
 
-| Setting                  | Default    | Description                                                                                                                                                                                                      |
-| ------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pingIntervalMs`         | `30000`    | Ping cadence (ms).                                                                                                                                                                                               |
-| `maxRetries`             | `5`        | Max reconnect attempts before marking failed.                                                                                                                                                                    |
-| `initialBackoffMs`       | `1000`     | First backoff after failure (ms).                                                                                                                                                                                |
-| `backoffMultiplier`      | `1.5`      | Backoff multiplier.                                                                                                                                                                                              |
-| `maxBackoffMs`           | `30000`    | Backoff cap (ms).                                                                                                                                                                                                |
-| `requireApproval`        | `true`     | Prompt before connecting to configured MCP servers.                                                                                                                                                              |
-| `probeMode`              | `interval` | `interval` = connect/ping/close each cycle; `persistent` = long-lived client (0.1.x behavior).                                                                                                                   |
-| `perServer`              | `{}`       | Per-server `probeMode`, `pingIntervalMs`, `enabled` overrides.                                                                                                                                                   |
-| `pingTimeoutMs`          | `5000`     | Ping/probe timeout (ms).                                                                                                                                                                                         |
-| `notify`                 | `failures` | Toasts: `failures` (default), `all` (+ recovery), `none`.                                                                                                                                                        |
-| `degradedAlertDelayMs`   | `60000`    | Wait before warning toast on sustained degraded state.                                                                                                                                                           |
-| `diagnostics.enabled`    | `true`     | mcp.json structure lint in the Problems panel.                                                                                                                                                                   |
-| `checkEmptyTools`        | `false`    | After ping, `tools/list` → show tool count (advisory).                                                                                                                                                           |
-| `detectToolDrift`        | `false`    | Fingerprint tool names; info toast when the set changes (advisory).                                                                                                                                              |
-| `passiveHttpProbe`       | `false`    | HTTP interval: HEAD/GET before MCP; reachable-but-MCP-fail → degraded advisory.                                                                                                                                  |
-| `reviewAfterRecoveries`  | `3`        | After N recoveries, ask **once** to Rate Watchdog (GitHub star when signed in + one store hop). **Not now** forever suppresses. `0` = off interruptive ask. Does **not** auto-post Marketplace/Open VSX reviews. |
-| `enableReviewAskPreview` | `false`    | QA only: Preview review ask command.                                                                                                                                                                             |
-| `cloudBridge.enabled`    | `false`    | Opt-in: POST names-only incidents to self-hosted Watchdog Cloud.                                                                                                                                                 |
-| `cloudBridge.url`        | `""`       | Cloud base URL (e.g. `http://127.0.0.1:8787`).                                                                                                                                                                   |
-| `telemetry.enabled`      | `true`     | Anonymous product usage via PostHog (allowlisted events). Also requires the editor’s telemetry setting.                                                                                                          |
-| `catalogGuard.enabledServers` | `[]`  | Opt-in `stdio` server names wrapped via Watchdog Catalog Guard (managed via Enable/Disable Catalog Guard commands with `.mcp-watchdog/backups/` rollback).                                                       |
-| `investigation.enabled` | `false` | Opt-in: allow **Investigate Server…** to route one `stdio` server through the passive recorder (with an `mcp.json` backup). |
-| `investigation.recordingsDir` | `.mcp-watchdog/recordings` | Where investigations write per-launch recordings and reports, relative to the first workspace folder. Env var values are never recorded. |
-| `perServer.*.authProbe`  | unset      | Optional post-ping `tools/call` to verify credentials (may have side effects).                                                                                                                                   |
+| Setting                       | Default                    | Description                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pingIntervalMs`              | `30000`                    | Ping cadence (ms).                                                                                                                                                                                               |
+| `maxRetries`                  | `5`                        | Max reconnect attempts before marking failed.                                                                                                                                                                    |
+| `initialBackoffMs`            | `1000`                     | First backoff after failure (ms).                                                                                                                                                                                |
+| `backoffMultiplier`           | `1.5`                      | Backoff multiplier.                                                                                                                                                                                              |
+| `maxBackoffMs`                | `30000`                    | Backoff cap (ms).                                                                                                                                                                                                |
+| `requireApproval`             | `true`                     | Prompt before connecting to configured MCP servers.                                                                                                                                                              |
+| `probeMode`                   | `interval`                 | `interval` = connect/ping/close each cycle; `persistent` = long-lived client (0.1.x behavior).                                                                                                                   |
+| `perServer`                   | `{}`                       | Per-server `probeMode`, `pingIntervalMs`, `enabled` overrides.                                                                                                                                                   |
+| `pingTimeoutMs`               | `5000`                     | Ping/probe timeout (ms).                                                                                                                                                                                         |
+| `notify`                      | `failures`                 | Toasts: `failures` (default), `all` (+ recovery), `none`.                                                                                                                                                        |
+| `degradedAlertDelayMs`        | `60000`                    | Wait before warning toast on sustained degraded state.                                                                                                                                                           |
+| `diagnostics.enabled`         | `true`                     | mcp.json structure lint in the Problems panel.                                                                                                                                                                   |
+| `checkEmptyTools`             | `false`                    | After ping, `tools/list` → show tool count (advisory).                                                                                                                                                           |
+| `detectToolDrift`             | `false`                    | Fingerprint tool names; info toast when the set changes (advisory).                                                                                                                                              |
+| `passiveHttpProbe`            | `false`                    | HTTP interval: HEAD/GET before MCP; reachable-but-MCP-fail → degraded advisory.                                                                                                                                  |
+| `reviewAfterRecoveries`       | `3`                        | After N recoveries, ask **once** to Rate Watchdog (GitHub star when signed in + one store hop). **Not now** forever suppresses. `0` = off interruptive ask. Does **not** auto-post Marketplace/Open VSX reviews. |
+| `enableReviewAskPreview`      | `false`                    | QA only: Preview review ask command.                                                                                                                                                                             |
+| `cloudBridge.enabled`         | `false`                    | Opt-in: POST names-only incidents to self-hosted Watchdog Cloud.                                                                                                                                                 |
+| `cloudBridge.url`             | `""`                       | Cloud base URL (e.g. `http://127.0.0.1:8787`).                                                                                                                                                                   |
+| `telemetry.enabled`           | `true`                     | Anonymous product usage via PostHog (allowlisted events). Also requires the editor’s telemetry setting.                                                                                                          |
+| `catalogGuard.enabledServers` | `[]`                       | Opt-in `stdio` server names wrapped via Watchdog Catalog Guard (managed via Enable/Disable Catalog Guard commands with `.mcp-watchdog/backups/` rollback).                                                       |
+| `investigation.enabled`       | `false`                    | Opt-in: allow **Investigate Server…** to route one `stdio` server through the passive recorder (with an `mcp.json` backup).                                                                                      |
+| `investigation.recordingsDir` | `.mcp-watchdog/recordings` | Where investigations write per-launch recordings and reports, relative to the first workspace folder. Env var values are never recorded.                                                                         |
+| `perServer.*.authProbe`       | unset                      | Optional post-ping `tools/call` to verify credentials (may have side effects).                                                                                                                                   |
 
 ### Opt-in advisories
 
@@ -341,7 +348,7 @@ Settings changes apply within ~1s without reloading the window; **`mcp.json`** e
 | `Ping failed: Not connected` then retry   | Expected after killing a server or a network blip; Watchdog retries its own probe within your backoff settings.                                                                           |
 | Problems on `mcp.json`                    | Confirm `mcpWatchdog.diagnostics.enabled` is on. Fix invalid JSON, a missing `servers`/`mcpServers` root, or an entry with neither `command` nor `url`.                                   |
 | **Auth required (HTTP 401)**              | Token or header on that HTTP/SSE server is missing or expired. Watchdog does not complete OAuth.                                                                                          |
-| Status bar **`Watchdog: untrusted`**      | Run **MCP Watchdog: Review Trusted Servers** (or click the status bar) and approve the servers you want monitored.                                                                        |
+| Status bar **`Watchdog: needs review`**   | Click the status bar (or **MCP Watchdog: Review Servers and Run First Check**) and approve the servers you want monitored.                                                                |
 
 See **Screenshots** above for the Marketplace / README visuals.
 
