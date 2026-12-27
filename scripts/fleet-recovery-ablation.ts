@@ -33,7 +33,7 @@ const PLAN = {
   timing: {
     schedules: 200,
     fullArmSchedules: 50,
-    reps: 5,
+    reps: 3,
     warmup: 20,
     warmupSeedBase: 6_000_000,
   },
