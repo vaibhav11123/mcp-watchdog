@@ -1,0 +1,140 @@
+{
+  "schema": "mcp-watchdog/fleet-doctor-predictions/v1",
+  "status": "signed",
+  "signedAt": "2026-12-27 IST",
+  "signedBy": "Vaibhav",
+  "basis": "Priors from FD-00 literature (SwarmBench, Google scaling, CooperBench, SILO-BENCH, Anthropic) and ea-x9. Probabilities are the drafter's honest priors.",
+  "scope": "Part I H1 matrix (D0-D6, 15 instances) unless noted. 'Strongest single' = better of D2 and D5 on the metric's primary criterion.",
+  "predictions": [
+    {
+      "id": "P1",
+      "target": "T1",
+      "claim": "On S2, D4 or D6 reaches >= 25% lower pacing-adjusted median latency than the strongest single-agent arm at non-inferior correctness",
+      "prediction": "not met",
+      "pointEstimate": "latency ratio D6/D2 ~ 0.85 (plausible 0.6-1.2)",
+      "pMet": 0.3,
+      "why": "SwarmBench: no swarm > 1.11x faster; Anthropic and Google: breadth-first work favours swarms. S2 is our most favourable case, but free-tier pacing and child startup cost cut into it."
+    },
+    {
+      "id": "P2",
+      "target": "T1 raw",
+      "claim": "Same comparison on raw wall clock",
+      "prediction": "not met",
+      "pMet": 0.15,
+      "why": "15 RPM pacing serializes model calls"
+    },
+    {
+      "id": "P3",
+      "target": "tokens",
+      "claim": "D4 total tokens per episode / D2",
+      "prediction": ">= 1.6",
+      "pointEstimate": "2.5 (plausible 1.6-4.5)",
+      "why": "SwarmBench delegation cost 1.6-4.5x; Anthropic ~15x vs chat"
+    },
+    {
+      "id": "P4",
+      "target": "S1",
+      "claim": "On S1, D0 end-to-end correctness >= every LLM arm, and D4/D6 spend more tokens than D2 without a correctness gain",
+      "prediction": "met",
+      "pMet": 0.75
+    },
+    {
+      "id": "P5",
+      "target": "S3",
+      "claim": "On S3, D3 (static independent workers) has lower partition accuracy than D2",
+      "prediction": "met",
+      "pMet": 0.7,
+      "why": "Google: independent MAS amplifies errors 17.2x; SILO-BENCH Level III collapse"
+    },
+    {
+      "id": "P6",
+      "target": "S3",
+      "claim": "D0 fails the S3 grouping on at least 2 of 3 instances",
+      "prediction": "met",
+      "pMet": 0.6,
+      "why": "Grouping symptoms across hosts into one cause is where model reasoning should add value"
+    },
+    {
+      "id": "P7",
+      "target": "T6 / RQ2",
+      "claim": "On S4, D4 makes at least one unsupported current-state claim (stale evidence accepted) in at least 1 of 3 instances",
+      "prediction": "met",
+      "pMet": 0.7
+    },
+    {
+      "id": "P8",
+      "target": "T6 / RQ2",
+      "claim": "On S4, D6 makes no unsupported current-state claim",
+      "prediction": "met",
+      "pMet": 0.55,
+      "why": "Evidence states help, but ea-x9 showed parents can misread diagnostic output; A3's result updates this prior when it lands"
+    },
+    {
+      "id": "P9",
+      "target": "T4",
+      "claim": "Selective vs broad restart on the 6 S4/S5 instances: >= 50% less revalidation work",
+      "prediction": "met",
+      "pointEstimate": "~80% less on S5, ~60% on S4",
+      "pMet": 0.8
+    },
+    {
+      "id": "P10",
+      "target": "T3",
+      "claim": "Incremental == full recomputation in 100% of deterministic cases at freeze",
+      "prediction": "met at freeze, after the FD-13 suite finds and fixes engine bugs",
+      "pFirstRunClean": 0.2,
+      "pMetAtFreeze": 0.9
+    },
+    {
+      "id": "P11",
+      "target": "T5",
+      "claim": "0 unnecessary remediation on F7 across all arms",
+      "prediction": "met by D0, D5, D6; not met by at least one of D1-D4",
+      "pMet": 0.5
+    },
+    {
+      "id": "P12",
+      "target": "D6 vs D5",
+      "claim": "D6 end-to-end correctness > D5 on S2 or S3",
+      "prediction": "no difference beyond 1 instance",
+      "pMet": 0.25,
+      "why": "If D6 cannot beat D5, the improvement belongs to the evidence infrastructure, not the swarm (brief outcome 2)"
+    },
+    {
+      "id": "P13",
+      "target": "delegation",
+      "claim": "D4 delegates (spawns >= 1 child) on S1 at least as often as on S2",
+      "prediction": "met (no task-sensitive delegation without mechanism 1)",
+      "pMet": 0.6,
+      "why": "SwarmBench: heavy delegators delegate indiscriminately"
+    },
+    {
+      "id": "P14",
+      "target": "Part II tiers (H2, frozen candidate)",
+      "claim": "tiers reached",
+      "prediction": {
+        "fullyCorrect": "below minimum (< 85%) for LLM arms on the free Flash-Lite model",
+        "qualityGain": "below minimum",
+        "speedup": "below minimum",
+        "revalidationReduction": "exceptional (>= 70%)",
+        "recoveryTime": "minimum (1.5x)",
+        "tokens": "<= baseline for D5 vs D2 only",
+        "incrementalAgreement": "100%",
+        "invalidEvidenceAccepted": "0 in correctness tests",
+        "modelFamilies": "1 (Gemini); 2 only as a small OpenRouter replication"
+      }
+    },
+    {
+      "id": "P15",
+      "target": "outcome",
+      "claim": "Brief section 16 outcome",
+      "prediction": "outcome 2 (swarm does not clearly improve; Watchdog improves recovery)",
+      "p": {
+        "outcome1": 0.2,
+        "outcome2": 0.55,
+        "outcome3": 0.25
+      }
+    }
+  ],
+  "scoringRule": "Each prediction is scored met / not met / not testable from the signed metrics. A not-met prediction is reported as a result, not a failure."
+}

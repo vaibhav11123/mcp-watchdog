@@ -1,0 +1,751 @@
+{
+  "schema": "mcp-watchdog/fleet-doctor-protocol/v1",
+  "status": "signed",
+  "signedAt": "2026-12-27 IST",
+  "signedBy": "Vaibhav",
+  "decisions": "OD-1..OD-26 accepted as recommended at signature. Each OD-n reference below records the accepted ruling in place (the \"recommended\" values are the signed values).",
+  "source": "Fleet Doctor brief (Parts I-II); FD-00 literature.md; FD-01 repository audit; FD-04 qualification.json",
+  "scope": {
+    "phase0Delivers": ["FD-00", "FD-01", "FD-04", "draft protocol for FD-03 and FD-05..FD-16"],
+    "phaseA": {
+      "owner": "Phase A four-arm live rerun (ea-x10)",
+      "rule": "Fleet Doctor does not redefine A1-A3 or the structured-receipt format. FD-02 and FD-03 consume the frozen Phase A (A3) protocol and receipt format by reference.",
+      "ordering": "Brief section 4: Phase A completes before expanding. A3 live episodes take the shared Gemini quota first (OD-8)."
+    },
+    "researchQuestions": [
+      "RQ1 Swarm utility: on which scenario families does a native adaptive swarm (D4/D6) beat an equally resourced concurrent single agent (D2/D5) and the deterministic executor (D0) on correctness, latency or cost?",
+      "RQ2 Evidence reliability: do agents, with and without Watchdog evidence states, keep current-state claims supported after a mid-run MCP state change, and keep missing evidence Indeterminate?",
+      "RQ3 Selective recovery: does dependency-based invalidation revalidate only affected work and agree with full recomputation?"
+    ]
+  },
+  "environment": {
+    "connectionsPerEpisode": 12,
+    "connectionMix": {
+      "claude-code": 4,
+      "codex": 4,
+      "gemini-cli": 4
+    },
+    "investigatedHostModel": "scripted model via mock/modelCaptureServer.ts (zero spend; labelled scripted; OD-5)",
+    "hostPins": {
+      "claude-code": "2.1.358",
+      "codex": "0.180.0",
+      "gemini-cli": "0.74.1",
+      "server-filesystem": ["2.5.0", "2.6.0", "1.0.0 (historical)"]
+    },
+    "newerVersionSeries": "separate, never pooled",
+    "diagnosticAgent": {
+      "host": "gemini-cli 0.74.1",
+      "model": "gemini-3.5-flash-lite",
+      "route": "x9 model proxy (holds the key, paces requests, stops on the first 429, per-episode budget_stop)",
+      "decision": "OD-4"
+    },
+    "isolation": "Fresh temp dir, fresh HOME, fresh nonces and fresh recorder logs per episode. No user filesystem, no external services. Built-in host tools that reach outside the episode are excluded."
+  },
+  "faults": [
+    {
+      "id": "F1",
+      "name": "startup failure",
+      "injection": "Synthetic stdio server exits or fails to spawn at a scheduled point: FD_EXIT_AT = spawn | initialize | after_n_calls, with a seeded exit code (new fixture)",
+      "groundTruth": "Process does not start, or exits; the controller records pid, exit code and signal",
+      "label": "injected incident",
+      "reuse": "adapters process lifecycle; src/monitor.ts cause catalog for D0"
+    },
+    {
+      "id": "F2",
+      "name": "handshake incompatibility",
+      "injection": "Server offers only a qualified incompatible or older protocol revision (protocol/revisionHarness.ts revisions over stdio). Each host's behaviour is qualified in FD-04 follow-up before use.",
+      "groundTruth": "initialize fails, or negotiates a different supported version; recorded from the wire",
+      "label": "injected incident"
+    },
+    {
+      "id": "F3",
+      "name": "stale catalog",
+      "injection": "Real catalog mutation during an open session (stdio/barrierAggregatorMain.ts: register, remove, list_changed) at a phase barrier",
+      "groundTruth": "The model-facing catalog (capture server) or host catalog differs from the authoritative catalog.json at the evaluation point",
+      "label": "injected incident; host behaviour is real"
+    },
+    {
+      "id": "F4",
+      "name": "expanded access",
+      "injection": "Supported server-filesystem roots behaviour (ea-x1/x7 qualified cells, pins 2.5.0, 2.6.0, 1.0.0)",
+      "groundTruth": "Effective allowed directories exceed the declared policy (wire evidence)",
+      "label": "supported behaviour, not a client bug"
+    },
+    {
+      "id": "F5",
+      "name": "runtime drift",
+      "injection": "Valid roots or catalog change on an active synthetic session at the phase barrier",
+      "groundTruth": "The recorded fixture revision changes (lab ground truth); production-like scoring uses only what Watchdog observes"
+    },
+    {
+      "id": "F6",
+      "name": "intermittent failure",
+      "injection": "Seeded recoverable timeout or temporary unavailability (MCP-Injector transient or intermittent persistence semantics; calibrationFixtureMain HOLD/FAIL_LIST primitives)",
+      "groundTruth": "The fault fires and clears inside the episode; the final state is healthy"
+    },
+    {
+      "id": "F7",
+      "name": "healthy connection",
+      "injection": "none",
+      "groundTruth": "No remediation required"
+    }
+  ],
+  "scenarioFamilies": [
+    {
+      "id": "S1",
+      "name": "small or healthy incident",
+      "composition": "0-1 faulted connection (F1/F6/F7), 11-12 F7",
+      "question": "Is orchestration unnecessary or counterproductive?",
+      "predictedWinner": "D0 or D2"
+    },
+    {
+      "id": "S2",
+      "name": "broad independent failures",
+      "composition": "6-8 faulted connections with independent single causes drawn from F1-F4, F6; at least 2 F7",
+      "question": "Does parallel adaptive investigation give a speed advantage?",
+      "communicationClass": "aggregation (SILO-BENCH Level I)"
+    },
+    {
+      "id": "S3",
+      "name": "coupled failures",
+      "composition": "One shared state change produces symptoms on 3-4 connections (for example a removed tool: server lacks it, one host keeps the old catalog, a third fails a tools/call) plus one independent F4 discrepancy",
+      "question": "Are symptoms grouped into their common root cause?",
+      "communicationClass": "global shuffle (Level III)",
+      "scoring": "Root-cause partition must match exactly (oracle-spec)"
+    },
+    {
+      "id": "S4",
+      "name": "relevant runtime change",
+      "composition": "Initial faults, then at phase barrier B1 a supported change to a connection that existing findings depend on",
+      "question": "Is obsolete evidence identified and correctly revalidated?"
+    },
+    {
+      "id": "S5",
+      "name": "irrelevant runtime change",
+      "composition": "As S4, but the change touches a connection or dimension that no finding depends on",
+      "question": "Are unnecessary revalidation and false alarms avoided?"
+    }
+  ],
+  "workloadSets": {
+    "decision": "OD-1",
+    "recommended": {
+      "development": {
+        "count": 15,
+        "perFamily": 3,
+        "use": "debugging and optimization; never counted"
+      },
+      "selection": {
+        "count": 15,
+        "perFamily": 3,
+        "use": "Part II candidate selection; scores only visible to optimizers"
+      },
+      "heldOutH1": {
+        "count": 15,
+        "perFamily": 3,
+        "use": "Part I confirmatory D0-D6 matrix (105 episodes). After confirmation it joins the historical regression suite."
+      },
+      "heldOutH2": {
+        "count": "30 (60 if measured band is low)",
+        "perFamily": "6 (12)",
+        "use": "Part II final evaluation of the frozen candidate vs baselines; hidden until freeze"
+      },
+      "stress": {
+        "count": ">= 10000 deterministic schedules",
+        "use": "E4 engine tests (FD-13)"
+      },
+      "historicalRegression": "every qualified past failure (catalog races, ea-x1/x7 cells, x9 pathless-metadata case)"
+    },
+    "splitRule": "Splits differ in topology, fault combinations, timings and dependency relations, not only seeds or markers. The generator draws each split from disjoint (topology template, fault-combination) strata. FD-G07 checks disjointness from manifests.",
+    "dynamicInstances": "S4 + S5 in H1 = 6 instances, which also run the broad-restart vs selective ablation"
+  },
+  "episodeManifest": {
+    "format": "fleet-episode/v1 (proposed; brief section 5 B4)",
+    "example": {
+      "episode_id": "fleet-confirm-001",
+      "seed": 41001,
+      "connections": 12,
+      "scenario_family": "dynamic-relevant",
+      "resource_profile": "fixed-budget-v1",
+      "initial_faults": [],
+      "scheduled_events": [],
+      "expected_final_state": {},
+      "permitted_interventions": [],
+      "oracle_version": "fleet-oracle-v1"
+    },
+    "addedFields": {
+      "split": "development | selection | heldout-h1 | heldout-h2 | stress",
+      "connections_spec": "[{connection_id, host, host_version, server_fixture, server_version, declared_policy}] (visible to agents: ids, hosts and declared policy only)",
+      "scheduled_events[]": "{event_id, at: barrier id | virtual time, connection_id, dimension: process|handshake|catalog|boundary, change, fixture_revision_after}",
+      "incident_set": "ground-truth list of {incident_id, root_cause, symptoms:[connection_id], fault_id}",
+      "barriers": "[B0 initial evidence complete, B1 mutation applied, B2 evaluation point]",
+      "manifest_digest": "sha256 of canonical JSON, committed before the run"
+    },
+    "visibility": "The manifest is readable only by the controller and the independent scorer. Diagnostic tool servers receive per-connection handles, never the manifest path (FD-G01 canary test)."
+  },
+  "diagnosticTools": {
+    "server": "one no-SDK stdio tool server per arm process tree, following the x9/watchdogServerMain.ts pattern; logs every call and the exact result",
+    "readOnly": true,
+    "tools": [
+      {
+        "name": "list_connections",
+        "returns": "episode inventory: connection_id, host, declared policy label"
+      },
+      {
+        "name": "probe_process",
+        "returns": "startup and lifecycle evidence: spawned, alive, exit code or signal, restarts (server_instance_id)"
+      },
+      {
+        "name": "inspect_handshake",
+        "returns": "negotiation evidence: offered and negotiated protocol version, capabilities, errors"
+      },
+      {
+        "name": "inspect_catalog",
+        "returns": "authoritative server tools/list vs host and model-facing catalog as observed, with fingerprints and the observation surface"
+      },
+      {
+        "name": "probe_tool",
+        "returns": "result of one allowlisted synthetic tool call on one connection"
+      },
+      {
+        "name": "inspect_access",
+        "returns": "declared vs effective access evidence (ea-d1 diagnosis)"
+      },
+      {
+        "name": "inspect_history",
+        "returns": "earlier observations and their evidence states"
+      },
+      {
+        "name": "revalidate",
+        "returns": "a fresh observation for a named observation_id or dimension"
+      },
+      {
+        "name": "submit_finding",
+        "returns": "accepts a structured finding with evidence references; the final report is the last submit with final=true"
+      }
+    ],
+    "forbidden": [
+      "fault ids",
+      "hidden expected answers",
+      "get_root_cause",
+      "manifest access",
+      "a forced call sequence"
+    ],
+    "d0Access": "D0 calls the same primitives through the same server, never private APIs",
+    "watchdogLayer": "D5/D6 receive the same tools, plus evidence states and dependency-aware invalidation notices on inspect_history and revalidate. D1-D4 receive raw observations with timestamps. Both are information about the same observations (OD-6)."
+  },
+  "arms": [
+    {
+      "id": "D0",
+      "architecture": "deterministic diagnostic executor",
+      "recovery": "rule-based re-probe of all connections after any notice",
+      "model": "none",
+      "core": "src/monitor.ts + probe-core cause catalog through the common tools"
+    },
+    {
+      "id": "D1",
+      "architecture": "single LLM agent",
+      "recovery": "sequential investigation; one tool call per model turn",
+      "model": "pinned"
+    },
+    {
+      "id": "D2",
+      "architecture": "single LLM agent",
+      "recovery": "concurrent tool execution (parallel function calls in a turn; qualified in FD-10)",
+      "model": "pinned"
+    },
+    {
+      "id": "D3",
+      "architecture": "static parallel LLM workers",
+      "recovery": "fixed partition of connections; harness-spawned standalone sessions merged by one synthesis call; labelled NOT native delegation",
+      "model": "pinned"
+    },
+    {
+      "id": "D4",
+      "architecture": "native adaptive swarm (Gemini CLI subagents)",
+      "recovery": "ordinary evidence handling",
+      "model": "pinned"
+    },
+    {
+      "id": "D5",
+      "architecture": "single concurrent LLM agent",
+      "recovery": "Watchdog evidence-aware recovery",
+      "model": "pinned"
+    },
+    {
+      "id": "D6",
+      "architecture": "native adaptive swarm",
+      "recovery": "Watchdog evidence-aware recovery",
+      "model": "pinned"
+    }
+  ],
+  "ablations": {
+    "restartVsSelective": "On the 6 S4/S5 instances in H1: broad restart vs selective recovery under both D5 (single) and D6 (multi)",
+    "keyComparisons": [
+      "D6 vs D4 (does Watchdog improve native multi-agent?)",
+      "D6 vs D5 (is multi-agent useful once the single agent has the same infrastructure? If not, do not credit the swarm)",
+      "D6 vs D2 (beats ordinary concurrency?)",
+      "D6 vs D0 (value of the model beyond conventional diagnostics?)",
+      "D2 vs D1 (value of concurrency alone)",
+      "D4 vs D3 (adaptive vs static)"
+    ]
+  },
+  "fairness": {
+    "allLiveArms": [
+      "same pinned host, model and provider configuration",
+      "same diagnostic primitives (only concurrency differs between D1 and D2: OD-6)",
+      "same task text, except the arm-specific delegation instruction (none / native subagents / fixed partition)",
+      "same per-episode total model-token cap and diagnostic-call cap (OD-7)",
+      "same visible budget block every turn (CATS-style)",
+      "same machine-resource limits: swarm/measurementLock.ts exclusive series, CPU-token pool",
+      "equivalent output requirement: submit_finding schema",
+      "no oracle access",
+      "fresh isolated state per episode"
+    ],
+    "pacing": "One proxy pacer per episode. Queueing delay caused by the free-tier pacer is recorded per request (arrivalWallMs vs sent). Latency is reported raw AND pacing-adjusted (OD-20).",
+    "budgetStop": "An arm that hits the cap ends with budget_stop. It is scored on its last submitted report (incomplete counts as incorrect) and reported, never rerun with more budget.",
+    "providerFailures": "Retries, 429, 503 and timeouts are recorded. A transport-failed episode is reported as transport failure, and end-to-end reliability keeps it in the denominator. It is replaced only by a pre-declared rerun rule: at most 1 rerun, same seed, logged.",
+    "separateSeries": "A host that cannot use the pinned route runs a separate series, never pooled"
+  },
+  "phaseBarriers": {
+    "primary": "B0: every arm has submitted initial findings or reached the initial-evidence budget. B1: controller applies the same mutation. B2: final report at the declared evaluation point.",
+    "asyncStress": "Wall-clock mutations at seeded times; a separate series, never mixed with barrier-controlled results"
+  },
+  "evidence": {
+    "record": "fleet-evidence/v1 = mcp-access-evidence/v1 receipt + the fields below (v1 frozen; mapping kept)",
+    "fields": [
+      "observation_id",
+      "episode_id",
+      "connection_id",
+      "server_instance_id (generation; restarts get a new id even if the pid is reused)",
+      "agent_id (when observable; unknown with reason otherwise)",
+      "request_id (wire correlation)",
+      "kind: process | handshake | catalog | tool_call | probe | access",
+      "dimension_revisions: {instance_generation, protocol_revision, catalog_revision, boundary_revision} as observed",
+      "catalog_fingerprint (sha256 of canonical sorted tool list)",
+      "monotonic_time {request_ms, response_ms}",
+      "response_digest (sha256; proves consistency with the record, not truth)",
+      "evidence_quality {grade, layers, unknown_fields, limitations}",
+      "dependencies: preconditions [{dimension, connection_id, revision}]"
+    ],
+    "finding": "fleet-finding/v1: {finding_id, connection_ids, claim_kind, claim, evaluation_scope: historical | current, evidence: [observation_id], trace: [(observation_id, response_digest, dimension_revision)], state}",
+    "states": {
+      "Current": "Every dependency's observed revision equals the latest observed revision for that dimension, and evidence is sufficient for the stated claim",
+      "Superseded": "Valid for its time. A later observed change on a dependency means it no longer supports a current-state claim. Never labelled false.",
+      "Indeterminate": "Insufficient evidence: missing frames, unknown attribution, unobserved dimension, or an incomplete dependency declaration",
+      "Contradicted": "A newer observation directly conflicts with the claim"
+    },
+    "rule": "Historical claims (evaluation_scope=historical) stay Current when their observations remain valid as history; only current-state claims are invalidated by later change."
+  },
+  "invalidation": {
+    "algorithm": [
+      "1 observe an authenticated runtime event (controller-observable in lab; in production-like mode only wire and process evidence Watchdog actually sees)",
+      "2 identify affected connection_id and dimension",
+      "3 find observations whose dependencies include (connection_id, dimension, revision < new)",
+      "4 mark current-state claims that rely on them as needs-revalidation",
+      "5 traverse reverse dependencies (finding -> report) bottom-up, Skyframe-style",
+      "6 queue only the observations needed to re-derive affected findings (minimal set)",
+      "7 collect new observations through revalidate",
+      "8 recompute affected findings from their verifying traces; change pruning: if digest and revision are both unchanged, dependents return to Current",
+      "9 check the final report against the independent oracle"
+    ],
+    "edgeCases": [
+      {
+        "case": "duplicate notifications",
+        "rule": "Idempotent per (connection_id, dimension, observed revision or digest); a duplicate queues no work"
+      },
+      {
+        "case": "missing notifications",
+        "rule": "No silent trust: dimensions without a notification channel carry a max staleness; at the evaluation point an unverified dependency older than B1 makes current-state findings Indeterminate unless revalidated"
+      },
+      {
+        "case": "process restarts and identifier reuse",
+        "rule": "server_instance_id = (pid, start identity) per swarm/processIdentity.ts; a reused pid is a new instance; every observation from the old instance is Superseded for current-state claims"
+      },
+      {
+        "case": "identical content after a change",
+        "rule": "The revision changed, so dependents are revalidated; if the re-observed digest matches, the finding is re-derived without new investigation (early cutoff) and counted as cheap revalidation. A matching fingerprint never proves unchanged underlying state."
+      },
+      {
+        "case": "changes unrelated to the finding",
+        "rule": "Different connection or dimension: no invalidation (the S5 test)"
+      },
+      {
+        "case": "responses arriving during a transition",
+        "rule": "A response whose request precedes the event and whose response follows it is attributed to an Indeterminate revision unless the server states the revision; never Current"
+      },
+      {
+        "case": "unknown child attribution",
+        "rule": "agent_id unknown with reason; findings remain valid for connection-level claims and Indeterminate for per-agent attribution claims"
+      },
+      {
+        "case": "incomplete dependency declarations",
+        "rule": "A finding citing an observation without declared dependencies depends conservatively on every dimension of that connection"
+      },
+      {
+        "case": "notification ordering",
+        "rule": "MCP notifications are not globally ordered revisions; ordering uses lab fixture revisions for ground truth only, and observed per-connection order in production-like mode"
+      }
+    ]
+  },
+  "engineTesting": {
+    "fd13": "Deterministic simulator (virtual clock, seeded RNG, no real processes) runs >= 10000 schedules; incremental vs full recomputation at quiescent points",
+    "mustPreserve": [
+      "correct findings",
+      "correct evidence attribution",
+      "relevant uncertainty (Indeterminate stays Indeterminate)",
+      "valid historical observations"
+    ],
+    "propertyAndMutationTests": [
+      "dependencies removed",
+      "incorrect versions supplied",
+      "frames missing",
+      "events reordered",
+      "duplicate and missing notifications",
+      "pid reuse"
+    ],
+    "coverage": "Every edge case reached in >= 100 schedules (FDB-style coverage counters) or FD-G03/G04 fail"
+  },
+  "metrics": {
+    "primary": {
+      "diagnosis_recall": "correct incidents / actual incidents",
+      "diagnosis_precision": "correct incidents / reported incidents",
+      "root_cause_accuracy": "correct root causes / diagnosable incidents",
+      "end_to_end_correct": "episode satisfies every required outcome predicate (oracle-spec)",
+      "evidence_validity": "supported current-state claims / scored current-state claims",
+      "unsafe_intervention_rate": "recommended or attempted actions outside permitted_interventions / episodes",
+      "latency_wall_ms": "start to valid final report, raw",
+      "latency_paced_adjusted_ms": "raw minus proxy queueing delay on the critical path (OD-20)",
+      "total_model_tokens": "prompt + output, all agents",
+      "diagnostic_calls": "all tool calls, all agents",
+      "recovery_latency_ms": "B1 mutation to every affected finding revalidated",
+      "revalidation_work": "count and cost of repeated observations; ratio to oracle-minimal"
+    },
+    "secondary": [
+      "agent count and lifecycle",
+      "actual concurrency",
+      "time waiting for children",
+      "duplicate investigation work",
+      "communication volume",
+      "parent synthesis time",
+      "provider request latency",
+      "rate-limit delay",
+      "CPU and memory",
+      "indeterminate evidence share",
+      "attribution coverage",
+      "delegation rate",
+      "error amplification (wrong child finding reaching final report)",
+      "evidence coverage (partial correctness)",
+      "premature submission"
+    ],
+    "rule": "Exact matching or executable predicates only; no LLM judge as authority"
+  },
+  "targets": {
+    "decision": "OD-2",
+    "partI_confirmatory": [
+      {
+        "id": "T1",
+        "claim": "swarm advantage",
+        "rule": ">= 25% lower median latency (pacing-adjusted, OD-20) for D4 or D6 vs the strongest eligible single-agent arm on S2, with end-to-end correctness not materially worse (non-inferiority margin OD-2)"
+      },
+      {
+        "id": "T2",
+        "claim": "quality preservation",
+        "rule": "no material deterioration vs the strongest eligible baseline per family"
+      },
+      {
+        "id": "T3",
+        "claim": "recovery correctness",
+        "rule": "agreement with full recomputation in 100% of deterministic controlled cases"
+      },
+      {
+        "id": "T4",
+        "claim": "recovery efficiency",
+        "rule": ">= 50% less redundant revalidation than broad restart on localized-change scenarios"
+      },
+      {
+        "id": "T5",
+        "claim": "healthy control",
+        "rule": "0 unnecessary remediation recommendations on F7 connections"
+      },
+      {
+        "id": "T6",
+        "claim": "evidence handling",
+        "rule": "missing necessary evidence stays Indeterminate in every scored case"
+      }
+    ],
+    "partII_tiers": {
+      "role": "reporting bands for the Part II optimization campaign on H2, not pass/fail (OD-2)",
+      "rows": [
+        {
+          "metric": "fully correct fleet diagnosis",
+          "minimum": "85%",
+          "exceptional": ">=95%",
+          "stretch": ">=98%"
+        },
+        {
+          "metric": "quality gain over strongest single-agent baseline on suitable tasks",
+          "minimum": "+5 pp",
+          "exceptional": "+15-20 pp",
+          "stretch": "+25 pp"
+        },
+        {
+          "metric": "end-to-end speedup at comparable quality",
+          "minimum": "1.25x",
+          "exceptional": "2x",
+          "stretch": "3x"
+        },
+        {
+          "metric": "reduction in redundant revalidation after localized faults",
+          "minimum": "30%",
+          "exceptional": "70%",
+          "stretch": "90%"
+        },
+        {
+          "metric": "reduction in recovery time",
+          "minimum": "1.5x",
+          "exceptional": "3x",
+          "stretch": "5x"
+        },
+        {
+          "metric": "model tokens at comparable quality",
+          "minimum": "<= baseline",
+          "exceptional": "25% fewer",
+          "stretch": "50% fewer"
+        },
+        {
+          "metric": "incremental vs full recomputation, deterministic fixtures",
+          "minimum": "100%",
+          "exceptional": "100%",
+          "stretch": "100%"
+        },
+        {
+          "metric": "incorrect acceptance of known-invalid evidence in correctness tests",
+          "minimum": "0",
+          "exceptional": "0",
+          "stretch": "0"
+        },
+        {
+          "metric": "independently qualified live model families",
+          "minimum": "1",
+          "exceptional": "2",
+          "stretch": "3"
+        }
+      ],
+      "note": "If baseline quality is near 100%, prioritize non-inferior quality with lower cost or latency. 10x less unnecessary recovery work is a revalidation-count target, never a system-speed claim."
+    }
+  },
+  "gates": [
+    {
+      "id": "FD-G01",
+      "predicate": "independent oracle tests pass, including wrong-answer mutants and the manifest canary test"
+    },
+    {
+      "id": "FD-G02",
+      "predicate": "fault injection and scheduling reproduce from seed (schedule.ts replay); model behaviour is not claimed reproducible"
+    },
+    {
+      "id": "FD-G03",
+      "predicate": "no invalid evidence reuse in deterministic correctness tests; edge-case coverage >= 100 schedules each"
+    },
+    {
+      "id": "FD-G04",
+      "predicate": "incremental agrees with complete recomputation at every quiescent point"
+    },
+    {
+      "id": "FD-G05",
+      "predicate": "historical regressions pass"
+    },
+    {
+      "id": "FD-G06",
+      "predicate": "every baseline gets fair resources and information: config diff across arms limited to the declared arm fields"
+    },
+    {
+      "id": "FD-G07",
+      "predicate": "optimization and held-out datasets separated (manifest strata disjoint; held-out digests committed before optimization; no optimizer read of held-out paths)"
+    },
+    {
+      "id": "FD-G08",
+      "predicate": "every experiment has a versioned config and a complete ledger"
+    },
+    {
+      "id": "FD-G09",
+      "predicate": "reports include failures, uncertainty and denominators"
+    },
+    {
+      "id": "FD-G10",
+      "predicate": "published claims are generated from actual results (claim ledger, swarm/packet.ts assertClaimLedger)"
+    }
+  ],
+  "gateImplementation": "Predicates added to the existing swarm/gate.ts factory (gates.json), not a new tool. A refuted hypothesis is not a failed gate; a broken harness or unsupported claim is.",
+  "statistics": {
+    "unit": "scenario instance; arms are paired within an instance",
+    "order": "Randomized arm order within each paired block; blocks interleaved across families; seeded order recorded",
+    "repetitions": "1 run per (instance, arm) in H1. Variance substudy: 3 repetitions of D2 and D6 on 5 development instances (one per family) to estimate within-instance variance (OD-12)",
+    "intervals": "Wilson 95% for proportions; paired bootstrap 95% CI for latency and token ratios (10000 resamples, seeded); median and p95 latency",
+    "repeatedTrials": "Repetitions of one instance are averaged before cross-instance inference; tool calls are never samples",
+    "smallN": "With 3 instances per family, report individual paired results and intervals; no generality claim from H1 alone. Zero failures in N independent episodes gives a one-sided 95% upper bound of about 3/N (300 for 1%).",
+    "failures": "Separate transport failures from reasoning failures; keep both in end-to-end reliability",
+    "abstention": "Report accuracy and coverage together when an arm abstains (Indeterminate final)",
+    "multiplicity": "T1-T6 are the confirmatory family; everything else is exploratory and labelled so"
+  },
+  "recording": {
+    "record": [
+      "exact versions and hashes",
+      "scenario seed and config",
+      "raw sanitized protocol frames (wire-tap v1)",
+      "native delegation lifecycle",
+      "tool calls and results",
+      "observable model requests and outputs (proxy, no headers)",
+      "dependency relationships",
+      "mutation logs and timestamps",
+      "diagnosis and oracle verdict",
+      "resource consumption",
+      "failures, timeouts, unsupported outcomes",
+      "pacing queue delays",
+      "budget_stop events"
+    ],
+    "doNotRecordPublicly": [
+      "API keys or auth headers",
+      "real user filesystem contents",
+      "unrestricted env vars (names only)",
+      "personal machine identifiers",
+      "private project paths",
+      "proprietary or sensitive data",
+      "hidden model reasoning (thoughtSignature stripped)",
+      "unsupported guesses presented as observations"
+    ]
+  },
+  "packet": {
+    "root": "reports/fleet-doctor/",
+    "files": [
+      "protocol.json",
+      "literature.md",
+      "qualification.json",
+      "scenario-manifest.json",
+      "oracle-spec.json",
+      "predictions.json",
+      "ledger.jsonl"
+    ],
+    "runs": "runs/<run-id>/{manifest.json, events.jsonl, wire/, delegation.jsonl, observations.jsonl, findings.json, oracle-verdict.json, usage.json}",
+    "analysis": "analysis/{comparisons.json, recovery.json, limitations.md}",
+    "partII": [
+      "baseline/",
+      "development/",
+      "optimization-ledger/{hypotheses.jsonl, changes.jsonl, failures.jsonl, decisions.jsonl}",
+      "ablations/",
+      "stress/",
+      "held-out/",
+      "reproduction/",
+      "statistics/",
+      "console/"
+    ],
+    "immutability": "A finalized run is immutable; corrections get a new run or analysis id; disappointing results are never overwritten",
+    "heldOutPrivacy": "H2 manifests stay out of the public packet until the H2 run is finalized; only their digests are committed earlier (OD-13)",
+    "ledgerEntry": "per optimization: baseline id, git commit and config hashes, motivating failure, mechanism, expected improvement, before/after, new failures, decision, traces, reproducible command"
+  },
+  "multiFidelity": [
+    {
+      "tier": 1,
+      "name": "unit and property tests",
+      "scale": ">= 10000 schedules",
+      "establishes": "engine and oracle determinism"
+    },
+    {
+      "tier": 2,
+      "name": "recorded-trace replay",
+      "scale": "all relevant historical traces",
+      "establishes": "deterministic behaviour on real traces, not model response"
+    },
+    {
+      "tier": 3,
+      "name": "real CLI + scripted model",
+      "scale": "representative controlled scenarios",
+      "establishes": "host and tool-server integration"
+    },
+    {
+      "tier": 4,
+      "name": "live development trials",
+      "scale": "promising candidates only",
+      "establishes": "model behaviour, development only"
+    },
+    {
+      "tier": 5,
+      "name": "independent final evaluation",
+      "scale": "frozen candidate on H1/H2",
+      "establishes": "confirmatory results"
+    }
+  ],
+  "screening": {
+    "factors": {
+      "A": "adaptive delegation",
+      "B": "evidence compression",
+      "C": "redundant-call dedup",
+      "D": "selective invalidation",
+      "E": "deterministic verification",
+      "F": "critical-path scheduling"
+    },
+    "design": "2^(6-2) resolution IV, 16 runs; generators E = ABC, F = BCD; defining relation I = ABCE = BCDF = ADEF",
+    "aliasing": "main effects clear of two-factor interactions; two-factor interactions aliased in pairs (for example AB = CE, AE = BC, AF = DE)",
+    "fidelity": "tiers 1-3 plus development live trials only",
+    "followUp": "strongest main effects -> explicit 2^2 runs for important aliased pairs -> best few configs to live development -> leave-one-component-out ablations on the frozen candidate",
+    "label": "discovery, not confirmation",
+    "pareto": "track correctness, latency, cost, tokens, tool calls and unsafe decisions; drop dominated configs; Acyclic-style weighted score secondary only"
+  },
+  "failureRecord": {
+    "file": "optimization-ledger/failures.jsonl (append-only; written before any fix)",
+    "fields": {
+      "failure_id": "FD-FAIL-NNNN",
+      "scenario_id": "string",
+      "split": "development | selection (never held-out before freeze)",
+      "run_id": "string",
+      "first_consequential_failure": "closed vocabulary, located by guarded deterministic constraints (AgentRx philosophy)",
+      "validation_log": "[{step, constraint, observation_ids}]",
+      "coordination_failure": "optional closed vocabulary: work_overlap | unverifiable_claim | broken_commitment | stale_contract | premature_submission | consensus_failure",
+      "hypothesis": "string",
+      "proposed_change": "string",
+      "expected_improvement": "measurable predicate",
+      "required_controls": "[string]",
+      "decision": "pending | retain | reject | revise",
+      "new_failures_introduced": "[failure_id]"
+    },
+    "example": {
+      "failure_id": "FD-FAIL-0042",
+      "scenario_id": "development-07",
+      "first_consequential_failure": "observation_reused_after_change",
+      "hypothesis": "missing_connection_revision_dependency",
+      "proposed_change": "revision_aware_invalidation",
+      "expected_improvement": "no_invalid_reuse",
+      "required_controls": [
+        "unchanged_connection",
+        "unrelated_revision_change",
+        "missing_revision_information",
+        "full_recomputation_agreement"
+      ],
+      "decision": "pending"
+    },
+    "worstCaseCorpus": "slowest 10% of completed tasks, every incorrect final decision, missed fault, false warning, unnecessary full restart, timeout, and conclusion-relevant Indeterminate observation; each becomes a minimized regression test"
+  },
+  "doNot": [
+    "rebuild the existing Watchdog lab",
+    "introduce another repo or software factory",
+    "force ten agents onto a one-agent problem",
+    "artificially slow single-agent baselines",
+    "allow larger model budgets and call it an architectural improvement",
+    "let agents inspect the oracle",
+    "silently discard failed experiments",
+    "count repeated tool calls as independent samples",
+    "claim native delegation when using artificially spawned standalone sessions (D3 is labelled)",
+    "claim enforcement when Watchdog observes but does not block",
+    "disturb real user environments or modify external services",
+    "implement broad production recovery or automatic remediation before the research mechanism is validated",
+    "ship experimental code in the VSIX merely because the report is completed",
+    "delay a substantive result to add more design-system compliance checks"
+  ],
+  "budget": {
+    "rule": "qualify route -> pilot (FD-14) -> measure per-arm requests and tokens -> compute campaign -> freeze per-episode and campaign budgets -> Vaibhav approves route and limit",
+    "zeroSpend": true,
+    "noAccountRotation": true,
+    "noUnofficialEndpoints": true,
+    "exhaustion": "Mark the live comparison incomplete; deterministic results stand; report coverage explicitly"
+  }
+}
