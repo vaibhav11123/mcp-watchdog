@@ -69,7 +69,7 @@ export async function runDoctor(ctx: CommandContext, name: string): Promise<Comm
       now: ctx.io.now(),
       outcome: failed > 0 ? 'failing' : 'ok',
       summary,
-      checked: checkedText(check, ctx.io.home),
+      checked: checkedText(check, ctx.io.home, ctx.cwd),
       findings: [
         ...probeFindings(check.reports),
         ...check.skipped.map((n, i) => skippedFinding(n, i)),

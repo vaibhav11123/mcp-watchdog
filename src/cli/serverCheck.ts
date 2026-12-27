@@ -43,8 +43,17 @@ export function tildify(file: string, home: string): string {
     : file;
 }
 
-export function sourcesText(sources: readonly string[], home: string): string {
-  return sources.map((s) => tildify(s, home)).join(' and ');
+/** Config paths as a person would type them: `./.mcp.json` in the project, `~/…` under home. */
+export function sourcesText(sources: readonly string[], home: string, cwd: string): string {
+  return sources
+    .map((s) => {
+      const rel = path.relative(cwd, s);
+      if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) {
+        return `./${rel.replace(/\\/g, '/')}`;
+      }
+      return tildify(s, home);
+    })
+    .join(' and ');
 }
 
 /** Claude Code's own session is never read: say so as an unknown finding, every time. */
@@ -214,7 +223,7 @@ export async function checkServers(
 
   const loaded = loadClaudeCodeServers(ctx.cwd, ctx.io.home);
   const configured = Object.keys(loaded.servers);
-  const where = sourcesText(loaded.sources, ctx.io.home);
+  const where = sourcesText(loaded.sources, ctx.io.home, ctx.cwd);
   if (configured.length === 0) {
     const message = 'No mcpServers entries found in Claude Code configs.';
     return {
@@ -351,12 +360,12 @@ export function dualTruthOf(check: ServerCheck) {
   };
 }
 
-export function checkedText(check: ServerCheck, home: string): string {
+export function checkedText(check: ServerCheck, home: string, cwd: string): string {
   const n = check.approved.length;
   const of = check.configured.length;
   return (
-    `Claude Code config: ${sourcesText(check.sources, home)}. ` +
-    `Watchdog started or connected to ${n === of ? `all ${n}` : `${n} of ${of}`} server${of === 1 ? '' : 's'} with its own connection` +
+    `Claude Code config: ${sourcesText(check.sources, home, cwd)}. ` +
+    `Watchdog started or connected to ${n < of ? `${n} of ${of} servers` : of === 1 ? 'the server' : of === 2 ? 'both servers' : `all ${of} servers`} with its own connection` +
     (check.skipped.length ? ` (not approved: ${check.skipped.join(', ')}).` : '.')
   );
 }

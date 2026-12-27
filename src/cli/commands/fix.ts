@@ -60,7 +60,7 @@ async function runFix(ctx: CommandContext): Promise<CommandResult> {
   const planServers = [...new Set(plan.map((p) => p.server))];
   const applyCmd = ctx.cmd('fix', '--approve', planServers.join(','), '--yes');
   const base = { command: 'fix', version: ctx.version, now: ctx.io.now() };
-  const checked = checkedText(check, ctx.io.home);
+  const checked = checkedText(check, ctx.io.home, ctx.cwd);
   const probe = [
     ...probeFindings(servers),
     ...check.skipped.map((n, i) => skippedFinding(n, i)),
