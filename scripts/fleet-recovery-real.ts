@@ -299,9 +299,12 @@ async function episode(size: number, mode: RecoveryMode, seed: number): Promise<
     }
     const latencyNs = Number(process.hrtime.bigint() - wall0);
     const recoveryCpu = cpuUs() - cpu0;
-    const states = (history.findings as { finding_id: string; state: string }[])
-      .map((f) => `${f.finding_id}:${f.state}`)
-      .sort();
+    const finalFindings = history.findings as {
+      finding_id: string;
+      state: string;
+      reasons: string[];
+    }[];
+    const states = finalFindings.map((f) => `${f.finding_id}:${f.state}`).sort();
     const recovered = (history.revalidation_plan as unknown[]).length === 0;
     return {
       size,
@@ -321,7 +324,10 @@ async function episode(size: number, mode: RecoveryMode, seed: number): Promise<
       graph_stats: { ...hook.engine.graph.stats },
       observations: hook.engine.graph.observations().length,
       final_states: states,
-      not_current: states.filter((s) => !s.endsWith(':Current')),
+      not_current: finalFindings
+        .filter((f) => f.state !== 'Current')
+        .map((f) => `${f.finding_id}:${f.state}:${f.reasons.join(',')}`)
+        .sort(),
       startup_ms: t.started - t.start,
       investigation_ms: t.investigated - t.started,
       max_rss_mb: process.resourceUsage().maxRSS / 1024,
