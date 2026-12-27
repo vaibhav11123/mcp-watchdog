@@ -50,6 +50,27 @@ Notes:
     ]);
   });
 
+  it('reads the indented Commands section of the cli/v1 help', () => {
+    const help = [
+      'mcp-watchdog 0.6.1: checks the MCP servers your tools are configured to use',
+      '',
+      'Usage: mcp-watchdog [command] [options]',
+      '',
+      'Commands',
+      "  doctor       Check each configured MCP server with Watchdog's own connection",
+      '  fix          Plan a fix for failing servers; --yes applies it, then re-checks',
+      '  guard        Catalog Guard stdio proxy',
+      '',
+      'Options',
+      '  --json            Machine output',
+      '  -h, --help        Help; mcp-watchdog <command> --help for one command',
+      '',
+      'Exit codes',
+      '  0  ok: no failing finding',
+    ].join('\n');
+    expect(listedCliCommands(help)).toEqual(['doctor', 'fix', 'guard']);
+  });
+
   it('finds nothing in text without a usage line', () => {
     expect(listedCliCommands('MCP Watchdog\n[doctor|status]\n')).toEqual([]);
   });
