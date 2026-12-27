@@ -23,6 +23,7 @@ export {
   ReferenceHost,
   toolNames,
   type CallOutcome,
+  type ProbeOutcome,
   type ConnectOutcome,
   type ServerLaunch,
 } from './referenceHost';
