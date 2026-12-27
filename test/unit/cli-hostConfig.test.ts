@@ -1,0 +1,75 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { isCliHost, loadCliConfig, originText } from '../../src/cli/hostConfig';
+import { tempMachine, type TempMachine } from './core/config/helpers';
+
+let m: TempMachine;
+afterEach(() => m?.cleanup());
+
+describe('loadCliConfig', () => {
+  it('auto reads every host with a config file', () => {
+    m = tempMachine();
+    m.write('.cursor/mcp.json', { mcpServers: { a: { command: 'a' } } });
+    m.write('.gemini/settings.json', { mcpServers: { g: { command: 'g' } } });
+    const c = loadCliConfig('auto', m.ctx);
+    expect(c.hosts).toEqual(['cursor', 'gemini']);
+    expect(Object.keys(c.servers).sort()).toEqual(['a', 'g']);
+    expect(c.origins.a![0]).toMatchObject({ host: 'cursor', layer: 'user' });
+  });
+
+  it('one host reads only that host, even when it has no config', () => {
+    m = tempMachine();
+    m.write('.cursor/mcp.json', { mcpServers: { a: { command: 'a' } } });
+    const c = loadCliConfig('codex', m.ctx);
+    expect(c.hosts).toEqual(['codex']);
+    expect(c.servers).toEqual({});
+  });
+
+  it('checks an identical cross-host definition once and a differing one per host', () => {
+    m = tempMachine();
+    m.write('.cursor/mcp.json', {
+      mcpServers: { same: { command: 'npx', args: ['x'] }, diff: { command: 'one' } },
+    });
+    m.write(
+      '.mcp.json',
+      { mcpServers: { same: { command: 'npx', args: ['x'] }, diff: { command: 'two' } } },
+      'cwd',
+    );
+    const c = loadCliConfig('auto', m.ctx);
+    expect(Object.keys(c.servers).sort()).toEqual(['diff@claude-code', 'diff@cursor', 'same']);
+    expect(c.origins.same!.map((o) => o.host)).toEqual(['cursor', 'claude-code']);
+  });
+
+  it('lists host-disabled servers without returning them for probing', () => {
+    m = tempMachine();
+    m.write('.codex/config.toml', '[mcp_servers.off]\ncommand = "x"\nenabled = false\n');
+    const c = loadCliConfig('codex', m.ctx);
+    expect(c.servers).toEqual({});
+    expect(c.disabled).toMatchObject([{ name: 'off', host: 'codex' }]);
+  });
+
+  it('describes the winning layer and what it overrode', () => {
+    m = tempMachine();
+    m.write('.cursor/mcp.json', { mcpServers: { a: { command: 'g' } } });
+    m.write('.cursor/mcp.json', { mcpServers: { a: { command: 'p' } } }, 'cwd');
+    const c = loadCliConfig('cursor', m.ctx);
+    expect(originText(c.origins.a![0]!)).toBe(
+      'Cursor .cursor/mcp.json, overriding Cursor ~/.cursor/mcp.json',
+    );
+  });
+
+  it('accepts auto and the seven host ids', () => {
+    expect(
+      [
+        'auto',
+        'cursor',
+        'vscode',
+        'windsurf',
+        'claude-code',
+        'claude-desktop',
+        'codex',
+        'gemini',
+      ].every(isCliHost),
+    ).toBe(true);
+    expect(isCliHost('pi')).toBe(false);
+  });
+});
