@@ -14,7 +14,7 @@
       "surface": "extension",
       "name": "VS Code / Open VSX extension",
       "present": true,
-      "evidence": "@vscode/vsce@4.1.1 ls --no-dependencies lists 20 files, including dist/extension.js",
+      "evidence": "@vscode/vsce@4.1.1 ls --no-dependencies lists 23 files, including dist/extension.js",
       "artifact": {
         "lister": "@vscode/vsce@4.1.1 ls --no-dependencies",
         "files": [
@@ -37,7 +37,10 @@
           "images/screenshot-servers-view.png",
           "images/screenshot-status-bar.png",
           "package.json",
-          "telemetry.json"
+          "telemetry.json",
+          "walkthrough/find-servers.md",
+          "walkthrough/restricted.md",
+          "walkthrough/review.md"
         ]
       }
     },
@@ -1713,6 +1716,7 @@
       "mcpWatchdog.reconnectServer",
       "mcpWatchdog.refresh",
       "mcpWatchdog.removeServer",
+      "mcpWatchdog.reviewAndStart",
       "mcpWatchdog.showOutput",
       "mcpWatchdog.showReviewAskPreview",
       "mcpWatchdog.starOnGitHub"
