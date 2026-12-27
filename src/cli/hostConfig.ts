@@ -2,6 +2,7 @@ import {
   discoverMcpConfigs,
   isMcpHostId,
   MCP_HOSTS,
+  type ConfigFileSummary,
   type ConfigLayerKind,
   type ConfigSourceRef,
   type LoadedServer,
@@ -31,6 +32,8 @@ export function isCliHost(value: string): value is CliHost {
 
 /** The definition a check uses, and the layer that won it in its host. */
 export interface ServerOriginInfo {
+  /** The server's name in its host's config (a check name may add `@<host>`). */
+  name: string;
   host: McpHostId;
   layer: ConfigLayerKind;
   scope: string;
@@ -47,8 +50,11 @@ export interface CliConfig {
   servers: Record<string, McpServerConfig>;
   /** Every host definition behind each check name (one unless identical across hosts). */
   origins: Record<string, ServerOriginInfo[]>;
-  /** Config files that exist and parsed. */
+  /** Config file paths that exist and parsed. */
   sources: string[];
+  files: ConfigFileSummary[];
+  /** Every path the hosts read, found or not. */
+  searched: ConfigSourceRef[];
   /** Servers a host has turned off; Watchdog lists them and does not start them. */
   disabled: Array<{ name: string; host: McpHostId; path: string }>;
   unreadable: UnreadableConfig[];
@@ -57,6 +63,7 @@ export interface CliConfig {
 
 function originOf(s: LoadedServer): ServerOriginInfo {
   return {
+    name: s.name,
     host: s.host,
     layer: s.layer,
     scope: s.scope,
@@ -111,6 +118,8 @@ export function loadCliConfig(host: CliHost, ctx: LoaderContext): CliConfig {
     servers,
     origins,
     sources: [...new Set(results.flatMap((r) => r.files.map((f) => f.path)))],
+    files: results.flatMap((r) => r.files),
+    searched: discovery.hosts.flatMap((r) => r.searched),
     disabled,
     unreadable: results.flatMap((r) => r.unreadable),
     skipped: results.flatMap((r) => r.skipped),

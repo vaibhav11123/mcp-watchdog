@@ -16,6 +16,30 @@ describe('loadCliConfig', () => {
     expect(c.origins.a![0]).toMatchObject({ host: 'cursor', layer: 'user' });
   });
 
+  it('auto with only Claude Code configs reads Claude Code, project over user', () => {
+    m = tempMachine();
+    m.write('.claude.json', {
+      mcpServers: {
+        echo: { command: 'node', args: ['user-echo.js'] },
+        shared: { command: 'node', args: ['from-user.js'] },
+      },
+    });
+    m.write(
+      '.mcp.json',
+      { mcpServers: { shared: { command: 'node', args: ['from-project.js'] } } },
+      'cwd',
+    );
+    const c = loadCliConfig('auto', m.ctx);
+    expect(c.hosts).toEqual(['claude-code']);
+    expect(Object.keys(c.servers).sort()).toEqual(['echo', 'shared']);
+    expect(c.servers.shared).toMatchObject({
+      type: 'stdio',
+      command: 'node',
+      args: ['from-project.js'],
+    });
+    expect(c.origins.shared![0]).toMatchObject({ layer: 'project', shadowed: [{ layer: 'user' }] });
+  });
+
   it('one host reads only that host, even when it has no config', () => {
     m = tempMachine();
     m.write('.cursor/mcp.json', { mcpServers: { a: { command: 'a' } } });

@@ -51,6 +51,8 @@ async function runFix(ctx: CommandContext): Promise<CommandResult> {
   const step = await checkServers(ctx, 'fix', {
     host: lastValue(flags, 'host') ?? 'auto',
     approve: flags.values.get('approve') ?? [],
+    // Applying edits .mcp.json, so fix reads Claude Code configs only.
+    only: 'claude-code',
   });
   if (step.kind === 'stopped') return step.result;
   const check = step.check;
