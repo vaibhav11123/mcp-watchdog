@@ -1,0 +1,107 @@
+{
+  "extensionId": "mcp-watchdog.mcp-watchdog",
+  "displayName": "MCP Watchdog",
+  "description": "Know which MCP servers are responding in Cursor and VS Code. Green is Watchdog's probe — not the editor session. After Fix, Overview can show Verified.",
+  "categories": [
+    "AI",
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "MCP server health",
+    "cursor mcp disconnect",
+    "mcp not connected",
+    "mcp timeout",
+    "cursor",
+    "windsurf",
+    "vscode",
+    "open vsx",
+    "dual truth",
+    "verified recovery",
+    "status bar",
+    "monitor",
+    "health check"
+  ],
+  "capabilities": [
+    {
+      "id": "server-health",
+      "name": "Server health checks",
+      "description": "Opens Watchdog's own connection to each approved MCP server and reports whether it is healthy, degraded or failed.",
+      "status": "available"
+    },
+    {
+      "id": "approval-gate",
+      "name": "Approval before connecting",
+      "description": "Launches no server command and contacts no server URL until you approve that server.",
+      "status": "available"
+    },
+    {
+      "id": "config-discovery",
+      "name": "Finds your MCP configs",
+      "description": "Reads MCP server configs from Cursor, VS Code, Windsurf, Claude Code and Claude Desktop, at workspace and user level.",
+      "status": "available"
+    },
+    {
+      "id": "cause-and-fix",
+      "name": "Failure cause and guided fix",
+      "description": "Names the likely cause of a failure in plain language and offers a fix that backs up your config first.",
+      "status": "available"
+    },
+    {
+      "id": "verified-recovery",
+      "name": "Verified recovery",
+      "description": "After a fix, checks the server again and reports whether recovery actually worked.",
+      "status": "available"
+    },
+    {
+      "id": "config-lint",
+      "name": "Config problems in the Problems panel",
+      "description": "Flags invalid JSON, a missing servers block, or an entry with neither a command nor a URL in your MCP config.",
+      "status": "available"
+    },
+    {
+      "id": "incident-export",
+      "name": "Incident timeline export",
+      "description": "Saves the recent health changes of your servers as a Markdown timeline.",
+      "status": "available"
+    },
+    {
+      "id": "tool-count",
+      "name": "Tool count check",
+      "description": "After a successful check, lists the server’s tools and shows how many it offers.",
+      "status": "opt-in"
+    },
+    {
+      "id": "tool-change-alerts",
+      "name": "Tool list change alerts",
+      "description": "Tells you when the set of tool names a server offers changes.",
+      "status": "opt-in"
+    },
+    {
+      "id": "http-reachability",
+      "name": "HTTP reachability pre-check",
+      "description": "Before a full MCP check of an HTTP server, tests whether its URL answers at all, to separate network problems from MCP problems.",
+      "status": "opt-in"
+    },
+    {
+      "id": "credential-check",
+      "name": "Credential check",
+      "description": "Calls one tool you choose after each successful check, to confirm the server’s credentials still work.",
+      "status": "opt-in"
+    },
+    {
+      "id": "catalog-guard",
+      "name": "Catalog Guard",
+      "description": "Routes a stdio server through Watchdog so an out-of-date tool list cannot replace a newer one.",
+      "status": "opt-in"
+    },
+    {
+      "id": "cloud-bridge",
+      "name": "Self-hosted Watchdog Cloud",
+      "description": "Sends server names and health changes, never secrets, to a Watchdog Cloud you host yourself.",
+      "status": "opt-in"
+    }
+  ]
+}

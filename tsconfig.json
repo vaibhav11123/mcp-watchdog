@@ -54,7 +54,8 @@
     "scripts/ea-x7-drift.ts",
     "scripts/ea-x10-live-arms.ts",
     "scripts/measure/*.ts",
-    "scripts/capabilities.ts"
+    "scripts/capabilities.ts",
+    "scripts/distribution.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

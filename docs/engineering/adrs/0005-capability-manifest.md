@@ -33,6 +33,6 @@ The result is committed as `packages/core/src/capabilities/capabilities.json`. `
 ## Consequences
 
 - A change that adds, removes or gates a command, setting or CLI command changes the manifest, and CI asks for `npm run build && npm run capabilities` in the same PR.
-- Distribution metadata (listings, registry entries, install links) is generated from this manifest and claims only what it marks `available` or `opt-in`.
+- Distribution metadata (listings, registry entries, install links) is generated from this manifest and claims only what it marks `available` or `opt-in`. `scripts/distribution.ts` writes `distribution/`: a channel gets files only when the environments and capabilities it requires are present, and otherwise is recorded in `distribution/channels.json` as `not-ready` with what it waits for. The MCP Registry entry requires both the MCP adapter and the npm package, so no registry metadata exists without an installable server.
 - The CLI-help parser reads usage lines; once the CLI has a command registry, the `cli-command` check should read the registry instead.
 - The Agent Skill and MCP adapter surfaces report `unsupported` until their artifacts exist; when one appears, its slice adds the checks for it (generation fails until it does).

@@ -1,0 +1,166 @@
+{
+  "schema": "mcp-watchdog/distribution/v1",
+  "generator": "scripts/distribution.ts",
+  "capabilitySchema": "mcp-watchdog/capabilities/v1",
+  "channels": [
+    {
+      "id": "extension-listing",
+      "name": "Open VSX and VS Marketplace listing",
+      "status": "ready",
+      "files": [
+        "distribution/extension/listing.json",
+        "distribution/extension/listing.md"
+      ],
+      "missing": [],
+      "sources": [
+        "https://code.visualstudio.com/api/working-with-extensions/publishing-extension",
+        "https://code.visualstudio.com/api/references/extension-manifest",
+        "https://github.com/eclipse/openvsx/wiki/Publishing-Extensions"
+      ],
+      "publication": "The existing release workflow: a version tag (maintainer or release cadence) runs vsce and ovsx with the VSCE_PAT and OVSX_PAT repository secrets."
+    },
+    {
+      "id": "github-release",
+      "name": "GitHub Releases",
+      "status": "ready",
+      "files": [
+        "distribution/github/release-notes.md"
+      ],
+      "missing": [],
+      "sources": [
+        "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+        "https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes"
+      ],
+      "publication": "The existing release workflow: a version tag (maintainer or release cadence) creates the release with the VSIX attached."
+    },
+    {
+      "id": "npm",
+      "name": "npm package",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:npm-cli",
+        "capability:server-health@npm-cli",
+        "capability:capability-discovery@npm-cli"
+      ],
+      "reason": "Waits for: There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
+        "https://docs.npmjs.com/generating-provenance-statements",
+        "https://docs.npmjs.com/trusted-publishers"
+      ],
+      "publication": "Maintainer authorization to publish under the npm name, npm trusted publishing (OIDC) set up on npmjs.com, and a release-validated build."
+    },
+    {
+      "id": "mcp-registry",
+      "name": "Official MCP Registry",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:mcp-adapter",
+        "environment:npm-cli"
+      ],
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/generic-server-json.md",
+        "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/official-registry-requirements.md",
+        "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/package-types.mdx",
+        "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+      ],
+      "publication": "Maintainer authorization; the npm package published first with a matching mcpName; mcp-publisher login with GitHub for the io.github namespace, then mcp-publisher publish."
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor one-click MCP install",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:mcp-adapter",
+        "environment:npm-cli"
+      ],
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://cursor.com/docs/context/mcp/install-links"
+      ],
+      "publication": "Nothing beyond the npm release: add the link to the README after it."
+    },
+    {
+      "id": "vscode-mcp",
+      "name": "VS Code MCP install link",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:mcp-adapter",
+        "environment:npm-cli"
+      ],
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://code.visualstudio.com/api/extension-guides/ai/mcp"
+      ],
+      "publication": "Nothing beyond the npm release; the by-name link also needs the MCP Registry entry."
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code plugin",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:agent-skill"
+      ],
+      "reason": "Waits for: There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins-reference",
+        "https://code.claude.com/docs/en/plugin-marketplaces"
+      ],
+      "publication": "Maintainer authorization to add a plugin marketplace entry (a .claude-plugin/marketplace.json in this repository) or to submit to Anthropic’s directory."
+    },
+    {
+      "id": "codex",
+      "name": "Codex plugin (Agent Plugins format)",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:agent-skill"
+      ],
+      "reason": "Waits for: There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+      "sources": [
+        "https://developers.openai.com/plugins/build/plugins",
+        "https://developers.openai.com/plugins/build/skills",
+        "https://developers.openai.com/plugins/deploy/submission"
+      ],
+      "publication": "Maintainer authorization to add the plugin to a marketplace or to submit it through the OpenAI plugin dashboard."
+    },
+    {
+      "id": "glama",
+      "name": "Glama MCP server directory",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:mcp-adapter",
+        "environment:npm-cli"
+      ],
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://glama.ai/mcp/faq",
+        "https://glama.ai/blog/2025-07-08-what-is-glamajson"
+      ],
+      "publication": "Maintainer authorization to submit the repository on glama.ai and claim the listing with GitHub; glama.json goes in the repository root."
+    },
+    {
+      "id": "awesome-mcp-servers",
+      "name": "awesome-mcp-servers list entry",
+      "status": "not-ready",
+      "files": [],
+      "missing": [
+        "environment:mcp-adapter",
+        "environment:npm-cli"
+      ],
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "sources": [
+        "https://github.com/punkpeye/awesome-mcp-servers/blob/main/CONTRIBUTING.md",
+        "https://github.com/punkpeye/awesome-mcp-servers#legend"
+      ],
+      "publication": "Maintainer authorization to open a pull request upstream; the list requires a Glama listing backlink first."
+    }
+  ]
+}
