@@ -7,12 +7,48 @@
 
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { childEnv } from '../hygiene/childEnv';
 import { killTree } from './exec';
 import { resolveClaudeBinary, runClaudeCodeScenario } from '../adapters/claudeCode';
 import { resolveCodexBinary, runCodexModelScenario } from '../adapters/codex';
-import { resolveGeminiBinary, runGeminiCliScenario } from '../adapters/geminiCli';
+import {
+  resolveGeminiBinary,
+  runGeminiCliScenario,
+  type GeminiBinaryInfo,
+} from '../adapters/geminiCli';
+import {
+  EXCLUDED_BUILTIN_CLASSES,
+  agentDefinitionMarkdown,
+  runGeminiProcess,
+  type AgentMcpServer,
+} from '../effectiveAccess/x9/runner';
+import {
+  ScriptedGeminiServer,
+  lastFunctionResponses,
+  type ScriptedGeminiPolicy,
+} from '../mock/scriptedGeminiServer';
+import {
+  DELEGATION_CHILD_COUNTS,
+  PROBE_TOOL,
+  QUALIFY_SERVER_KEY,
+  SWARM_QUALIFICATION_SCHEMA,
+  assertQualificationModel,
+  delegationPolicy,
+  delegationVerdict,
+  parallelCallsPolicy,
+  parallelVerdict,
+  parseProbeLog,
+  qualifyChildBody,
+  qualifyChildName,
+  qualifyChildServerKey,
+  type DelegationResult,
+  type ParallelCallsResult,
+  type ProbeInterval,
+  type RouteQualification,
+  type SwarmQualificationPacket,
+} from './qualifyGemini';
 import { readLinuxProcess, type LinuxProcessSample } from './processIdentity';
 
 export type ObservationStatus = 'observed' | 'unsupported';
@@ -663,4 +699,207 @@ export async function qualifyAll(repoRoot: string): Promise<QualificationPacket[
   writePacket(repoRoot, 'gemini-cli.json', packets[2]!);
   writePacket(repoRoot, 'acyclic.json', packets[3]!);
   return packets;
+}
+
+export interface GeminiSwarmQualifyOptions {
+  readonly repoRoot: string;
+  /** Default: the pinned resolution order of `resolveGeminiBinary`. */
+  readonly geminiBin?: string;
+  readonly probeDelayMs?: number;
+  readonly timeoutMs?: number;
+}
+
+interface ScriptedHostRun {
+  readonly stdout: string;
+  readonly intervals: ProbeInterval[];
+  readonly requests: { agent: string; tools: string[] }[];
+  readonly parentResponses: { name: string; output: string }[][];
+  readonly policyFailures: readonly string[];
+  readonly exitCode: number | null;
+}
+
+function tsxEntry(repoRoot: string, rel: string): string[] {
+  return [
+    process.execPath,
+    path.join(repoRoot, 'node_modules/tsx/dist/cli.mjs'),
+    path.join(repoRoot, 'packages/reliability-bench/src', rel),
+  ];
+}
+
+async function runScriptedGemini(
+  opts: GeminiSwarmQualifyOptions,
+  binary: string,
+  policy: ScriptedGeminiPolicy,
+  setup: (home: string, probe: (agent: string) => AgentMcpServer) => void,
+): Promise<ScriptedHostRun> {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-qualify-')));
+  const home = path.join(root, 'home');
+  const work = path.join(root, 'work');
+  const log = path.join(root, 'probe.jsonl');
+  fs.mkdirSync(path.join(home, '.gemini', 'agents'), { recursive: true });
+  fs.mkdirSync(work, { recursive: true });
+  const entry = tsxEntry(opts.repoRoot, 'swarm/qualifyProbeServerMain.ts');
+  const probe = (agent: string): AgentMcpServer => ({
+    command: entry[0] ?? process.execPath,
+    args: [...entry.slice(1), agent, log, String(opts.probeDelayMs ?? 800)],
+  });
+  setup(home, probe);
+  const requests: { agent: string; tools: string[] }[] = [];
+  const parentResponses: { name: string; output: string }[][] = [];
+  const server = new ScriptedGeminiServer(async (req) => {
+    const reply = await policy(req);
+    requests.push({ agent: reply.agent, tools: [...req.toolNames] });
+    if (reply.agent === 'parent') parentResponses.push(lastFunctionResponses(req.contents));
+    return reply;
+  });
+  const baseUrl = await server.start();
+  try {
+    const run = await runGeminiProcess({
+      binary,
+      prompt: 'Fleet Doctor qualification run.',
+      model: 'scripted-qualification',
+      cwd: work,
+      home,
+      baseUrl,
+      timeoutMs: opts.timeoutMs ?? 120_000,
+    });
+    return {
+      stdout: run.stdout,
+      intervals: fs.existsSync(log) ? parseProbeLog(fs.readFileSync(log, 'utf8')) : [],
+      requests,
+      parentResponses,
+      policyFailures: server.policyFailures(),
+      exitCode: run.exitCode,
+    };
+  } finally {
+    await server.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function toolUses(stdout: string, name: string): number {
+  return stdout
+    .split('\n')
+    .filter((l) => l.startsWith('{'))
+    .map((l) => {
+      try {
+        return JSON.parse(l) as { type?: string; tool_name?: string };
+      } catch {
+        return {};
+      }
+    })
+    .filter((e) => e.type === 'tool_use' && e.tool_name === name).length;
+}
+
+async function requireGemini(opts: GeminiSwarmQualifyOptions): Promise<GeminiBinaryInfo> {
+  const binary = await resolveGeminiBinary(opts.geminiBin, opts.repoRoot);
+  if (binary === null) throw new Error('missing host: gemini');
+  return binary;
+}
+
+/** D2: does the host execute several function calls from one model turn concurrently? */
+export async function qualifyGeminiParallelCalls(
+  opts: GeminiSwarmQualifyOptions,
+  calls = 3,
+): Promise<ParallelCallsResult> {
+  const binary = await requireGemini(opts);
+  const run = await runScriptedGemini(
+    opts,
+    binary.path,
+    parallelCallsPolicy(calls),
+    (home, probe) =>
+      fs.writeFileSync(
+        path.join(home, '.gemini', 'settings.json'),
+        JSON.stringify({
+          security: { auth: { selectedType: 'gemini-api-key' } },
+          privacy: { usageStatisticsEnabled: false },
+          tools: { exclude: EXCLUDED_BUILTIN_CLASSES },
+          mcpServers: { [QUALIFY_SERVER_KEY]: { ...probe('parent'), trust: true } },
+        }),
+      ),
+  );
+  if (run.policyFailures.length > 0) throw new Error(run.policyFailures.join('; '));
+  const second = run.parentResponses[1] ?? [];
+  return parallelVerdict(calls, run.intervals, second.filter((r) => r.name === PROBE_TOOL).length);
+}
+
+/** D4: does one parent turn of k `invoke_agent` calls run k isolated native children? */
+export async function qualifyGeminiNativeDelegation(
+  opts: GeminiSwarmQualifyOptions,
+  children: number,
+): Promise<DelegationResult> {
+  const binary = await requireGemini(opts);
+  const run = await runScriptedGemini(
+    opts,
+    binary.path,
+    delegationPolicy(children),
+    (home, probe) => {
+      fs.writeFileSync(
+        path.join(home, '.gemini', 'settings.json'),
+        JSON.stringify({
+          security: { auth: { selectedType: 'gemini-api-key' } },
+          privacy: { usageStatisticsEnabled: false },
+          tools: { exclude: EXCLUDED_BUILTIN_CLASSES },
+        }),
+      );
+      for (let i = 0; i < children; i += 1)
+        fs.writeFileSync(
+          path.join(home, '.gemini', 'agents', `${qualifyChildName(i)}.md`),
+          agentDefinitionMarkdown({
+            name: qualifyChildName(i),
+            description: `Fleet Doctor qualification child ${i + 1}`,
+            model: 'scripted-qualification',
+            tools: [`mcp_${qualifyChildServerKey(i)}_*`],
+            mcpServers: { [qualifyChildServerKey(i)]: probe(qualifyChildName(i)) },
+            body: qualifyChildBody(i),
+          }),
+        );
+    },
+  );
+  if (run.policyFailures.length > 0) throw new Error(run.policyFailures.join('; '));
+  return delegationVerdict({
+    children,
+    invokeAgentCalls: toolUses(run.stdout, 'invoke_agent'),
+    requests: run.requests,
+    intervals: run.intervals,
+    results: run.parentResponses
+      .flat()
+      .filter((r) => r.name === 'invoke_agent')
+      .map((r) => r.output),
+  });
+}
+
+/** The FD-10 packet: host mechanism on the scripted route, live routes listed as pending. */
+export async function qualifyGeminiSwarm(
+  opts: GeminiSwarmQualifyOptions,
+  liveRoutes: readonly RouteQualification[],
+): Promise<SwarmQualificationPacket> {
+  for (const r of liveRoutes) assertQualificationModel(r.route.split('/').at(-1) ?? '');
+  const binary = await requireGemini(opts);
+  const parallel = await qualifyGeminiParallelCalls(opts);
+  const delegation: DelegationResult[] = [];
+  for (const k of DELEGATION_CHILD_COUNTS)
+    delegation.push(await qualifyGeminiNativeDelegation(opts, k));
+  const hostOk =
+    parallel.verdict === 'concurrent' && delegation.every((d) => d.verdict !== 'not_delegated');
+  return {
+    schema: SWARM_QUALIFICATION_SCHEMA,
+    work_order: 'FD-10',
+    host: { name: 'gemini-cli', version: binary.versionText },
+    model_route: 'scripted (mock/scriptedGeminiServer.ts)',
+    probe_delay_ms: opts.probeDelayMs ?? 800,
+    parallel_function_calls: parallel,
+    native_delegation: delegation,
+    routes: [
+      {
+        route: 'gemini-cli/scripted',
+        kind: 'scripted',
+        status: hostOk ? 'qualified' : 'not_qualified',
+        note: 'Host mechanism only: the scripted model emits the parallel calls and invoke_agent turns.',
+      },
+      ...liveRoutes,
+    ],
+    scope:
+      'Qualifies Gemini CLI execution of parallel function calls and native subagents with a scripted model. Whether a live model chooses them is qualified per live route.',
+  };
 }
