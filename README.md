@@ -92,7 +92,7 @@ When a check fails:
 
 Unannounced CLI for Claude Code-style configs (same cause taxonomy; **host session stays Unknown**).
 
-**There is no installed-extension shell command.** An Open VSX / Marketplace / VSIX install does **not** put `mcp-watchdog` on your `PATH`. Watchdog does not publish this CLI to npm. The only supported workflow is a **repo clone**:
+**There is no installed-extension shell command.** An Open VSX / Marketplace / VSIX install does **not** put `mcp-watchdog` on your `PATH`. Run the CLI from a **repo clone**, or install the packed tarball built from it (below):
 
 ```bash
 git clone https://github.com/vaibhav11123/mcp-watchdog.git
@@ -105,7 +105,7 @@ node bin/mcp-watchdog.mjs restore --from .mcp-watchdog/backups/<file>
 node bin/mcp-watchdog.mjs rate         # gh star when possible + one store listing
 ```
 
-Always invoke via `node bin/mcp-watchdog.mjs …` from that clone (after `npm run build`).
+From the clone, invoke it via `node bin/mcp-watchdog.mjs …` (after `npm run build`).
 
 ### Investigate a session
 
@@ -134,6 +134,21 @@ node bin/mcp-watchdog.mjs report --check watchdog-report
 Command Palette: **MCP Watchdog: Rate / review…** (GitHub star when signed in + in-IDE Marketplace details on VS Code, or one Open VSX page on Cursor). Does **not** auto-post store reviews. Ask-after-recovery is one-shot — **Not now** never nags again.
 
 Never prints secret env values. Editor Overview remains the primary product surface.
+
+### Install the terminal CLI
+
+The CLI also builds as a standalone npm package, `mcp-watchdog`: Node 20 or newer, one bundled file, no install-time dependencies. CI installs the tarball offline on Linux and Windows and runs it with no clone and no dev dependencies. To build and run it from a clone:
+
+```bash
+npm ci
+npm run pack:cli -- --pack-destination packages/cli   # writes packages/cli/mcp-watchdog-<version>.tgz
+npx --package ./packages/cli/mcp-watchdog-<version>.tgz mcp-watchdog doctor   # one-off run
+npm install -g ./packages/cli/mcp-watchdog-<version>.tgz                      # or put it on PATH
+mcp-watchdog doctor
+npm uninstall -g mcp-watchdog
+```
+
+Once the package is published to the npm registry, `npx mcp-watchdog doctor` will run it with no clone.
 
 ## Demo
 

@@ -35,6 +35,10 @@ jobs:
             exit 1
           } || true
 
+      # Content and size gate only; the CLI package is not published from this workflow.
+      - name: Verify npm CLI package contents
+        run: node scripts/pack-cli.mjs
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

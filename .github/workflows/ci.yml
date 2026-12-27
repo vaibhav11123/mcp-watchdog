@@ -93,6 +93,39 @@ jobs:
       - run: npm run test:unit -- --shard=${{ matrix.shard }}/${{ matrix.shards }}
       - run: npm run build
 
+  # The terminal CLI as its own npm package, never published: scripts/pack-cli.mjs stages it and
+  # gates `npm pack` against the file allowlist and size budget, then the tarball is installed
+  # offline into a temp prefix and HOME and run with no clone and no dev deps (help, doctor
+  # against a fixture server, no env/header values printed), upgraded and uninstalled.
+  # Node 20 is the package's engines floor.
+  cli-package:
+    name: cli package (${{ matrix.os }}, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: '22' }
+          - { os: windows-latest, node: '22' }
+          - { os: ubuntu-latest, node: '20' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: ${{ matrix.node }}
+          cache: ${{ runner.os == 'Windows' && '' || 'npm' }}
+      # Restore-only: the unit job saves this exact key after its npm ci.
+      - id: modules
+        if: runner.os == 'Windows'
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - run: node scripts/check-cli-tarball.mjs
+
   host:
     runs-on: ubuntu-latest
     strategy:
@@ -129,7 +162,7 @@ jobs:
   # with continue-on-error and leave them out of this gate until capacity is stable.
   ci:
     name: CI
-    needs: [checks, unit, host]
+    needs: [checks, unit, cli-package, host]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -139,6 +172,7 @@ jobs:
           results=(
             "${{ needs.checks.result }}"
             "${{ needs.unit.result }}"
+            "${{ needs.cli-package.result }}"
             "${{ needs.host.result }}"
           )
           for r in "${results[@]}"; do
