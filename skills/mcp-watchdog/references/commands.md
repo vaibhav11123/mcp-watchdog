@@ -53,6 +53,12 @@ Diagnoses recordings made by `record` offline; starts nothing. Each `--config` a
 
 Checks a written report folder against its `manifest.json`. Exit 0 every file matches, 1 a file is missing or changed.
 
+## demo
+
+`mcp-watchdog demo --json`
+
+Runs the real `doctor` and `fix --yes` against two synthetic servers bundled with Watchdog, in a temporary project it deletes afterwards. Never reads the user's configs, home directory or keys, and uses no network, so it needs no `--approve`. Every result carries `simulation: true`: never report it as the state of the user's servers. Exit 0 the synthetic failure was diagnosed, fixed and verified; 1 it was not; 130 interrupted.
+
 ## lab
 
 `mcp-watchdog lab reproduce <id> --json`

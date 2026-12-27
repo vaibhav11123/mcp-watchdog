@@ -33,6 +33,8 @@ Always pass `--json`: stdout is then exactly one JSON document, and `exitCode` i
 5. The plan exits 4 again, now with `approval.action: apply_fix`. Show `approval.items` (one step per line) and `approval.reason`. Only if the user says yes, run `approval.command` (it ends in `--yes`).
 6. Read `verification.outcome`. `resolved`: tell the user to restart that server in their host, as `nextAction.description` says. `partial` or `unresolved`: show the failing findings; `nextAction.command` is a `restore`, which needs the user's yes.
 
+To show what Watchdog does without touching the user's setup, run `mcp-watchdog demo --json`. It uses synthetic servers in a temporary directory, needs no approval, and its results are labelled `simulation: true`.
+
 Stop when `nextAction` is null, or when `nextAction.requiresApproval` is true and the user has not approved that step.
 
 ## 3. Rules
