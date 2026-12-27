@@ -499,7 +499,7 @@ export function runPipeline(opts: PipelineOptions): PipelineResult {
       cost: { compute_s: finalists.length * 15 * 5, live_requests: 0, live_tokens: 0 },
       status: 'blocked',
       blocked_by:
-        'scripted model and D0 diagnosis rules (PR #146, open); the arm interface and runner (PR #136) are merged',
+        'a driver that runs a candidate configuration on the arm runner (PR #136) with the scripted model (PR #146)',
     },
     {
       id: 'latency-model-by-role',
