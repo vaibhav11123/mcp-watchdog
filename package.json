@@ -35,8 +35,17 @@
   },
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": false,
-      "description": "MCP Watchdog launches user-configured stdio commands and opens HTTP/SSE endpoints after its own approval gate; it does not run in Restricted Mode."
+      "supported": "limited",
+      "description": "In Restricted Mode, MCP Watchdog only explains why it is paused: it does not read MCP config, start stdio commands or open HTTP/SSE endpoints until you trust the folder and approve the servers.",
+      "restrictedConfigurations": [
+        "mcpWatchdog.requireApproval",
+        "mcpWatchdog.perServer",
+        "mcpWatchdog.cloudBridge.enabled",
+        "mcpWatchdog.cloudBridge.url",
+        "mcpWatchdog.catalogGuard.enabledServers",
+        "mcpWatchdog.investigation.enabled",
+        "mcpWatchdog.investigation.recordingsDir"
+      ]
     }
   },
   "categories": [
@@ -97,6 +106,11 @@
       {
         "command": "mcpWatchdog.reviewTrust",
         "title": "MCP Watchdog: Review Trusted Servers"
+      },
+      {
+        "command": "mcpWatchdog.reviewAndStart",
+        "title": "MCP Watchdog: Review Servers and Run First Check",
+        "icon": "$(shield)"
       },
       {
         "command": "mcpWatchdog.exportIncidentMarkdown",
@@ -167,6 +181,16 @@
       ],
       "view/item/context": [
         {
+          "command": "mcpWatchdog.reviewAndStart",
+          "when": "view == mcpWatchdog.servers && viewItem == mcpWatchdogPending",
+          "group": "inline"
+        },
+        {
+          "command": "mcpWatchdog.reviewTrust",
+          "when": "view == mcpWatchdog.servers && viewItem =~ /^mcpWatchdog(Pending|NotApproved)$/",
+          "group": "1_triage@0"
+        },
+        {
           "command": "mcpWatchdog.reconnectOne",
           "when": "view == mcpWatchdog.servers && viewItem =~ /^mcpWatchdogServer/",
           "group": "inline"
@@ -197,35 +221,63 @@
       {
         "id": "mcpWatchdog.getStarted",
         "title": "Get started with MCP Watchdog",
-        "description": "Monitor MCP server health from the activity bar—not the Extensions panel.",
+        "description": "Check that your MCP servers respond, see why one fails, and know what to do next.",
         "steps": [
           {
             "id": "openServersView",
-            "title": "Open the dashboard",
-            "description": "The live UI is in the **activity bar** (left icon strip): **Overview** dashboard + **Servers** list—not inside **Extensions**.\n\n[Open MCP Watchdog](command:mcpWatchdog.focusServersView)",
+            "title": "See which MCP servers Watchdog found",
+            "description": "Watchdog reads the MCP config your editor already uses and lists every server it found, with the file it came from. It starts nothing yet.\n\n[Open MCP Watchdog](command:mcpWatchdog.focusServersView)",
             "media": {
-              "image": "images/screenshot-servers-view.png",
-              "altText": "MCP Watchdog Servers tree in the sidebar"
+              "markdown": "walkthrough/find-servers.md"
             },
             "completionEvents": [
               "onView:mcpWatchdog.overview"
             ]
           },
           {
-            "id": "addMcpConfig",
-            "title": "Add MCP config",
-            "description": "Use **.cursor/mcp.json** (Cursor) or **.vscode/mcp.json** (VS Code). Cursor often uses a `mcpServers` block.\n\n[Open or create MCP config](command:mcpWatchdog.openMcpConfig)",
+            "id": "trustFolder",
+            "title": "Trust this folder",
+            "description": "This folder is in Restricted Mode, so Watchdog does not read its MCP config or start any server.\n\n[Manage Workspace Trust](command:workbench.trust.manage)",
+            "when": "!isWorkspaceTrusted",
+            "media": {
+              "markdown": "walkthrough/restricted.md"
+            },
             "completionEvents": [
-              "onCommand:mcpWatchdog.openMcpConfig"
+              "onContext:isWorkspaceTrusted"
+            ]
+          },
+          {
+            "id": "addMcpConfig",
+            "title": "Add an MCP server",
+            "description": "No MCP servers found yet. Add one to **.cursor/mcp.json** (Cursor), **.vscode/mcp.json** (VS Code) or your Windsurf or Claude config; Watchdog picks it up when you save.\n\n[Create MCP config](command:mcpWatchdog.openMcpConfig)",
+            "when": "mcpWatchdog.stage == no_config || mcpWatchdog.stage == empty_servers",
+            "media": {
+              "markdown": "walkthrough/find-servers.md"
+            },
+            "completionEvents": [
+              "onCommand:mcpWatchdog.openMcpConfig",
+              "onContext:mcpWatchdog.stage == review",
+              "onContext:mcpWatchdog.stage == monitoring"
+            ]
+          },
+          {
+            "id": "reviewServers",
+            "title": "Review once, then the first check runs",
+            "description": "The review lists every command Watchdog would start and every URL it would open. Allow it once and the first check runs right away.\n\n[Review servers](command:mcpWatchdog.reviewAndStart)",
+            "media": {
+              "markdown": "walkthrough/review.md"
+            },
+            "completionEvents": [
+              "onContext:mcpWatchdog.stage == monitoring"
             ]
           },
           {
             "id": "statusBar",
-            "title": "Check the status bar",
-            "description": "When servers are monitored, the bottom-right status bar shows **Watchdog: healthy/total**. That count is Watchdog’s own connection, not the editor’s MCP session.\n\n[Show server status](command:mcpWatchdog.showStatus)",
+            "title": "Read the result",
+            "description": "Each row says Healthy, Retrying or Failed. A failed row names the cause and the next step. The status bar shows **Watchdog: healthy/total**. Results come from Watchdog's own connection, not the editor's MCP session.\n\n[Show server status](command:mcpWatchdog.showStatus)",
             "media": {
-              "image": "images/screenshot-status-bar.png",
-              "altText": "MCP Watchdog status bar indicator"
+              "image": "images/screenshot-overview-verified.png",
+              "altText": "MCP Watchdog Overview with a healthy server marked Verified: resolved"
             },
             "completionEvents": [
               "onCommand:mcpWatchdog.showStatus"
@@ -236,12 +288,29 @@
     ],
     "viewsWelcome": [
       {
-        "view": "mcpWatchdog.overview",
-        "contents": "**MCP Watchdog** monitors your MCP servers.\n\n[Open a folder](command:workbench.action.openFolder)\n\nThen add **.cursor/mcp.json** or **.vscode/mcp.json**.\n\n[Create MCP config](command:mcpWatchdog.openMcpConfig)"
+        "view": "mcpWatchdog.servers",
+        "contents": "This folder is in Restricted Mode. Watchdog does not read MCP config or start servers in a folder you have not trusted.\n[Manage Workspace Trust](command:workbench.trust.manage)",
+        "when": "mcpWatchdog.stage == restricted"
       },
       {
         "view": "mcpWatchdog.servers",
-        "contents": "Per-server list with latency and reconnect.\n\n[Open Overview](command:mcpWatchdog.overview.focus)\n\n[Create MCP config](command:mcpWatchdog.openMcpConfig)"
+        "contents": "Open a folder to see its MCP servers.\n[Open Folder](command:vscode.openFolder)",
+        "when": "mcpWatchdog.stage == no_workspace"
+      },
+      {
+        "view": "mcpWatchdog.servers",
+        "contents": "No MCP config found. Watchdog reads .cursor/mcp.json and .vscode/mcp.json in this folder, plus your Cursor, VS Code, Windsurf and Claude configs.\n[Create MCP Config](command:mcpWatchdog.openMcpConfig)",
+        "when": "mcpWatchdog.stage == no_config"
+      },
+      {
+        "view": "mcpWatchdog.servers",
+        "contents": "Want to see a failure first?\n[Try the Demo](command:mcpWatchdog.openDemo)",
+        "when": "mcpWatchdog.stage == no_config && mcpWatchdog.demoAvailable"
+      },
+      {
+        "view": "mcpWatchdog.servers",
+        "contents": "Your MCP config has no valid server entries. Each entry needs a command (stdio) or a url (http or sse).\n[Edit MCP Config](command:mcpWatchdog.openMcpConfig)",
+        "when": "mcpWatchdog.stage == empty_servers"
       }
     ],
     "viewsContainers": {
@@ -264,7 +333,8 @@
         {
           "id": "mcpWatchdog.servers",
           "name": "Servers",
-          "contextualTitle": "MCP servers (health)"
+          "contextualTitle": "MCP servers (health)",
+          "visibility": "collapsed"
         }
       ]
     },

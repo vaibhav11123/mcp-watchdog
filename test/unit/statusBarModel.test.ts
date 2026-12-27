@@ -46,7 +46,15 @@ describe('buildStatusBarModel', () => {
       sources: ['.cursor/mcp.json'],
       serverCount: 2,
     });
-    expect(m.text).toContain('untrusted');
+    expect(m.text).toContain('needs review');
+    expect(m.tooltipLines[0]).toMatch(/Nothing starts until you approve/);
     expect(m.severity).toBe('warning');
+  });
+
+  it('restricted mode is quiet and never counts servers', () => {
+    const m = buildStatusBarModel([], { kind: 'restricted' });
+    expect(m.text).toBe('$(circle-slash) Watchdog');
+    expect(m.tooltipLines.join(' ')).toMatch(/Restricted Mode/);
+    expect(m.severity).toBe('none');
   });
 });

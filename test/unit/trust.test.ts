@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { McpServerConfig } from '../../src/config-core';
 import {
+  computeServerFingerprints,
   computeServerSetFingerprint,
   displayUrl,
   formatServerSummary,
@@ -168,5 +169,37 @@ describe('TrustStore', () => {
 
     await store.revoke();
     expect(store.get()).toBeUndefined();
+  });
+});
+
+describe('per-server fingerprints', () => {
+  it('change only for the server whose command, args, url, cwd or env names changed', () => {
+    const before = computeServerFingerprints(baseServers());
+    const after = computeServerFingerprints({
+      ...baseServers(),
+      alpha: { type: 'stdio', command: 'node', args: ['a.js'], env: { NEW_KEY: 'v' } },
+    });
+    expect(after.beta).toBe(before.beta);
+    expect(after.alpha).not.toBe(before.alpha);
+  });
+
+  it('ignore env and header values', () => {
+    const a = computeServerFingerprints({
+      beta: { type: 'http', url: 'http://x', headers: { Authorization: 'one' } },
+    });
+    const b = computeServerFingerprints({
+      beta: { type: 'http', url: 'http://x', headers: { Authorization: 'two' } },
+    });
+    expect(a).toEqual(b);
+  });
+
+  it('are stored with an approval and stay optional', async () => {
+    const memento = makeMemoryMemento();
+    const store = new TrustStore(memento, '/w');
+    await store.approve('fp', ['alpha']);
+    expect(store.get()).toEqual({ fingerprint: 'fp', allowedServers: ['alpha'] });
+    await store.approve('fp', ['alpha'], { alpha: 'x' });
+    expect(store.get()?.serverFingerprints).toEqual({ alpha: 'x' });
+    expect(store.isServerAllowed('fp', 'alpha')).toBe(true);
   });
 });

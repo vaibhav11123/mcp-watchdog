@@ -38,10 +38,11 @@
     },
     {
       "name": "trust_decision",
-      "description": "Review & Allow outcome (allowed / revoked / deferred).",
+      "description": "Server review outcome (allowed / revoked / deferred) and where it was made (overview review or the choose-servers list). Counts only; no server names.",
       "properties": {
         "outcome": { "classification": "SystemMetaData", "purpose": "FeatureInsight" },
-        "allowedCount": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true }
+        "allowedCount": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true },
+        "surface": { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
       }
     },
     {

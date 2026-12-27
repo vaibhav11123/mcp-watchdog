@@ -42,6 +42,7 @@ export type UiCommandName =
   | 'showOutput'
   | 'refresh'
   | 'reviewTrust'
+  | 'reviewAndStart'
   | 'exportIncident'
   | 'acceptFailure'
   | 'fixFailure'
@@ -98,9 +99,12 @@ export interface TriageActionProps {
   causeId?: CauseId;
 }
 
+export type TrustSurface = 'overview' | 'quickpick';
+
 export interface TrustDecisionProps {
   outcome: TrustOutcome;
   allowedCount: number;
+  surface?: TrustSurface;
 }
 
 export interface SettingsChangeProps {

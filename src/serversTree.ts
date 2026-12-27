@@ -2,7 +2,13 @@ import * as vscode from 'vscode';
 import { ServerStatus } from './monitor';
 import { redactSecrets } from './secretRedact';
 import { escapeMarkdownPlain } from './ui/markdownEscape';
-import { formatTreeDescription, stateThemeIcon, STATE_PRESENTATION } from './ui/statePresentation';
+import {
+  formatTreeDescription,
+  stateThemeIcon,
+  STATE_PRESENTATION,
+  UNTRUSTED_PRESENTATION,
+} from './ui/statePresentation';
+import { AWAITING_APPROVAL, NOT_APPROVED } from './onboarding';
 
 class ServerTreeItem extends vscode.TreeItem {
   constructor(
@@ -10,6 +16,28 @@ class ServerTreeItem extends vscode.TreeItem {
     status: ServerStatus,
   ) {
     super(status.name, vscode.TreeItemCollapsibleState.None);
+
+    if (
+      status.state === 'disconnected' &&
+      (status.lastError === AWAITING_APPROVAL || status.lastError === NOT_APPROVED)
+    ) {
+      const pending = status.lastError === AWAITING_APPROVAL;
+      this.description = pending ? UNTRUSTED_PRESENTATION.label : 'Not approved';
+      this.contextValue = pending ? 'mcpWatchdogPending' : 'mcpWatchdogNotApproved';
+      this.iconPath = pending
+        ? new vscode.ThemeIcon(
+            UNTRUSTED_PRESENTATION.icon,
+            new vscode.ThemeColor(UNTRUSTED_PRESENTATION.themeColor),
+          )
+        : new vscode.ThemeIcon('circle-slash');
+      this.tooltip = pending
+        ? 'Not checked yet. Watchdog starts nothing until you approve. Select to review.'
+        : 'You left this server out when approving. Select to change the approved servers.';
+      this.command = pending
+        ? { command: 'mcpWatchdog.reviewAndStart', title: 'Review and run first check' }
+        : { command: 'mcpWatchdog.reviewTrust', title: 'Review trusted servers' };
+      return;
+    }
 
     const mode =
       status.probeMode === 'interval'

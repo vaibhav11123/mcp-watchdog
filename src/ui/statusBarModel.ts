@@ -22,12 +22,22 @@ export function buildStatusBarModel(
 ): StatusBarModel {
   if (configStatus?.kind === 'untrusted') {
     return {
-      text: '$(shield) Watchdog: untrusted',
+      text: '$(shield) Watchdog: needs review',
       tooltipLines: [
-        `${configStatus.serverCount} server(s) awaiting approval — click to review`,
+        `${configStatus.serverCount} server(s) not checked yet. Nothing starts until you approve. Click to review.`,
         REACHABILITY,
       ],
       severity: 'warning',
+    };
+  }
+
+  if (configStatus?.kind === 'restricted') {
+    return {
+      text: '$(circle-slash) Watchdog',
+      tooltipLines: [
+        'Restricted Mode: Watchdog does not read MCP config or start servers in a folder you have not trusted.',
+      ],
+      severity: 'none',
     };
   }
 

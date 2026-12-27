@@ -5,6 +5,8 @@ import {
   wrapOverviewDocument,
 } from '../../src/ui/overviewHtml';
 import type { ServerStatus } from '../../src/monitor';
+import type { McpServerConfig } from '../../src/config-core';
+import { buildReview, NOT_APPROVED, type ReviewModel } from '../../src/onboarding';
 
 const offline = (name: string): ServerStatus => ({
   name,
@@ -294,5 +296,157 @@ describe('overviewHtml (V1 UI states)', () => {
     expect(doc).toMatch(/overflow-x:\s*hidden/);
     expect(doc).toMatch(/button:focus-visible\s*\{[^}]*outline:/);
     expect(doc).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+});
+
+describe('overviewHtml first run', () => {
+  const reviewServers = (): Record<string, McpServerConfig> => ({
+    notes: { type: 'stdio', command: 'node', args: ['notes.js'], env: { NOTES_TOKEN: 'sk-hide' } },
+    remote: { type: 'http', url: 'https://mcp.example.com/mcp?key=abc' },
+  });
+  const makeReview = (firstTime = true, count = 2): ReviewModel => {
+    const servers: Record<string, McpServerConfig> = {};
+    for (let i = 0; i < count; i++) {
+      const [name, cfg] = Object.entries(reviewServers())[i % 2];
+      servers[i < 2 ? name : `${name}-${i}`] = cfg;
+    }
+    return buildReview({
+      fingerprint: 'fp-123',
+      servers,
+      origins: {},
+      sources: ['app/.cursor/mcp.json'],
+      approval: undefined,
+      firstTime,
+      isEnabled: () => true,
+      plan: {
+        probeMode: 'interval',
+        pingIntervalMs: 30_000,
+        listsTools: false,
+        authProbeServers: [],
+      },
+    });
+  };
+  const untrusted = {
+    kind: 'untrusted' as const,
+    sources: ['app/.cursor/mcp.json'],
+    serverCount: 2,
+  };
+
+  it('review is the single approval step: found servers, what allow does, what is unknown', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [offline('notes'), offline('remote')],
+        untrusted,
+        {},
+        { review: makeReview() },
+      ),
+    );
+    expect(body).toMatch(/checks that the MCP servers in your editor config respond/);
+    expect(body).toMatch(/Found 2 MCP servers/);
+    expect(body).toMatch(/From app\/\.cursor\/mcp\.json/);
+    expect(body).toMatch(/Starts <span class="target">node notes\.js<\/span>/);
+    expect(body).toMatch(
+      /Connects to <span class="target">https:\/\/mcp\.example\.com\/mcp<\/span>/,
+    );
+    expect(body).toMatch(/Env: NOTES_TOKEN \(values hidden\)/);
+    expect(body).toMatch(/If you allow/);
+    expect(body).toMatch(/It never calls a tool\./);
+    expect(body).toMatch(/What Watchdog cannot see/);
+    expect(body).toMatch(
+      /data-action="approveReview" data-fingerprint="fp-123">Allow and run first check/,
+    );
+    expect(body).toMatch(/data-action="reviewTrust">Choose servers…/);
+    expect(body).toMatch(/data-action="deferReview">Not now/);
+    expect(body).toMatch(/Nothing has started yet/);
+    expect(body).not.toMatch(/sk-hide|key=abc/);
+    expect(body).not.toMatch(/Healthy ·|class="dot ok"/);
+  });
+
+  it('returning users skip the introduction; long lists fold', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot([], { ...untrusted, serverCount: 9 }, {}, { review: makeReview(false, 9) }),
+    );
+    expect(body).not.toMatch(/checks that the MCP servers in your editor config respond/);
+    expect(body).toMatch(/<summary>Show 3 more<\/summary>/);
+  });
+
+  it('a changed config says so and tags changed servers', () => {
+    const review = { ...makeReview(false), changedSinceApproval: true };
+    review.servers[1] = { ...review.servers[1], change: 'new' as const };
+    const body = renderOverviewBody(statusesSnapshot([], untrusted, {}, { review }));
+    expect(body).toMatch(/Your MCP config changed since you last approved it/);
+    expect(body).toMatch(/<span class="tag">new<\/span>/);
+  });
+
+  it('Not now collapses to a one-line state that can resume', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot([offline('notes')], untrusted, {}, { review: makeReview(), deferred: true }),
+    );
+    expect(body).toMatch(
+      /Not checking the 2 MCP servers in this folder\. Nothing has been started\./,
+    );
+    expect(body).toMatch(/data-action="resumeReview"/);
+    expect(body).not.toMatch(/approveReview/);
+  });
+
+  it('restricted mode explains the pause and offers workspace trust, never approval', () => {
+    const body = renderOverviewBody(statusesSnapshot([], { kind: 'restricted' }, {}));
+    expect(body).toMatch(/Restricted Mode/);
+    expect(body).toMatch(/does not read its MCP config or start any server/);
+    expect(body).toMatch(/data-action="manageTrust"/);
+    expect(body).not.toMatch(/approveReview|reviewTrust/);
+  });
+
+  it('no config lists where Watchdog looked; the demo button waits for the demo command', () => {
+    const locations = [
+      { label: 'app/.cursor/mcp.json', path: '/w/app/.cursor/mcp.json' },
+      { label: '~/.cursor/mcp.json', path: '/home/u/.cursor/mcp.json' },
+    ];
+    const without = renderOverviewBody(
+      statusesSnapshot([], { kind: 'no_config' }, {}, { searchLocations: locations }),
+    );
+    expect(without).toMatch(/No MCP config found/);
+    expect(without).toMatch(/Where Watchdog looked/);
+    expect(without).toMatch(
+      /<li title="\/w\/app\/\.cursor\/mcp\.json">app\/\.cursor\/mcp\.json<\/li>/,
+    );
+    expect(without).toMatch(/data-action="openConfig">Create MCP config/);
+    expect(without).not.toMatch(/openDemo/);
+
+    const withDemo = renderOverviewBody(
+      statusesSnapshot([], { kind: 'no_config' }, {}, { demoAvailable: true }),
+    );
+    expect(withDemo).toMatch(/data-action="openDemo">Try the demo/);
+  });
+
+  it('first check reads Checking, not reconnecting; results carry the dual-truth note', () => {
+    const checking = renderOverviewBody(
+      statusesSnapshot(
+        [
+          { name: 'a', state: 'connecting', retryCount: 0 },
+          { name: 'b', state: 'connecting', retryCount: 0 },
+        ],
+        { kind: 'ok', sources: [] },
+        {},
+      ),
+    );
+    expect(checking).toMatch(/Checking 2 servers…/);
+    expect(checking).toMatch(/does not read your editor's MCP session/);
+  });
+
+  it('servers left out of approval read Not approved and do not count as unhealthy', () => {
+    const body = renderOverviewBody(
+      statusesSnapshot(
+        [
+          { name: 'a', state: 'healthy', retryCount: 0, lastPingMs: 4 },
+          { name: 'b', state: 'disconnected', retryCount: 0, lastError: NOT_APPROVED },
+        ],
+        { kind: 'ok', sources: [] },
+        {},
+      ),
+    );
+    expect(body).toMatch(/All 1 servers healthy/);
+    expect(body).toMatch(/Not approved · —/);
+    expect(body).not.toMatch(/Not in trusted subset/);
   });
 });
