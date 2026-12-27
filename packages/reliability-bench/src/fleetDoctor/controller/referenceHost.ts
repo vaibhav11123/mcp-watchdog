@@ -31,7 +31,8 @@ export interface ServerLaunch {
 
 export interface ReferenceHostOptions {
   readonly launch: ServerLaunch;
-  readonly wireLogPath: string;
+  /** `null` runs the tap without recording (observer-effect check). */
+  readonly wireLogPath: string | null;
   readonly session: string;
   /** Absolute directories offered as roots; `null` declares no roots capability. */
   readonly roots: readonly string[] | null;
@@ -39,6 +40,8 @@ export interface ReferenceHostOptions {
   readonly callTimeoutMs: number;
   /** Monotonic clock for the wire tap, so its origin can be placed on the episode clock. */
   readonly clock?: () => bigint;
+  /** Each complete line the server writes to stderr, as the host receives it. */
+  readonly onStderrLine?: (line: string) => void;
 }
 
 export type CallOutcome =
@@ -73,6 +76,7 @@ export class ReferenceHost {
   private readonly fromServer = new PassThrough();
   private readonly serverErr = new PassThrough();
   private buffer = '';
+  private errBuffer = '';
   private nextId = 1;
   private probeSeq = 0;
   private readonly pending = new Map<string, Pending>();
@@ -93,7 +97,7 @@ export class ReferenceHost {
     // answers on a later turn; answering inside the same 'data' emit would put
     // our reply in the log ahead of the request it answers.
     this.fromServer.on('data', (chunk: Buffer) => setImmediate(() => this.onData(chunk)));
-    this.serverErr.resume();
+    this.serverErr.on('data', (chunk: Buffer) => this.onStderr(chunk));
   }
 
   get exited(): WireTapExit | null {
@@ -118,7 +122,7 @@ export class ReferenceHost {
       env: { ...this.opts.launch.env },
       envNames: Object.keys(this.opts.launch.env).sort(),
       session: this.opts.session,
-      sink: createFileSink(this.opts.wireLogPath),
+      sink: this.opts.wireLogPath === null ? null : createFileSink(this.opts.wireLogPath),
       clientIn: this.toServer,
       clientOut: this.fromServer,
       clientErr: this.serverErr,
@@ -166,6 +170,18 @@ export class ReferenceHost {
   private write(message: Record<string, unknown>): void {
     if (this.closed) return;
     this.toServer.write(`${JSON.stringify(message)}\n`);
+  }
+
+  private onStderr(chunk: Buffer): void {
+    this.errBuffer += chunk.toString('utf8');
+    let nl = this.errBuffer.indexOf('\n');
+    while (nl >= 0) {
+      const line = this.errBuffer.slice(0, nl).replace(/\r$/, '');
+      this.errBuffer = this.errBuffer.slice(nl + 1);
+      this.opts.onStderrLine?.(line);
+      nl = this.errBuffer.indexOf('\n');
+    }
+    this.notify();
   }
 
   private onData(chunk: Buffer): void {
