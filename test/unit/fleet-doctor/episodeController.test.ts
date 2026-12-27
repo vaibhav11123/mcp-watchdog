@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EpisodeController } from '../../../packages/reliability-bench/src/fleetDoctor/controller';
+import { parseWireTapLog } from '../../../packages/reliability-bench/src/wiretap/format';
 import { smallManifest } from './smallManifest';
 
 const REPO = path.resolve(__dirname, '../../..');
@@ -110,6 +111,23 @@ describe('fleet episode controller (real processes)', () => {
       .flatMap((g) => g.records)
       .filter((r) => r.kind === 'frame' && r.event?.type === 'roots_list_result');
     expect(rootsAnswers).toHaveLength(2);
+  });
+
+  it('reads wire logs incrementally with the same records as a full parse', async () => {
+    for (const id of ['c02', 'c05']) {
+      const conn = ctl.connection(id);
+      const logPath = (g: number) => (conn as unknown as { wireLog(g: number): string }).wireLog(g);
+      const fullParse = () =>
+        conn
+          .wireRecords()
+          .map((g) => parseWireTapLog(fs.readFileSync(logPath(g.generation), 'utf8')).records);
+      const before = conn.wireRecords();
+      expect(before.map((g) => g.records)).toEqual(fullParse());
+      await conn.probe('tools/list', {}, 'test');
+      const after = conn.wireRecords();
+      expect(after.at(-1)!.records.length).toBeGreaterThan(before.at(-1)!.records.length);
+      expect(after.map((g) => g.records)).toEqual(fullParse());
+    }
   });
 
   it('keeps the manifest and canary out of the episode directory', async () => {

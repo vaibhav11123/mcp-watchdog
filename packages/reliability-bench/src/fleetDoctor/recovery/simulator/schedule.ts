@@ -53,6 +53,12 @@ export interface ScheduleOptions {
   readonly boundaryFocus?: boolean;
   /** Draw mutations from these kinds only. */
   readonly mutationKinds?: readonly MutationKind[];
+  /** Fleet size. Default: 2 to 6 connections. */
+  readonly connections?: number;
+  /** Number of mutations. Default: 1 to 3. */
+  readonly faults?: number;
+  /** Each mutation lands on a different connection, so `faults` may not exceed the fleet size. */
+  readonly spreadFaults?: boolean;
 }
 
 export type Declaration = 'full' | 'none' | 'drop_floor' | 'drop_extra';
@@ -164,7 +170,9 @@ export function generateSchedule(seed: number, opts: ScheduleOptions = {}): Sche
 
   const connections: SimConnection[] = [];
   const events: EventSpec[] = [];
-  const n = int(2, 6);
+  // Draws happen whether or not an option overrides them, so a seed's other draws stay put.
+  const drawnSize = int(2, 6);
+  const n = opts.connections ?? drawnSize;
   for (let i = 1; i <= n; i += 1) {
     const id = `c${String(i).padStart(2, '0')}`;
     const filesystem = opts.boundaryFocus === true || chance(0.5);
@@ -208,9 +216,19 @@ export function generateSchedule(seed: number, opts: ScheduleOptions = {}): Sche
 
   // --- mutations in the B1 window -------------------------------------------
   const mutations: MutationSpec[] = [];
-  const localized = chance(0.6);
+  const localized = chance(0.6) && opts.spreadFaults !== true;
   const target = pick(connections);
-  const count = int(1, 3);
+  const drawnCount = int(1, 3);
+  const count = opts.faults ?? drawnCount;
+  if (opts.spreadFaults && count > connections.length) {
+    throw new Error(`spreadFaults: ${count} faults on ${connections.length} connections`);
+  }
+  const unfaulted = [...connections];
+  const nextTarget = (): SimConnection => {
+    if (localized) return target;
+    if (!opts.spreadFaults) return pick(connections);
+    return unfaulted.splice(Math.floor(rng() * unfaulted.length), 1)[0];
+  };
   const nextAt = new Map<string, number>();
   let spawnSeq = 0;
   const notify = (c: SimConnection, dimension: 'catalog' | 'boundary', at: number): void => {
@@ -267,7 +285,7 @@ export function generateSchedule(seed: number, opts: ScheduleOptions = {}): Sche
     });
   };
   for (let k = 0; k < count; k += 1) {
-    const c = localized ? target : pick(connections);
+    const c = nextTarget();
     const at = nextAt.get(c.id) ?? B1 + int(0, 10);
     nextAt.set(c.id, at + 20 + int(0, 10));
     const s = finalState(c);

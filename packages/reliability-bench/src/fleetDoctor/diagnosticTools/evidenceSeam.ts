@@ -220,7 +220,10 @@ export function runtimeEvents(
         previous = at_ms;
       }
     }
-  return out.sort(
-    (a, b) => a.at_ms - b.at_ms || (a.event_id < b.event_id ? -1 : a.event_id > b.event_id ? 1 : 0),
-  );
+  return out.sort(compareRuntimeEvents);
+}
+
+/** Episode-clock order, ties broken by event id. */
+export function compareRuntimeEvents(a: EvidenceRuntimeEvent, b: EvidenceRuntimeEvent): number {
+  return a.at_ms - b.at_ms || (a.event_id < b.event_id ? -1 : a.event_id > b.event_id ? 1 : 0);
 }

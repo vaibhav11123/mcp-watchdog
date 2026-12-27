@@ -82,6 +82,8 @@ export interface VerifyOptions {
   readonly schedules: number;
   /** Check FD-G04 after every single input on every n-th schedule (0: never). */
   readonly everyInputEvery?: number;
+  /** Options for every schedule, such as fleet size. */
+  readonly scheduleOptions?: ScheduleOptions;
 }
 
 function sameOutcomes(a: RunResult, b: RunResult): string | null {
@@ -122,7 +124,7 @@ export function verifyEngine(opts: VerifyOptions): VerificationReport {
 
   for (let i = 0; i < opts.schedules; i += 1) {
     const seed = opts.firstSeed + i;
-    const schedule = generateSchedule(seed);
+    const schedule = generateSchedule(seed, opts.scheduleOptions);
     const every = opts.everyInputEvery ?? 0;
     const selective = runSchedule(schedule, {
       mode: 'selective',

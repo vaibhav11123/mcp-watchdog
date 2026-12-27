@@ -6,3 +6,4 @@ export * from './world';
 export * from './schedule';
 export * from './run';
 export * from './verify';
+export * from './scale';

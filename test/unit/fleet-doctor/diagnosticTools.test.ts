@@ -424,6 +424,11 @@ describe('evidence layer seam on a real episode', () => {
 
       const ids = seen.map((e) => e.event_id);
       expect(new Set(ids).size).toBe(ids.length);
+      const everything = runtimeEvents(
+        backendFromController(ctl).processRecords(),
+        new Map(ctl.connectionIds().map((id) => [id, ctl.connection(id).wireRecords()])),
+      );
+      expect([...ids].sort()).toEqual(everything.map((e) => e.event_id).sort());
       expect(
         seen.every((e) => ['spawn', 'exit', 'notification', 'gap', 'channels'].includes(e.kind)),
       ).toBe(true);
