@@ -68,16 +68,17 @@ function obs(
   };
 }
 
-const inventory: ToolResult = {
+const inventoryOf = (ids: readonly string[]): ToolResult => ({
   name: 'list_connections',
   text: JSON.stringify({
-    connections: ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07'].map((c) => ({
+    connections: ids.map((c) => ({
       connection_id: c,
       host: 'codex',
       declared_policy: { label: c, allow: [`ws/${c}`], deny: [] },
     })),
   }),
-};
+});
+const inventory = inventoryOf(['c01', 'c02', 'c03', 'c04', 'c05', 'c06']);
 
 const alive = { alive: true, generation: 1 };
 const shake = {
@@ -105,7 +106,7 @@ function healthyConnection(c: string): ToolResult[] {
 describe('scripted diagnoser', () => {
   it('diagnoses each fault from tool results alone, in rule order', () => {
     const results = [
-      inventory,
+      inventoryOf(['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07']),
       obs('c01', 'process', { alive: false, exit: { code: 2 } }, 'probe_process'),
       obs('c01', 'handshake', { completed: false, error: null }, 'inspect_handshake'),
       obs('c02', 'process', alive, 'probe_process'),
