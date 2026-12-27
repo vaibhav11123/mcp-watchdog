@@ -161,6 +161,19 @@ export function startHttpFixture() {
   });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
+function sameFile(a, b) {
+  const norm = (p) => {
+    let r;
+    try {
+      r = fs.realpathSync(p);
+    } catch {
+      r = p;
+    }
+    return process.platform === 'win32' ? r.toLowerCase() : r;
+  };
+  return norm(a) === norm(b);
+}
+
+if (process.argv[1] && sameFile(fileURLToPath(import.meta.url), process.argv[1])) {
   runStdio();
 }

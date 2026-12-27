@@ -298,7 +298,25 @@ async function main() {
   );
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
+/**
+ * Whether the module at `metaUrl` is the process entry point. Both sides go through the same
+ * realpath (and case fold on Windows), so a mismatch can never turn a CI step into a silent no-op.
+ */
+export function isEntryPoint(metaUrl) {
+  if (!process.argv[1]) return false;
+  const norm = (p) => {
+    let r;
+    try {
+      r = fs.realpathSync(p);
+    } catch {
+      r = path.resolve(p);
+    }
+    return process.platform === 'win32' ? r.toLowerCase() : r;
+  };
+  return norm(fileURLToPath(metaUrl)) === norm(process.argv[1]);
+}
+
+if (isEntryPoint(import.meta.url)) {
   main().catch((err) => {
     process.stderr.write(`pack-cli: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);

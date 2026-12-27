@@ -19,13 +19,13 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { fileURLToPath } from 'node:url';
 import { startHttpFixture } from './fixture-mcp-plain.mjs';
 import {
   CLI_BIN_NAME,
   PACK_ALLOWLIST,
   ROOT,
   checkPackResult,
+  isEntryPoint,
   pack,
   packDryRun,
   readBudget,
@@ -445,7 +445,7 @@ function gitStatus() {
   return res.error || res.status !== 0 ? undefined : res.stdout;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
+if (isEntryPoint(import.meta.url)) {
   main().catch((err) => {
     log(err instanceof Error ? (err.stack ?? err.message) : String(err));
     process.exit(1);
