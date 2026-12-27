@@ -83,11 +83,18 @@ const GEMINI_CLI = { npm: '@google/gemini-cli', version: '0.74.1', bin: 'gemini'
 const GEMINI_API = 'https://generativelanguage.googleapis.com';
 
 /**
- * Gemma free tier: 16,000 input tokens per minute, per model. The provider charges
- * about body bytes / 4 (more than promptTokenCount, 503s included, by calendar
- * minute), so pacing charges bytes / 4 against a 10% margin.
+ * Gemma free tier: 16,000 input tokens per minute, per model. The provider counts
+ * 503'd sends but not 429s, by calendar minute, at 0.98 x body bytes / 4 and
+ * 1.16 x promptTokenCount (AI Studio peaks of 8.21K and 16.6K, 27 Dec 2026), so
+ * pacing charges bytes / 4 against a 10% margin.
  */
-const GEMMA_PACING: InputTokenPacing = { perMinute: 14_400, bytesPerToken: 4, windowMs: 62_000 };
+const GEMMA_PACING: InputTokenPacing = {
+  perMinute: 14_400,
+  bytesPerToken: 4,
+  windowMs: 62_000,
+  countedPerPromptToken: 1.16,
+  limit: 16_000,
+};
 
 export type RouteId = 'gemini-flash-lite' | 'gemma-4-31b' | 'gemma-4-26b';
 
