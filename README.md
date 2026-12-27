@@ -237,6 +237,8 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 - **MCP Watchdog: Review Trusted Servers** — Change the approved subset or revoke trust.
 - **MCP Watchdog: Enable Catalog Guard (Opt-in)…** — Inspect exact config diff, save `.mcp-watchdog/backups/` snapshot, and wrap a `stdio` server through Watchdog's generation-fenced `CatalogGuardBridge` (`stdio` only; HTTP/SSE entries remain unsupported in v1).
 - **MCP Watchdog: Disable Catalog Guard & Restore…** — Atomically restore the original `mcp.json` from `.mcp-watchdog/backups/` (or unwrap the guard entry).
+- **MCP Watchdog: Investigate Server…** — With `investigation.enabled` on, preview the `mcp.json` diff, save a backup, and route one `stdio` server through the passive recorder (`record --log-dir`, one log per launch). Restart the server in your host and reproduce the problem. Watchdog's own health checks keep talking to the real server, so only the host's sessions are recorded.
+- **MCP Watchdog: Stop Investigation & Open Report** — Restore the entry in place (other edits to the file are kept), diagnose every launch recorded since the start, and open the `watchdog-report/` in an editor tab, with Reveal Folder and Open in Browser. Investigations and Catalog Guard each decline a server the other one wraps.
 - **MCP Watchdog: Retry All Probes** / **Retry Probe…**
 - **MCP Watchdog: Open Servers View** — Focus the **Servers** tree.
 - **MCP Watchdog: Open MCP Config** — Open or create `.cursor/mcp.json` / `.vscode/mcp.json`.
@@ -267,6 +269,8 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 | `cloudBridge.url`        | `""`       | Cloud base URL (e.g. `http://127.0.0.1:8787`).                                                                                                                                                                   |
 | `telemetry.enabled`      | `true`     | Anonymous product usage via PostHog (allowlisted events). Also requires the editor’s telemetry setting.                                                                                                          |
 | `catalogGuard.enabledServers` | `[]`  | Opt-in `stdio` server names wrapped via Watchdog Catalog Guard (managed via Enable/Disable Catalog Guard commands with `.mcp-watchdog/backups/` rollback).                                                       |
+| `investigation.enabled` | `false` | Opt-in: allow **Investigate Server…** to route one `stdio` server through the passive recorder (with an `mcp.json` backup). |
+| `investigation.recordingsDir` | `.mcp-watchdog/recordings` | Where investigations write per-launch recordings and reports, relative to the first workspace folder. Env var values are never recorded. |
 | `perServer.*.authProbe`  | unset      | Optional post-ping `tools/call` to verify credentials (may have side effects).                                                                                                                                   |
 
 ### Opt-in advisories

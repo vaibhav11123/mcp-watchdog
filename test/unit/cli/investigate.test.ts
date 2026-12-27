@@ -151,7 +151,10 @@ describe('mcp-watchdog lab reproduce', () => {
 
 describe('mcp-watchdog record', () => {
   it('needs a log and a server command', () => {
-    expect(() => parseRecordArgs(['--', 'node'])).toThrow('record needs --log');
+    expect(() => parseRecordArgs(['--', 'node'])).toThrow('exactly one of --log');
+    expect(() => parseRecordArgs(['--log', 'a', '--log-dir', 'b', '--', 'node'])).toThrow(
+      'exactly one of --log',
+    );
     expect(() => parseRecordArgs(['--log', 'x.jsonl'])).toThrow('server command after --');
     expect(proxyArgv(parseRecordArgs(['--log', 'x.jsonl', '--', 'node', 's.js']), tmp)).toEqual([
       '--log',
@@ -160,6 +163,20 @@ describe('mcp-watchdog record', () => {
       'node',
       's.js',
     ]);
+  });
+
+  it('--log-dir gives every launch its own file', () => {
+    const parsed = parseRecordArgs(['--log-dir', 'rec', '--session', 'my fs', '--', 'node']);
+    const at = new Date('2026-12-27T12:00:00.123Z');
+    expect(proxyArgv(parsed, tmp, at, 41)).toEqual([
+      '--log',
+      path.join(tmp, 'rec', 'my_fs-2026-12-27T12-00-00-123Z-41.jsonl'),
+      '--session',
+      'my fs',
+      '--',
+      'node',
+    ]);
+    expect(proxyArgv(parsed, tmp, at, 42)[1]).not.toBe(proxyArgv(parsed, tmp, at, 41)[1]);
   });
 
   it('sits between a real client and server, forwarding unchanged and recording to --log', async () => {

@@ -45,6 +45,13 @@ export interface McpWatchdogApi {
   ) => void;
   enableCatalogGuardForTests?: (serverName: string) => Promise<boolean>;
   disableCatalogGuardForTests?: (serverName: string) => Promise<boolean>;
+  startInvestigationForTests?: (serverName: string) => Promise<boolean>;
+  stopInvestigationForTests?: (serverName: string) => Promise<{
+    stopped: boolean;
+    launches?: number;
+    verdict?: string;
+    reportIndex?: string;
+  }>;
   onDidChangeForTests: vscode.Event<void>;
   settleForTests(): Promise<void>;
 }
