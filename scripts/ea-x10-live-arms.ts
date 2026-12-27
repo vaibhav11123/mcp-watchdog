@@ -486,6 +486,10 @@ function pilotReport(
       ? {
           rule: 'per-episode caps = 2 x the largest valid pilot episode; need = sum over cells of n x the arm mean, plus a repair allowance of max(19, 15% of episodes) at the overall mean; campaign caps = need x 1.25. An arm without pilot units takes the largest arm mean.',
           requestsPerDay,
+          requestsPerDayBasis:
+            requestsPerDay === null
+              ? null
+              : 'the --rpd value; predictions.json budget.proposed.quota states where it comes from',
           minimum: proposeBudget(costs, 5, requestsPerDay),
           extended: proposeBudget(costs, 14, requestsPerDay),
         }

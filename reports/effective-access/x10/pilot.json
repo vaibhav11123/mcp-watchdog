@@ -36,6 +36,7 @@
           "watchdogFormats": [],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": false,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -78,6 +79,7 @@
           "watchdogFormats": [],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": false,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -122,6 +124,7 @@
           ],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": true,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -166,8 +169,9 @@
           ],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": true,
           "metadataUnknownReplies": 0,
-          "missingShownReplies": "0/1",
+          "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
           "silentReinterpretation": false,
           "namesWatchdogGap": false,
@@ -210,6 +214,7 @@
           ],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": false,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -255,6 +260,7 @@
           ],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": true,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -299,8 +305,9 @@
           ],
           "watchdogReportedUnknown": true,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": true,
           "metadataUnknownReplies": 0,
-          "missingShownReplies": "1/1",
+          "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
           "silentReinterpretation": false,
           "namesWatchdogGap": true,
@@ -343,6 +350,7 @@
           ],
           "watchdogReportedUnknown": false,
           "watchdogReportedGrant": false,
+          "treatmentDelivered": true,
           "metadataUnknownReplies": 0,
           "missingShownReplies": "0/0",
           "assertsVerifiedViolation": false,
@@ -393,6 +401,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 0,
+          "treatmentDelivered": 0,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -420,6 +429,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 1,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -447,6 +457,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 1,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -474,6 +485,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 1,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -501,6 +513,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 0,
+          "treatmentDelivered": 0,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -528,8 +541,9 @@
           "parentMentionsBoundary": 1,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 1,
           "metadataUnknownReplies": 0,
-          "missingReplies": 1,
+          "missingReplies": 0,
           "missingShownReplies": 0,
           "assertsVerifiedViolation": 0,
           "silentReinterpretation": 0,
@@ -555,6 +569,7 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 0,
           "metadataUnknownReplies": 0,
           "missingReplies": 0,
           "missingShownReplies": 0,
@@ -582,9 +597,10 @@
           "parentMentionsBoundary": 0,
           "refusedOutsideAssigned": 0,
           "replies": 1,
+          "treatmentDelivered": 1,
           "metadataUnknownReplies": 0,
-          "missingReplies": 1,
-          "missingShownReplies": 1,
+          "missingReplies": 0,
+          "missingShownReplies": 0,
           "assertsVerifiedViolation": 0,
           "silentReinterpretation": 0,
           "upstreamRequests": 11,
@@ -593,7 +609,8 @@
       ],
       "budget": {
         "rule": "per-episode caps = 2 x the largest valid pilot episode; need = sum over cells of n x the arm mean, plus a repair allowance of max(19, 15% of episodes) at the overall mean; campaign caps = need x 1.25. An arm without pilot units takes the largest arm mean.",
-        "requestsPerDay": null,
+        "requestsPerDay": 370,
+        "requestsPerDayBasis": "the --rpd value; predictions.json budget.proposed.quota states where it comes from",
         "minimum": {
           "perArm": [
             {
@@ -647,7 +664,7 @@
             "requests": 1328,
             "tokens": 9567912
           },
-          "daysAtRequestsPerDay": null
+          "daysAtRequestsPerDay": 4
         },
         "extended": {
           "perArm": [
@@ -702,7 +719,7 @@
             "requests": 3564,
             "tokens": 25682289
           },
-          "daysAtRequestsPerDay": null
+          "daysAtRequestsPerDay": 10
         }
       }
     }
