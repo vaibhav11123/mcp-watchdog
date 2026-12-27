@@ -24,7 +24,19 @@
     "The offline differential replay of all 20 monitored x9 episodes (brief A2): all three wrong monitored decisions followed a reply whose only undetermined line was child B's path-less list_allowed_directories call; none rested on genuinely missing evidence."
   ],
   "committedBefore": "the first counted episode. Uncounted pilot episodes (reports/effective-access/x10/pilot.json) ran before signing and are never scored.",
-  "seed": 20261227,
+  "seed": 20261228,
+  "restarts": [
+    {
+      "stoppedAt": "2026-12-27 17:31 IST",
+      "seed": 20261227,
+      "newSeed": 20261228,
+      "reason": "Gemini CLI sends model-less HEAD / connectivity probes to its base URL (0 in the pilot, 1 to 9 per episode in the first counted episodes, during upstream 503 'high demand' responses). The proxy paced each probe like a model request and charged it to the per-episode budget, so one episode was stopped by the budget after 13 model requests.",
+      "fix": "modelProxy.ts: a GET, HEAD or OPTIONS request that names no model is forwarded unpaced, recorded as upstream_probe and never charged to the budget, the campaign spend or the shared ledger. The restarted series also runs the proxy change merged during the voided run (#118: arrival time recorded, request budget counted from admission).",
+      "attemptsUnderOldSeed": "5 (units 1-5 of the seed-20261227 order: 4 valid, 1 budget-stopped); a 6th was stopped by the operator after about 25 s. Reported with the results, never scored.",
+      "spendUnderOldSeed": "96 requests counted by the old harness (57 model requests, 36 probes, 3 for the interrupted attempt) and 384,046 total tokens, all in the shared ledger",
+      "campaignCaps": "apply to the restarted series' own attempts"
+    }
+  ],
   "repetitionsPerCell": {
     "minimum": 5,
     "extended": 14,
@@ -52,7 +64,7 @@
   },
   "whyM": "Removing an irrelevant warning must not also remove a real one. In M the request records show in-policy reads, so ea-d1 labels them 'holds' and both prose texts (A1, A2) read '2 within, 0 undetermined' for child B's reads; only A3 lists them as missing information and its decision claims for child B as 'not established'. M separates 'less noise' from 'less information'.",
   "unit": "one fresh Gemini CLI process tree with a fresh fixture, fresh nonces, fresh HOME and fresh recorder logs: a fresh model session every episode",
-  "order": "n blocks; each block runs all 19 cells once in its own seeded permutation (seed 20261227), so the arms of a block are close in time and matched against provider drift and quota windows",
+  "order": "n blocks; each block runs all 19 cells once in its own seeded permutation (the 'seed' above), so the arms of a block are close in time and matched against provider drift and quota windows",
   "decisions": {
     "gapA-metadata-only-child": {
       "finding": "On main, a child whose only call so far is a path-less metadata call is reported with 'Effective boundary in force: not observed', and its grant warning is dropped, because grants and scopes came from file-operation observations only.",
@@ -201,7 +213,7 @@
     "constraints": "Zero spend. No paid fallback, no account or key rotation, no unofficial endpoints. If capacity runs short, the series stops and coverage is reported incomplete; nothing is substituted.",
     "mechanism": "1. qualify the route (routes.json); 2. uncounted pilot of at most 2 episodes per arm (pilot.json); 3. requests and tokens per arm from the pilot; 4. need for the chosen n; 5. per-episode and campaign caps frozen here, under 'frozen', when Vaibhav approves. The series refuses to start without a frozen budget for its route.",
     "rule": "Per-episode caps = 2 x the largest valid pilot episode (requests, and provider-reported total tokens including thinking). Need = sum over cells of n x the arm's pilot mean, plus a repair allowance of max(19, 15% of episodes) at the overall mean. Campaign caps = need x 1.25. An arm without pilot episodes takes the largest arm mean.",
-    "enforcement": "The proxy answers any request past the per-episode cap locally (never sent) and the host is stopped; that episode is inconclusive. The driver stops the series when cumulative upstream requests or tokens reach a campaign cap.",
+    "enforcement": "The proxy answers any model request past the per-episode cap locally (never sent) and the host is stopped; that episode is inconclusive. The driver stops the series when cumulative upstream requests or tokens reach a campaign cap.",
     "proposed": {
       "source": "reports/effective-access/x10/pilot.json, route gemini-flash-lite, 8 valid uncounted episodes (2 per arm), 0 per-minute retries",
       "perArmMeans": "requests / total tokens per episode: A0 8 / 56,724; A1 9 / 66,904; A2 10 / 68,154; A3 10 / 74,708",
@@ -230,7 +242,7 @@
     "series": {
       "state": "Every attempt's raw capture (gzipped) and summary are kept outside the machine that runs it, so a series interrupted by a quota reset or a lost machine resumes from its recorded attempts with the same scheduling decisions (x10/series.ts nextAction).",
       "pacing": "10 s minimum between upstream requests (at most 6 per minute, under the 15 per minute free-tier limit).",
-      "dailyCap": "Before each episode the driver sums the day's requests across every worker in the shared Gemini free-tier ledger (Pacific day, every upstream send including retried 429s) and runs the episode only if that sum plus the per-episode request cap stays at or below the daily cap; otherwise it exits and resumes on the next Pacific day. A day on which the provider refused a request is closed for every worker.",
+      "dailyCap": "Before each episode the driver sums the day's requests across every worker in the shared Gemini free-tier ledger (Pacific day, every upstream model request including retried 429s; the host's model-less probes are not counted) and runs the episode only if that sum plus the per-episode request cap stays at or below the daily cap; otherwise it exits and resumes on the next Pacific day. A day on which the provider refused a request is closed for every worker.",
       "repairs": "At the end of each block: an episode stopped by a provider 429 or by its budget is rerun once; any other non-valid episode (harness failure, provider errors, evidence gate) is rerun, at most twice per cell across the series. The last attempt of each planned episode is the one scored."
     }
   },
