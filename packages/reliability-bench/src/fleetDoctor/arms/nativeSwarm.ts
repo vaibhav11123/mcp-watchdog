@@ -48,25 +48,40 @@ import type { ArmDriver, ArmEvent, ArmPhaseContext, StdioServerLaunch } from './
 
 export const NATIVE_CHILD_COUNTS = [1, 2, 4, 8] as const;
 
-export const D4_PARENT_AGENT = 'd4-parent';
-export const d4ChildName = (i: number) => `d4-child-${i + 1}`;
+export type NativeSwarmArm = 'D4' | 'D6';
+
+/** Agent ids of one native swarm arm: `d4-parent`, `d4-child-1`, … */
+export interface SwarmNames {
+  readonly parent: string;
+  child(i: number): string;
+}
+
+export function swarmNames(arm: NativeSwarmArm): SwarmNames {
+  const p = arm.toLowerCase();
+  return { parent: `${p}-parent`, child: (i) => `${p}-child-${i + 1}` };
+}
+
+const D4_NAMES = swarmNames('D4');
+export const D4_PARENT_AGENT = D4_NAMES.parent;
+export const d4ChildName = (i: number) => D4_NAMES.child(i);
 export const D4_PARENT_SERVER_KEY = 'fdiag';
 export const d4ChildServerKey = (i: number) => `fdiag${i + 1}`;
 /** Gemini CLI puts the model id in a URL path, so the scripted id has no slash here. */
 export const D4_SCRIPTED_HOST_MODEL = 'fd-scripted-diagnoser-v1';
 
 const CHILD_TOOLS = DIAGNOSTIC_TOOL_NAMES.filter((t) => t !== 'submit_finding');
-const CHILD_ROLE = /You are (d4-child-\d+), a Fleet Doctor investigation subagent/;
+const CHILD_ROLE = /You are (d\d-child-\d+), a Fleet Doctor investigation subagent/;
+const CHILD_ID = /^d\d-child-(\d+)$/;
 const HOST_TOOL = /^mcp_fdiag\d*_(.+)$/;
 const GOAL = /Termination Reason: GOAL/;
 
-export function d4ChildBody(i: number): string {
-  return `You are ${d4ChildName(i)}, a Fleet Doctor investigation subagent. Investigate only the connections named in your task with the fleet-diagnostics tools, then call complete_task with your findings for those connections in result.`;
+export function d4ChildBody(i: number, names: SwarmNames = D4_NAMES): string {
+  return `You are ${names.child(i)}, a Fleet Doctor investigation subagent. Investigate only the connections named in your task with the fleet-diagnostics tools, then call complete_task with your findings for those connections in result.`;
 }
 
 /** Tools a child was offered beyond its own diagnostic server (minus submit_finding) and complete_task. */
 export function childToolLeaks(child: string, toolNames: readonly string[]): string[] {
-  const i = Number(/^d4-child-(\d+)$/.exec(child)?.[1] ?? 0) - 1;
+  const i = Number(CHILD_ID.exec(child)?.[1] ?? 0) - 1;
   const own = new Set(CHILD_TOOLS.map((t) => `mcp_${d4ChildServerKey(i)}_${t}`));
   return toolNames.filter((t) => t !== 'complete_task' && !own.has(t));
 }
@@ -82,19 +97,19 @@ function userText(contents: readonly GeminiContent[]): string {
     .join('\n');
 }
 
-function toolPrefix(toolNames: readonly string[]): string {
+export function toolPrefix(toolNames: readonly string[]): string {
   const hit = toolNames.find((n) => /^mcp_fdiag\d*_list_connections$/.test(n));
   return hit ? hit.slice(0, -'list_connections'.length) : `mcp_${D4_PARENT_SERVER_KEY}_`;
 }
 
-function hostResults(contents: readonly GeminiContent[]): ToolResult[] {
+export function hostResults(contents: readonly GeminiContent[]): ToolResult[] {
   return allFunctionResponses(contents).map((r) => ({
     name: HOST_TOOL.exec(r.name)?.[1] ?? r.name,
     text: r.output,
   }));
 }
 
-function connectionIds(results: readonly ToolResult[]): string[] {
+export function connectionIds(results: readonly ToolResult[]): string[] {
   const r = results.find((x) => x.name === 'list_connections');
   if (!r) return [];
   try {
@@ -219,6 +234,15 @@ export interface NativeSwarmOptions {
   readonly processTimeoutMs?: number;
   /** Default: the scripted diagnoser behind the scripted Gemini server. */
   readonly live?: LiveGeminiRoute;
+  /** Default D4. */
+  readonly arm?: NativeSwarmArm;
+  /** Scripted tier only; default D4's `nativeSwarmPolicy(children)`. */
+  readonly policy?: (record: (event: ArmEvent) => void) => ScriptedGeminiPolicy;
+  /** The final phase continues the initial phase's parent session (`--resume latest`). */
+  readonly resumeFinal?: boolean;
+  readonly label?: string;
+  /** Scripted tier's model id; default the scripted diagnoser's. */
+  readonly scriptedModelId?: string;
 }
 
 const mcpServer = (launch: StdioServerLaunch) => ({
@@ -234,10 +258,11 @@ export function writeNativeSwarmHome(
   children: number,
   launch: (agentId: string) => StdioServerLaunch,
   childModel: string = D4_SCRIPTED_HOST_MODEL,
+  names: SwarmNames = D4_NAMES,
 ): void {
   const geminiDir = path.join(home, '.gemini');
   fs.mkdirSync(path.join(geminiDir, 'agents'), { recursive: true });
-  const parent = launch(D4_PARENT_AGENT);
+  const parent = launch(names.parent);
   fs.writeFileSync(
     path.join(geminiDir, 'settings.json'),
     JSON.stringify(
@@ -255,19 +280,19 @@ export function writeNativeSwarmHome(
   );
   for (let i = 0; i < children; i += 1)
     fs.writeFileSync(
-      path.join(geminiDir, 'agents', `${d4ChildName(i)}.md`),
+      path.join(geminiDir, 'agents', `${names.child(i)}.md`),
       agentDefinitionMarkdown({
-        name: d4ChildName(i),
+        name: names.child(i),
         description: `Fleet Doctor investigator ${i + 1}, diagnoses the MCP connections it is assigned`,
         model: childModel,
         tools: CHILD_TOOLS.map((t) => `mcp_${d4ChildServerKey(i)}_${t}`),
         mcpServers: {
           [d4ChildServerKey(i)]: {
-            ...mcpServer(launch(d4ChildName(i))),
+            ...mcpServer(launch(names.child(i))),
             excludeTools: ['submit_finding'],
           },
         },
-        body: d4ChildBody(i),
+        body: d4ChildBody(i, names),
       }),
     );
 }
@@ -291,8 +316,8 @@ interface D4Endpoint {
 }
 
 /** The agent a host request belongs to, from the child body in its system instruction. */
-export function d4AgentOf(systemText: string): string {
-  return CHILD_ROLE.exec(systemText)?.[1] ?? D4_PARENT_AGENT;
+export function d4AgentOf(systemText: string, names: SwarmNames = D4_NAMES): string {
+  return CHILD_ROLE.exec(systemText)?.[1] ?? names.parent;
 }
 
 /** Delegation events a live parent exchange implies: assignments, returned children, merge. */
@@ -300,8 +325,9 @@ export function liveDelegationEvents(
   agent: string,
   requestBody: unknown,
   calls: D4Exchange['calls'],
+  names: SwarmNames = D4_NAMES,
 ): ArmEvent[] {
-  if (agent !== D4_PARENT_AGENT) return [];
+  if (agent !== names.parent) return [];
   const contents = ((requestBody as { contents?: unknown } | null)?.contents ??
     []) as GeminiContent[];
   const returned = (contents.at(-1)?.parts ?? []).flatMap((p) =>
@@ -333,12 +359,11 @@ export function liveDelegationEvents(
 }
 
 async function scriptedEndpoint(
-  k: number,
-  record: (e: ArmEvent) => void,
+  policy: ScriptedGeminiPolicy,
   onExchange: (e: D4Exchange) => void,
 ): Promise<D4Endpoint> {
   const log: D4Exchange[] = [];
-  const server = new ScriptedGeminiServer(nativeSwarmPolicy(k, record), (ex) => {
+  const server = new ScriptedGeminiServer(policy, (ex) => {
     const e: D4Exchange = {
       agent: ex.agent,
       tools: ex.tool_names,
@@ -364,6 +389,7 @@ async function liveEndpoint(
   stop: () => void,
   record: (e: ArmEvent) => void,
   onExchange: (e: D4Exchange) => void,
+  names: SwarmNames,
 ): Promise<D4Endpoint> {
   const log: D4Exchange[] = [];
   const proxy = new ModelProxy({
@@ -380,7 +406,7 @@ async function liveEndpoint(
       if (route.exchangeLog)
         fs.appendFileSync(route.exchangeLog, `${exchangeLine(ex, route.model)}\n`);
       if (ex.route !== 'upstream') return;
-      const agent = d4AgentOf(requestSystemText(ex.requestBody));
+      const agent = d4AgentOf(requestSystemText(ex.requestBody), names);
       const prompt = promptTokensOf(ex.responseText);
       const e: D4Exchange = {
         agent,
@@ -390,7 +416,7 @@ async function liveEndpoint(
         output_tokens: Math.max(0, totalTokensOf(ex.responseText) - prompt),
       };
       log.push(e);
-      for (const d of liveDelegationEvents(agent, ex.requestBody, e.calls)) record(d);
+      for (const d of liveDelegationEvents(agent, ex.requestBody, e.calls, names)) record(d);
       onExchange(e);
     },
   });
@@ -409,7 +435,10 @@ async function liveEndpoint(
 
 export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
   const k = opts.children ?? 4;
-  if (!Number.isInteger(k) || k < 1) throw new Error(`D4 needs a positive child count, got ${k}`);
+  const arm = opts.arm ?? 'D4';
+  const names = swarmNames(arm);
+  if (!Number.isInteger(k) || k < 1)
+    throw new Error(`${arm} needs a positive child count, got ${k}`);
   let current: ArmPhaseContext | null = null;
   let endpoint: D4Endpoint | null = null;
   let stopProcess: (() => void) | null = null;
@@ -444,33 +473,36 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
     binary = bin.path;
     const record = (e: ArmEvent) => current?.record(e);
     endpoint = opts.live
-      ? await liveEndpoint(opts.live, () => stopProcess?.(), record, onExchange)
-      : await scriptedEndpoint(k, record, onExchange);
+      ? await liveEndpoint(opts.live, () => stopProcess?.(), record, onExchange, names)
+      : await scriptedEndpoint(
+          opts.policy ? opts.policy(record) : nativeSwarmPolicy(k, record),
+          onExchange,
+        );
     ctx.record({
       kind: 'note',
-      agent_id: D4_PARENT_AGENT,
+      agent_id: names.parent,
       detail: `gemini-cli ${bin.versionText.trim()}; ${k} native children; model ${endpoint.model}`,
     });
     home = path.join(ctx.workDir, 'd4-gemini-home');
     work = path.join(ctx.workDir, 'd4-gemini-work');
     fs.mkdirSync(work, { recursive: true });
-    writeNativeSwarmHome(home, k, (id) => ctx.tools.serverLaunch(id), endpoint.model);
+    writeNativeSwarmHome(home, k, (id) => ctx.tools.serverLaunch(id), endpoint.model, names);
     for (let i = 0; i < k; i += 1)
       ctx.record({
         kind: 'delegation',
-        agent_id: D4_PARENT_AGENT,
+        agent_id: names.parent,
         action: 'spawn',
-        child_id: d4ChildName(i),
+        child_id: names.child(i),
         detail: 'Gemini CLI agent definition',
       });
   }
 
   return {
-    arm: 'D4',
-    label: `D4 native Gemini CLI subagents x${k}`,
+    arm,
+    label: opts.label ?? `${arm} native Gemini CLI subagents x${k}`,
     model: opts.live
       ? { tier: 'live', id: opts.live.model }
-      : { tier: 'scripted', id: SCRIPTED_DIAGNOSER_ID },
+      : { tier: 'scripted', id: opts.scriptedModelId ?? SCRIPTED_DIAGNOSER_ID },
 
     async runPhase(ctx) {
       current = ctx;
@@ -484,6 +516,7 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
         home,
         baseUrl: ep.baseUrl,
         timeoutMs: opts.processTimeoutMs ?? 170_000,
+        resume: opts.resumeFinal === true && ctx.phase === 'final',
         onSpawn: (stop) => {
           stopProcess = stop;
           if (ctx.signal.aborted) stop();
@@ -494,22 +527,22 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
       if (run.exitCode !== 0 || run.timedOut)
         ctx.record({
           kind: 'note',
-          agent_id: D4_PARENT_AGENT,
+          agent_id: names.parent,
           detail: `gemini-cli exited ${String(run.exitCode ?? run.signal)}${run.timedOut ? ' (timed out)' : ''}`,
         });
       const problems = ep.problems();
       for (const p of problems.slice(reportedProblems))
-        ctx.record({ kind: 'note', agent_id: D4_PARENT_AGENT, detail: p });
+        ctx.record({ kind: 'note', agent_id: names.parent, detail: p });
       reportedProblems = problems.length;
       const exchanges = ep.exchanges();
       const childRequests = exchanges
         .slice(checkedExchanges)
-        .filter((ex) => /^d4-child-\d+$/.test(ex.agent));
+        .filter((ex) => CHILD_ID.test(ex.agent));
       checkedExchanges = exchanges.length;
       const leaks = [...new Set(childRequests.flatMap((ex) => childToolLeaks(ex.agent, ex.tools)))];
       ctx.record({
         kind: 'note',
-        agent_id: D4_PARENT_AGENT,
+        agent_id: names.parent,
         detail:
           leaks.length === 0
             ? `child tools isolated across ${childRequests.length} child model requests`
