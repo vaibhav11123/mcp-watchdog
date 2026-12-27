@@ -105,8 +105,8 @@ None of these gates requires a particular result. Each is a gate in `gates.json`
 ### Presentation (`ea-q1-presentation`)
 
 - **Pass:** ea-p3 readers meet the prespecified comprehension criteria on all six tasks, including stating the limits, scored against the signed key.
-- **Inputs:** ea-p3 reader answers; the signed answer key with its pass criteria.
-- **Fails closed when:** the key is unsigned; any task is below its criterion; a reader had project context.
+- **Inputs:** ea-p3 reader answers; the signed answer key with its pass criteria, committed before the first reader as a salted digest (`p3/key-commitment.json`) and revealed after scoring (`p3/answer-key.json`, `p3/key-salt.txt`).
+- **Fails closed when:** the key is unsigned; the revealed key and salt do not reproduce the committed digest, or a round started before the commitment (`scripts/ea-p3-key.ts verify`); a key citation no longer holds on the page (`scripts/ea-p3-key.ts check`); any task is below its criterion; a reader had project context.
 
 ### Adversarial review (`ea-q1-adversarial-review`)
 
