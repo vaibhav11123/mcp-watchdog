@@ -35,6 +35,7 @@ export interface ModelExchange {
    * that the host never saw (the request was resent);
    * `local_budget` arrived after the episode budget was spent and was never sent;
    * `local_oversize` was estimated above the whole `inputTokens` minute and was never sent;
+   * `local_abandoned` lost its client (the host gave up on it) before it was sent or resent;
    * `upstream_probe` was a GET, HEAD or OPTIONS naming no model (the host's
    * connectivity probe): sent unpaced and never charged to the budget.
    */
@@ -46,6 +47,7 @@ export interface ModelExchange {
     | 'upstream_retried'
     | 'local_budget'
     | 'local_oversize'
+    | 'local_abandoned'
     | 'upstream_probe';
   /** Input tokens charged to the `inputTokens` window for this send; absent without it. */
   inputTokenCharge?: number;
@@ -320,18 +322,18 @@ export class ModelProxy {
    * Waits for this request's pacing slot; requests keep their arrival order.
    * Under `inputTokens`, returns the window entry charged for this send.
    */
-  private pace(charge = 0): Promise<TokenCharge | null> {
+  private pace(charge = 0, abandoned: () => boolean = () => false): Promise<TokenCharge | null> {
     const turn = this.chain.then(async () => {
       const wait = this.nextSlot - this.now();
       if (wait > 0) await this.sleep(wait);
-      if (this.closed) return null;
+      if (this.closed || abandoned()) return null;
       let entry: TokenCharge | null = null;
       const pacing = this.opts.inputTokens;
       if (pacing !== undefined) {
         const windowMs = pacing.windowMs ?? DEFAULT_TOKEN_WINDOW_MS;
         const tokenWindow = this.tokenWindow;
         for (;;) {
-          if (this.closed) return null;
+          if (this.closed || abandoned()) return null;
           const now = this.now();
           const at = tokenSlotMs(tokenWindow.charges, charge, now, pacing.perMinute, windowMs);
           if (at <= now) break;
@@ -416,9 +418,19 @@ export class ModelProxy {
     }
     const charged = budget !== undefined && !probe;
     if (charged) this.reserved += 1;
-    let slot = !this.stopped && !probe ? await this.pace(charge) : null;
+    let clientGone = false;
+    res.on('close', () => {
+      if (!res.writableEnded) clientGone = true;
+    });
+    const abandoned = () => clientGone;
+    let slot = !this.stopped && !probe ? await this.pace(charge, abandoned) : null;
     if (this.closed) {
       if (charged) this.reserved -= 1;
+      return;
+    }
+    if (clientGone) {
+      if (charged) this.reserved -= 1;
+      this.recordAbandoned(base);
       return;
     }
     if (charged && this.spent.tokens >= budget.tokens) {
@@ -492,9 +504,14 @@ export class ModelProxy {
         retries -= 1;
         this.record({ ...exchange, route: 'upstream_retried' });
         this.nextSlot = Math.max(this.nextSlot, this.now() + delay);
-        slot = await this.pace(charge);
+        slot = await this.pace(charge, abandoned);
         if (this.closed) {
           if (charged) this.reserved -= 1;
+          return;
+        }
+        if (clientGone) {
+          if (charged) this.reserved -= 1;
+          this.recordAbandoned(base);
           return;
         }
         attemptStart = this.now();
@@ -503,9 +520,14 @@ export class ModelProxy {
       if (sent.route === 'upstream' && isUnavailable(sent.status, sent.text) && unavailable > 0) {
         unavailable -= 1;
         this.record({ ...exchange, route: 'upstream_retried' });
-        slot = await this.pace(charge);
+        slot = await this.pace(charge, abandoned);
         if (this.closed) {
           if (charged) this.reserved -= 1;
+          return;
+        }
+        if (clientGone) {
+          if (charged) this.reserved -= 1;
+          this.recordAbandoned(base);
           return;
         }
         attemptStart = this.now();
@@ -542,6 +564,23 @@ export class ModelProxy {
         route: 'upstream_error',
       };
     }
+  }
+
+  private recordAbandoned(base: ExchangeBase): void {
+    const at = this.now();
+    this.record({
+      ...base,
+      startWallMs: at,
+      endWallMs: at,
+      status: 499,
+      route: 'local_abandoned',
+      responseText: JSON.stringify({
+        error: {
+          message:
+            'ea-x9 harness: the client closed the request before it was sent; not sent upstream',
+        },
+      }),
+    });
   }
 
   private answerOversize(

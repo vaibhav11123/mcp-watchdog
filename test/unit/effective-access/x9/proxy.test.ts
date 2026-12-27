@@ -576,6 +576,45 @@ describe('input-token pacing', () => {
     expect(c.slept).toEqual([60_000]);
   });
 
+  it('drops a request whose client gave up while it waited for its slot', async () => {
+    const shared = new TokenWindow();
+    const { fetchImpl, calls } = scriptedUpstream([]);
+    const client = new AbortController();
+    let clock = 0;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      inputTokens: { perMinute: 1000, bytesPerToken: 1, windowMs: 60_000, window: shared },
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        client.abort();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    expect(await postBytes(base, 600)).toBe(200);
+    const body = JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: 'x'.repeat(548) }] }],
+    });
+    await fetch(`${base}/v1beta/models/m:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+      signal: client.signal,
+    }).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(calls()).toBe(1);
+    expect(shared.charges).toHaveLength(1);
+    expect(proxy.getExchanges().map((e) => [e.route, e.status])).toEqual([
+      ['upstream', 200],
+      ['local_abandoned', 499],
+    ]);
+  });
+
   it('never sends a request still waiting for its slot once the proxy is closed', async () => {
     const shared = new TokenWindow();
     let count = 0;
