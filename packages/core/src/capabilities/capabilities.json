@@ -52,8 +52,18 @@
       "id": "npm-cli",
       "surface": "cli",
       "name": "npm package",
-      "present": false,
-      "evidence": "There is no npm package for the CLI in this repository yet (packages/cli/package.json)."
+      "present": true,
+      "evidence": "scripts/pack-cli.mjs stage + npm pack --dry-run --json lists 5 files for mcp-watchdog; the packed bin ran --help",
+      "artifact": {
+        "lister": "scripts/pack-cli.mjs stage + npm pack --dry-run --json",
+        "files": [
+          "LICENSE",
+          "README.md",
+          "bin/mcp-watchdog.mjs",
+          "dist/cli.js",
+          "package.json"
+        ]
+      }
     },
     {
       "id": "agent-skill",
@@ -120,13 +130,18 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/monitor.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -213,10 +228,10 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "npm-cli",
               "ok": false
             }
@@ -289,10 +304,10 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "npm-cli",
               "ok": false
             }
@@ -376,13 +391,23 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "restore",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/diagnostics/diagnose.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -455,13 +480,18 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/verifyRecovery.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -537,11 +567,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -612,11 +642,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -694,11 +724,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -776,11 +806,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -858,11 +888,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -934,11 +964,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -1041,13 +1071,18 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "guard",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/guard/catalogGuard.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -1124,11 +1159,11 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "surface-declared",
+              "subject": "cli",
               "ok": false
             }
           ]
@@ -1167,29 +1202,44 @@
       ],
       "environments": {
         "vscode-extension": {
-          "status": "unsupported",
-          "reason": "Missing: vscode-command-contributed mcpWatchdog.investigateServer.",
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
           "evidence": [
             {
               "check": "vscode-command-contributed",
               "subject": "mcpWatchdog.investigateServer",
-              "ok": false
+              "ok": true
             },
             {
               "check": "vscode-command-registered-in-bundle",
               "subject": "mcpWatchdog.investigateServer",
-              "ok": false
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
             }
           ]
         },
         "source-checkout": {
-          "status": "experimental",
-          "reason": "Runs only from a source checkout (packages/core/src/wiretap/proxyMain.ts), not through a product command yet.",
+          "status": "available",
           "evidence": [
             {
               "check": "cli-command-in-help",
               "subject": "record",
-              "ok": false
+              "ok": true
             },
             {
               "check": "source-entry-exists",
@@ -1199,13 +1249,12 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "record",
+              "ok": true
             }
           ]
         },
@@ -1245,25 +1294,50 @@
       ],
       "environments": {
         "vscode-extension": {
-          "status": "unsupported",
-          "reason": "Missing: module-in-bundle packages/core/src/access/diagnostic/offline.ts.",
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
           "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
+            },
             {
               "check": "module-in-bundle",
               "subject": "packages/core/src/access/diagnostic/offline.ts",
-              "ok": false,
-              "detail": "dist/extension.js"
+              "ok": true,
+              "detail": "dist/cli.js"
             }
           ]
         },
         "source-checkout": {
-          "status": "experimental",
-          "reason": "Runs only from a source checkout (packages/core/src/access/diagnostic/cli.ts), not through a product command yet.",
+          "status": "available",
           "evidence": [
             {
               "check": "cli-command-in-help",
               "subject": "investigate",
-              "ok": false
+              "ok": true
             },
             {
               "check": "source-entry-exists",
@@ -1273,13 +1347,12 @@
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "investigate",
+              "ok": true
             }
           ]
         },
@@ -1319,52 +1392,72 @@
       ],
       "environments": {
         "vscode-extension": {
-          "status": "unsupported",
-          "reason": "Missing: vscode-command-contributed mcpWatchdog.stopInvestigation.",
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
           "evidence": [
             {
               "check": "vscode-command-contributed",
               "subject": "mcpWatchdog.stopInvestigation",
-              "ok": false
+              "ok": true
             },
             {
               "check": "vscode-command-registered-in-bundle",
               "subject": "mcpWatchdog.stopInvestigation",
-              "ok": false
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
             },
             {
               "check": "module-in-bundle",
               "subject": "packages/core/src/report/build.ts",
-              "ok": false,
-              "detail": "dist/extension.js"
+              "ok": true,
+              "detail": "dist/cli.js"
             }
           ]
         },
         "source-checkout": {
-          "status": "unsupported",
-          "reason": "Missing: cli-command-in-help report.",
+          "status": "available",
           "evidence": [
             {
               "check": "cli-command-in-help",
               "subject": "report",
-              "ok": false
+              "ok": true
             },
             {
               "check": "module-in-bundle",
               "subject": "packages/core/src/report/build.ts",
-              "ok": false,
+              "ok": true,
               "detail": "dist/cli.js"
             }
           ]
         },
         "npm-cli": {
-          "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "status": "available",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
-              "ok": false
+              "check": "cli-command-in-help",
+              "subject": "report",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/report/build.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -1432,12 +1525,18 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Missing: cli-command-in-help capabilities.",
           "evidence": [
             {
-              "check": "environment-present",
-              "subject": "npm-cli",
+              "check": "cli-command-in-help",
+              "subject": "capabilities",
               "ok": false
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/capabilities/command.ts",
+              "ok": false,
+              "detail": "packages/cli/dist/cli.js"
             }
           ]
         },
@@ -1502,10 +1601,10 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "npm-cli",
               "ok": false
             }
@@ -1569,10 +1668,10 @@
         },
         "npm-cli": {
           "status": "unsupported",
-          "reason": "There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "npm-cli",
               "ok": false
             }
@@ -1624,6 +1723,7 @@
       "mcpWatchdog.degradedAlertDelayMs",
       "mcpWatchdog.enableReviewAskPreview",
       "mcpWatchdog.initialBackoffMs",
+      "mcpWatchdog.investigation.recordingsDir",
       "mcpWatchdog.maxBackoffMs",
       "mcpWatchdog.maxRetries",
       "mcpWatchdog.notify",
@@ -1634,6 +1734,7 @@
       "mcpWatchdog.telemetry.enabled"
     ],
     "cliCommands": [
+      "lab",
       "rate",
       "status"
     ]

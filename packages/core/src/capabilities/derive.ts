@@ -11,7 +11,7 @@ import {
   type EvidenceItem,
 } from './schema';
 
-export const NPM_PACKAGE_MANIFEST = 'packages/cli/package.json';
+export const NPM_PACKAGE_STAGER = 'scripts/pack-cli.mjs';
 export const AGENT_SKILL_ENTRY = 'skills/mcp-watchdog/SKILL.md';
 export const MCP_ADAPTER_DIR = 'src/agent';
 const RESEARCH_ROOT = /^packages\/(reliability-bench|detection-harness)\//;
@@ -51,8 +51,21 @@ export interface CapabilityFacts {
   cliHelp: string | null;
   /** VSIX file list from `vsce ls`. */
   vsix: { lister: string; files: string[] } | null;
-  /** File list from `npm pack --dry-run --json` of the npm CLI package, with its `bin`. */
-  npmPackage: { lister: string; files: string[]; bin: Record<string, string> } | null;
+  /** The npm CLI package as its stager builds it: packed files, `bin`, bundle and `--help`. */
+  npmPackage: NpmPackageFacts | null;
+}
+
+export interface NpmPackageFacts {
+  lister: string;
+  name: string;
+  /** File list from `npm pack --dry-run --json` of the staged package. */
+  files: string[];
+  bin: Record<string, string>;
+  bundle: BundleFacts;
+  /** Output of the staged package's bin with `--help`. */
+  help: string | null;
+  /** Content-gate violations the stager reports (unallowlisted or missing files, unbundled imports). */
+  problems: string[];
 }
 
 export interface DeriveResult {
@@ -83,7 +96,7 @@ function isOffByDefault(value: unknown): boolean {
 
 /** Every repo path the catalog and the environment checks refer to. */
 export function referencedPaths(catalog: readonly CapabilityDefinition[]): string[] {
-  const paths = new Set<string>([AGENT_SKILL_ENTRY, MCP_ADAPTER_DIR, NPM_PACKAGE_MANIFEST]);
+  const paths = new Set<string>([AGENT_SKILL_ENTRY, MCP_ADAPTER_DIR, NPM_PACKAGE_STAGER]);
   for (const cap of catalog) {
     for (const probes of Object.values(cap.checks)) {
       for (const p of probes ?? []) {
@@ -163,18 +176,24 @@ function environmentEntries(facts: CapabilityFacts, errors: string[]): Environme
     });
   }
 
-  if (facts.npmPackage) {
-    const packed = new Set(facts.npmPackage.files);
-    for (const b of Object.values(facts.npmPackage.bin).map(stripDot)) {
+  const npm = facts.npmPackage;
+  if (npm) {
+    const packed = new Set(npm.files);
+    const bins = Object.values(npm.bin).map(stripDot);
+    for (const b of bins) {
       if (!packed.has(b)) errors.push(`npm package bin ${b} is not in the packed file list`);
     }
+    for (const p of npm.problems) errors.push(`npm package content gate: ${p}`);
+    if (bins.length === 0) errors.push('npm package declares no bin');
+  }
+  if (npm && npm.help !== null) {
     entries.push({
       id: 'npm-cli',
       surface: 'cli',
       name: 'npm package',
       present: true,
-      evidence: `${facts.npmPackage.lister} lists ${facts.npmPackage.files.length} files`,
-      artifact: { lister: facts.npmPackage.lister, files: [...facts.npmPackage.files].sort() },
+      evidence: `${npm.lister} lists ${npm.files.length} files for ${npm.name}; the packed bin ran --help`,
+      artifact: { lister: npm.lister, files: [...npm.files].sort() },
     });
   } else {
     entries.push({
@@ -182,7 +201,9 @@ function environmentEntries(facts: CapabilityFacts, errors: string[]): Environme
       surface: 'cli',
       name: 'npm package',
       present: false,
-      evidence: `There is no npm package for the CLI in this repository yet (${NPM_PACKAGE_MANIFEST}).`,
+      evidence: npm
+        ? `The staged npm package ${npm.name} did not answer --help.`
+        : `There is no npm package for the CLI in this repository yet (${NPM_PACKAGE_STAGER}).`,
     });
   }
 
@@ -223,7 +244,12 @@ function evaluate(
   capId: string,
 ): ProbeOutcome {
   const exists = new Set(facts.existingPaths);
-  const bundle = env === 'vscode-extension' ? facts.extensionBundle : facts.cliBundle;
+  const bundle =
+    env === 'vscode-extension'
+      ? facts.extensionBundle
+      : env === 'npm-cli'
+        ? (facts.npmPackage?.bundle ?? null)
+        : facts.cliBundle;
   const where = `${capId} in ${env}`;
   switch (probe.kind) {
     case 'vscode-command': {
@@ -273,15 +299,21 @@ function evaluate(
     }
     case 'bundle-module': {
       if (!exists.has(probe.path)) errors.push(`${where}: ${probe.path} does not exist`);
-      const inBundle = bundle?.inputs.includes(probe.path) ?? false;
+      const shipped = [bundle];
+      if (env === 'vscode-extension' && facts.cliBundle) {
+        if (facts.vsix?.files.includes(stripDot(facts.cliBundle.outfile))) {
+          shipped.push(facts.cliBundle);
+        }
+      }
+      const found = shipped.find((b) => b?.inputs.includes(probe.path));
       return {
-        ok: inBundle,
+        ok: found !== undefined,
         evidence: [
           {
             check: 'module-in-bundle',
             subject: probe.path,
-            ok: inBundle,
-            detail: bundle?.outfile,
+            ok: found !== undefined,
+            detail: (found ?? bundle)?.outfile,
           },
         ],
       };
@@ -411,6 +443,9 @@ export function deriveCapabilityManifest(
 ): DeriveResult {
   const errors: string[] = [];
   const cliCommands = new Set(facts.cliHelp === null ? [] : listedCliCommands(facts.cliHelp));
+  const npmCommands = new Set(
+    facts.npmPackage?.help ? listedCliCommands(facts.npmPackage.help) : [],
+  );
 
   const ids = new Set<string>();
   for (const cap of catalog) {
@@ -426,7 +461,7 @@ export function deriveCapabilityManifest(
       );
     }
   }
-  for (const bundle of [facts.extensionBundle, facts.cliBundle]) {
+  for (const bundle of [facts.extensionBundle, facts.cliBundle, facts.npmPackage?.bundle]) {
     for (const input of bundle?.inputs ?? []) {
       if (RESEARCH_ROOT.test(input))
         errors.push(`${bundle!.outfile} bundles research code ${input}`);
@@ -436,7 +471,10 @@ export function deriveCapabilityManifest(
   const environments = environmentEntries(facts, errors);
   const capabilities: CapabilityEntry[] = catalog.map((cap) => {
     const byEnv = {} as Record<EnvironmentId, EnvironmentStatus>;
-    for (const env of environments) byEnv[env.id] = statusFor(cap, env, facts, cliCommands, errors);
+    for (const env of environments) {
+      const commands = env.id === 'npm-cli' ? npmCommands : cliCommands;
+      byEnv[env.id] = statusFor(cap, env, facts, commands, errors);
+    }
     return {
       id: cap.id,
       name: cap.name,
@@ -468,7 +506,9 @@ export function deriveCapabilityManifest(
       vscodeSettings: Object.keys(facts.packageJson.settings)
         .filter((k) => !usedSettings.has(k))
         .sort(),
-      cliCommands: [...cliCommands].filter((c) => !usedCli.has(c)).sort(),
+      cliCommands: [...new Set([...cliCommands, ...npmCommands])]
+        .filter((c) => !usedCli.has(c))
+        .sort(),
     },
   };
   return { manifest, errors };

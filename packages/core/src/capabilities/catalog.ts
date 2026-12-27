@@ -8,7 +8,8 @@ import type { EnvironmentId, Surface } from './schema';
  * - `vscode-setting`: contributed and read by the bundled extension. With `gate`, a default
  *   that is off (false, empty) makes the capability opt-in. A setting tagged `experimental`
  *   or `preview` makes it experimental.
- * - `bundle-module`: the source file is an input of the environment's shipped bundle.
+ * - `bundle-module`: the source file is an input of the environment's shipped bundle. The
+ *   extension counts the CLI bundle too when the VSIX ships it (the extension runs it).
  * - `cli-command`: the built CLI's `--help` lists the command.
  * - `source-entry`: a runnable entry point in shared product source; reachable from a clone
  *   only, so the capability is experimental there.
@@ -35,6 +36,11 @@ export interface CapabilityDefinition {
 const cli = (name: string): Probe => ({ kind: 'cli-command', name });
 const mod = (path: string): Probe => ({ kind: 'bundle-module', path });
 const cmd = (id: string): Probe => ({ kind: 'vscode-command', id });
+const investigation: Probe = {
+  kind: 'vscode-setting',
+  key: 'mcpWatchdog.investigation.enabled',
+  gate: true,
+};
 
 /** Same checks in a source checkout and in the npm package: both run the bundled CLI. */
 function cliChecks(...probes: Probe[]): Partial<Record<EnvironmentId, Probe[]>> {
@@ -218,7 +224,7 @@ export const CAPABILITY_CATALOG: readonly CapabilityDefinition[] = [
       'Records the MCP messages between an agent and one stdio server, keeping secret values out of the log.',
     surfaces: ['extension', 'cli'],
     checks: {
-      'vscode-extension': [cmd('mcpWatchdog.investigateServer')],
+      'vscode-extension': [cmd('mcpWatchdog.investigateServer'), investigation],
       'source-checkout': [
         cli('record'),
         { kind: 'source-entry', path: 'packages/core/src/wiretap/proxyMain.ts' },
@@ -233,7 +239,11 @@ export const CAPABILITY_CATALOG: readonly CapabilityDefinition[] = [
       'From a recorded session, works out which files an agent could actually reach through a filesystem server, compared with what was configured.',
     surfaces: ['extension', 'cli', 'agent-skill', 'mcp-adapter'],
     checks: {
-      'vscode-extension': [mod('packages/core/src/access/diagnostic/offline.ts')],
+      'vscode-extension': [
+        cmd('mcpWatchdog.stopInvestigation'),
+        investigation,
+        mod('packages/core/src/access/diagnostic/offline.ts'),
+      ],
       'source-checkout': [
         cli('investigate'),
         { kind: 'source-entry', path: 'packages/core/src/access/diagnostic/cli.ts' },
@@ -250,6 +260,7 @@ export const CAPABILITY_CATALOG: readonly CapabilityDefinition[] = [
     checks: {
       'vscode-extension': [
         cmd('mcpWatchdog.stopInvestigation'),
+        investigation,
         mod('packages/core/src/report/build.ts'),
       ],
       ...cliChecks(cli('report'), mod('packages/core/src/report/build.ts')),

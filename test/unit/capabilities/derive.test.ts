@@ -7,7 +7,12 @@ import {
 } from '../../../packages/core/src/capabilities/derive';
 import { validateCapabilityManifest } from '../../../packages/core/src/capabilities/schema';
 import { statusChanges } from '../../../scripts/capabilities';
-import { baseFacts, health, setting } from './fixtures';
+import { baseFacts, health, npmPackage, setting } from './fixtures';
+
+const npmHealth: CapabilityDefinition = {
+  ...health,
+  checks: { ...health.checks, 'npm-cli': health.checks['source-checkout']! },
+};
 
 function derive(catalog: CapabilityDefinition[], facts: CapabilityFacts = baseFacts()) {
   return deriveCapabilityManifest(facts, catalog, 'test');
@@ -127,7 +132,7 @@ describe('capability derivation: positive fixtures', () => {
     const { manifest } = derive([health]);
     const envs = manifest.capabilities[0]!.environments;
     expect(envs['npm-cli'].status).toBe('unsupported');
-    expect(envs['npm-cli'].reason).toContain('packages/cli/package.json');
+    expect(envs['npm-cli'].reason).toContain('scripts/pack-cli.mjs');
     expect(envs['agent-skill'].reason).toContain('SKILL.md');
     expect(envs['mcp-adapter'].status).toBe('unsupported');
     const extOnly = status(
@@ -242,16 +247,77 @@ describe('capability derivation: negative fixtures', () => {
     ).toBe('unsupported');
   });
 
+  it('the extension counts the CLI bundle only when the VSIX ships it', () => {
+    const viaCli: CapabilityDefinition = {
+      ...health,
+      id: 'via-cli',
+      checks: { 'vscode-extension': [{ kind: 'bundle-module', path: 'src/cli/main.ts' }] },
+    };
+    const facts = baseFacts();
+    facts.existingPaths.push('src/cli/main.ts');
+    const shipped = status([health, viaCli], 'via-cli', 'vscode-extension', facts);
+    expect(shipped.status).toBe('available');
+    expect(shipped.evidence[0]!.detail).toBe('dist/cli.js');
+
+    facts.vsix!.files = facts.vsix!.files.filter((f) => f !== 'dist/cli.js');
+    expect(status([health, viaCli], 'via-cli', 'vscode-extension', facts).status).toBe(
+      'unsupported',
+    );
+  });
+
   it('an npm package whose bin is not packed fails', () => {
     const facts = baseFacts();
-    facts.npmPackage = {
-      lister: 'npm pack',
+    facts.npmPackage = npmPackage({
       files: ['package.json', 'README.md'],
       bin: { 'mcp-watchdog': './bin/cli.js' },
-    };
-    const { errors, manifest } = derive([health], facts);
+    });
+    const { errors, manifest } = derive([npmHealth], facts);
     expect(errors).toContainEqual('npm package bin bin/cli.js is not in the packed file list');
     expect(manifest.environments.find((e) => e.id === 'npm-cli')!.present).toBe(true);
+  });
+
+  it('a staged npm package that fails its content gate fails', () => {
+    const facts = baseFacts();
+    facts.npmPackage = npmPackage({ problems: ['not allowlisted: src/secret.ts'] });
+    expect(derive([npmHealth], facts).errors).toContainEqual(
+      'npm package content gate: not allowlisted: src/secret.ts',
+    );
+  });
+
+  it('reads npm package statuses from the packed bin, not the source checkout', () => {
+    const facts = baseFacts();
+    facts.npmPackage = npmPackage({
+      help: 'usage:\n  mcp-watchdog [--cwd <path>]\n      [status|fix]\n',
+    });
+    const s = status([npmHealth], 'health', 'npm-cli', facts);
+    expect(s.status).toBe('unsupported');
+    expect(s.reason).toBe('Missing: cli-command-in-help doctor.');
+    expect(status([npmHealth], 'health', 'source-checkout', facts).status).toBe('available');
+  });
+
+  it('a module missing from the packed bundle is unsupported in the npm package', () => {
+    const facts = baseFacts();
+    facts.npmPackage = npmPackage({
+      bundle: { ...npmPackage().bundle, inputs: ['src/cli/main.ts'] },
+    });
+    expect(status([npmHealth], 'health', 'npm-cli', facts).status).toBe('unsupported');
+  });
+
+  it('an npm package whose bin does not answer --help is not present', () => {
+    const facts = baseFacts();
+    facts.npmPackage = npmPackage({ help: null });
+    const { manifest } = derive([npmHealth], facts);
+    const env = manifest.environments.find((e) => e.id === 'npm-cli')!;
+    expect(env.present).toBe(false);
+    expect(env.evidence).toMatch(/did not answer --help/);
+  });
+
+  it('a healthy staged npm package makes its capabilities available', () => {
+    const facts = baseFacts();
+    facts.npmPackage = npmPackage();
+    const { errors } = derive([npmHealth], facts);
+    expect(errors).toEqual([]);
+    expect(status([npmHealth], 'health', 'npm-cli', facts).status).toBe('available');
   });
 
   it('a surface that exists with no capability checks fails', () => {

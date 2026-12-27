@@ -8,23 +8,26 @@
  * Facts come from package.json, the extension and CLI bundles rebuilt in memory with the
  * exact options of their package.json build scripts, the built CLI's `--help`, the VSIX file
  * list from `vsce ls` (needs `npm run build` first, and the npm registry unless --vsix-list
- * is given), and `npm pack --dry-run --json` of packages/cli when that package exists.
+ * is given), and the npm CLI package staged by scripts/pack-cli.mjs into a temp dir: its
+ * `npm pack --dry-run --json` file list and its bin's `--help`.
  */
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { build, type BuildOptions } from 'esbuild';
 import { CAPABILITY_CATALOG } from '../packages/core/src/capabilities/catalog';
 import {
   deriveCapabilityManifest,
   mentionCandidates,
-  NPM_PACKAGE_MANIFEST,
+  NPM_PACKAGE_STAGER,
   referencedPaths,
   serializeCapabilityManifest,
   type BundleFacts,
   type CapabilityFacts,
+  type NpmPackageFacts,
   type SettingFacts,
 } from '../packages/core/src/capabilities/derive';
 import type { CapabilityManifest } from '../packages/core/src/capabilities/schema';
@@ -65,6 +68,13 @@ export function esbuildOptionsFrom(script: string, root: string): BuildOptions {
   return { ...opts, entryPoints, external, alias };
 }
 
+function bundleInputs(metafile: { inputs: Record<string, unknown> }): string[] {
+  return Object.keys(metafile.inputs)
+    .map(toPosix)
+    .filter((p) => !p.includes('node_modules/'))
+    .sort();
+}
+
 async function bundleFacts(
   script: string,
   root: string,
@@ -73,10 +83,7 @@ async function bundleFacts(
   const opts = esbuildOptionsFrom(script, root);
   const result = await build(opts);
   const text = result.outputFiles![0]!.text;
-  const inputs = Object.keys(result.metafile!.inputs)
-    .map(toPosix)
-    .filter((p) => !p.includes('node_modules/'))
-    .sort();
+  const inputs = bundleInputs(result.metafile!);
   const registeredCommands = [
     ...new Set([...text.matchAll(/registerCommand\(\s*["']([^"']+)["']/g)].map((m) => m[1]!)),
   ].sort();
@@ -92,19 +99,23 @@ async function bundleFacts(
   };
 }
 
+function helpOf(file: string, cwd: string): string {
+  const run = spawnSync(process.execPath, [file, '--help'], {
+    cwd,
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  if (run.status !== 0) throw new Error(`${file} --help exited ${run.status}: ${run.stderr}`);
+  return run.stdout;
+}
+
 /** Runs the freshly bundled CLI's `--help` from a temp dir, the way a user would. */
 function cliHelpOf(bundleText: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcpw-capabilities-'));
   try {
     const file = path.join(dir, 'cli.js');
     fs.writeFileSync(file, bundleText);
-    const run = spawnSync(process.execPath, [file, '--help'], {
-      cwd: dir,
-      encoding: 'utf8',
-      timeout: 60_000,
-    });
-    if (run.status !== 0) throw new Error(`CLI --help exited ${run.status}: ${run.stderr}`);
-    return run.stdout;
+    return helpOf(file, dir);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -134,27 +145,52 @@ function parseList(text: string): string[] {
     .sort();
 }
 
-function npmPackFacts(root: string): CapabilityFacts['npmPackage'] {
-  const manifest = path.join(root, NPM_PACKAGE_MANIFEST);
-  if (!fs.existsSync(manifest)) return null;
-  const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
-    name?: string;
-    bin?: string | Record<string, string>;
-  };
-  const run = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-    cwd: path.dirname(manifest),
-    encoding: 'utf8',
-    shell: process.platform === 'win32',
-    timeout: 120_000,
-  });
-  if (run.status !== 0) throw new Error(`npm pack --dry-run failed (exit ${run.status})`);
-  const packed = JSON.parse(run.stdout) as Array<{ files: Array<{ path: string }> }>;
-  const bin = typeof pkg.bin === 'string' ? { [pkg.name ?? 'bin']: pkg.bin } : (pkg.bin ?? {});
-  return {
-    lister: 'npm pack --dry-run --json',
-    files: packed[0]!.files.map((f) => toPosix(f.path)).sort(),
-    bin,
-  };
+/** The parts of scripts/pack-cli.mjs the collector uses. */
+interface CliStager {
+  stage(opts: { dir: string }): Promise<{
+    dir: string;
+    manifest: { name: string; bin: Record<string, string> };
+    bundle: { metafile: { inputs: Record<string, unknown> }; problems: string[] };
+  }>;
+  packDryRun(dir: string): { files: Array<{ path: string }> };
+  checkPackResult(entry: { files: Array<{ path: string }> }, budget?: unknown): string[];
+}
+
+/** Stages the npm CLI package the way `npm run pack:cli` does, into a temp dir, and lists it. */
+async function npmPackFacts(root: string, outfile: string): Promise<NpmPackageFacts | null> {
+  const stager = path.join(root, NPM_PACKAGE_STAGER);
+  if (!fs.existsSync(stager)) return null;
+  const mod = (await import(pathToFileURL(stager).href)) as CliStager;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcpw-capabilities-npm-'));
+  try {
+    const staged = await mod.stage({ dir });
+    const dry = mod.packDryRun(staged.dir);
+    const bins = Object.values(staged.manifest.bin);
+    let help: string | null = null;
+    if (bins.length > 0) {
+      try {
+        help = helpOf(path.join(staged.dir, bins[0]!), staged.dir);
+      } catch {
+        help = null;
+      }
+    }
+    return {
+      lister: `${NPM_PACKAGE_STAGER} stage + npm pack --dry-run --json`,
+      name: staged.manifest.name,
+      files: dry.files.map((f) => toPosix(f.path)).sort(),
+      bin: staged.manifest.bin,
+      bundle: {
+        outfile,
+        inputs: bundleInputs(staged.bundle.metafile),
+        registeredCommands: [],
+        mentions: [],
+      },
+      help,
+      problems: [...staged.bundle.problems, ...mod.checkPackResult(dry)],
+    };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 interface PackageJson {
@@ -227,7 +263,7 @@ export async function collectFacts(
     cliBundle: cli?.facts ?? null,
     cliHelp: cli ? cliHelpOf(cli.text) : null,
     vsix: vsixFacts,
-    npmPackage: npmPackFacts(root),
+    npmPackage: await npmPackFacts(root, 'packages/cli/dist/cli.js'),
   };
 }
 

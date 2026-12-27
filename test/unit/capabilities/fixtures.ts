@@ -1,5 +1,8 @@
 import type { CapabilityDefinition } from '../../../packages/core/src/capabilities/catalog';
-import type { CapabilityFacts } from '../../../packages/core/src/capabilities/derive';
+import type {
+  CapabilityFacts,
+  NpmPackageFacts,
+} from '../../../packages/core/src/capabilities/derive';
 
 /** A small, internally consistent install: one extension command, one CLI command. */
 export function baseFacts(): CapabilityFacts {
@@ -80,5 +83,24 @@ export function setting(
     description: `${id}.`,
     surfaces: ['extension'],
     checks: { 'vscode-extension': [{ kind: 'vscode-setting', key, ...extra }] },
+  };
+}
+
+/** A staged npm package that packs its bin and answers `--help` with the base CLI usage. */
+export function npmPackage(overrides: Partial<NpmPackageFacts> = {}): NpmPackageFacts {
+  return {
+    lister: 'pack-cli stage + npm pack --dry-run --json',
+    name: 'mcp-watchdog',
+    files: ['LICENSE', 'README.md', 'bin/mcp-watchdog.mjs', 'dist/cli.js', 'package.json'],
+    bin: { 'mcp-watchdog': 'bin/mcp-watchdog.mjs' },
+    bundle: {
+      outfile: 'packages/cli/dist/cli.js',
+      inputs: ['src/cli/main.ts', 'src/monitor.ts'],
+      registeredCommands: [],
+      mentions: [],
+    },
+    help: 'usage:\n  mcp-watchdog [--cwd <path>]\n      [doctor|status]\n',
+    problems: [],
+    ...overrides,
   };
 }
