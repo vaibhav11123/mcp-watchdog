@@ -9,6 +9,7 @@ editor extension and never prints env or header values.
 
 ```bash
 mcp-watchdog --help                         # every command; mcp-watchdog <command> --help for one
+mcp-watchdog demo                           # diagnosis + verified fix on bundled synthetic servers
 mcp-watchdog doctor                         # lists each server in ~/.claude.json and ./.mcp.json, asks, then checks
 mcp-watchdog doctor --approve github,linear # non-interactive: check these (or all)
 mcp-watchdog fix --approve linear           # plan only
@@ -19,7 +20,8 @@ mcp-watchdog guard -- <cmd> [args]          # Catalog Guard stdio proxy
 
 Checking a server starts its command or connects to its URL with your credentials, so
 Watchdog asks first. In scripts and agents, pass `--approve <name,...|all>` or set
-`MCP_WATCHDOG_APPROVE`.
+`MCP_WATCHDOG_APPROVE`. `demo` needs no approval: it starts only the synthetic servers bundled
+with Watchdog, in a temporary directory it deletes afterwards, and never reads your config.
 
 ## Output
 
