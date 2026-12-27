@@ -39,6 +39,13 @@ what it observed, what stays unknown, and the next command to run.
 
 The full contract is in [docs/cli/contract.md](https://github.com/vaibhav11123/mcp-watchdog/blob/main/docs/cli/contract.md).
 
+## Use with coding agents
+
+The package carries an [Agent Skill](https://agentskills.io) for this exact version in
+`skills/mcp-watchdog/`. Copy that folder into your agent's skills folder (`.agents/skills/`,
+`.claude/skills/` or `.github/skills/`) and the agent runs `doctor`, asks you before starting
+any server or applying a fix, and reads the JSON result.
+
 ## Requirements
 
 Node.js 20 or newer. The package has no install-time dependencies: the MCP SDK is bundled into
