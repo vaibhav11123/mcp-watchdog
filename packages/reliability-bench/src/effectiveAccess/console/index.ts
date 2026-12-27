@@ -63,6 +63,11 @@ export const LAYOUT_GUARDS = [
     id: 'phone_outcomes_in_first_screen',
     title: 'h1 and the three host outcomes inside the first 390×844 screen',
   },
+  {
+    id: 'first_screen_fold_margin',
+    title:
+      'lede, host cards, evidence and caveat lines end 60 px above the 1280×720 fold (cards and caveat inside 390×844) in Chrome and bundled Chromium',
+  },
   { id: 'no_horizontal_scroll', title: 'no horizontal scroll at 1280 and 390 px' },
   { id: 'no_wide_tables_on_phone', title: 'no table or figure wider than the 390 px viewport' },
   { id: 'body_type', title: 'body text 15–17 px, prose 65–80 characters per line' },

@@ -15,7 +15,7 @@
         "title": "h1 bottom edge at most 200 px",
         "passed": true,
         "measured": {
-          "h1Bottom": 131
+          "h1Bottom": 123
         }
       },
       {
@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 581
+          "lowestBottom": 534
         }
       },
       {
@@ -32,7 +32,7 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 707
+          "caveatBottom": 608
         }
       },
       {
@@ -40,9 +40,100 @@
         "title": "h1 and the three host outcomes inside the first 390×844 screen",
         "passed": true,
         "measured": {
-          "h1Bottom": 172,
-          "lowestOutcomeBottom": 569,
-          "lowestCardBottom": 665
+          "h1Bottom": 170,
+          "lowestOutcomeBottom": 537,
+          "lowestCardBottom": 622
+        }
+      },
+      {
+        "id": "first_screen_fold_margin",
+        "title": "lede, host cards, evidence and caveat lines end 60 px above the 1280×720 fold (cards and caveat inside 390×844) in Chrome and bundled Chromium",
+        "passed": true,
+        "measured": {
+          "minDesktopMarginPx": 60,
+          "builds": [
+            {
+              "browser": "Google Chrome 156.0.8078.47",
+              "desktop": {
+                "bottoms": {
+                  "lede": 299,
+                  "cards": 534,
+                  "legacyLine": 495,
+                  "evidence": 567,
+                  "caveat": 608
+                },
+                "lowest": 608,
+                "margin": 112,
+                "missing": []
+              },
+              "phone": {
+                "bottoms": {
+                  "lede": 1137,
+                  "cards": 622,
+                  "legacyLine": null,
+                  "evidence": 839,
+                  "caveat": 745
+                },
+                "lowest": 745,
+                "margin": 99,
+                "missing": []
+              }
+            },
+            {
+              "browser": "Playwright Chromium headless shell 161.0.8219.4",
+              "desktop": {
+                "bottoms": {
+                  "lede": 299,
+                  "cards": 552,
+                  "legacyLine": 513,
+                  "evidence": 584,
+                  "caveat": 626
+                },
+                "lowest": 626,
+                "margin": 94,
+                "missing": []
+              },
+              "phone": {
+                "bottoms": {
+                  "lede": 1137,
+                  "cards": 622,
+                  "legacyLine": null,
+                  "evidence": 839,
+                  "caveat": 745
+                },
+                "lowest": 745,
+                "margin": 99,
+                "missing": []
+              }
+            },
+            {
+              "browser": "Playwright Chromium 161.0.8219.4",
+              "desktop": {
+                "bottoms": {
+                  "lede": 299,
+                  "cards": 534,
+                  "legacyLine": 495,
+                  "evidence": 567,
+                  "caveat": 608
+                },
+                "lowest": 608,
+                "margin": 112,
+                "missing": []
+              },
+              "phone": {
+                "bottoms": {
+                  "lede": 1137,
+                  "cards": 622,
+                  "legacyLine": null,
+                  "evidence": 839,
+                  "caveat": 745
+                },
+                "lowest": 745,
+                "margin": 99,
+                "missing": []
+              }
+            }
+          ]
         }
       },
       {
@@ -76,12 +167,11 @@
         "measured": {
           "bodyPx": 16,
           "prosePx": [
-            16,
-            16.5
+            16
           ],
           "paragraphs": 14,
           "cplMedian": 76,
-          "cplMax": 77,
+          "cplMax": 78,
           "outside": []
         }
       },
@@ -222,7 +312,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-+/UFtLfBv+uzioixkBDRF+R9RCt+EBlntogld+CgBzY="
+      "sri": "sha256-YHk2AnOWifEdzJRXcPZMUsDsn1a3lqyp64OzTeiOqJE="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",

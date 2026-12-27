@@ -102,12 +102,12 @@ section{padding:56px 0 8px}
 .sec-head h2{font-size:26px;line-height:1.2;margin:0}
 .sec-head .q{grid-column:2;margin:6px 0 0;color:var(--muted);font-size:16px}
 h3{font-size:17px;margin:32px 0 8px}
-.hero{padding:18px 0 6px;display:flex;flex-direction:column}
-.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
-.hero h1{font-size:36px;line-height:1.12;margin:0 0 10px}
-.hero .lede{font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:36em;margin:0 0 14px}
+.hero{padding:12px 0 4px;display:flex;flex-direction:column}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.hero h1{font-size:36px;line-height:1.12;margin:0 0 8px}
+.hero .lede{font-size:16px;line-height:1.5;color:var(--ink2);max-width:37em;margin:0 0 14px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--verified);padding:14px 16px 12px;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--verified);padding:12px 16px 8px;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;align-content:start;line-height:1.4}
 .card.returned{border-left-color:var(--failed)}
 .card .who{font-weight:650;font-size:16px}
 .card .ver{font:13px var(--mono);color:var(--muted);text-align:right}
@@ -116,12 +116,12 @@ h3{font-size:17px;margin:32px 0 8px}
 .card.denied .verdict{color:var(--verified)}
 .card .n{grid-column:1/-1;font-size:14px;color:var(--ink2)}
 .card .scope{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
-.card .mech{grid-column:1/-1;font:12.5px/1.5 var(--mono);color:var(--muted);margin-top:4px}
+.card .mech{grid-column:1/-1;font:12.5px/1.4 var(--mono);color:var(--muted);margin-top:2px}
 .card .extra{grid-column:1/-1;font-size:13px;color:var(--ink2)}
 .card .acts{grid-column:1/-1;display:flex;gap:16px;margin-top:2px;font-size:14px}
-.card .acts a{min-height:28px;display:inline-flex;align-items:center;font-weight:550}
-.evidence-line{margin:10px 0 2px;font-size:14.5px;color:var(--ink2)}
-.caveat{font-size:13.5px;color:var(--muted);margin:2px 0 0;max-width:110ch}
+.card .acts a{min-height:26px;display:inline-flex;align-items:center;font-weight:550}
+.evidence-line{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.caveat{font-size:13px;line-height:1.45;color:var(--muted);margin:4px 0 0}
 .pair{font-size:13.5px;line-height:1.5;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--cobalt-dk);background:var(--graphite2);color:var(--c-text)}
 .pair b{color:#fff}
 .scopeview{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
@@ -270,9 +270,9 @@ footer{max-width:1160px;margin:0 auto;padding:16px 32px 48px;color:var(--muted);
   section{padding:40px 0 4px}
   .hero{padding:18px 0 4px}
   .hero h1{font-size:27px;margin-bottom:12px}
-  .hero .lede{order:5;font-size:16px;margin:14px 0 6px}
+  .hero .caveat{order:5;margin-top:10px}
   .hero .evidence-line{order:6}
-  .hero .caveat{order:7}
+  .hero .lede{order:7;font-size:16px;margin:10px 0 6px}
   .cards{grid-template-columns:1fr;gap:8px}
   .card{padding:9px 12px 8px}
   .card .verdict{font-size:17px;grid-column:1}

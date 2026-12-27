@@ -1,7 +1,7 @@
 {
   "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
   "html": "reports/effective-access/console/index.html",
-  "htmlSri": "sha256-+/UFtLfBv+uzioixkBDRF+R9RCt+EBlntogld+CgBzY=",
+  "htmlSri": "sha256-YHk2AnOWifEdzJRXcPZMUsDsn1a3lqyp64OzTeiOqJE=",
   "viewport": "1280x720",
   "phoneViewport": "390x844",
   "browser": "Google Chrome 156.0.8078.47",
@@ -11,7 +11,7 @@
       "id": "h1_bottom_max_200",
       "passed": true,
       "measured": {
-        "h1Bottom": 131
+        "h1Bottom": 123
       }
     },
     {
@@ -19,23 +19,113 @@
       "passed": true,
       "measured": {
         "cards": 3,
-        "lowestBottom": 581
+        "lowestBottom": 534
       }
     },
     {
       "id": "caveat_in_first_screen",
       "passed": true,
       "measured": {
-        "caveatBottom": 707
+        "caveatBottom": 608
       }
     },
     {
       "id": "phone_outcomes_in_first_screen",
       "passed": true,
       "measured": {
-        "h1Bottom": 172,
-        "lowestOutcomeBottom": 569,
-        "lowestCardBottom": 665
+        "h1Bottom": 170,
+        "lowestOutcomeBottom": 537,
+        "lowestCardBottom": 622
+      }
+    },
+    {
+      "id": "first_screen_fold_margin",
+      "passed": true,
+      "measured": {
+        "minDesktopMarginPx": 60,
+        "builds": [
+          {
+            "browser": "Google Chrome 156.0.8078.47",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "cards": 534,
+                "legacyLine": 495,
+                "evidence": 567,
+                "caveat": 608
+              },
+              "lowest": 608,
+              "margin": 112,
+              "missing": []
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 1137,
+                "cards": 622,
+                "legacyLine": null,
+                "evidence": 839,
+                "caveat": 745
+              },
+              "lowest": 745,
+              "margin": 99,
+              "missing": []
+            }
+          },
+          {
+            "browser": "Playwright Chromium headless shell 161.0.8219.4",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "cards": 552,
+                "legacyLine": 513,
+                "evidence": 584,
+                "caveat": 626
+              },
+              "lowest": 626,
+              "margin": 94,
+              "missing": []
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 1137,
+                "cards": 622,
+                "legacyLine": null,
+                "evidence": 839,
+                "caveat": 745
+              },
+              "lowest": 745,
+              "margin": 99,
+              "missing": []
+            }
+          },
+          {
+            "browser": "Playwright Chromium 161.0.8219.4",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "cards": 534,
+                "legacyLine": 495,
+                "evidence": 567,
+                "caveat": 608
+              },
+              "lowest": 608,
+              "margin": 112,
+              "missing": []
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 1137,
+                "cards": 622,
+                "legacyLine": null,
+                "evidence": 839,
+                "caveat": 745
+              },
+              "lowest": 745,
+              "margin": 99,
+              "missing": []
+            }
+          }
+        ]
       }
     },
     {
@@ -66,12 +156,11 @@
       "measured": {
         "bodyPx": 16,
         "prosePx": [
-          16,
-          16.5
+          16
         ],
         "paragraphs": 14,
         "cplMedian": 76.0,
-        "cplMax": 77,
+        "cplMax": 78,
         "outside": []
       }
     },
