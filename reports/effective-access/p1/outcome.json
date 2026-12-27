@@ -24,7 +24,7 @@
         "passed": true,
         "measured": {
           "cards": 3,
-          "lowestBottom": 534
+          "lowestBottom": 625
         }
       },
       {
@@ -32,51 +32,61 @@
         "title": "track and caveat line inside the first screen",
         "passed": true,
         "measured": {
-          "caveatBottom": 608
+          "caveatBottom": 392
         }
       },
       {
-        "id": "phone_outcomes_in_first_screen",
-        "title": "h1 and the three host outcomes inside the first 390×844 screen",
+        "id": "phone_caveat_before_cards",
+        "title": "at 390×844 the caveat sits inside the first screen, before the host cards",
         "passed": true,
         "measured": {
           "h1Bottom": 170,
-          "lowestOutcomeBottom": 537,
-          "lowestCardBottom": 622
+          "caveatBottom": 685,
+          "firstCardTop": 697
         }
       },
       {
         "id": "first_screen_fold_margin",
-        "title": "lede, host cards, evidence and caveat lines end 60 px above the 1280×720 fold (cards and caveat inside 390×844) in Chrome and bundled Chromium",
+        "title": "caveat bottom at most 656 px at 1280×720 and the whole first screen inside it, no overflow, caveat before the cards on a phone, in Chrome and bundled Chromium after fonts settle",
         "passed": true,
         "measured": {
-          "minDesktopMarginPx": 60,
+          "minCaveatMarginPx": 64,
           "builds": [
             {
               "browser": "Google Chrome 156.0.8078.47",
               "desktop": {
                 "bottoms": {
                   "lede": 299,
-                  "cards": 534,
-                  "legacyLine": 495,
-                  "evidence": 567,
-                  "caveat": 608
+                  "caveat": 392,
+                  "cards": 625,
+                  "legacyLine": 586,
+                  "evidence": 676
                 },
-                "lowest": 608,
-                "margin": 112,
-                "missing": []
+                "caveatBottom": 392,
+                "caveatMargin": 328,
+                "firstScreenBottom": 676,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 720
               },
               "phone": {
                 "bottoms": {
-                  "lede": 1137,
-                  "cards": 622,
+                  "lede": 470,
+                  "caveat": 685,
+                  "cards": 1137,
                   "legacyLine": null,
-                  "evidence": 839,
-                  "caveat": 745
+                  "evidence": 1269
                 },
-                "lowest": 745,
-                "margin": 99,
-                "missing": []
+                "caveatBottom": 685,
+                "caveatMargin": 159,
+                "firstScreenBottom": 685,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 844
               }
             },
             {
@@ -84,26 +94,36 @@
               "desktop": {
                 "bottoms": {
                   "lede": 299,
-                  "cards": 552,
-                  "legacyLine": 513,
-                  "evidence": 584,
-                  "caveat": 626
+                  "caveat": 392,
+                  "cards": 643,
+                  "legacyLine": 604,
+                  "evidence": 694
                 },
-                "lowest": 626,
-                "margin": 94,
-                "missing": []
+                "caveatBottom": 392,
+                "caveatMargin": 328,
+                "firstScreenBottom": 694,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 720
               },
               "phone": {
                 "bottoms": {
-                  "lede": 1137,
-                  "cards": 622,
+                  "lede": 470,
+                  "caveat": 665,
+                  "cards": 1117,
                   "legacyLine": null,
-                  "evidence": 839,
-                  "caveat": 745
+                  "evidence": 1249
                 },
-                "lowest": 745,
-                "margin": 99,
-                "missing": []
+                "caveatBottom": 665,
+                "caveatMargin": 179,
+                "firstScreenBottom": 665,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 844
               }
             },
             {
@@ -111,26 +131,36 @@
               "desktop": {
                 "bottoms": {
                   "lede": 299,
-                  "cards": 534,
-                  "legacyLine": 495,
-                  "evidence": 567,
-                  "caveat": 608
+                  "caveat": 392,
+                  "cards": 625,
+                  "legacyLine": 586,
+                  "evidence": 676
                 },
-                "lowest": 608,
-                "margin": 112,
-                "missing": []
+                "caveatBottom": 392,
+                "caveatMargin": 328,
+                "firstScreenBottom": 676,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 720
               },
               "phone": {
                 "bottoms": {
-                  "lede": 1137,
-                  "cards": 622,
+                  "lede": 470,
+                  "caveat": 685,
+                  "cards": 1137,
                   "legacyLine": null,
-                  "evidence": 839,
-                  "caveat": 745
+                  "evidence": 1269
                 },
-                "lowest": 745,
-                "margin": 99,
-                "missing": []
+                "caveatBottom": 685,
+                "caveatMargin": 159,
+                "firstScreenBottom": 685,
+                "missing": [],
+                "caveatBeforeCards": true,
+                "overflow": 0,
+                "fontsLoaded": true,
+                "viewportHeight": 844
               }
             }
           ]
@@ -312,7 +342,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-YHk2AnOWifEdzJRXcPZMUsDsn1a3lqyp64OzTeiOqJE="
+      "sri": "sha256-nIKREw9pDWMagYcra2UlL+WhNAFB3dyRRTjSs0Bmg1E="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",

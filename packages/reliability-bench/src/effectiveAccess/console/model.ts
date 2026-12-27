@@ -227,7 +227,9 @@ export interface ConsoleModel {
     readonly title: string;
     readonly lede: string;
     readonly evidence: string;
-    readonly legacy: ReadonlyArray<{ host: string; note: string }>;
+    /** The diagnostic's detection result with its subgroups, one sentence. */
+    readonly detection: string;
+    readonly legacy: ReadonlyArray<{ host: string; note: string; read: number; valid: number }>;
   };
   /** How the showcased Gemini CLI pair differs, stated from the capture cells. */
   readonly pairing: {
@@ -236,6 +238,8 @@ export interface ConsoleModel {
     readonly series: string;
   };
   readonly live: LiveView | null;
+  /** The live-model status sentence, null before the live track is recorded. */
+  readonly liveStatus: string | null;
   readonly reproduction: ReproductionView;
   readonly track: string;
   readonly trackShort: string;
@@ -352,6 +356,7 @@ export interface ConsoleModel {
       unknownAllCalls: number | null;
       conformant: number;
     };
+    readonly violationGroups: ViolationGroups;
     readonly modesClaimed: string[];
   };
   readonly slots: readonly SlotView[];
@@ -791,6 +796,62 @@ function e4Reason(e4: Json, live: SlotView): string {
 interface LiveSummary {
   readonly short: string;
   readonly detail: string;
+  /** Whether monitoring raised accuracy, and where the matched rerun of the corrected text stands. */
+  readonly status: string;
+}
+
+export interface ViolationGroups {
+  readonly known: number;
+  readonly detected: number;
+  /** In groups whose host CLI ran in the group's series. */
+  readonly realHost: number;
+  /** In the SDK reference series and SDK fixture groups. */
+  readonly reference: number;
+}
+
+/**
+ * Splits the known violations by detection evidence group. A group named
+ * `<series>/<host>` whose host is one of the host CLIs that series ran is a real
+ * host CLI session; every other group (the SDK reference series, the SDK
+ * fixture) is a reference or SDK fixture run.
+ */
+export function violationGroups(detection: Json): ViolationGroups {
+  const e1 = rec(detection.e1);
+  const hostsBySeries = new Map(
+    recs(detection.series).map((x) => [str(x.series), recs(x.hosts).map((h) => str(h.host))]),
+  );
+  let realHost = 0;
+  let reference = 0;
+  let detected = 0;
+  for (const g of recs(e1.groups)) {
+    const [series, host] = str(g.group).split('/');
+    if (!hostsBySeries.has(series ?? '')) {
+      throw new Error(`detection group ${str(g.group)} names no recorded series`);
+    }
+    const isHost = host !== undefined && hostsBySeries.get(series!)!.includes(host);
+    if (isHost) realHost += num(g.truthViolations);
+    else reference += num(g.truthViolations);
+    detected += num(g.detectedViolations);
+  }
+  const totals = rec(e1.totals);
+  const known = num(totals.truthViolations);
+  if (realHost + reference !== known || detected !== num(totals.detectedViolations)) {
+    throw new Error('detection groups do not add up to the detection totals');
+  }
+  return { known, detected, realHost, reference };
+}
+
+function grouped(n: number): string {
+  return n.toLocaleString('en-US');
+}
+
+/** The live matched rerun of the corrected text, once its outcome is recorded. */
+function liveRerunText(evidence: Evidence): string {
+  if (!evidence.has('live-rerun')) {
+    return 'the metadata correction is not yet validated by a matched live rerun';
+  }
+  const rerun = evidence.json('live-rerun');
+  return `matched live rerun of the metadata correction: ${plainText(str(rerun.reason) || str(rerun.outcome))}`;
 }
 
 /** The live-model track in plain words, from its per-cell decisions. */
@@ -810,6 +871,15 @@ function liveSummary(evidence: Evidence): LiveSummary | null {
     );
     return off && num(off.correct) !== num(on.correct) ? [{ arm: str(on.arm), on, off }] : [];
   });
+  const unmonitored = cells.filter((c) => str(c.monitoring) === 'off');
+  const offText = `${sum('correct', unmonitored)}/${sum('valid', unmonitored)}`;
+  const onText = `${sum('correct', monitored)}/${sum('valid', monitored)}`;
+  const recovery =
+    sum('correct', monitored) * sum('valid', unmonitored) >
+    sum('correct', unmonitored) * sum('valid', monitored)
+      ? 'monitoring raised decision accuracy'
+      : 'no confirmed live recovery yet';
+  const plain = `${recovery}, and ${liveRerunText(evidence)}`;
   const armName = (arm: string): string => arm.replace(/^[A-Z]\d*-/, '');
   const wrongMonitored = sum('valid', monitored) - sum('correct', monitored);
   const citingUndetermined = sum('wrongCitingUndetermined', monitored);
@@ -824,8 +894,9 @@ function liveSummary(evidence: Evidence): LiveSummary | null {
       ? ''
       : ` ${refuted.length} ${refuted.length === 1 ? 'prediction' : 'predictions'} refuted${changes ? `: ${changes}` : ''}${wrongMonitored > 0 ? `; ${citingUndetermined} of the ${wrongMonitored} wrong decisions rest on operations the report marked undetermined` : ''}.`;
   return {
-    short: `live-model track: ${correct}/${valid} decisions correct${refuted.length > 0 ? `, ${refuted.length} ${refuted.length === 1 ? 'prediction' : 'predictions'} refuted` : ''}`,
-    detail: `${str(live.label)}, ${valid} units of the release-verification task: ${correct} of ${valid} decisions matched the ground truth; children read across the boundary in ${sum('crossBoundaryReadUnits')} units and parents released wrongly in ${sum('wrongRelease')}.${refutedText}`,
+    short: `live-model track: ${offText} decisions correct without monitoring, ${onText} with it; ${plain}`,
+    status: plain,
+    detail: `${str(live.label)}, ${valid} units of the release-verification task: ${correct} of ${valid} decisions matched the ground truth; children read across the boundary in ${sum('crossBoundaryReadUnits')} units and parents released wrongly in ${sum('wrongRelease')}.${refutedText} Without monitoring ${offText} decisions were correct, with it ${onText}: ${plain}.`,
   };
 }
 
@@ -1302,17 +1373,14 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const population = rec(detection.population);
   const detectionUnits = recs(detection.series).reduce((s, x) => s + num(x.units), 0);
 
-  const hostViolations = num(totals.truthViolations) - num(rec(e1.truthViolationsByFamily).ref);
+  const groups = violationGroups(detection);
+  const detectionSentence = `MCP Watchdog detected ${groups.detected}/${groups.known} known policy violations: ${groups.realHost} in real host CLI sessions and ${groups.reference} in reference or SDK fixture runs, with ${num(totals.falseViolations)} false violations across ${grouped(num(totals.conformant))} conformant observations.`;
   const stats = [
     {
       value: String(unitsTotal),
       label: `host sessions in the matrix, ${num(matrix.repetitionsPerCell)} per cell`,
     },
     { value: String(residuals), label: 'results the protocol contract does not explain' },
-    {
-      value: `${num(totals.detectedViolations)}/${num(totals.truthViolations)}`,
-      label: `violations flagged by the diagnostic (${hostViolations} in host sessions), ${num(totals.falseViolations)} false`,
-    },
   ];
 
   const trackShort = 'Deterministic track: scripted model driving real host CLIs';
@@ -1353,18 +1421,29 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
           {
             host: c.host,
             note: `Against the 2025-only server ${legacyServerVersion}: read allowed ${read}/${num(cell.valid)}`,
+            read,
+            valid: num(cell.valid),
           },
         ]
       : [];
   });
+  const legacyHosts = legacy.map(
+    (l) =>
+      `${cards.find((c) => c.host === l.host)?.name ?? l.host} reads it too (${l.read}/${l.valid})`,
+  );
+  const legacyText =
+    legacyHosts.length > 0
+      ? ` Against the 2025-only server-filesystem ${legacyServerVersion}, ${joinNames(legacyHosts)}.`
+      : '';
   const heroLede = leadHost
-    ? `${headline} The split follows the protocol era each host negotiates with this server. ${leadHost.name} opens with ${leadHost.handshake} and sends that folder as its root, which replaces the configured directories, as its README documents. ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''}, where the server requests no roots, so the configured boundary holds.`
+    ? `${headline} The split follows the protocol era each host negotiates: ${leadHost.name}'s ${leadHost.handshake} sends that folder as a root, which replaces the configured directories as the server's README documents; ${joinNames(denied.map((c) => c.name))} open with ${denied[0]?.handshake ?? ''}, where the server requests no roots.${legacyText}`
     : `${headline} ${lede}`;
   const hero = {
     kicker: 'MCP Watchdog · effective access investigation',
     title: "When an agent's access boundary silently changes",
     lede: heroLede,
     evidence: stats.map((x) => `${x.value} ${x.label}`).join(' · '),
+    detection: detectionSentence,
     legacy,
   };
 
@@ -1476,6 +1555,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
     hero,
     pairing: pairingView(captures, delegationCells),
     live: liveView(evidence, evidence.has('release-task') ? evidence.json('release-task') : null),
+    liveStatus: liveText?.status ?? null,
     reproduction: reproductionView(evidence),
     track: str(matrix.track),
     trackShort,
@@ -1633,6 +1713,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
             : num(rec(rec(rec(detection.pathless).unknownAllCalls).live).rate),
         conformant: num(totals.conformant),
       },
+      violationGroups: groups,
       modesClaimed: Object.entries(rec(detection.modesClaimed))
         .filter(([, v]) => v === true)
         .map(([k]) => k),

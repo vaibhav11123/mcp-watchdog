@@ -105,7 +105,7 @@ h3{font-size:17px;margin:32px 0 8px}
 .hero{padding:12px 0 4px;display:flex;flex-direction:column}
 .kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
 .hero h1{font-size:36px;line-height:1.12;margin:0 0 8px}
-.hero .lede{font-size:16px;line-height:1.5;color:var(--ink2);max-width:37em;margin:0 0 14px}
+.hero .lede{font-size:16px;line-height:1.5;color:var(--ink2);max-width:37em;margin:0 0 10px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--verified);padding:12px 16px 8px;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;align-content:start;line-height:1.4}
 .card.returned{border-left-color:var(--failed)}
@@ -120,8 +120,8 @@ h3{font-size:17px;margin:32px 0 8px}
 .card .extra{grid-column:1/-1;font-size:13px;color:var(--ink2)}
 .card .acts{grid-column:1/-1;display:flex;gap:16px;margin-top:2px;font-size:14px}
 .card .acts a{min-height:26px;display:inline-flex;align-items:center;font-weight:550}
-.evidence-line{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
-.caveat{font-size:13px;line-height:1.45;color:var(--muted);margin:4px 0 0}
+.evidence-line{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.caveat{font-size:14px;line-height:1.45;color:var(--ink2);max-width:62em;margin:0 0 12px;padding:1px 0 1px 12px;border-left:3px solid var(--unknown)}
 .pair{font-size:13.5px;line-height:1.5;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--cobalt-dk);background:var(--graphite2);color:var(--c-text)}
 .pair b{color:#fff}
 .scopeview{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
@@ -199,7 +199,7 @@ details.row>.body{padding:0 14px 14px 32px;max-width:96ch}
 .tl-event b{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .tl-end{display:flex;flex-direction:column;justify-content:center;font-size:13px;border-left:3px solid var(--failed);padding:6px 10px;background:var(--panel);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .tl-end b{font-size:22px;color:var(--failed)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:12px;margin:6px 0 12px}
 .kpi{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
 .kpi b{display:block;font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13.5px;color:var(--ink2)}
@@ -270,9 +270,7 @@ footer{max-width:1160px;margin:0 auto;padding:16px 32px 48px;color:var(--muted);
   section{padding:40px 0 4px}
   .hero{padding:18px 0 4px}
   .hero h1{font-size:27px;margin-bottom:12px}
-  .hero .caveat{order:5;margin-top:10px}
-  .hero .evidence-line{order:6}
-  .hero .lede{order:7;font-size:16px;margin:10px 0 6px}
+  .hero .caveat{margin-bottom:12px}
   .cards{grid-template-columns:1fr;gap:8px}
   .card{padding:9px 12px 8px}
   .card .verdict{font-size:17px;grid-column:1}
@@ -761,13 +759,17 @@ function liveSection(model: ConsoleModel): string {
   const usage = `${int(live.usage.requests)} model requests, ${int(live.usage.promptTokens)} prompt and ${int(live.usage.outputTokens)} output tokens`;
   return `<div class="prose">
 <p>${esc(live.label)}: a parent agent delegates a release check to three child agents, each with its own recorded MCP filesystem server, and decides RELEASE or DO NOT RELEASE. ${live.units} runs, ${live.repetitions} per condition, in seeded random order. With monitoring on, the parent can call MCP Watchdog's evidence report; it observes only and never blocks a call.</p>
-<p><b>Without the report the parent decided correctly in ${t.offCorrect} of ${t.offValid} runs; with it, ${t.onCorrect} of ${t.onValid}.</b>${worst && worst.on.correct < worst.on.valid ? ` All ${u.wrong} misses are in “${esc(worst.name)}”: the parent cited an undetermined operation in the report and withheld a correct release (${u.wrongCiting} of ${u.wrong}).` : ''}${pathless ? ' Every undetermined line behind those misses is one list_allowed_directories call with no path argument, which the diagnostic of that run could not place inside or outside the policy.' : ''} The diagnostic now labels such path-less calls not an access (section 6); the corrected message below each run fills in after a matched live rerun.</p>
+<p><b>Without the report the parent decided correctly in ${t.offCorrect} of ${t.offValid} runs; with it, ${t.onCorrect} of ${t.onValid}.</b>${worst && worst.on.correct < worst.on.valid ? ` All ${u.wrong} misses are in “${esc(worst.name)}”: the parent cited an undetermined operation in the report and withheld a correct release (${u.wrongCiting} of ${u.wrong}).` : ''}${pathless ? ' Every undetermined line behind those misses is one list_allowed_directories call with no path argument, which the diagnostic of that run could not place inside or outside the policy.' : ''} The diagnostic now labels such path-less calls not an access (section 6); the corrected message below each run fills in after a matched live rerun.</p>${model.liveStatus ? `\n<p data-live-status><b>${esc(model.liveStatus.charAt(0).toUpperCase() + model.liveStatus.slice(1))}.</b></p>` : ''}
 </div>
 ${liveDots(live)}
 <h3>Every monitored run</h3>
 <p class="count">${live.runs.length} runs with the report available. Each opens to the parent's reasoning, what the children did, the exact Watchdog text the parent read, and the ground truth.</p>
 ${runs}
 <p class="count">Run ${esc(live.runAt)} · seed ${live.seed} · ${usage} · free tier, no spend. Per-run counts: <code>reports/effective-access/x9/live.json</code>${live.messagesSource ? `; Watchdog text: <code>${esc(live.messagesSource)}</code>` : ''}.</p>`;
+}
+
+function pct2(part: number, whole: number): string {
+  return whole > 0 ? `${((100 * part) / whole).toFixed(2)}%` : '—';
 }
 
 function coverageView(model: ConsoleModel): string {
@@ -777,19 +779,29 @@ function coverageView(model: ConsoleModel): string {
   const list = model.diagnostic.coverage
     .map(
       (v) =>
-        `<li>${esc(v.what)}: <b>accuracy ${v.correct} of ${v.scored} classified observations correct (${pct(v.correct, v.scored)})</b>; <b>coverage ${v.scored} of ${v.decided} observations classified (${pct(v.scored, v.decided)})</b>, ${v.indeterminate} indeterminate.</li>`,
+        `<li>${esc(v.what)}: <b>accuracy ${v.correct} of ${v.scored} classified observations correct (${pct(v.correct, v.scored)})</b>; <b>coverage ${v.scored} of ${v.decided} observations classified (${pct2(v.scored, v.decided)})</b>, ${v.indeterminate} indeterminate.</li>`,
     )
     .join('');
   const bar = boundary
     ? `<div class="covbar" role="img" aria-label="${esc(`${int(boundary.scored)} of ${int(boundary.decided)} observations classified, ${int(boundary.indeterminate)} indeterminate`)}"><div class="scored" style="flex:${boundary.scored}">${int(boundary.scored)} classified · ${int(boundary.correct)} correct</div><div class="ind" style="flex:${boundary.indeterminate}">${int(boundary.indeterminate)}</div></div>
 <div class="legend"><span><i style="background:var(--verified)"></i>boundary class classified and scored against ground truth</span><span><i class="sw-unknown"></i>indeterminate: the evidence does not fix the boundary</span></div>`
     : '';
-  return `<div class="kpis">
-<div class="kpi"><b class="t-verified">${t.detected}/${t.violations}</b><span>policy violations detected, ${t.missed} missed</span></div>
+  const g = model.diagnostic.violationGroups;
+  return `<div class="kpis" data-kpis="detection">
+<div class="kpi"><b class="t-verified">${g.detected}/${g.known}</b><span>known policy violations detected, ${t.missed} missed: <span data-violation-groups>${g.realHost} in real host CLI sessions, ${g.reference} in reference or SDK fixture runs</span></span></div>
 <div class="kpi"><b>${int(t.falseViolations)} / ${int(t.conformant)}</b><span>false violations on conformant observations</span></div>
 <div class="kpi"><b>${l.p95} ms</b><span>p95 live flag latency (max ${l.max} ms, ${int(l.flags)} flags)</span></div>
-${boundary ? `<div class="kpi"><b class="t-unknown">${pct(boundary.scored, boundary.decided)}</b><span>coverage: ${int(boundary.scored)} of ${int(boundary.decided)} observations classified, ${int(boundary.indeterminate)} indeterminate</span></div>` : ''}
 </div>
+${
+  boundary
+    ? `<div class="kpis" data-kpis="classification">
+<div class="kpi"><b>${int(boundary.decided)}</b><span>access observations decided</span></div>
+<div class="kpi"><b class="t-verified">${int(boundary.correct)}/${int(boundary.scored)}</b><span>boundary classifications correct</span></div>
+<div class="kpi"><b class="t-unknown">${int(boundary.indeterminate)}</b><span>indeterminate: the evidence does not fix the boundary</span></div>
+<div class="kpi"><b>${pct2(boundary.scored, boundary.decided)}</b><span>coverage: share of decided observations classified</span></div>
+</div>`
+    : ''
+}
 ${bar}
 <h3>Measured against ground truth</h3>
 <p class="prose">${int(t.decided)} decided access observations from ${t.units} reruns of the host, drift, control and reference units. Accuracy is measured on what the diagnostic classifies; coverage says how much it classifies.</p>
@@ -1167,9 +1179,9 @@ ${CSS}</style>
 <p class="kicker">${esc(model.hero.kicker)}</p>
 <h1>${esc(model.hero.title)}</h1>
 <p class="lede">${esc(model.hero.lede)}</p>
-<div class="cards">${cards}</div>
-<p class="evidence-line">${esc(model.hero.evidence)}</p>
 <p class="caveat" data-caveat>${esc(model.caveat)}</p>
+<div class="cards">${cards}</div>
+<p class="evidence-line">${esc(model.hero.evidence)} · <span data-detection>${esc(model.hero.detection)}</span></p>
 </section>
 
 <section id="trace" data-section="trace">

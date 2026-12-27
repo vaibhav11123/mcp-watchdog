@@ -245,11 +245,11 @@
       "verdict": "Correct against the first screen: the signed protocol defines repeats as repeatability only, and the first screen stated the counts without that meaning or the composition of the 80.",
       "evidence": [
         "reports/effective-access/protocol.json experimentalUnit.repetitionMeaning",
-        "reports/effective-access/x5/detection.json e1.truthViolationsByFamily: ref 50, x1 10, x7 10, x8-arm5 10"
+        "reports/effective-access/x5/detection.json e1.groups: real host CLI sessions 25 (x1 Gemini CLI 10, x7 Gemini CLI 5, x8 Gemini CLI 10); reference or SDK fixture runs 55 (protocol reference 50, x7 SDK fixture 5)"
       ],
       "resolution": {
         "kind": "narrowed_claim",
-        "change": "The caveat line states one VM and that repeats show repeatability, not independent samples; the stats state 5 per cell and that 30 of the violations are in host sessions. Independence across machines stays with the fresh-machine rerun and the independent reproduction, shown as pending.",
+        "change": "The caveat line states one VM and that repeats show repeatability, not independent samples; the stats state 5 per cell, and the detection line states that 25 of the 80 violations are in real host CLI sessions and 55 in reference or SDK fixture runs. Independence across machines stays with the fresh-machine rerun and the independent reproduction, shown as pending.",
         "files": ["packages/reliability-bench/src/effectiveAccess/console/model.ts"],
         "claimChecks": [
           {
@@ -258,7 +258,7 @@
           },
           {
             "path": "reports/effective-access/console/index.html",
-            "contains": "violations flagged by the diagnostic (30 in host sessions), 0 false"
+            "contains": "MCP Watchdog detected 80/80 known policy violations: 25 in real host CLI sessions and 55 in reference or SDK fixture runs, with 0 false violations across 2,700 conformant observations."
           },
           {
             "path": "reports/effective-access/console/index.html",

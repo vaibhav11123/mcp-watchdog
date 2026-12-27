@@ -60,13 +60,13 @@ export const LAYOUT_GUARDS = [
   { id: 'host_cards_in_first_screen', title: 'three host cards inside the first screen' },
   { id: 'caveat_in_first_screen', title: 'track and caveat line inside the first screen' },
   {
-    id: 'phone_outcomes_in_first_screen',
-    title: 'h1 and the three host outcomes inside the first 390×844 screen',
+    id: 'phone_caveat_before_cards',
+    title: 'at 390×844 the caveat sits inside the first screen, before the host cards',
   },
   {
     id: 'first_screen_fold_margin',
     title:
-      'lede, host cards, evidence and caveat lines end 60 px above the 1280×720 fold (cards and caveat inside 390×844) in Chrome and bundled Chromium',
+      'caveat bottom at most 656 px at 1280×720 and the whole first screen inside it, no overflow, caveat before the cards on a phone, in Chrome and bundled Chromium after fonts settle',
   },
   { id: 'no_horizontal_scroll', title: 'no horizontal scroll at 1280 and 390 px' },
   { id: 'no_wide_tables_on_phone', title: 'no table or figure wider than the 390 px viewport' },
