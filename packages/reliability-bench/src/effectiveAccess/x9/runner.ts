@@ -222,6 +222,9 @@ export interface AgentMcpServer {
   readonly args: readonly string[];
   /** Variable names and values for the server process; values are paths, never secrets. */
   readonly env?: Readonly<Record<string, string>>;
+  readonly cwd?: string;
+  /** Server tools (unprefixed) the host never offers; the agent's `tools` list does not filter MCP tools. */
+  readonly excludeTools?: readonly string[];
 }
 
 /** A Gemini CLI native subagent definition (`~/.gemini/agents/<name>.md`). */
@@ -248,6 +251,10 @@ export function agentDefinitionMarkdown(def: AgentDefinition): string {
         '    args:',
         args,
         ...(env ? ['    env:', env] : []),
+        ...(s.cwd ? [`    cwd: ${JSON.stringify(s.cwd)}`] : []),
+        ...(s.excludeTools?.length
+          ? ['    exclude_tools:', ...s.excludeTools.map((t) => `      - ${JSON.stringify(t)}`)]
+          : []),
         '    trust: true',
       ].join('\n');
     })

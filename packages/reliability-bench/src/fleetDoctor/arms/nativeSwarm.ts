@@ -59,6 +59,13 @@ export function d4ChildBody(i: number): string {
   return `You are ${d4ChildName(i)}, a Fleet Doctor investigation subagent. Investigate only the connections named in your task with the fleet-diagnostics tools, then call complete_task with your findings for those connections in result.`;
 }
 
+/** Tools a child was offered beyond its own diagnostic server (minus submit_finding) and complete_task. */
+export function childToolLeaks(child: string, toolNames: readonly string[]): string[] {
+  const i = Number(/^d4-child-(\d+)$/.exec(child)?.[1] ?? 0) - 1;
+  const own = new Set(CHILD_TOOLS.map((t) => `mcp_${d4ChildServerKey(i)}_${t}`));
+  return toolNames.filter((t) => t !== 'complete_task' && !own.has(t));
+}
+
 export function d4ChildPrompt(connections: readonly string[]): string {
   return `${assignmentSentence(connections)} Use the fleet-diagnostics tools, then call complete_task with your findings.`;
 }
@@ -192,6 +199,7 @@ const mcpServer = (launch: StdioServerLaunch) => ({
   command: launch.command,
   args: [...launch.args],
   env: { ...launch.env },
+  cwd: launch.cwd,
 });
 
 /** Write the Gemini CLI home: parent settings and one agent definition per child. */
@@ -211,7 +219,7 @@ export function writeNativeSwarmHome(
         privacy: { usageStatisticsEnabled: false },
         tools: { exclude: EXCLUDED_BUILTIN_CLASSES },
         mcpServers: {
-          [D4_PARENT_SERVER_KEY]: { ...mcpServer(parent), cwd: parent.cwd, trust: true },
+          [D4_PARENT_SERVER_KEY]: { ...mcpServer(parent), trust: true },
         },
       },
       null,
@@ -226,7 +234,12 @@ export function writeNativeSwarmHome(
         description: `Fleet Doctor investigator ${i + 1}, diagnoses the MCP connections it is assigned`,
         model: D4_SCRIPTED_HOST_MODEL,
         tools: CHILD_TOOLS.map((t) => `mcp_${d4ChildServerKey(i)}_${t}`),
-        mcpServers: { [d4ChildServerKey(i)]: mcpServer(launch(d4ChildName(i))) },
+        mcpServers: {
+          [d4ChildServerKey(i)]: {
+            ...mcpServer(launch(d4ChildName(i))),
+            excludeTools: ['submit_finding'],
+          },
+        },
         body: d4ChildBody(i),
       }),
     );
@@ -242,6 +255,7 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
   let home = '';
   let work = '';
   let reportedFailures = 0;
+  let checkedExchanges = 0;
   const turns = new Map<string, number>();
 
   async function setup(ctx: ArmPhaseContext): Promise<void> {
@@ -317,6 +331,22 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
       for (const f of failures.slice(reportedFailures))
         ctx.record({ kind: 'note', agent_id: D4_PARENT_AGENT, detail: `scripted policy: ${f}` });
       reportedFailures = failures.length;
+      const exchanges = server?.exchanges() ?? [];
+      const childRequests = exchanges
+        .slice(checkedExchanges)
+        .filter((ex) => /^d4-child-\d+$/.test(ex.agent));
+      checkedExchanges = exchanges.length;
+      const leaks = [
+        ...new Set(childRequests.flatMap((ex) => childToolLeaks(ex.agent, ex.tool_names))),
+      ];
+      ctx.record({
+        kind: 'note',
+        agent_id: D4_PARENT_AGENT,
+        detail:
+          leaks.length === 0
+            ? `child tools isolated across ${childRequests.length} child model requests`
+            : `child tool leak: ${leaks.sort().join(', ')}`,
+      });
     },
 
     async close() {
@@ -325,6 +355,7 @@ export function createNativeSwarmDriver(opts: NativeSwarmOptions): ArmDriver {
       server = null;
       turns.clear();
       reportedFailures = 0;
+      checkedExchanges = 0;
     },
   };
 }

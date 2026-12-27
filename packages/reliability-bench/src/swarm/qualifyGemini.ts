@@ -243,6 +243,20 @@ export interface RouteQualification {
   readonly note: string;
 }
 
+/**
+ * Live routes for qualifying model-chosen parallel calls (D2) and native
+ * delegation (D4) on Gemini CLI. Free tier only; the reserved model is never
+ * listed here (`assertQualificationModel`).
+ */
+export const FREE_LIVE_ROUTES: readonly RouteQualification[] = [
+  {
+    route: 'gemini-cli/gemini-3.8-flash',
+    kind: 'live',
+    status: 'pending_live',
+    note: 'Next live route: Gemini API free tier, tool-qualified, 5 RPM. One parent turn plus K child sessions per delegation check, paced through the x9 model proxy.',
+  },
+];
+
 export interface SwarmQualificationPacket {
   readonly schema: typeof SWARM_QUALIFICATION_SCHEMA;
   readonly work_order: 'FD-10';

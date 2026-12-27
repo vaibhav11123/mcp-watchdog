@@ -34,6 +34,7 @@ import {
   PROBE_TOOL,
   QUALIFY_SERVER_KEY,
   SWARM_QUALIFICATION_SCHEMA,
+  assertQualificationModel,
   delegationPolicy,
   delegationVerdict,
   parallelCallsPolicy,
@@ -873,6 +874,7 @@ export async function qualifyGeminiSwarm(
   opts: GeminiSwarmQualifyOptions,
   liveRoutes: readonly RouteQualification[],
 ): Promise<SwarmQualificationPacket> {
+  for (const r of liveRoutes) assertQualificationModel(r.route.split('/').at(-1) ?? '');
   const binary = await requireGemini(opts);
   const parallel = await qualifyGeminiParallelCalls(opts);
   const delegation: DelegationResult[] = [];
