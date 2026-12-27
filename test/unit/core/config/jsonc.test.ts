@@ -59,7 +59,7 @@ describe('parseJsonc', () => {
   });
 
   it('reports the line and column of a syntax error without quoting the file', () => {
-    const text = '{\n  "token": "sk-live-SECRET123",\n  "a": oops\n}';
+    const text = '{\n  "token": "fixture-SECRET123",\n  "a": oops\n}';
     const r = parseJsonc(text);
     expect(r.ok).toBe(false);
     if (r.ok) return;
