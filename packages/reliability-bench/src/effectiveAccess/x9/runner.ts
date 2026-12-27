@@ -96,6 +96,12 @@ export interface LiveRoute {
    * statuses survive an episode that is stopped before it returns.
    */
   exchangeLog?: string;
+  /**
+   * Gemini CLI's request headers timeout (`GEMINI_API_HEADERS_TIMEOUT_MS`); its default
+   * is 60 s. Routes whose pacing holds requests longer must raise it, or the host
+   * abandons and resends every held request.
+   */
+  hostRequestTimeoutMs?: number;
 }
 
 export interface UnitRaw {
@@ -307,6 +313,8 @@ export interface GeminiProcessOptions {
   /** The model endpoint the host is pointed at (model proxy or scripted server). */
   readonly baseUrl: string;
   readonly timeoutMs?: number;
+  /** Gemini CLI's request headers timeout (`GEMINI_API_HEADERS_TIMEOUT_MS`); its default is 60 s. */
+  readonly requestTimeoutMs?: number;
   /** Called with a stop function once the process is spawned (rate-limit or budget stops). */
   readonly onSpawn?: (stop: () => void) => void;
 }
@@ -345,6 +353,9 @@ export async function runGeminiProcess(opts: GeminiProcessOptions): Promise<Gemi
         GEMINI_API_KEY: KEY_PLACEHOLDER,
         GOOGLE_GEMINI_BASE_URL: opts.baseUrl,
         GEMINI_CLI_TRUST_WORKSPACE: 'true',
+        ...(opts.requestTimeoutMs !== undefined
+          ? { GEMINI_API_HEADERS_TIMEOUT_MS: String(opts.requestTimeoutMs) }
+          : {}),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
@@ -459,6 +470,9 @@ export async function runUnit(
     home,
     baseUrl,
     timeoutMs: route.timeoutMs ?? UNIT_TIMEOUT_MS,
+    ...(route.hostRequestTimeoutMs !== undefined
+      ? { requestTimeoutMs: route.hostRequestTimeoutMs }
+      : {}),
     onSpawn: (kill) => {
       stop = kill;
     },

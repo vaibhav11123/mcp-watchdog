@@ -718,7 +718,7 @@ interface ScriptedHostRun {
   readonly exitCode: number | null;
 }
 
-function tsxEntry(repoRoot: string, rel: string): string[] {
+export function tsxEntry(repoRoot: string, rel: string): string[] {
   return [
     process.execPath,
     path.join(repoRoot, 'node_modules/tsx/dist/cli.mjs'),
