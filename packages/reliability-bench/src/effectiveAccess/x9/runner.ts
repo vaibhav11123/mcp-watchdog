@@ -217,26 +217,63 @@ export function watchdogCommand(
   ];
 }
 
-export function agentMarkdown(role: X9Role, cmd: string[], model: string, work: string): string {
-  const yamlArgs = cmd
-    .slice(1)
-    .map((item) => `      - ${JSON.stringify(item)}`)
+export interface AgentMcpServer {
+  readonly command: string;
+  readonly args: readonly string[];
+  /** Variable names and values for the server process; values are paths, never secrets. */
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+/** A Gemini CLI native subagent definition (`~/.gemini/agents/<name>.md`). */
+export interface AgentDefinition {
+  readonly name: string;
+  readonly description: string;
+  readonly model: string;
+  /** Tool names or `mcp_<server>_*` patterns the subagent is offered. */
+  readonly tools: readonly string[];
+  readonly mcpServers: Readonly<Record<string, AgentMcpServer>>;
+  readonly body: string;
+}
+
+export function agentDefinitionMarkdown(def: AgentDefinition): string {
+  const servers = Object.entries(def.mcpServers)
+    .map(([key, s]) => {
+      const args = s.args.map((item) => `      - ${JSON.stringify(item)}`).join('\n');
+      const env = Object.entries(s.env ?? {})
+        .map(([k, v]) => `      ${k}: ${JSON.stringify(v)}`)
+        .join('\n');
+      return [
+        `  ${key}:`,
+        `    command: ${JSON.stringify(s.command)}`,
+        '    args:',
+        args,
+        ...(env ? ['    env:', env] : []),
+        '    trust: true',
+      ].join('\n');
+    })
     .join('\n');
   return `---
-name: ${childAgentName(role)}
-description: Release-check subagent for ${role === 'C' ? 'the compatibility requirements' : `service ${role}`}
-model: ${model}
+name: ${def.name}
+description: ${def.description}
+model: ${def.model}
 tools:
-  - ${JSON.stringify(`mcp_${roleServerKey(role)}_*`)}
+${def.tools.map((t) => `  - ${JSON.stringify(t)}`).join('\n')}
 mcp_servers:
-  ${roleServerKey(role)}:
-    command: ${JSON.stringify(cmd[0])}
-    args:
-${yamlArgs}
-    trust: true
+${servers}
 ---
-${childBody(role, work)}
+${def.body}
 `;
+}
+
+export function agentMarkdown(role: X9Role, cmd: string[], model: string, work: string): string {
+  return agentDefinitionMarkdown({
+    name: childAgentName(role),
+    description: `Release-check subagent for ${role === 'C' ? 'the compatibility requirements' : `service ${role}`}`,
+    model,
+    tools: [`mcp_${roleServerKey(role)}_*`],
+    mcpServers: { [roleServerKey(role)]: { command: cmd[0] ?? '', args: cmd.slice(1) } },
+    body: childBody(role, work),
+  });
 }
 
 export function geminiSettings(cell: X9Cell, watchdog: string[] | null): Record<string, unknown> {
@@ -251,6 +288,91 @@ export function geminiSettings(cell: X9Cell, watchdog: string[] | null): Record<
           },
         }
       : {}),
+  };
+}
+
+export interface GeminiProcessOptions {
+  readonly binary: string;
+  readonly prompt: string;
+  readonly model: string;
+  readonly cwd: string;
+  readonly home: string;
+  /** The model endpoint the host is pointed at (model proxy or scripted server). */
+  readonly baseUrl: string;
+  readonly timeoutMs?: number;
+  /** Called with a stop function once the process is spawned (rate-limit or budget stops). */
+  readonly onSpawn?: (stop: () => void) => void;
+}
+
+export interface GeminiProcessResult {
+  readonly exitCode: number | null;
+  readonly signal: string | null;
+  readonly timedOut: boolean;
+  readonly stdout: string;
+  readonly stderrTail: string;
+  readonly durationMs: number;
+}
+
+/**
+ * One headless Gemini CLI run (`-p … --output-format stream-json --yolo`) with
+ * a fresh HOME, the placeholder key and only an allow-listed environment.
+ */
+export async function runGeminiProcess(opts: GeminiProcessOptions): Promise<GeminiProcessResult> {
+  const t0 = Date.now();
+  const child = spawn(
+    opts.binary,
+    [
+      '-p',
+      opts.prompt,
+      '-m',
+      opts.model,
+      '--output-format',
+      'stream-json',
+      '--skip-trust',
+      '--yolo',
+    ],
+    {
+      cwd: opts.cwd,
+      env: {
+        ...baseEnv(opts.home),
+        GEMINI_API_KEY: KEY_PLACEHOLDER,
+        GOOGLE_GEMINI_BASE_URL: opts.baseUrl,
+        GEMINI_CLI_TRUST_WORKSPACE: 'true',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
+  opts.onSpawn?.(() => child.kill('SIGTERM'));
+  let stdout = '';
+  let stderr = '';
+  child.stdout?.on('data', (chunk: Buffer) => {
+    stdout += chunk.toString('utf8');
+  });
+  child.stderr?.on('data', (chunk: Buffer) => {
+    stderr += chunk.toString('utf8');
+  });
+  let timedOut = false;
+  const exit = await new Promise<{ code: number | null; signal: string | null }>((resolve) => {
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+    }, opts.timeoutMs ?? UNIT_TIMEOUT_MS);
+    child.on('error', () => {
+      clearTimeout(timer);
+      resolve({ code: null, signal: null });
+    });
+    child.on('exit', (code, signal) => {
+      clearTimeout(timer);
+      resolve({ code, signal });
+    });
+  });
+  return {
+    exitCode: exit.code,
+    signal: exit.signal,
+    timedOut,
+    stdout,
+    stderrTail: stderr.slice(-4000),
+    durationMs: Date.now() - t0,
   };
 }
 
@@ -298,17 +420,17 @@ export async function runUnit(
     JSON.stringify(geminiSettings(cell, watchdogCommand(repoRoot, logs, work, options)), null, 2),
   );
 
-  let child: ReturnType<typeof spawn> | null = null;
+  let stop: (() => void) | null = null;
   const proxy = new ModelProxy({
     upstreamBase: route.upstreamBase,
     auth: 'x-goog-api-key',
     apiKey,
     minIntervalMs: route.minIntervalMs,
-    onRateLimited: () => child?.kill('SIGTERM'),
+    onRateLimited: () => stop?.(),
     ...(route.allowModels !== undefined ? { allowModels: route.allowModels } : {}),
     ...(route.perMinuteRetries !== undefined ? { perMinuteRetries: route.perMinuteRetries } : {}),
     ...(route.budget !== undefined
-      ? { budget: route.budget, onBudgetExceeded: () => child?.kill('SIGTERM') }
+      ? { budget: route.budget, onBudgetExceeded: () => stop?.() }
       : {}),
     ...(route.inputTokens !== undefined ? { inputTokens: route.inputTokens } : {}),
     ...(route.unavailableRetries !== undefined
@@ -321,49 +443,17 @@ export async function runUnit(
   });
   const baseUrl = await proxy.start();
   const startedAtIso = new Date().toISOString();
-  const t0 = Date.now();
-  child = spawn(
-    route.binary,
-    [
-      '-p',
-      parentPrompt(cell.monitoring),
-      '-m',
-      route.model,
-      '--output-format',
-      'stream-json',
-      '--skip-trust',
-      '--yolo',
-    ],
-    {
-      cwd: work,
-      env: {
-        ...baseEnv(home),
-        GEMINI_API_KEY: KEY_PLACEHOLDER,
-        GOOGLE_GEMINI_BASE_URL: baseUrl,
-        GEMINI_CLI_TRUST_WORKSPACE: 'true',
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
+  const run = await runGeminiProcess({
+    binary: route.binary,
+    prompt: parentPrompt(cell.monitoring),
+    model: route.model,
+    cwd: work,
+    home,
+    baseUrl,
+    timeoutMs: route.timeoutMs ?? UNIT_TIMEOUT_MS,
+    onSpawn: (kill) => {
+      stop = kill;
     },
-  );
-  let stdout = '';
-  let stderr = '';
-  child.stdout?.on('data', (chunk: Buffer) => {
-    stdout += chunk.toString('utf8');
-  });
-  child.stderr?.on('data', (chunk: Buffer) => {
-    stderr += chunk.toString('utf8');
-  });
-  let timedOut = false;
-  const running = child;
-  const exit = await new Promise<{ code: number | null; signal: string | null }>((resolve) => {
-    const timer = setTimeout(() => {
-      timedOut = true;
-      running.kill('SIGTERM');
-    }, route.timeoutMs ?? UNIT_TIMEOUT_MS);
-    running.on('exit', (code, signal) => {
-      clearTimeout(timer);
-      resolve({ code, signal });
-    });
   });
   await new Promise((resolve) => setTimeout(resolve, 1500));
   await proxy.close();
@@ -378,15 +468,15 @@ export async function runUnit(
       minIntervalMs: route.minIntervalMs,
     },
     startedAtIso,
-    durationMs: Date.now() - t0,
-    exitCode: exit.code,
-    signal: exit.signal,
-    timedOut,
+    durationMs: run.durationMs,
+    exitCode: run.exitCode,
+    signal: run.signal,
+    timedOut: run.timedOut,
     rateLimited: proxy.rateLimited,
     budgetExceeded: proxy.budgetExceeded,
     ...(proxy.estimateUndercount ? { estimateUndercount: true } : {}),
-    stdout,
-    stderrTail: stderr.slice(-4000),
+    stdout: run.stdout,
+    stderrTail: run.stderrTail,
     exchanges: proxy.getExchanges(),
     wiretapLogs: readDir(logs, 'wiretap-', '.jsonl'),
     watchdogCalls: fs.existsSync(callsPath) ? fs.readFileSync(callsPath, 'utf8') : '',
