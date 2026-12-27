@@ -149,9 +149,21 @@ describe('Gemini CLI swarm qualification (pure)', () => {
 describe('scripted Gemini server', () => {
   it('answers generateContent with the policy reply, concurrently, and logs each exchange', async () => {
     const seen: ScriptedGeminiExchange[] = [];
+    // Each slow request waits in the policy until both have arrived; a server that
+    // serialised requests would only get past the barrier through the safety release.
+    let inPolicy = 0;
+    let peakInPolicy = 0;
+    let bothArrived!: () => void;
+    const barrier = new Promise<void>((resolve) => (bothArrived = resolve));
     const server = new ScriptedGeminiServer(
       async (req) => {
-        if (req.toolNames.includes('slow')) await new Promise((r) => setTimeout(r, 200));
+        if (req.toolNames.includes('slow')) {
+          inPolicy += 1;
+          peakInPolicy = Math.max(peakInPolicy, inPolicy);
+          if (inPolicy === 2) bothArrived();
+          await Promise.race([barrier, new Promise((r) => setTimeout(r, 2_000))]);
+          inPolicy -= 1;
+        }
         return req.toolNames.length > 0
           ? { agent: 'a', calls: [{ name: req.toolNames[0]!, args: { x: 1 } }] }
           : { agent: 'b', text: 'hello' };
@@ -172,9 +184,8 @@ describe('scripted Gemini server', () => {
             }),
           },
         ).then((r) => r.text());
-      const t0 = Date.now();
       const [a, b] = await Promise.all([post(['slow'], true), post(['slow'], false)]);
-      expect(Date.now() - t0).toBeLessThan(390);
+      expect(peakInPolicy).toBe(2);
       expect(a.startsWith('data: ')).toBe(true);
       expect(JSON.parse(b).candidates[0].content.parts[0].functionCall).toEqual({
         name: 'slow',
