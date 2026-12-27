@@ -182,6 +182,8 @@ export interface SingleAgentOptions {
   readonly arm: SingleAgentArm;
   readonly model: ModelPort;
   readonly maxTurns?: number;
+  /** Harness around the agent's tool session (a candidate configuration's knobs). */
+  readonly wrapSession?: (inner: ArmToolSession) => ArmToolSession;
 }
 
 /**
@@ -199,7 +201,10 @@ export function singleAgentDriver(opts: SingleAgentOptions): ArmDriver {
     label: `${opts.arm} single agent, ${SINGLE_AGENT_LABEL[opts.arm]} (${opts.model.model.tier} model)`,
     model: opts.model.model,
     async runPhase(ctx) {
-      session ??= await ctx.tools.connect(agentId);
+      if (!session) {
+        const inner = await ctx.tools.connect(agentId);
+        session = opts.wrapSession ? opts.wrapSession(inner) : inner;
+      }
       const out = await runAgentLoop({
         agent_id: agentId,
         model: opts.model,

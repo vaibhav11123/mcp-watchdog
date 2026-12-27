@@ -46,15 +46,18 @@ export interface EvidenceAwareModelOptions {
 
 const estimateTokens = (value: unknown) => Math.ceil(JSON.stringify(value).length / 4);
 
-interface HistoryResult {
+export interface HistoryResult {
   readonly states: ReadonlyMap<string, string | null>;
   readonly plan: readonly string[];
+  /** A submitted finding the layer re-derived as Contradicted. */
+  readonly contradicted: boolean;
 }
 
 function historyOf(text: string): HistoryResult | null {
   try {
     const parsed = JSON.parse(text) as {
       observations?: { observation_id?: unknown; evidence_state?: unknown }[];
+      findings?: { state?: unknown }[];
       revalidation_plan?: { observation_id?: unknown }[];
     };
     if (!Array.isArray(parsed.observations)) return null;
@@ -68,13 +71,14 @@ function historyOf(text: string): HistoryResult | null {
     const plan = (parsed.revalidation_plan ?? [])
       .map((p) => p.observation_id)
       .filter((id): id is string => typeof id === 'string');
-    return { states, plan };
+    const contradicted = (parsed.findings ?? []).some((f) => f.state === 'Contradicted');
+    return { states, plan, contradicted };
   } catch {
     return null;
   }
 }
 
-interface Transcript {
+export interface Transcript {
   readonly final: boolean;
   readonly connections: readonly string[] | null;
   /** Producer calls made in this phase, `tool:connection`. */
@@ -91,7 +95,7 @@ interface Transcript {
   readonly stopped: boolean;
 }
 
-function readTranscript(messages: readonly AgentMessage[]): Transcript {
+export function readTranscript(messages: readonly AgentMessage[]): Transcript {
   let start = 0;
   for (let i = messages.length - 1; i >= 0; i--)
     if (messages[i]!.role === 'user') {
@@ -202,6 +206,30 @@ export function evidenceAwareFindings(
   }));
 }
 
+/** The connections an agent works on: its assignment, or every listed connection. */
+export function assigned(t: Transcript, connections?: readonly string[]): string[] {
+  const all = t.connections ?? [];
+  return connections ? all.filter((c) => connections.includes(c)) : [...all];
+}
+
+/**
+ * Final phase: the observations still to re-run, or `null` when recovery is
+ * not at a decision point (no fresh `inspect_history` since the last re-run).
+ */
+export function pendingRevalidations(
+  t: Transcript,
+  mine: readonly string[],
+  maxRounds = DEFAULT_RECOVERY_ROUNDS,
+): string[] | null {
+  if (t.history === null || t.revalidatedSinceHistory) return null;
+  if (t.rounds >= maxRounds) return [];
+  const byId = new Map(t.views.map((v) => [v.observation_id, v]));
+  return t.history.plan.filter((id) => {
+    const v = byId.get(id);
+    return !t.revalidated.has(id) && v !== undefined && mine.includes(v.connection_id);
+  });
+}
+
 export function evidenceAwareModel(opts: EvidenceAwareModelOptions = {}): ModelPort {
   const maxRounds = opts.maxRecoveryRounds ?? DEFAULT_RECOVERY_ROUNDS;
   let seq = 0;
@@ -223,9 +251,7 @@ export function evidenceAwareModel(opts: EvidenceAwareModelOptions = {}): ModelP
       };
       if (t.submitted || t.stopped) return reply('Submitted.', []);
       if (t.connections === null) return reply(null, [call('list_connections', {})]);
-      const mine = opts.connections
-        ? t.connections.filter((c) => opts.connections!.includes(c))
-        : t.connections;
+      const mine = assigned(t, opts.connections);
       const submit = (states: ReadonlyMap<string, string | null> | null) =>
         reply(null, [
           call('submit_finding', {
@@ -244,21 +270,14 @@ export function evidenceAwareModel(opts: EvidenceAwareModelOptions = {}): ModelP
         return submit(null);
       }
 
-      if (t.history === null || t.revalidatedSinceHistory)
-        return reply(null, [call('inspect_history', {})]);
-      const known = new Set(t.views.map((v) => v.observation_id));
-      const plan = t.history.plan.filter(
-        (id) =>
-          !t.revalidated.has(id) &&
-          known.has(id) &&
-          mine.includes(t.views.find((v) => v.observation_id === id)!.connection_id),
-      );
-      if (plan.length > 0 && t.rounds < maxRounds)
+      const plan = pendingRevalidations(t, mine, maxRounds);
+      if (plan === null) return reply(null, [call('inspect_history', {})]);
+      if (plan.length > 0)
         return reply(
           null,
           plan.map((observation_id) => call('revalidate', { observation_id })),
         );
-      return submit(t.history.states);
+      return submit(t.history!.states);
     },
   };
 }
