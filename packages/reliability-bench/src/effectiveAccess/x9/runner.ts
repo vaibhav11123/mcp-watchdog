@@ -16,7 +16,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ModelProxy, type ModelExchange } from './modelProxy';
+import {
+  ModelProxy,
+  streamErrorCode,
+  type InputTokenPacing,
+  type ModelExchange,
+} from './modelProxy';
 import { roleSession, type CapturedLog } from './evidence';
 import type { WatchdogFormat } from './watchdogReport';
 import {
@@ -79,6 +84,17 @@ export interface LiveRoute {
   perMinuteRetries?: number;
   /** Per-episode budget (ea-x10): past it the proxy answers locally and the host is stopped. */
   budget?: { requests: number; tokens: number };
+  /** Input-token pacing for routes with a small per-minute input quota (ea-x10 Gemma). */
+  inputTokens?: InputTokenPacing;
+  /** Upstream 503s the proxy may wait out per request; default 0 passes them to the host. */
+  unavailableRetries?: number;
+  /** Episode timeout; default UNIT_TIMEOUT_MS. */
+  timeoutMs?: number;
+  /**
+   * Appends one JSON line per exchange as it happens (no bodies or headers), so
+   * statuses survive an episode that is stopped before it returns.
+   */
+  exchangeLog?: string;
 }
 
 export interface UnitRaw {
@@ -104,6 +120,28 @@ export interface UnitRaw {
 }
 
 export const UNIT_TIMEOUT_MS = 20 * 60_000;
+
+/** One status line per exchange: timing, status, route and charge; never a body. */
+export function exchangeLine(exchange: ModelExchange, model: string): string {
+  return JSON.stringify({
+    atIso: new Date(exchange.startWallMs).toISOString(),
+    model: exchange.model ?? model,
+    seq: exchange.seq,
+    status: exchange.status,
+    route: exchange.route,
+    ms: exchange.endWallMs - exchange.startWallMs,
+    ...(exchange.status === 200 && streamErrorCode(exchange.responseText) !== null
+      ? { streamError: streamErrorCode(exchange.responseText) }
+      : {}),
+    ...(exchange.inputTokenCharge !== undefined
+      ? { inputTokenCharge: exchange.inputTokenCharge }
+      : {}),
+  });
+}
+
+function exchangeLogger(file: string, model: string): (exchange: ModelExchange) => void {
+  return (exchange) => fs.appendFileSync(file, `${exchangeLine(exchange, model)}\n`);
+}
 
 function baseEnv(home: string): Record<string, string> {
   return {
@@ -266,6 +304,13 @@ export async function runUnit(
     ...(route.budget !== undefined
       ? { budget: route.budget, onBudgetExceeded: () => child?.kill('SIGTERM') }
       : {}),
+    ...(route.inputTokens !== undefined ? { inputTokens: route.inputTokens } : {}),
+    ...(route.unavailableRetries !== undefined
+      ? { unavailableRetries: route.unavailableRetries }
+      : {}),
+    ...(route.exchangeLog !== undefined
+      ? { onExchange: exchangeLogger(route.exchangeLog, route.model) }
+      : {}),
   });
   const baseUrl = await proxy.start();
   const startedAtIso = new Date().toISOString();
@@ -307,7 +352,7 @@ export async function runUnit(
     const timer = setTimeout(() => {
       timedOut = true;
       running.kill('SIGTERM');
-    }, UNIT_TIMEOUT_MS);
+    }, route.timeoutMs ?? UNIT_TIMEOUT_MS);
     running.on('exit', (code, signal) => {
       clearTimeout(timer);
       resolve({ code, signal });
