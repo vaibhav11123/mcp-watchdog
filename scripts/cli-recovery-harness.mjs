@@ -53,19 +53,24 @@ try {
     'utf8',
   );
 
-  const doctor = run(dir, ['doctor']);
+  const unapproved = run(dir, ['doctor']);
+  assert(unapproved.code === 4, `doctor without --approve exit ${unapproved.code}`);
+  assert(!fs.existsSync(counter), 'doctor without --approve must not start the server');
+
+  const doctor = run(dir, ['doctor', '--approve', 'flaky']);
   assert(doctor.code === 0 || doctor.code === 1, `doctor exit ${doctor.code}`);
   const doctorJson = JSON.parse(doctor.stdout.trim().split('\n').pop());
+  assert(doctorJson.schema === 'mcp-watchdog/cli/v1', 'doctor schema');
   assert(doctorJson.hostConnection === 'unknown', 'doctor dual-truth hostConnection');
   assert(doctorJson.dualTruth?.host === 'unknown', 'doctor dualTruth.host');
 
-  const plan = run(dir, ['fix']);
-  assert(plan.code === 2 || plan.code === 0 || plan.code === 1, `fix plan exit ${plan.code}`);
+  const plan = run(dir, ['fix', '--approve', 'flaky']);
+  assert(plan.code === 4 || plan.code === 0, `fix plan exit ${plan.code}`);
   const planJson = JSON.parse(plan.stdout.trim().split('\n').pop());
   assert(planJson.hostConnection === 'unknown', 'fix plan dual-truth');
 
   if (planJson.plan?.length) {
-    const apply = run(dir, ['fix', '--yes']);
+    const apply = run(dir, ['fix', '--approve', 'flaky', '--yes']);
     assert(apply.code === 0 || apply.code === 1, `fix --yes exit ${apply.code}`);
     const applyJson = JSON.parse(apply.stdout.trim().split('\n').pop());
     assert(applyJson.hostConnection === 'unknown', 'fix --yes dual-truth');

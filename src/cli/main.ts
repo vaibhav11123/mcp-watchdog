@@ -1,343 +1,326 @@
+import * as os from 'os';
 import * as path from 'path';
-import { emitJson } from './emitJson';
-import { applyFixPlan } from './fixApply';
-import { buildFixPlan } from './fixPlan';
-import { loadClaudeCodeServers, resolveHost } from './loadClaudeCode';
-import { mapPool } from './mapPool';
-import { probeServerOnce } from './probeOnce';
-import { restoreMcpJsonFromBackup } from './restore';
-import { runCliRate } from './rate';
-import { runGuardCli } from './guardCommand';
-import { runInvestigateCli, runReportCli } from './investigate';
-import { resolveLab } from './labReproduce';
-import { runRecordCli } from './record';
+import * as readline from 'readline';
+import { scrubCredentials } from '../../packages/core/src/redact/credentials';
+import { COMMANDS, DEFAULT_COMMAND, findCommand } from './commands';
+import type { CliIo, CommandContext, CommandResult, OutputMode } from './commands/types';
+import { EXIT, document } from './contract';
+import { UsageError } from './flags';
+import { commandLine, invocationPrefix } from './invocation';
+import { printResult } from './output';
+import { cliVersion } from './version';
 
-const HOSTS = new Set(['claude-code', 'pi', 'codex', 'opencode', 'auto']);
-const COMMANDS = [
-  'doctor',
-  'status',
-  'fix',
-  'restore',
-  'rate',
-  'guard',
-  'record',
-  'investigate',
-  'report',
-  'lab',
-] as const;
-type CliCommand = (typeof COMMANDS)[number];
-const PROBE_CONCURRENCY = 4;
-
-export function parseArgs(argv: string[]): {
-  host: string;
+export interface GlobalArgs {
+  /** The command word; undefined when none was given (then doctor runs). */
+  command: string | undefined;
+  /** Arguments for the command, global options removed. Everything after `--` is kept. */
+  argv: string[];
   cwd: string;
   help: boolean;
-  command: CliCommand;
-  yes: boolean;
+  version: boolean;
+  json: boolean;
+  text: boolean;
   pretty: boolean;
-  from?: string;
-} {
-  const out = {
-    host: 'auto',
-    cwd: process.cwd(),
+}
+
+const VALUE_FLAGS = new Set(COMMANDS.flatMap((c) => c.valueFlags ?? []));
+
+/**
+ * Splits global options from the command's own. The command is the first word
+ * that is not an option or an option's value, so `investigate --report report`
+ * stays an investigate run.
+ */
+export function parseArgs(argv: readonly string[], cwd = process.cwd()): GlobalArgs {
+  const out: GlobalArgs = {
+    command: undefined,
+    argv: [],
+    cwd,
     help: false,
-    command: 'doctor' as CliCommand,
-    yes: false,
+    version: false,
+    json: false,
+    text: false,
     pretty: false,
-    from: undefined as string | undefined,
   };
   let commandSeen = false;
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--') break;
+    const a = argv[i]!;
+    if (a === '--') {
+      out.argv.push(...argv.slice(i));
+      break;
+    }
     if (a === '-h' || a === '--help') out.help = true;
-    else if (a === '--host' && argv[i + 1]) out.host = argv[++i]!;
-    else if (a === '--cwd' && argv[i + 1]) out.cwd = path.resolve(argv[++i]!);
-    else if (a === '--from' && argv[i + 1]) out.from = argv[++i]!;
-    else if (a === '--yes' || a === '-y') out.yes = true;
+    else if (a === '-v' || a === '--version') out.version = true;
+    else if (a === '--json') out.json = true;
+    else if (a === '--text') out.text = true;
     else if (a === '--full' || a === '--pretty') out.pretty = true;
-    else if (!commandSeen && (COMMANDS as readonly string[]).includes(a)) {
-      out.command = a as CliCommand;
+    else if (a === '--cwd' || a.startsWith('--cwd=')) {
+      const v = a === '--cwd' ? argv[++i] : a.slice('--cwd='.length);
+      if (!v || v.startsWith('-')) throw new UsageError('--cwd needs a directory');
+      out.cwd = path.resolve(cwd, v);
+    } else if (!commandSeen && !a.startsWith('-')) {
+      out.command = a;
       commandSeen = true;
+    } else {
+      out.argv.push(a);
+      const next = argv[i + 1];
+      if (VALUE_FLAGS.has(a) && next !== undefined && !next.startsWith('-')) {
+        out.argv.push(next);
+        i++;
+      }
     }
   }
   return out;
 }
 
-export function usage(): string {
-  return `mcp-watchdog — Doctor MCP configs for terminal harnesses
+function closest(word: string, options: readonly string[]): string | undefined {
+  const dist = (a: string, b: string): number => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [
+      i,
+      ...Array<number>(b.length).fill(0),
+    ]);
+    for (let j = 1; j <= b.length; j++) d[0]![j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        d[i]![j] = Math.min(
+          d[i - 1]![j]! + 1,
+          d[i]![j - 1]! + 1,
+          d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+        );
+      }
+    }
+    return d[a.length]![b.length]!;
+  };
+  const best = options
+    .map((o) => ({ o, d: dist(word.toLowerCase(), o) }))
+    .sort((x, y) => x.d - y.d)[0];
+  return best && best.d <= 2 ? best.o : undefined;
+}
 
-Supported invoke (repo clone after npm run build — not on PATH from a VSIX install):
-  node bin/mcp-watchdog.mjs [--host claude-code|pi|codex|opencode|auto] [--cwd <path>] [--full]
-                            [doctor|status|fix|restore|rate] [--yes] [--from <backup>]
-  node bin/mcp-watchdog.mjs guard [--off] [--strict-tools-only] [--cwd <dir>] -- <cmd> [args...]
-  node bin/mcp-watchdog.mjs record --log <file.jsonl> [--session <label>] -- <cmd> [args...]
-  node bin/mcp-watchdog.mjs investigate --log <file.jsonl> [--config <session.json>] [--log ...]
-                            [--report <dir>] [--profile local|share|public] [--text]
-  node bin/mcp-watchdog.mjs report --check <dir>
-  node bin/mcp-watchdog.mjs lab reproduce [harness|field-study|effective-access|mcp-001..mcp-004]
+export function topLevelUsage(invocation: string, version: string): string {
+  const shown = COMMANDS.filter((c) => !c.hidden);
+  const width = Math.max(...shown.map((c) => c.name.length)) + 2;
+  return `mcp-watchdog ${version}: checks the MCP servers your tools are configured to use
 
-Notes:
-  - Same Doctor taxonomy as the VS Code/Cursor extension (causeId + Fix).
-  - hostConnection is Unknown unless a documented harness status CLI is used (v1: always Unknown).
-  - Never prints secret env/header values.
-  - Default JSON is compact (token-efficient); pass --full for pretty indent.
-  - fix: plan only by default; --yes applies allowlisted retry.probe + verify (Act+Prove).
-  - Kill switch: MCP_WATCHDOG_FIX=0 disables mutate.
-  - Rate limit: max 3 mutates per cwd per 5 minutes.
-  - restore --from <path>: restore .mcp.json from .mcp-watchdog/backups/ only.
-  - guard: Catalog Guard stdio proxy preventing stale in-flight tools/list overwrites.
-  - record: passive stdio recorder; the host launches it as the server (env var names only).
-  - investigate: offline diagnosis of recordings; --report writes a watchdog-report/ folder.
-    Exit 1 when a finding fails. Each command takes --help.
-  - report --check: verify a written report against its manifest.json.
-  - lab reproduce: print the commands that rerun a published demonstration (never runs them).
-  - rate: try gh star + open one store listing (does not auto-post reviews).
-  - v1 loader: Claude Code (~/.claude.json + <cwd>/.mcp.json).
+Usage: ${invocation} [command] [options]
+
+Commands
+${shown.map((c) => `  ${c.name.padEnd(width)}${c.summary}`).join('\n')}
+
+Options
+  --json            Machine output, schema mcp-watchdog/cli/v1 (default when piped)
+  --text            Human output (default on a terminal)
+  --full, --pretty  Indented JSON, never shortened
+  --cwd <dir>       Project directory (default: the current directory)
+  -h, --help        Help; ${invocation} <command> --help for one command
+  -v, --version     Print the version
+
+Starting a server needs approval: on a terminal Watchdog asks; otherwise pass
+--approve <name,...|all>, or it lists what it would start and exits 4.
+
+Exit codes
+  0  ok: no failing finding
+  1  a check failed, or a fix did not verify
+  2  usage or input error
+  3  guard refused the upstream server (--strict-tools-only)
+  4  approval needed: nothing was started or changed
+
+Contract: https://github.com/vaibhav11123/mcp-watchdog/blob/main/docs/cli/contract.md
 `;
 }
 
-export async function runCli(argv: string[]): Promise<number> {
-  const args = parseArgs(argv);
-  if (args.command === 'guard') {
-    return runGuardCli(argv);
-  }
-  if (args.command === 'record') {
-    return runRecordCli(argv.slice(argv.indexOf('record') + 1), args.cwd);
-  }
-  if (args.command === 'investigate') {
-    return runInvestigateCli(argv.slice(argv.indexOf('investigate') + 1), args.cwd);
-  }
-  if (args.command === 'report') {
-    return runReportCli(argv.slice(argv.indexOf('report') + 1), args.cwd);
-  }
-  if (args.command === 'lab') {
-    const rest = argv.slice(argv.indexOf('lab') + 1).filter((a) => !a.startsWith('-'));
-    if (rest[0] !== 'reproduce') {
-      emitJson(
-        { ok: false, command: 'lab', message: 'usage: mcp-watchdog lab reproduce <id>' },
-        { pretty: args.pretty, cwd: args.cwd },
-      );
-      return 2;
-    }
-    const resolved = resolveLab(rest[1], args.cwd);
-    emitJson(resolved, { pretty: args.pretty, cwd: args.cwd });
-    return resolved.ok ? 0 : 2;
-  }
-  if (args.help) {
-    process.stdout.write(usage());
-    return 0;
-  }
+function askLine(question: string): Promise<string> {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+    let answered = false;
+    rl.on('close', () => {
+      if (!answered) resolve('');
+    });
+    rl.question(question, (answer) => {
+      answered = true;
+      rl.close();
+      resolve(answer);
+    });
+  });
+}
 
-  if (args.command === 'rate') {
-    const result = await runCliRate();
-    emitJson(result, { pretty: args.pretty, cwd: args.cwd });
-    return 0;
-  }
+function defaultIo(): CliIo {
+  return {
+    stdout: (t) => void process.stdout.write(t),
+    stderr: (t) => void process.stderr.write(t),
+    stdoutIsTTY: Boolean(process.stdout.isTTY),
+    stdinIsTTY: Boolean(process.stdin.isTTY),
+    ask: askLine,
+    env: process.env,
+    home: os.homedir(),
+    now: () => new Date(),
+    processCwd: process.cwd(),
+  };
+}
 
-  if (args.command === 'restore') {
-    if (!args.from) {
-      emitJson(
-        {
-          ok: false,
-          command: 'restore',
-          message: 'restore requires --from <backup under .mcp-watchdog/backups/>',
-          next: 'node bin/mcp-watchdog.mjs restore --from .mcp-watchdog/backups/<file>',
-          dualTruth: { watchdog: 'unknown', host: 'unknown' },
-          hostConnection: 'unknown',
+function failureResult(ctx: CommandContext, command: string, err: unknown): CommandResult {
+  if (err instanceof UsageError) {
+    const next = err.fix.next
+      ? ctx.cmd(...err.fix.next)
+      : `${ctx.invocation} ${err.fix.helpFor ? `${err.fix.helpFor} ` : ''}--help`;
+    const doc = document(
+      {
+        command,
+        version: ctx.version,
+        now: ctx.io.now(),
+        outcome: 'usage_error',
+        summary: err.message,
+        checked: 'Nothing: the command did not run.',
+        nextAction: {
+          description: err.fix.next ? 'Run it like this.' : 'See the options for this command.',
+          command: next,
+          requiresApproval: false,
         },
-        { pretty: args.pretty, cwd: args.cwd },
-      );
-      return 2;
-    }
-    const restored = restoreMcpJsonFromBackup(args.cwd, args.from);
-    if (!restored.ok) {
-      emitJson(
-        {
-          ok: false,
-          command: 'restore',
-          reason: restored.reason,
-          dualTruth: { watchdog: 'unknown', host: 'unknown' },
-          hostConnection: 'unknown',
-          next: 'node bin/mcp-watchdog.mjs doctor',
-        },
-        { pretty: args.pretty, cwd: args.cwd },
-      );
-      return 1;
-    }
-    emitJson(
-      {
-        ok: true,
-        command: 'restore',
-        from: restored.from,
-        to: restored.to,
-        dualTruth: { watchdog: 'unknown', host: 'unknown' },
-        hostConnection: 'unknown',
-        next: 'node bin/mcp-watchdog.mjs doctor',
       },
-      { pretty: args.pretty, cwd: args.cwd },
+      { command, message: err.message },
     );
-    return 0;
+    return { exitCode: doc.exitCode, document: doc };
   }
-
-  if (!HOSTS.has(args.host)) {
-    process.stderr.write(`Unknown --host ${args.host}\n${usage()}`);
-    return 2;
-  }
-
-  const resolved = resolveHost(args.host, args.cwd);
-  if (resolved === 'unsupported') {
-    emitJson(
-      {
-        ok: false,
-        host: args.host,
-        cwd: args.cwd,
-        message:
-          args.host === 'auto'
-            ? 'No Claude Code MCP config found under --cwd / ~/.claude.json. Pass --host explicitly when Pi/Codex/OpenCode loaders ship.'
-            : `Host ${args.host} loader not enabled yet (v1 = claude-code).`,
+  const message = scrubCredentials(err instanceof Error ? err.message : String(err));
+  const doc = document(
+    {
+      command,
+      version: ctx.version,
+      now: ctx.io.now(),
+      outcome: 'error',
+      summary: `Watchdog stopped on an unexpected error: ${message}`,
+      checked: 'The command did not finish.',
+      nextAction: {
+        description:
+          'Run it again with --json --full and open an issue with the output (it never holds env or header values).',
+        command: 'https://github.com/vaibhav11123/mcp-watchdog/issues',
+        requiresApproval: false,
       },
-      { pretty: args.pretty, cwd: args.cwd },
-    );
-    return 1;
-  }
+    },
+    { command, message },
+  );
+  return { exitCode: doc.exitCode, document: doc };
+}
 
-  const loaded = loadClaudeCodeServers(args.cwd);
-  const names = Object.keys(loaded.servers);
-  if (names.length === 0) {
-    emitJson(
-      {
-        ok: false,
-        host: 'claude-code',
-        cwd: args.cwd,
-        sources: loaded.sources,
-        message: 'No mcpServers entries found in Claude Code configs.',
-      },
-      { pretty: args.pretty, cwd: args.cwd },
-    );
-    return 1;
-  }
-
-  const servers = await mapPool(names, PROBE_CONCURRENCY, async (name) => {
-    const cfg = loaded.servers[name]!;
-    const report = await probeServerOnce(name, cfg);
-    const origin = loaded.origins[name];
-    return {
-      ...report,
-      origin: origin ? { path: origin.path, label: origin.label } : undefined,
-    };
+/** Runs one CLI invocation and returns its exit code. `io` replaces the process's streams in tests. */
+export async function runCli(argv: readonly string[], io: Partial<CliIo> = {}): Promise<number> {
+  const env: CliIo = { ...defaultIo(), ...io };
+  const version = cliVersion();
+  const invocation = invocationPrefix(process.argv[1], env.processCwd, env.env);
+  const makeCtx = (
+    args: Pick<GlobalArgs, 'argv' | 'cwd' | 'pretty'>,
+    mode: OutputMode,
+  ): CommandContext => ({
+    argv: args.argv,
+    rawArgv: argv,
+    cwd: args.cwd,
+    mode,
+    pretty: args.pretty,
+    invocation,
+    version,
+    io: env,
+    interactive: mode === 'text' && env.stdinIsTTY && env.stdoutIsTTY,
+    cmd: (...words) => commandLine(invocation, words, args.cwd, env.processCwd),
   });
 
-  const failed = servers.filter((s) => s.state !== 'healthy').length;
-  const dualTruth = {
-    watchdog: failed === 0 ? 'healthy' : 'failed',
-    host: 'unknown' as const,
-    note: 'Watchdog probe only — harness session not claimed',
-  };
+  let args: GlobalArgs;
+  try {
+    args = parseArgs(argv, env.processCwd);
+  } catch (err) {
+    const mode: OutputMode = argv.includes('--json') || !env.stdoutIsTTY ? 'json' : 'text';
+    const ctx = makeCtx({ argv: [], cwd: env.processCwd, pretty: false }, mode);
+    const result = failureResult(ctx, 'mcp-watchdog', err);
+    printResult(ctx, result);
+    return result.exitCode;
+  }
+  const mode: OutputMode = args.json
+    ? 'json'
+    : args.text
+      ? 'text'
+      : env.stdoutIsTTY
+        ? 'text'
+        : 'json';
+  const ctx = makeCtx(args, mode);
 
-  if (args.command === 'fix') {
-    const plan = buildFixPlan(servers, loaded.servers);
-    if (!args.yes) {
-      emitJson(
+  if (args.version) {
+    if (args.json) {
+      const doc = document(
         {
-          ok: failed === 0,
-          status: plan.length ? 'confirmation_required' : 'ok',
-          command: 'fix',
-          host: 'claude-code',
-          cwd: args.cwd,
-          hostConnection: 'unknown',
-          dualTruth,
-          plan,
-          confirmCommand: plan.length
-            ? `node bin/mcp-watchdog.mjs fix --yes --cwd ${args.cwd}`
-            : undefined,
-          servers,
+          command: 'version',
+          version,
+          now: env.now(),
+          outcome: 'ok',
+          summary: `mcp-watchdog ${version}`,
+          checked: 'This installation.',
         },
-        { pretty: args.pretty, cwd: args.cwd },
+        { node: process.version, platform: process.platform, arch: process.arch },
       );
-      if (plan.length) return 2;
-      return failed > 0 ? 1 : 0;
+      printResult(ctx, { exitCode: 0, document: doc });
+    } else {
+      env.stdout(`mcp-watchdog ${version}\n`);
     }
-
-    const applied = await applyFixPlan({
-      cwd: args.cwd,
-      servers: loaded.servers,
-      beforeReports: servers,
-      plan,
-      yes: true,
-    });
-    if (applied.blocked) {
-      emitJson(
-        {
-          ok: false,
-          command: 'fix',
-          blocked: applied.blocked,
-          dualTruth,
-          hostConnection: 'unknown',
-        },
-        { pretty: args.pretty, cwd: args.cwd },
-      );
-      return 1;
-    }
-
-    const verifyResults = applied.results.filter((r) => r.stepId === 'retry.probe');
-    const allResolved =
-      verifyResults.length > 0 &&
-      verifyResults.every((r) => r.applied && r.verifiedOutcome === 'resolved') &&
-      applied.results.every((r) => r.applied);
-    const anyResolved = verifyResults.some((r) => r.verifiedOutcome === 'resolved');
-    const verified = allResolved ? 'resolved' : anyResolved ? 'partial' : 'unresolved';
-    const next =
-      !allResolved && applied.backupPath
-        ? `node bin/mcp-watchdog.mjs restore --from ${applied.backupPath}`
-        : undefined;
-
-    emitJson(
-      {
-        ok: allResolved,
-        command: 'fix',
-        host: 'claude-code',
-        cwd: args.cwd,
-        hostConnection: 'unknown',
-        dualTruth: {
-          watchdog: allResolved ? 'healthy' : dualTruth.watchdog,
-          host: 'unknown',
-          note: dualTruth.note,
-        },
-        backupPath: applied.backupPath,
-        plan,
-        results: applied.results,
-        verified,
-        next,
-      },
-      { pretty: args.pretty, cwd: args.cwd },
-    );
-    return allResolved ? 0 : 1;
+    return EXIT.ok;
   }
 
-  emitJson(
-    {
-      ok: failed === 0,
-      scaffold: false,
-      command: args.command,
-      host: 'claude-code',
-      cwd: args.cwd,
-      sources: loaded.sources,
-      serverCount: servers.length,
-      failedCount: failed,
-      hostConnection: 'unknown',
-      dualTruth,
-      servers,
-      next: failed > 0 ? 'node bin/mcp-watchdog.mjs fix --cwd .' : undefined,
-    },
-    { pretty: args.pretty, cwd: args.cwd },
-  );
-  return failed > 0 ? 1 : 0;
+  let name = args.command;
+  let help = args.help;
+  if (name === 'help') {
+    help = true;
+    name = args.argv.find((a) => !a.startsWith('-'));
+  }
+  if (help && !name) {
+    env.stdout(topLevelUsage(invocation, version));
+    return EXIT.ok;
+  }
+  name ??= DEFAULT_COMMAND;
+  const command = findCommand(name);
+  if (help) {
+    env.stdout(
+      command ? command.usage.replace(/\$0/g, invocation) : topLevelUsage(invocation, version),
+    );
+    return EXIT.ok;
+  }
+  if (!command) {
+    const suggestion = closest(
+      name,
+      COMMANDS.map((c) => c.name),
+    );
+    const result = failureResult(
+      ctx,
+      name,
+      new UsageError(
+        `unknown command ${name}${suggestion ? ` (did you mean ${suggestion}?)` : ''}`,
+        suggestion ? { next: [suggestion] } : {},
+      ),
+    );
+    printResult(ctx, result);
+    return result.exitCode;
+  }
+
+  if (command.proxy) {
+    try {
+      return (await command.run(ctx)).exitCode;
+    } catch (err) {
+      env.stderr(
+        `mcp-watchdog ${command.name}: ${scrubCredentials(String((err as Error)?.message ?? err))}\n`,
+      );
+      return EXIT.usage;
+    }
+  }
+
+  let result: CommandResult;
+  try {
+    result = await command.run(ctx);
+  } catch (err) {
+    result = failureResult(ctx, command.name, err);
+  }
+  printResult(ctx, result);
+  return result.exitCode;
 }
 
 async function main(): Promise<void> {
   const code = await runCli(process.argv.slice(2));
-  process.exit(code);
+  // Exit only after stdout drains: a piped document must not be cut short.
+  process.stdout.write('', () => process.exit(code));
 }
 
 /** Avoid running when Vitest (or other importers) load parseArgs/runCli. */
@@ -349,6 +332,6 @@ const invokedAsCli = (() => {
 if (invokedAsCli) {
   void main().catch((err) => {
     process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
-    process.exit(1);
+    process.exit(EXIT.usage);
   });
 }

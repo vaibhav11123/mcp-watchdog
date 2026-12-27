@@ -1,18 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  diagnoseRun,
   parseDiagnosticSessionConfig,
   type DiagnosisReport,
   type DiagnosisSessionInput,
 } from '../../packages/core/src/access/diagnostic';
-import { reportText } from '../../packages/core/src/access/diagnostic/cli';
 import { liveRedactionContext } from '../../packages/core/src/redact/publicOutput';
 import {
   REPORT_PROFILES,
-  ReportRedactionError,
   buildReport,
-  checkReport,
   reportFromDiagnosis,
   sri,
   writeReport,
@@ -20,7 +16,6 @@ import {
   type ReportProfile,
 } from '../../packages/core/src/report';
 import { parseWireTapLog } from '../../packages/core/src/wiretap/format';
-import { emitJson } from './emitJson';
 import { cliVersion } from './version';
 
 export interface InvestigateArgs {
@@ -76,16 +71,21 @@ export function parseInvestigateArgs(
   return out;
 }
 
-export const INVESTIGATE_USAGE = `mcp-watchdog investigate --log <recording.jsonl> [--config <session.json>] [--log ...]
-                          [--report <dir>] [--profile local|share|public] [--text] [--full]
+export const INVESTIGATE_USAGE = `Usage: $0 investigate --log <recording.jsonl> [--config <session.json>] [--log ...]
+                          [--report <dir>] [--profile local|share|public]
 
-Offline diagnosis of wire-tap recordings (made with \`mcp-watchdog record\`). Each --config
+Offline diagnosis of wire-tap recordings (made with \`$0 record\`). Each --config
 applies to the --log before it: the agent attribution and declared policy for that session.
---report writes a watchdog-report/ folder (index.html, findings, trace, manifest). Exit 0 when
-no finding fails, 1 when one does, 2 on a usage or input error or a refused report.
+--report writes a watchdog-report/ folder (index.html, findings, trace, manifest).
+Nothing is started: investigate only reads the recordings.
+
+Exit codes: 0 no finding fails (including an inconclusive run), 1 a finding fails,
+2 usage or input error, or a report the redaction scan refused.
 `;
 
-function readSessions(args: InvestigateArgs): Array<DiagnosisSessionInput & RecordedSession> {
+export function readSessions(
+  args: InvestigateArgs,
+): Array<DiagnosisSessionInput & RecordedSession> {
   return args.logs.map((log) => {
     const file = path.resolve(args.cwd, log.file);
     const text = fs.readFileSync(file, 'utf8');
@@ -113,132 +113,53 @@ function rerunCommand(args: InvestigateArgs): string {
   return parts.join(' ');
 }
 
-function sessionSummary(d: DiagnosisReport) {
+export function sessionSummary(d: DiagnosisReport) {
   return d.sessions.map((s) => ({
     label: s.label,
     evidence: s.evidence_gate.outcome,
+    evidence_reasons: s.evidence_gate.reasons,
     counts: s.counts,
     boundary_changes: s.boundary_changes.length,
     findings: [
       ...s.observations
         .filter((o) => o.status !== 'holds' && o.status !== 'not_an_access')
-        .map((o) => ({ status: o.status, statement: o.statement })),
+        .map((o) => ({
+          status: o.status,
+          statement: o.statement,
+          ...(o.status === 'unknown' ? { reasons: o.unknown_reasons } : {}),
+        })),
       ...s.boundary_changes.map((c) => ({ status: 'boundary_changed', statement: c.statement })),
     ],
     limitations: s.limitations,
   }));
 }
 
-function usageError(message: string, pretty: boolean, cwd: string): number {
-  emitJson(
-    { ok: false, command: 'investigate', message, usage: INVESTIGATE_USAGE },
-    { pretty, cwd },
-  );
-  return 2;
+/** Builds and writes the report folder. Throws ReportRedactionError when the scan refuses it. */
+export function writeInvestigationReport(
+  args: InvestigateArgs & { report: string },
+  diagnosis: DiagnosisReport,
+  sessions: Array<DiagnosisSessionInput & RecordedSession>,
+  now: Date,
+): { dir: string; profile: ReportProfile; index: string } {
+  const input = reportFromDiagnosis(diagnosis, sessions, {
+    created_at: now.toISOString(),
+    generator: { name: 'mcp-watchdog', version: cliVersion(), commit: null },
+    platform: { platform: process.platform, arch: process.arch, node: process.version },
+    commands: [rerunCommand(args)],
+  });
+  const built = buildReport(input, {
+    profile: args.profile,
+    context: liveRedactionContext([args.cwd]),
+  });
+  const dir = path.resolve(args.cwd, args.report);
+  writeReport(dir, built);
+  return { dir, profile: args.profile, index: path.join(dir, 'index.html') };
 }
 
-export function runInvestigateCli(argv: readonly string[], cwd = process.cwd()): number {
-  const pretty = argv.includes('--full') || argv.includes('--pretty');
-  let args: InvestigateArgs;
-  try {
-    args = parseInvestigateArgs(argv, cwd);
-  } catch (err) {
-    return usageError((err as Error).message, pretty, cwd);
-  }
-  if (args.help) {
-    process.stdout.write(INVESTIGATE_USAGE);
-    return 0;
-  }
-
-  let sessions: Array<DiagnosisSessionInput & RecordedSession>;
-  try {
-    sessions = readSessions(args);
-  } catch (err) {
-    return usageError((err as Error).message, args.pretty, args.cwd);
-  }
-  const diagnosis = diagnoseRun(sessions);
-  const failing = diagnosis.counts.outside_policy > 0;
-
-  let report: { dir: string; profile: ReportProfile; index: string } | null = null;
-  if (args.report) {
-    const input = reportFromDiagnosis(diagnosis, sessions, {
-      created_at: new Date().toISOString(),
-      generator: { name: 'mcp-watchdog', version: cliVersion(), commit: null },
-      platform: { platform: process.platform, arch: process.arch, node: process.version },
-      commands: [rerunCommand(args)],
-    });
-    try {
-      const built = buildReport(input, {
-        profile: args.profile,
-        context: liveRedactionContext([args.cwd]),
-      });
-      const dir = path.resolve(args.cwd, args.report);
-      writeReport(dir, built);
-      report = { dir, profile: args.profile, index: path.join(dir, 'index.html') };
-    } catch (err) {
-      if (!(err instanceof ReportRedactionError)) throw err;
-      emitJson(
-        {
-          ok: false,
-          command: 'investigate',
-          reason: 'redaction_scan',
-          message: 'Report not written: the redaction scan still found sensitive values.',
-          leaks: err.leaks,
-        },
-        { pretty: args.pretty, cwd: args.cwd },
-      );
-      return 2;
-    }
-  }
-
-  if (args.text) {
-    process.stdout.write(reportText(diagnosis));
-    if (report) process.stdout.write(`report: ${report.index}\n`);
-  } else {
-    emitJson(
-      {
-        ok: true,
-        command: 'investigate',
-        verdict: failing
-          ? 'failing'
-          : diagnosis.evidence === 'inconclusive'
-            ? 'inconclusive'
-            : 'ok',
-        evidence: diagnosis.evidence,
-        counts: diagnosis.counts,
-        boundary_changes: diagnosis.boundary_changes,
-        sessions: sessionSummary(diagnosis),
-        report,
-        diagnosis,
-      },
-      { pretty: args.pretty, cwd: args.cwd },
-    );
-  }
-  return failing ? 1 : 0;
-}
-
-export const REPORT_USAGE = `mcp-watchdog report --check <dir>
+export const REPORT_USAGE = `Usage: $0 report --check <dir>
 
 Checks a watchdog-report/ folder against its manifest.json: every file present, with the
-recorded size and sha256. Write a report with \`mcp-watchdog investigate ... --report <dir>\`.
-`;
+recorded size and sha256. Write a report with \`$0 investigate ... --report <dir>\`.
 
-export function runReportCli(argv: readonly string[], cwd = process.cwd()): number {
-  const pretty = argv.includes('--full') || argv.includes('--pretty');
-  if (argv.includes('-h') || argv.includes('--help')) {
-    process.stdout.write(REPORT_USAGE);
-    return 0;
-  }
-  const at = argv.indexOf('--check');
-  const dir = at >= 0 ? argv[at + 1] : undefined;
-  if (!dir || dir.startsWith('--')) {
-    emitJson(
-      { ok: false, command: 'report', message: 'report needs --check <dir>', usage: REPORT_USAGE },
-      { pretty, cwd },
-    );
-    return 2;
-  }
-  const result = checkReport(path.resolve(cwd, dir));
-  emitJson({ command: 'report', dir: path.resolve(cwd, dir), ...result }, { pretty, cwd });
-  return result.ok ? 0 : 1;
-}
+Exit codes: 0 every file matches, 1 a file is missing or changed, 2 usage error.
+`;
