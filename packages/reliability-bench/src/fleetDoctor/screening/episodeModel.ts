@@ -22,6 +22,7 @@
 import type { CandidateConfig } from './candidate';
 import {
   CALL_KINDS,
+  DEFAULT_CALIBRATION,
   listSchedule,
   partition,
   turnCost,
@@ -298,6 +299,39 @@ function chooseChildren(env: Env, round: Round): number {
     }
   }
   return best;
+}
+
+const SWEEP_CALLS = (['process', 'handshake', 'catalog', 'access'] as const).map((k) =>
+  CALL_KINDS.indexOf(k),
+);
+
+/**
+ * The adaptive-delegation choice for a planned sweep of `connections`
+ * (process, handshake, catalog and access on each, no findings yet). A D6
+ * driver running a candidate delegates to this many children; 1 means the
+ * parent works alone, and non-adaptive candidates always get 1.
+ */
+export function adaptiveChildren(
+  c: CandidateConfig,
+  connections: number,
+  cal: Calibration = DEFAULT_CALIBRATION,
+): number {
+  const round: Round = {
+    calls: Array.from({ length: connections }, (_, i) =>
+      SWEEP_CALLS.map((k) => [i, k, 0, 0] as const),
+    ),
+    findings: new Array<number>(connections).fill(0),
+  };
+  return chooseChildren(
+    {
+      c,
+      cal,
+      tok: (t) => t[2],
+      order: c.scheduling === 'critical_path' ? 'lpt' : 'fifo',
+      n: connections,
+    },
+    round,
+  );
 }
 
 export function evaluateBundle(
