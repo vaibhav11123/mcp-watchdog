@@ -443,7 +443,7 @@ export async function runUnit(
     ...(route.unavailableRetries !== undefined
       ? { unavailableRetries: route.unavailableRetries }
       : {}),
-    ...(route.inputTokens !== undefined ? { onEstimateError: () => child?.kill('SIGTERM') } : {}),
+    ...(route.inputTokens !== undefined ? { onEstimateError: () => stop?.() } : {}),
     ...(route.exchangeLog !== undefined
       ? { onExchange: exchangeLogger(route.exchangeLog, route.model) }
       : {}),
