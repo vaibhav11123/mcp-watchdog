@@ -12,14 +12,14 @@ needs. `{{version}}` and `{{changelog}}` are filled in at release time.
 | --- | --- | --- | --- |
 | Open VSX and VS Marketplace listing | ready | `extension/listing.json`, `extension/listing.md` | — |
 | GitHub Releases | ready | `github/release-notes.md` | — |
-| npm package | not-ready | — | `environment:npm-cli`, `capability:server-health@npm-cli`, `capability:capability-discovery@npm-cli` |
-| Official MCP Registry | not-ready | — | `environment:mcp-adapter`, `environment:npm-cli` |
-| Cursor one-click MCP install | not-ready | — | `environment:mcp-adapter`, `environment:npm-cli` |
-| VS Code MCP install link | not-ready | — | `environment:mcp-adapter`, `environment:npm-cli` |
+| npm package | ready | `npm/capabilities.md`, `npm/package-fields.json` | — |
+| Official MCP Registry | not-ready | — | `environment:mcp-adapter` |
+| Cursor one-click MCP install | not-ready | — | `environment:mcp-adapter` |
+| VS Code MCP install link | not-ready | — | `environment:mcp-adapter` |
 | Claude Code plugin | not-ready | — | `environment:agent-skill` |
 | Codex plugin (Agent Plugins format) | not-ready | — | `environment:agent-skill` |
-| Glama MCP server directory | not-ready | — | `environment:mcp-adapter`, `environment:npm-cli` |
-| awesome-mcp-servers list entry | not-ready | — | `environment:mcp-adapter`, `environment:npm-cli` |
+| Glama MCP server directory | not-ready | — | `environment:mcp-adapter` |
+| awesome-mcp-servers list entry | not-ready | — | `environment:mcp-adapter` |
 
 `vendor/mcp-registry/` holds the official MCP Registry `server.json` schema (2025-12-11) used to
 validate the registry entry, with its Apache-2.0 license.

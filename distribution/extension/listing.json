@@ -102,6 +102,24 @@
       "name": "Self-hosted Watchdog Cloud",
       "description": "Sends server names and health changes, never secrets, to a Watchdog Cloud you host yourself.",
       "status": "opt-in"
+    },
+    {
+      "id": "session-recording",
+      "name": "Session recording",
+      "description": "Records the MCP messages between an agent and one stdio server, keeping secret values out of the log.",
+      "status": "opt-in"
+    },
+    {
+      "id": "effective-access",
+      "name": "Effective access check",
+      "description": "From a recorded session, works out which files an agent could actually reach through a filesystem server, compared with what was configured.",
+      "status": "opt-in"
+    },
+    {
+      "id": "evidence-report",
+      "name": "Shareable evidence report",
+      "description": "Writes a self-contained report folder with findings, the recorded trace and file digests, redacted for sharing.",
+      "status": "opt-in"
     }
   ]
 }

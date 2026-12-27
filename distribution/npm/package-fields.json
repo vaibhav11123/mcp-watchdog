@@ -1,0 +1,18 @@
+{
+  "name": "mcp-watchdog",
+  "description": "Terminal doctor for MCP server configs: probes each configured server with its own connection, names the cause of a failure and offers a fix. Never prints env or header values.",
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "mcp server health",
+    "mcp doctor",
+    "claude code",
+    "cli"
+  ],
+  "bin": {
+    "mcp-watchdog": "bin/mcp-watchdog.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

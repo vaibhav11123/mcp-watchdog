@@ -36,20 +36,18 @@
     {
       "id": "npm",
       "name": "npm package",
-      "status": "not-ready",
-      "files": [],
-      "missing": [
-        "environment:npm-cli",
-        "capability:server-health@npm-cli",
-        "capability:capability-discovery@npm-cli"
+      "status": "ready",
+      "files": [
+        "distribution/npm/capabilities.md",
+        "distribution/npm/package-fields.json"
       ],
-      "reason": "Waits for: There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "missing": [],
       "sources": [
         "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
         "https://docs.npmjs.com/generating-provenance-statements",
         "https://docs.npmjs.com/trusted-publishers"
       ],
-      "publication": "Maintainer authorization to publish under the npm name, npm trusted publishing (OIDC) set up on npmjs.com, and a release-validated build."
+      "publication": "Maintainer authorization to publish the package `npm run pack:cli` stages under its npm name, with npm trusted publishing (OIDC) set up on npmjs.com for this repository."
     },
     {
       "id": "mcp-registry",
@@ -57,10 +55,9 @@
       "status": "not-ready",
       "files": [],
       "missing": [
-        "environment:mcp-adapter",
-        "environment:npm-cli"
+        "environment:mcp-adapter"
       ],
-      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/).",
       "sources": [
         "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/generic-server-json.md",
         "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/official-registry-requirements.md",
@@ -75,10 +72,9 @@
       "status": "not-ready",
       "files": [],
       "missing": [
-        "environment:mcp-adapter",
-        "environment:npm-cli"
+        "environment:mcp-adapter"
       ],
-      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/).",
       "sources": [
         "https://cursor.com/docs/context/mcp/install-links"
       ],
@@ -90,10 +86,9 @@
       "status": "not-ready",
       "files": [],
       "missing": [
-        "environment:mcp-adapter",
-        "environment:npm-cli"
+        "environment:mcp-adapter"
       ],
-      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/).",
       "sources": [
         "https://code.visualstudio.com/api/extension-guides/ai/mcp"
       ],
@@ -136,10 +131,9 @@
       "status": "not-ready",
       "files": [],
       "missing": [
-        "environment:mcp-adapter",
-        "environment:npm-cli"
+        "environment:mcp-adapter"
       ],
-      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/).",
       "sources": [
         "https://glama.ai/mcp/faq",
         "https://glama.ai/blog/2025-07-08-what-is-glamajson"
@@ -152,10 +146,9 @@
       "status": "not-ready",
       "files": [],
       "missing": [
-        "environment:mcp-adapter",
-        "environment:npm-cli"
+        "environment:mcp-adapter"
       ],
-      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/). There is no npm package for the CLI in this repository yet (packages/cli/package.json).",
+      "reason": "Waits for: There is no MCP adapter in this repository yet (src/agent/).",
       "sources": [
         "https://github.com/punkpeye/awesome-mcp-servers/blob/main/CONTRIBUTING.md",
         "https://github.com/punkpeye/awesome-mcp-servers#legend"

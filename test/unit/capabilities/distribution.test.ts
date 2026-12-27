@@ -19,16 +19,21 @@ import {
 } from '../../../scripts/distribution';
 
 const committed = loadCapabilityManifest();
-const pkg = readPackageIdentity(ROOT);
-const withNpm: PackageIdentity = { ...pkg, npm: { name: 'mcp-watchdog' } };
+const pkg = await readPackageIdentity(ROOT);
+const REGISTRY_NAME = 'io.github.vaibhav11123/mcp-watchdog';
+const withNpm: PackageIdentity = { ...pkg, npm: { ...pkg.npm!, mcpName: REGISTRY_NAME } };
 
 /** The committed manifest with the given environments present and capabilities set. */
 function manifestWith(
   present: string[],
   statuses: Record<string, Record<string, CapabilityStatus>> = {},
+  absent: string[] = [],
 ): CapabilityManifest {
   const m = structuredClone(committed);
-  for (const e of m.environments) if (present.includes(e.id)) e.present = true;
+  for (const e of m.environments) {
+    if (present.includes(e.id)) e.present = true;
+    if (absent.includes(e.id)) e.present = false;
+  }
   for (const c of m.capabilities) {
     for (const [env, status] of Object.entries(statuses[c.id] ?? {})) {
       c.environments[env as keyof typeof c.environments] = {
@@ -71,9 +76,7 @@ describe('committed distribution/', () => {
     const { files, channels } = buildDistribution(committed, pkg);
     const registry = channels.find((c) => c.id === 'mcp-registry')!;
     expect(registry.status).toBe('not-ready');
-    expect(registry.missing).toEqual(
-      expect.arrayContaining(['environment:mcp-adapter', 'environment:npm-cli']),
-    );
+    expect(registry.missing).toContain('environment:mcp-adapter');
     expect(Object.keys(files).some((f) => f.includes('mcp-registry/'))).toBe(false);
   });
 
@@ -87,7 +90,9 @@ describe('committed distribution/', () => {
 
 describe('channel readiness', () => {
   it('an adapter without an npm package is still not installable', () => {
-    const m = manifestWith(['mcp-adapter'], { 'server-health': { 'mcp-adapter': 'available' } });
+    const m = manifestWith(['mcp-adapter'], { 'server-health': { 'mcp-adapter': 'available' } }, [
+      'npm-cli',
+    ]);
     const { channels, files } = buildDistribution(m, pkg);
     for (const id of ['mcp-registry', 'cursor', 'vscode-mcp', 'glama', 'awesome-mcp-servers']) {
       const c = channels.find((x) => x.id === id)!;
@@ -97,12 +102,25 @@ describe('channel readiness', () => {
     expect(files['distribution/mcp-registry/server.json']).toBeUndefined();
   });
 
-  it('an npm package without capability discovery is not ready for npm', () => {
-    const m = manifestWith(['npm-cli'], { 'server-health': { 'npm-cli': 'available' } });
-    const npm = buildDistribution(m, withNpm).channels.find((c) => c.id === 'npm')!;
+  it('an npm package that cannot check server health is not ready for npm', () => {
+    const m = manifestWith([], { 'server-health': { 'npm-cli': 'unsupported' } });
+    const npm = buildDistribution(m, pkg).channels.find((c) => c.id === 'npm')!;
     expect(npm.status).toBe('not-ready');
-    expect(npm.missing).toEqual(['capability:capability-discovery@npm-cli']);
-    expect(npm.reason).toMatch(/Capability discovery is unsupported in the npm package/);
+    expect(npm.missing).toEqual(['capability:server-health@npm-cli']);
+    expect(npm.reason).toMatch(/Server health checks is unsupported in the npm package/);
+  });
+
+  it('the npm channel mirrors the manifest pack-cli stages', () => {
+    const { files, channels } = buildDistribution(committed, pkg);
+    expect(channels.find((c) => c.id === 'npm')!.status).toBe('ready');
+    const fields = JSON.parse(files['distribution/npm/package-fields.json']!);
+    expect(fields).toMatchObject({ name: pkg.npm!.name, bin: pkg.npm!.bin });
+    expect(files['distribution/npm/capabilities.md']).toMatch(/Server health checks/);
+  });
+
+  it('the registry entry needs mcpName in the staged npm manifest', () => {
+    const { errors } = buildDistribution(everything, pkg);
+    expect(errors.join('\n')).toMatch(/needs "mcpName": "io\.github\.vaibhav11123\/mcp-watchdog"/);
   });
 
   it('every channel is ready once every piece is present, and the files validate', () => {
@@ -111,7 +129,7 @@ describe('channel readiness', () => {
     expect(channels.filter((c) => c.status !== 'ready')).toEqual([]);
 
     const server = JSON.parse(files['distribution/mcp-registry/server.json']!);
-    expect(server.name).toBe('io.github.vaibhav11123/mcp-watchdog');
+    expect(server.name).toBe(REGISTRY_NAME);
     expect(validateRegistryEntry(server, '0.7.0')).toEqual([]);
     expect(server.packages[0]).toMatchObject({
       registryType: 'npm',
@@ -148,7 +166,9 @@ describe('channel readiness', () => {
     const listing = JSON.parse(files['distribution/extension/listing.json']!);
     for (const c of listing.capabilities) expect(['available', 'opt-in']).toContain(c.status);
     expect(listing.capabilities.map((c: { id: string }) => c.id)).not.toContain('tool-count');
-    expect(files['distribution/extension/listing.md']).not.toMatch(/Session recording/);
+    expect(files['distribution/extension/listing.md']).not.toMatch(
+      /Detection benchmark|Capability discovery|Tool count/,
+    );
   });
 });
 

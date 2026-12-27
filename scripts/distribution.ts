@@ -12,6 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import Ajv from 'ajv';
 import {
   loadCapabilityManifest,
@@ -48,8 +49,17 @@ export interface PackageIdentity {
   repositoryUrl: string;
   homepage?: string;
   bugs?: string;
-  /** npm package identity, from packages/cli/package.json once it exists. */
-  npm?: { name: string; engines?: Record<string, string> };
+  /** The npm CLI package manifest as scripts/pack-cli.mjs stages it. */
+  npm?: NpmManifest;
+}
+
+export interface NpmManifest {
+  name: string;
+  description: string;
+  keywords?: string[];
+  bin: Record<string, string>;
+  engines?: Record<string, string>;
+  mcpName?: string;
 }
 
 export interface ChannelContext {
@@ -197,28 +207,26 @@ export const CHANNELS: readonly ChannelDefinition[] = [
       'https://docs.npmjs.com/trusted-publishers',
     ],
     requires: ['npm-cli'],
-    requiresCapabilities: [
-      { id: 'server-health', environment: 'npm-cli' },
-      { id: 'capability-discovery', environment: 'npm-cli' },
-    ],
+    requiresCapabilities: [{ id: 'server-health', environment: 'npm-cli' }],
     publication:
-      'Maintainer authorization to publish under the npm name, npm trusted publishing (OIDC) set up on npmjs.com, and a release-validated build.',
-    generate: (ctx) => {
-      const { manifest, pkg, registryName } = ctx;
+      'Maintainer authorization to publish the package `npm run pack:cli` stages under its npm name, with npm trusted publishing (OIDC) set up on npmjs.com for this repository.',
+    generate: ({ manifest, pkg }) => {
+      const npm = pkg.npm!;
       return {
         'distribution/npm/package-fields.json': json({
-          name: pkg.npm!.name,
-          description: TAGLINE,
-          keywords: pkg.keywords,
-          license: pkg.license,
-          homepage: pkg.homepage,
-          bugs: pkg.bugs ? { url: pkg.bugs } : undefined,
-          repository: { type: 'git', url: `git+${pkg.repositoryUrl}.git` },
-          engines: pkg.npm!.engines,
-          ...(manifest.environments.find((e) => e.id === 'mcp-adapter')?.present
-            ? { mcpName: registryName }
-            : {}),
+          name: npm.name,
+          description: npm.description,
+          keywords: npm.keywords ?? [],
+          bin: npm.bin,
+          engines: npm.engines,
+          ...(npm.mcpName ? { mcpName: npm.mcpName } : {}),
         }),
+        'distribution/npm/capabilities.md': [
+          '## What the mcp-watchdog CLI does',
+          '',
+          ...capabilityLines(manifest, 'npm-cli'),
+          '',
+        ].join('\n'),
       };
     },
   },
@@ -418,6 +426,11 @@ export function buildDistribution(
         );
       }
     }
+    if (missing.length === 0 && ch.requires.includes('npm-cli') && !pkg.npm) {
+      errors.push(`${ch.id}: the npm environment is present but scripts/pack-cli.mjs was not read`);
+      missing.push('npm-manifest');
+      why.push('The npm package manifest could not be read.');
+    }
     const ready = missing.length === 0;
     const out = ready ? ch.generate(ctx) : {};
     for (const [file, content] of Object.entries(out)) {
@@ -542,8 +555,10 @@ export function validateDistribution(files: Record<string, string>, ctx: Channel
   if (server) errors.push(...validateRegistryEntry(server));
 
   const npm = parsed('distribution/npm/package-fields.json');
-  if (npm && server && npm.mcpName !== server.name) {
-    errors.push('npm mcpName must equal the MCP Registry server name');
+  if (server && npm?.mcpName !== server.name) {
+    errors.push(
+      `the npm package needs "mcpName": "${String(server.name)}" (scripts/pack-cli.mjs) for the MCP Registry to accept it`,
+    );
   }
 
   const claude = parsed('distribution/claude-code/.claude-plugin/plugin.json');
@@ -624,7 +639,8 @@ interface RootPackageJson {
   bugs?: { url?: string };
 }
 
-export function readPackageIdentity(root: string = ROOT): PackageIdentity {
+/** Root package.json identity, plus the npm manifest scripts/pack-cli.mjs would stage. */
+export async function readPackageIdentity(root: string = ROOT): Promise<PackageIdentity> {
   const pkg = JSON.parse(
     fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
   ) as RootPackageJson;
@@ -633,14 +649,13 @@ export function readPackageIdentity(root: string = ROOT): PackageIdentity {
   )
     .replace(/^git\+/, '')
     .replace(/\.git$/, '');
-  const cliManifest = path.join(root, 'packages/cli/package.json');
-  let npm: PackageIdentity['npm'];
-  if (fs.existsSync(cliManifest)) {
-    const cli = JSON.parse(fs.readFileSync(cliManifest, 'utf8')) as {
-      name: string;
-      engines?: Record<string, string>;
+  const stager = path.join(root, 'scripts/pack-cli.mjs');
+  let npm: NpmManifest | undefined;
+  if (fs.existsSync(stager)) {
+    const mod = (await import(pathToFileURL(stager).href)) as {
+      cliManifest(rootPkg: unknown): NpmManifest;
     };
-    npm = { name: cli.name, engines: cli.engines };
+    npm = mod.cliManifest(pkg);
   }
   return {
     name: pkg.name,
@@ -686,13 +701,13 @@ export function compareDistribution(root: string, files: Record<string, string>)
   return problems;
 }
 
-function main(argv: string[]): number {
+async function main(argv: string[]): Promise<number> {
   const manifest = loadCapabilityManifest(
     JSON.parse(
       fs.readFileSync(path.join(ROOT, 'packages/core/src/capabilities/capabilities.json'), 'utf8'),
     ),
   );
-  const { files, channels, errors } = buildDistribution(manifest, readPackageIdentity(ROOT));
+  const { files, channels, errors } = buildDistribution(manifest, await readPackageIdentity(ROOT));
   if (errors.length > 0) {
     process.stderr.write(`Distribution metadata is invalid:\n- ${errors.join('\n- ')}\n`);
     return 1;
@@ -723,5 +738,11 @@ function main(argv: string[]): number {
 }
 
 if (/distribution\.ts$/.test((process.argv[1] ?? '').replace(/\\/g, '/'))) {
-  process.exit(main(process.argv.slice(2)));
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (err: unknown) => {
+      process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+      process.exit(1);
+    },
+  );
 }
