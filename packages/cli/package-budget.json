@@ -1,5 +1,5 @@
 {
-  "note": "Size budget for the npm CLI tarball, checked by scripts/pack-cli.mjs. Measured 27 Dec 2026: 173,649 B tarball, 864,121 B unpacked, 5 files (0.6.1); the investigate/report CLI work brings dist/cli.js to about 1.04 MB. Raise deliberately, with the reason in the PR.",
+  "note": "Size budget for the npm CLI tarball, checked by scripts/pack-cli.mjs. Measured 27 Dec 2026 with record/investigate/report (0.6.1): 222,827 B tarball, 1,046,800 B unpacked, 5 files. Raise deliberately, with the reason in the PR.",
   "maxTarballBytes": 350000,
   "maxUnpackedBytes": 1600000,
   "maxFiles": 5
