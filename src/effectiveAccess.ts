@@ -1,18 +1,15 @@
 /**
  * Effective-access diagnostic, Watchdog side (plan step
- * `ea-d1-watchdog-diagnostic`). The capability lives in the probe core
- * (`packages/reliability-bench/src/effectiveAccess/diagnostic`); this module
- * is the entry Watchdog surfaces will import, plus the one-line summaries
+ * `ea-d1-watchdog-diagnostic`). The capability lives in
+ * `packages/core/src/access/diagnostic`; this module is the entry Watchdog
+ * surfaces will import, plus the one-line summaries
  * they show. Not wired into the extension yet.
  *
  * Must stay importable without the `vscode` module, with no runtime
  * dependency beyond Node built-ins.
  */
 
-import type {
-  DiagnosisReport,
-  LiveFlag,
-} from '../packages/reliability-bench/src/effectiveAccess/diagnostic/index';
+import type { DiagnosisReport, LiveFlag } from '../packages/core/src/access/diagnostic/index';
 
 export {
   DIAGNOSIS_SCHEMA,
@@ -42,7 +39,7 @@ export {
   type ObservationDiagnosis,
   type ObservationStatus,
   type SessionDiagnosis,
-} from '../packages/reliability-bench/src/effectiveAccess/diagnostic/index';
+} from '../packages/core/src/access/diagnostic/index';
 
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;

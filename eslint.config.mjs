@@ -39,7 +39,6 @@ export default tseslint.config(
   // The shipped extension and CLI bundle src/ and packages/core; research packages stay out.
   {
     files: ['src/**/*.ts', 'packages/core/src/**/*.ts'],
-    ignores: ['src/effectiveAccess.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

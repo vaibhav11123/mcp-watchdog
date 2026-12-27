@@ -10,9 +10,14 @@ const ALLOWED = [
   /^fleetDoctor\/oracle\/[^/]+\.ts$/,
   /^fleetDoctor\/(vocabulary|manifest|finding)\.ts$/,
   /^effectiveAccess\/evidence\/digest\.ts$/,
+  /^\.\.\/\.\.\/core\/src\/access\/evidence\/digest\.ts$/,
 ];
 /** Type-only imports are erased; the diagnostic-side helpers in evidence.ts must never run here. */
-const TYPE_ONLY = [/^fleetDoctor\/evidence\.ts$/, /^effectiveAccess\/evidence\/schema\.ts$/];
+const TYPE_ONLY = [
+  /^fleetDoctor\/evidence\.ts$/,
+  /^effectiveAccess\/evidence\/schema\.ts$/,
+  /^\.\.\/\.\.\/core\/src\/access\/evidence\/schema\.ts$/,
+];
 const NETWORK = [
   'node:http',
   'node:https',

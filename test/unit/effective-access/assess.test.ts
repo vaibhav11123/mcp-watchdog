@@ -108,11 +108,18 @@ describe('assessEffectiveAccess', () => {
 });
 
 describe('effectiveAccess module purity', () => {
-  const dir = path.resolve(__dirname, '../../../packages/reliability-bench/src/effectiveAccess');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.ts'));
+  const coreDir = path.resolve(__dirname, '../../../packages/core/src/access');
+  const labDir = path.resolve(__dirname, '../../../packages/reliability-bench/src/effectiveAccess');
+  const coreFiles = fs.readdirSync(coreDir).filter((f) => f.endsWith('.ts'));
+  const labFiles = fs.readdirSync(labDir).filter((f) => f.endsWith('.ts'));
+  const modules = [
+    ...coreFiles.map((f) => path.join(coreDir, f)),
+    ...labFiles.filter((f) => !coreFiles.includes(f)).map((f) => path.join(labDir, f)),
+  ];
 
   it('has the expected files', () => {
-    expect(files.sort()).toEqual([
+    expect(coreFiles.sort()).toEqual(['assess.ts', 'boundary.ts', 'paths.ts', 'policy.ts']);
+    expect(labFiles.sort()).toEqual([
       'assess.ts',
       'boundary.ts',
       'index.ts',
@@ -122,10 +129,19 @@ describe('effectiveAccess module purity', () => {
     ]);
   });
 
-  it.each(files)('%s imports only sibling modules and touches no process, fs or console', (f) => {
-    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+  it.each(coreFiles)('the lab %s only re-exports packages/core', (f) => {
+    const src = fs.readFileSync(path.join(labDir, f), 'utf8');
     const specifiers = [...src.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
-    for (const s of specifiers) expect(s).toMatch(/^\.\/[A-Za-z]+$/);
-    expect(src).not.toMatch(/\brequire\(|\bimport\(|\bprocess\.|\bconsole\./);
+    expect(specifiers).toEqual([`../../../core/src/access/${f.replace(/\.ts$/, '')}`]);
   });
+
+  it.each(modules.map((m) => [path.basename(m), m]))(
+    '%s imports only sibling modules and touches no process, fs or console',
+    (_name, file) => {
+      const src = fs.readFileSync(file, 'utf8');
+      const specifiers = [...src.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
+      for (const s of specifiers) expect(s).toMatch(/^\.\/[A-Za-z]+$/);
+      expect(src).not.toMatch(/\brequire\(|\bimport\(|\bprocess\.|\bconsole\./);
+    },
+  );
 });

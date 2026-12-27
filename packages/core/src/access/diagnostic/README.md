@@ -76,7 +76,7 @@ the four access statuses. A path-less call to any other tool stays `unknown`.
 ### CLI
 
 ```bash
-node node_modules/tsx/dist/cli.mjs packages/reliability-bench/src/effectiveAccess/diagnostic/cli.ts \
+node node_modules/tsx/dist/cli.mjs packages/core/src/access/diagnostic/cli.ts \
   --log child-a.jsonl --config child-a.json --log child-b.jsonl --config child-b.json [--text] [--out report.json]
 ```
 

@@ -16,10 +16,7 @@ import {
 } from '../../../../packages/reliability-bench/src/effectiveAccess/evidence';
 import { SessionLog } from './sessionLog';
 
-const EVIDENCE_DIR = path.join(
-  __dirname,
-  '../../../../packages/reliability-bench/src/effectiveAccess/evidence',
-);
+const EVIDENCE_DIR = path.join(__dirname, '../../../../packages/core/src/access/evidence');
 const CORE_FILES = ['schema.ts', 'questions.ts', 'digest.ts'];
 
 /** Words that would tie a core field to one server family. */
