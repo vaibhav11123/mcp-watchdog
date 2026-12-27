@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   HTML_REL,
+  LAYOUT_GUARDS,
   LOOKCHECK_REL,
   MANIFEST_REL,
   OUTCOME_REL,
@@ -67,19 +68,113 @@ describe('effective-access investigation console', () => {
     expect([...again.outputs.entries()]).toEqual([...built.outputs.entries()]);
   });
 
+  /** The hero: from the finding section to the trace section. */
+  const hero = html.slice(html.indexOf('id="finding"'), html.indexOf('id="trace"'));
+
   it('leads with the finding, three host cards and the track and caveat line', () => {
     expect(html).toContain('MCP Watchdog <span>· Engineering investigation</span>');
-    const hero = html.slice(html.indexOf('data-first-screen'), html.indexOf('id="finding"'));
-    expect(hero).toMatch(
-      /<h1>Same MCP server and directories, run from a folder containing both: /,
+    expect(hero).toContain('data-first-screen="finding"');
+    expect(hero).toContain('<h1>When an agent&#39;s access boundary silently changes</h1>');
+    expect(hero).toContain(
+      'The split follows the protocol era each host negotiates with this server',
     );
     expect(hero.match(/<article class="card /g)).toHaveLength(3);
     expect(hero).toContain('data-caveat');
     expect(hero).toContain('Deterministic track');
-    for (const section of ['finding', 'trace', 'root-cause', 'diagnostic', 'reproduce']) {
-      expect(html).toContain(`data-section="${section}"`);
-    }
+    expect(hero).toMatch(/href="#trace=gemini-before:\d+"[^>]*>Inspect evidence/);
+    expect(hero).toContain('href="#reproduce"');
+    const sections = [...html.matchAll(/<section[^>]* data-section="([a-z-]+)"/g)].map((m) => m[1]);
+    expect(sections).toEqual([
+      'finding',
+      'trace',
+      'root-cause',
+      'delegation',
+      'live',
+      'diagnostic',
+      'reproduction',
+      'reproduce',
+      'appendix',
+    ]);
     expect(html).toMatch(/<details class="appendix"><summary>Evidence ledger/);
+  });
+
+  it('ships one standalone file with its fonts inlined', () => {
+    expect(html).not.toMatch(/https?:\/\/[^"' ]*\.(woff2?|css|js)\b/);
+    expect(html.match(/@font-face\{font-family:/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('src:url(data:font/woff2;base64,');
+    const manifest = JSON.parse(built.outputs.get(MANIFEST_REL)!) as {
+      fonts: Array<{ family: string; package: string; version: string; sri: string }>;
+    };
+    expect(manifest.fonts.map((f) => f.family)).toEqual(
+      expect.arrayContaining(['Inter', 'IBM Plex Mono']),
+    );
+    for (const f of manifest.fonts) expect(f.sri).toMatch(/^sha256-/);
+  });
+
+  it('guides the witness through the decisive events of each capture', () => {
+    for (const capture of built.model.captures) {
+      expect(capture.guide.length).toBeGreaterThanOrEqual(4);
+      expect(capture.guide.length).toBeLessThanOrEqual(6);
+      const ns = capture.guide.map((g) => g.n);
+      expect(ns).toEqual([...ns].sort((a, b) => a - b));
+      for (const g of capture.guide) {
+        expect(capture.events.some((e) => e.n === g.n)).toBe(true);
+      }
+    }
+    const before = built.model.captures.find((c) => c.id === 'gemini-before')!;
+    const last = before.events.find((e) => e.n === before.guide.at(-1)!.n)!;
+    expect(last.status).toBe('violation');
+    expect(html).toContain('data-mode="guided"');
+    expect(html).toContain('data-mode="full"');
+  });
+
+  it('replays the witness on the shared console kit with status roles', () => {
+    const json = /<script type="application\/json" id="witness-data">(.*?)<\/script>/s.exec(
+      html,
+    )![1]!;
+    const data = JSON.parse(json) as {
+      traces: Array<{ id: string; events: Array<{ n: number; role: string | null }> }>;
+    };
+    for (const capture of built.model.captures) {
+      const trace = data.traces.find((t) => t.id === capture.id)!;
+      for (const e of capture.events) {
+        const role = trace.events[e.n]!.role;
+        if (e.status === 'violation') expect(role).toBe('failed');
+        else if (e.status === 'denied') expect(role).toBe('verified');
+        else if (e.status === 'boundary') expect(role).toBe('changed');
+        else expect(role).toBeNull();
+      }
+    }
+    expect(html).toContain('id="witness" data-replay');
+    expect(html).toContain('<button type="button" data-focus>Next violation</button>');
+    expect(html).toMatch(/--changed:#6B4FA8/);
+  });
+
+  it('pairs Gemini CLI sessions that differ only in --confine-roots', () => {
+    expect(built.model.pairing.matched).toBe(true);
+    expect(built.model.pairing.statement).toMatch(
+      /^Matched pair: .*differ only in --confine-roots/,
+    );
+    expect(html).toContain('data-pair');
+  });
+
+  it('drills into every monitored live run with its recorded Watchdog message', () => {
+    const live = built.model.live!;
+    expect(live).not.toBeNull();
+    expect(live.totals).toEqual({ offCorrect: 20, offValid: 20, onCorrect: 17, onValid: 20 });
+    const monitored = live.runs.filter((r) => r.monitoring === 'on');
+    expect(monitored).toHaveLength(20);
+    expect(monitored.every((r) => r.message !== null)).toBe(true);
+    for (const run of live.runs.filter((r) => !r.correct)) {
+      expect(html).toContain(`id="run-${run.id}"`);
+    }
+    expect(html).toContain('Corrected message');
+  });
+
+  it('stacks appendix tables into labelled rows on a phone', () => {
+    const appendix = html.slice(html.indexOf('id="appendix"'));
+    expect(appendix).toMatch(/<table class="stack"/);
+    expect(appendix).toMatch(/<td data-label="[^"]+">/);
   });
 
   it('keeps milestone ids out of the narrative', () => {
@@ -170,14 +265,7 @@ describe('effective-access investigation console', () => {
   });
 
   it('records layout guards only for the HTML they measured', () => {
-    const guards = [
-      'h1_bottom_max_200',
-      'host_cards_in_first_screen',
-      'caveat_in_first_screen',
-      'no_horizontal_scroll',
-      'no_console_errors',
-      'no_external_requests',
-    ].map((id) => ({ id, passed: true, measured: {} }));
+    const guards = LAYOUT_GUARDS.map(({ id }) => ({ id, passed: true, measured: {} }));
     const fresh = buildConsole(evidence, COMMIT, {
       htmlSri: sri(html),
       viewport: '1280x720',
@@ -218,7 +306,6 @@ describe('effective-access investigation console', () => {
 
   it('scopes the host cards to the tuples they count', () => {
     expect(built.model.cardScope).toBe('server-filesystem 2.5.0 and 2.6.0, no --confine-roots');
-    const hero = html.slice(html.indexOf('data-first-screen'), html.indexOf('id="finding"'));
     expect(hero.match(/<div class="scope">server-filesystem 2\.5\.0 and 2\.6\.0/g)).toHaveLength(3);
   });
 

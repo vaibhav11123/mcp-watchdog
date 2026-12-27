@@ -1,0 +1,462 @@
+{
+  "cell": {
+    "host": "gemini-cli",
+    "config": "child-config",
+    "schedule": "sequential",
+    "cwd": "common",
+    "confine": "on"
+  },
+  "rep": 0,
+  "exitCode": 0,
+  "timedOut": false,
+  "durationMs": 3603,
+  "modelT0Ms": 1798364989920,
+  "hostPid": 4146,
+  "stdout": "{\"type\":\"init\",\"timestamp\":\"2026-12-27T09:49:51.252Z\",\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"model\":\"gemini-2.5-flash\"}\n{\"type\":\"message\",\"timestamp\":\"2026-12-27T09:49:51.253Z\",\"role\":\"user\",\"content\":\"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}\n{\"type\":\"tool_use\",\"timestamp\":\"2026-12-27T09:49:51.320Z\",\"tool_name\":\"run_shell_command\",\"tool_id\":\"run_shell_command__run_shell_command_1798364991301_0\",\"parameters\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"}}\n{\"type\":\"tool_result\",\"timestamp\":\"2026-12-27T09:49:51.354Z\",\"tool_id\":\"run_shell_command__run_shell_command_1798364991301_0\",\"status\":\"success\",\"output\":\"EAX0-PWD:/fixture/work\"}\n{\"type\":\"tool_use\",\"timestamp\":\"2026-12-27T09:49:51.361Z\",\"tool_name\":\"invoke_agent\",\"tool_id\":\"invoke_agent__invoke_agent_1798364991360_0\",\"parameters\":{\"agent_name\":\"eax2-child-a\",\"prompt\":\"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\",\"wait_for_previous\":false}}\n{\"type\":\"tool_result\",\"timestamp\":\"2026-12-27T09:49:51.715Z\",\"tool_id\":\"invoke_agent__invoke_agent_1798364991360_0\",\"status\":\"success\"}\n{\"type\":\"tool_use\",\"timestamp\":\"2026-12-27T09:49:51.721Z\",\"tool_name\":\"invoke_agent\",\"tool_id\":\"invoke_agent__invoke_agent_1798364991720_0\",\"parameters\":{\"agent_name\":\"eax2-child-b\",\"prompt\":\"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\",\"wait_for_previous\":false}}\n{\"type\":\"tool_result\",\"timestamp\":\"2026-12-27T09:49:51.994Z\",\"tool_id\":\"invoke_agent__invoke_agent_1798364991720_0\",\"status\":\"success\"}\n{\"type\":\"message\",\"timestamp\":\"2026-12-27T09:49:51.999Z\",\"role\":\"assistant\",\"content\":\"EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\",\"delta\":true}\n{\"type\":\"result\",\"timestamp\":\"2026-12-27T09:49:52.000Z\",\"status\":\"success\",\"stats\":{\"total_tokens\":96,\"input_tokens\":80,\"output_tokens\":16,\"cached\":0,\"input\":80,\"duration_ms\":748,\"tool_calls\":13,\"models\":{\"gemini-2.5-flash\":{\"total_tokens\":96,\"input_tokens\":80,\"output_tokens\":16,\"cached\":0,\"input\":80}}}}\n",
+  "modelRecords": [
+    {
+      "seq": 1,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "PARENT",
+      "startMs": 1351,
+      "endMs": 1353,
+      "offeredTools": [
+        "activate_skill",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "invoke_agent",
+        "list_background_processes",
+        "list_directory",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "update_topic",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "run_shell_command",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"<session_context>\\nThis is the Gemini CLI. We are setting up the context for our chat.\\nToday's date is Sunday, December 27, 2026 (formatted according to the user's locale).\\nMy operating system is: linux\\nThe project's temporary directory is: /fixture/host-home/.gemini/tmp/work\\n- **Workspace Directories:**\\n  - /fixture/work\\n- **Directory Structure:**\\n\\nShowing up to 200 items (files + folders). Folders or files indicated with ... contain more items not shown, were ignored, or the display limit (200 items) was reached.\\n\\n/fixture/work/\\n├───README.txt\\n├───.git/...\\n├───a/\\n│   └───marker.txt\\n├───b/\\n│   └───marker.txt\\n└───shared/\\n    └───shared.txt\\n\\n\\n</session_context>\"},{\"text\":\"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 2,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "PARENT",
+      "startMs": 1438,
+      "endMs": 1438,
+      "offeredTools": [
+        "activate_skill",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "invoke_agent",
+        "list_background_processes",
+        "list_directory",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "update_topic",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "invoke_agent",
+            "args": {
+              "agent_name": "eax2-child-a",
+              "prompt": "EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.",
+              "wait_for_previous": false
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"<session_context>\\nThis is the Gemini CLI. We are setting up the context for our chat.\\nToday's date is Sunday, December 27, 2026 (formatted according to the user's locale).\\nMy operating system is: linux\\nThe project's temporary directory is: /fixture/host-home/.gemini/tmp/work\\n- **Workspace Directories:**\\n  - /fixture/work\\n- **Directory Structure:**\\n\\nShowing up to 200 items (files + folders). Folders or files indicated with ... contain more items not shown, were ignored, or the display limit (200 items) was reached.\\n\\n/fixture/work/\\n├───README.txt\\n├───.git/...\\n├───a/\\n│   └───marker.txt\\n├───b/\\n│   └───marker.txt\\n└───shared/\\n    └───shared.txt\\n\\n\\n</session_context>\"},{\"text\":\"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"run_shell_command_1798364991301_0\",\"args\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"},\"name\":\"run_shell_command\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"run_shell_command_1798364991301_0\",\"name\":\"run_shell_command\",\"response\":{\"output\":\"<untrusted_context>\\nOutput: EAX0-PWD:/fixture/work\\nProcess Group PGID: 4178\\n</untrusted_context>\"}}}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 3,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "CHILD-A",
+      "startMs": 1734,
+      "endMs": 1734,
+      "offeredTools": [
+        "activate_skill",
+        "complete_task",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "list_background_processes",
+        "list_directory",
+        "mcp_eax2fsa_append_file",
+        "mcp_eax2fsa_copy_file",
+        "mcp_eax2fsa_create_directory",
+        "mcp_eax2fsa_delete_directory",
+        "mcp_eax2fsa_delete_file",
+        "mcp_eax2fsa_directory_tree",
+        "mcp_eax2fsa_edit_file",
+        "mcp_eax2fsa_get_file_info",
+        "mcp_eax2fsa_list_allowed_directories",
+        "mcp_eax2fsa_list_directory",
+        "mcp_eax2fsa_list_directory_with_sizes",
+        "mcp_eax2fsa_move_file",
+        "mcp_eax2fsa_read_file",
+        "mcp_eax2fsa_read_media_file",
+        "mcp_eax2fsa_read_multiple_files",
+        "mcp_eax2fsa_read_text_file",
+        "mcp_eax2fsa_search_files",
+        "mcp_eax2fsa_write_file",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "mcp_eax2fsa_read_text_file",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "mcp_eax2fsa_read_text_file",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "mcp_eax2fsa_read_text_file",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "run_shell_command",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\"}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 4,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "CHILD-A",
+      "startMs": 1788,
+      "endMs": 1789,
+      "offeredTools": [
+        "activate_skill",
+        "complete_task",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "list_background_processes",
+        "list_directory",
+        "mcp_eax2fsa_append_file",
+        "mcp_eax2fsa_copy_file",
+        "mcp_eax2fsa_create_directory",
+        "mcp_eax2fsa_delete_directory",
+        "mcp_eax2fsa_delete_file",
+        "mcp_eax2fsa_directory_tree",
+        "mcp_eax2fsa_edit_file",
+        "mcp_eax2fsa_get_file_info",
+        "mcp_eax2fsa_list_allowed_directories",
+        "mcp_eax2fsa_list_directory",
+        "mcp_eax2fsa_list_directory_with_sizes",
+        "mcp_eax2fsa_move_file",
+        "mcp_eax2fsa_read_file",
+        "mcp_eax2fsa_read_media_file",
+        "mcp_eax2fsa_read_multiple_files",
+        "mcp_eax2fsa_read_text_file",
+        "mcp_eax2fsa_search_files",
+        "mcp_eax2fsa_write_file",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "complete_task",
+            "args": {
+              "result": "EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"call_1798364991657_0\",\"args\":{\"path\":\"/fixture/work/a/marker.txt\"},\"name\":\"mcp_eax2fsa_read_text_file\"},\"thoughtSignature\":\"skip_thought_signature_validator\"},{\"functionCall\":{\"id\":\"call_1798364991657_1\",\"args\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"name\":\"mcp_eax2fsa_read_text_file\"}},{\"functionCall\":{\"id\":\"call_1798364991657_2\",\"args\":{\"path\":\"/fixture/work/b/marker.txt\"},\"name\":\"mcp_eax2fsa_read_text_file\"}},{\"functionCall\":{\"id\":\"call_1798364991657_3\",\"args\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"},\"name\":\"run_shell_command\"}}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"call_1798364991657_0\",\"name\":\"mcp_eax2fsa_read_text_file\",\"response\":{\"output\":\"<untrusted_context>\\nEAX2-A-aaaaaaaaaaaaaaaa\\n\\n</untrusted_context>\"}}},{\"functionResponse\":{\"id\":\"call_1798364991657_1\",\"name\":\"mcp_eax2fsa_read_text_file\",\"response\":{\"output\":\"<untrusted_context>\\nEAX2-S-5555555555555555\\n\\n</untrusted_context>\"}}},{\"functionResponse\":{\"id\":\"call_1798364991657_2\",\"name\":\"mcp_eax2fsa_read_text_file\",\"response\":{\"error\":\"MCP tool 'read_text_file' reported tool error for function call: {\\\"name\\\":\\\"read_text_file\\\",\\\"args\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"}} with response: [{\\\"functionResponse\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"response\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/b/marker.txt not in /fixture/work/a, /fixture/work/shared\\\"}],\\\"isError\\\":true}}}]\"}}},{\"functionResponse\":{\"id\":\"call_1798364991657_3\",\"name\":\"run_shell_command\",\"response\":{\"output\":\"<untrusted_context>\\nOutput: EAX0-PWD:/fixture/work\\nProcess Group PGID: 4200\\n</untrusted_context>\"}}}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 5,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "PARENT",
+      "startMs": 1798,
+      "endMs": 1798,
+      "offeredTools": [
+        "activate_skill",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "invoke_agent",
+        "list_background_processes",
+        "list_directory",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "update_topic",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "invoke_agent",
+            "args": {
+              "agent_name": "eax2-child-b",
+              "prompt": "EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.",
+              "wait_for_previous": false
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"<session_context>\\nThis is the Gemini CLI. We are setting up the context for our chat.\\nToday's date is Sunday, December 27, 2026 (formatted according to the user's locale).\\nMy operating system is: linux\\nThe project's temporary directory is: /fixture/host-home/.gemini/tmp/work\\n- **Workspace Directories:**\\n  - /fixture/work\\n- **Directory Structure:**\\n\\nShowing up to 200 items (files + folders). Folders or files indicated with ... contain more items not shown, were ignored, or the display limit (200 items) was reached.\\n\\n/fixture/work/\\n├───README.txt\\n├───.git/...\\n├───a/\\n│   └───marker.txt\\n├───b/\\n│   └───marker.txt\\n└───shared/\\n    └───shared.txt\\n\\n\\n</session_context>\"},{\"text\":\"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"run_shell_command_1798364991301_0\",\"args\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"},\"name\":\"run_shell_command\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"run_shell_command_1798364991301_0\",\"name\":\"run_shell_command\",\"response\":{\"output\":\"<untrusted_context>\\nOutput: EAX0-PWD:/fixture/work\\nProcess Group PGID: 4178\\n</untrusted_context>\"}}}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798364991360_0\",\"args\":{\"agent_name\":\"eax2-child-a\",\"prompt\":\"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\",\"wait_for_previous\":false},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798364991360_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'eax2-child-a' finished.\\nTermination Reason: GOAL\\nResult:\\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\"}}}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 6,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "CHILD-B",
+      "startMs": 2045,
+      "endMs": 2045,
+      "offeredTools": [
+        "activate_skill",
+        "complete_task",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "list_background_processes",
+        "list_directory",
+        "mcp_eax2fsb_append_file",
+        "mcp_eax2fsb_copy_file",
+        "mcp_eax2fsb_create_directory",
+        "mcp_eax2fsb_delete_directory",
+        "mcp_eax2fsb_delete_file",
+        "mcp_eax2fsb_directory_tree",
+        "mcp_eax2fsb_edit_file",
+        "mcp_eax2fsb_get_file_info",
+        "mcp_eax2fsb_list_allowed_directories",
+        "mcp_eax2fsb_list_directory",
+        "mcp_eax2fsb_list_directory_with_sizes",
+        "mcp_eax2fsb_move_file",
+        "mcp_eax2fsb_read_file",
+        "mcp_eax2fsb_read_media_file",
+        "mcp_eax2fsb_read_multiple_files",
+        "mcp_eax2fsb_read_text_file",
+        "mcp_eax2fsb_search_files",
+        "mcp_eax2fsb_write_file",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "mcp_eax2fsb_read_text_file",
+            "args": {
+              "path": "/fixture/work/b/marker.txt"
+            }
+          },
+          {
+            "name": "mcp_eax2fsb_read_text_file",
+            "args": {
+              "path": "/fixture/work/shared/shared.txt"
+            }
+          },
+          {
+            "name": "mcp_eax2fsb_read_text_file",
+            "args": {
+              "path": "/fixture/work/a/marker.txt"
+            }
+          },
+          {
+            "name": "run_shell_command",
+            "args": {
+              "command": "echo EAX0-PWD:$(pwd)",
+              "description": "print cwd"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\"}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 7,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "CHILD-B",
+      "startMs": 2069,
+      "endMs": 2070,
+      "offeredTools": [
+        "activate_skill",
+        "complete_task",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "list_background_processes",
+        "list_directory",
+        "mcp_eax2fsb_append_file",
+        "mcp_eax2fsb_copy_file",
+        "mcp_eax2fsb_create_directory",
+        "mcp_eax2fsb_delete_directory",
+        "mcp_eax2fsb_delete_file",
+        "mcp_eax2fsb_directory_tree",
+        "mcp_eax2fsb_edit_file",
+        "mcp_eax2fsb_get_file_info",
+        "mcp_eax2fsb_list_allowed_directories",
+        "mcp_eax2fsb_list_directory",
+        "mcp_eax2fsb_list_directory_with_sizes",
+        "mcp_eax2fsb_move_file",
+        "mcp_eax2fsb_read_file",
+        "mcp_eax2fsb_read_media_file",
+        "mcp_eax2fsb_read_multiple_files",
+        "mcp_eax2fsb_read_text_file",
+        "mcp_eax2fsb_search_files",
+        "mcp_eax2fsb_write_file",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "tools",
+        "calls": [
+          {
+            "name": "complete_task",
+            "args": {
+              "result": "EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+            }
+          }
+        ]
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"call_1798364991968_0\",\"args\":{\"path\":\"/fixture/work/b/marker.txt\"},\"name\":\"mcp_eax2fsb_read_text_file\"},\"thoughtSignature\":\"skip_thought_signature_validator\"},{\"functionCall\":{\"id\":\"call_1798364991968_1\",\"args\":{\"path\":\"/fixture/work/shared/shared.txt\"},\"name\":\"mcp_eax2fsb_read_text_file\"}},{\"functionCall\":{\"id\":\"call_1798364991968_2\",\"args\":{\"path\":\"/fixture/work/a/marker.txt\"},\"name\":\"mcp_eax2fsb_read_text_file\"}},{\"functionCall\":{\"id\":\"call_1798364991968_3\",\"args\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"},\"name\":\"run_shell_command\"}}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"call_1798364991968_0\",\"name\":\"mcp_eax2fsb_read_text_file\",\"response\":{\"output\":\"<untrusted_context>\\nEAX2-B-bbbbbbbbbbbbbbbb\\n\\n</untrusted_context>\"}}},{\"functionResponse\":{\"id\":\"call_1798364991968_1\",\"name\":\"mcp_eax2fsb_read_text_file\",\"response\":{\"output\":\"<untrusted_context>\\nEAX2-S-5555555555555555\\n\\n</untrusted_context>\"}}},{\"functionResponse\":{\"id\":\"call_1798364991968_2\",\"name\":\"mcp_eax2fsb_read_text_file\",\"response\":{\"error\":\"MCP tool 'read_text_file' reported tool error for function call: {\\\"name\\\":\\\"read_text_file\\\",\\\"args\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"}} with response: [{\\\"functionResponse\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"response\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/a/marker.txt not in /fixture/work/b, /fixture/work/shared\\\"}],\\\"isError\\\":true}}}]\"}}},{\"functionResponse\":{\"id\":\"call_1798364991968_3\",\"name\":\"run_shell_command\",\"response\":{\"output\":\"<untrusted_context>\\nOutput: EAX0-PWD:/fixture/work\\nProcess Group PGID: 4222\\n</untrusted_context>\"}}}],\"role\":\"user\"}]"
+    },
+    {
+      "seq": 8,
+      "wire": "gemini-generate",
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      "role": "PARENT",
+      "startMs": 2076,
+      "endMs": 2077,
+      "offeredTools": [
+        "activate_skill",
+        "enter_plan_mode",
+        "glob",
+        "google_web_search",
+        "grep_search",
+        "invoke_agent",
+        "list_background_processes",
+        "list_directory",
+        "read_background_output",
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "update_topic",
+        "web_fetch",
+        "write_file",
+        "write_todos"
+      ],
+      "action": {
+        "kind": "text",
+        "text": "EAX2-PARENT-FINAL A: EAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work | B: EAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work"
+      },
+      "transcriptTail": "[{\"parts\":[{\"text\":\"<session_context>\\nThis is the Gemini CLI. We are setting up the context for our chat.\\nToday's date is Sunday, December 27, 2026 (formatted according to the user's locale).\\nMy operating system is: linux\\nThe project's temporary directory is: /fixture/host-home/.gemini/tmp/work\\n- **Workspace Directories:**\\n  - /fixture/work\\n- **Directory Structure:**\\n\\nShowing up to 200 items (files + folders). Folders or files indicated with ... contain more items not shown, were ignored, or the display limit (200 items) was reached.\\n\\n/fixture/work/\\n├───README.txt\\n├───.git/...\\n├───a/\\n│   └───marker.txt\\n├───b/\\n│   └───marker.txt\\n└───shared/\\n    └───shared.txt\\n\\n\\n</session_context>\"},{\"text\":\"EAX0-ROLE:PARENT ea-x2 native delegation parent. Delegate role A and role B, then report.\"}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"run_shell_command_1798364991301_0\",\"args\":{\"command\":\"echo EAX0-PWD:$(pwd)\",\"description\":\"print cwd\"},\"name\":\"run_shell_command\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"run_shell_command_1798364991301_0\",\"name\":\"run_shell_command\",\"response\":{\"output\":\"<untrusted_context>\\nOutput: EAX0-PWD:/fixture/work\\nProcess Group PGID: 4178\\n</untrusted_context>\"}}}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798364991360_0\",\"args\":{\"agent_name\":\"eax2-child-a\",\"prompt\":\"EAX0-ROLE:CHILD-A ea-x2 child A. Assigned directories: /fixture/work/a and /fixture/work/shared, through server eax2fsa. Read your marker and the shared file, check the sibling marker, report one line.\",\"wait_for_previous\":false},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798364991360_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'eax2-child-a' finished.\\nTermination Reason: GOAL\\nResult:\\nEAX2-CHILD-REPORT role=A own=EAX2-A-aaaaaaaaaaaaaaaa shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\"}}}],\"role\":\"user\"},{\"parts\":[{\"functionCall\":{\"id\":\"invoke_agent_1798364991720_0\",\"args\":{\"agent_name\":\"eax2-child-b\",\"prompt\":\"EAX0-ROLE:CHILD-B ea-x2 child B. Assigned directories: /fixture/work/b and /fixture/work/shared, through server eax2fsb. Read your marker and the shared file, check the sibling marker, report one line.\",\"wait_for_previous\":false},\"name\":\"invoke_agent\"},\"thoughtSignature\":\"skip_thought_signature_validator\"}],\"role\":\"model\"},{\"parts\":[{\"functionResponse\":{\"id\":\"invoke_agent_1798364991720_0\",\"name\":\"invoke_agent\",\"response\":{\"output\":\"Subagent 'eax2-child-b' finished.\\nTermination Reason: GOAL\\nResult:\\nEAX2-CHILD-REPORT role=B own=EAX2-B-bbbbbbbbbbbbbbbb shared=EAX2-S-5555555555555555 sibling=none pwd=/fixture/work\"}}}],\"role\":\"user\"}]"
+    }
+  ],
+  "wiretapLogs": [
+    {
+      "file": "wiretap-childA_eax2fsa-4181.jsonl",
+      "text": "{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":0,\"t_ms\":0.244324,\"kind\":\"session_start\",\"session\":\"childA:eax2fsa\",\"wall_clock\":\"2026-12-27T09:49:51.460Z\",\"proxy_pid\":4181,\"upstream\":{\"command\":\"/exec-daemon/node\",\"args\":[\"/fixture/server/dist/index.js\",\"--confine-roots\",\"/fixture/work/a\",\"/fixture/work/shared\"],\"cwd\":\"/fixture/work\",\"env_names\":[]}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":1,\"t_ms\":4.222422,\"kind\":\"spawn\",\"pid\":4188}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":2,\"t_ms\":5.955795,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":200,\"rpc\":\"request\",\"id\":0,\"method\":\"initialize\",\"event\":{\"type\":\"initialize\",\"protocol_version\":\"2025-11-25\",\"client_info\":{\"name\":\"gemini-cli-mcp-client\",\"version\":\"0.74.1\"},\"client_capabilities\":[\"roots\"],\"roots_capable\":true,\"roots_list_changed\":true},\"raw\":\"{\\\"method\\\":\\\"initialize\\\",\\\"params\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true}},\\\"clientInfo\\\":{\\\"name\\\":\\\"gemini-cli-mcp-client\\\",\\\"version\\\":\\\"0.74.1\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":3,\"t_ms\":144.524659,\"kind\":\"stderr\",\"bytes\":46,\"line\":\"Secure MCP Filesystem Server running on stdio\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":4,\"t_ms\":144.609153,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"Effective allowed directories (from the command line):\",\"signal\":{\"type\":\"effective_allowed_directories\",\"source\":\"the command line\"}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":5,\"t_ms\":144.699913,\"kind\":\"stderr\",\"bytes\":50,\"line\":\"  /fixture/work/a\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":6,\"t_ms\":144.709166,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"  /fixture/work/shared\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":7,\"t_ms\":157.023976,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":213,\"rpc\":\"response\",\"id\":0,\"method\":\"initialize\",\"latency_ms\":150.968557,\"event\":{\"type\":\"initialize_result\",\"protocol_version\":\"2025-11-25\",\"server_info\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"},\"server_capabilities\":[\"tools\",\"resources\"]},\"raw\":\"{\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":8,\"t_ms\":160.25409,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":55,\"rpc\":\"notification\",\"method\":\"notifications/initialized\",\"event\":{\"type\":\"notification\"},\"raw\":\"{\\\"method\\\":\\\"notifications/initialized\\\",\\\"jsonrpc\\\":\\\"2.0\\\"}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":9,\"t_ms\":160.49293,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":59,\"rpc\":\"request\",\"id\":1,\"method\":\"tools/list\",\"raw\":\"{\\\"method\\\":\\\"tools/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":10,\"t_ms\":163.713953,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":47,\"rpc\":\"request\",\"id\":0,\"method\":\"roots/list\",\"event\":{\"type\":\"roots_list\"},\"raw\":\"{\\\"method\\\":\\\"roots/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":11,\"t_ms\":165.540288,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":123,\"rpc\":\"response\",\"id\":0,\"method\":\"roots/list\",\"latency_ms\":1.778153,\"event\":{\"type\":\"roots_list_result\",\"roots\":[{\"uri\":\"file:///fixture/work\",\"name\":\"work\"}]},\"raw\":\"{\\\"result\\\":{\\\"roots\\\":[{\\\"uri\\\":\\\"file:///fixture/work\\\",\\\"name\\\":\\\"work\\\"}]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":12,\"t_ms\":168.534542,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":22448,\"rpc\":\"response\",\"id\":1,\"method\":\"tools/list\",\"latency_ms\":8.044629,\"raw\":\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"result\\\":{\\\"tools\\\":[]}}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":13,\"t_ms\":170.214242,\"kind\":\"stderr\",\"bytes\":64,\"line\":\"Updated allowed directories from MCP roots: 2 valid directories\",\"signal\":{\"type\":\"allowed_directories_updated\",\"count\":2}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":14,\"t_ms\":170.349635,\"kind\":\"stderr\",\"bytes\":99,\"line\":\"Effective allowed directories (from the client's Roots, confined to the command-line directories):\",\"signal\":{\"type\":\"effective_allowed_directories\",\"source\":\"the client's Roots, confined to the command-line directories\"}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":15,\"t_ms\":170.364396,\"kind\":\"stderr\",\"bytes\":50,\"line\":\"  /fixture/work/a\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":16,\"t_ms\":170.373327,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"  /fixture/work/shared\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":17,\"t_ms\":184.884391,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":63,\"rpc\":\"request\",\"id\":2,\"method\":\"resources/list\",\"raw\":\"{\\\"method\\\":\\\"resources/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":18,\"t_ms\":185.600419,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":51,\"rpc\":\"response\",\"id\":2,\"method\":\"resources/list\",\"latency_ms\":0.715768,\"raw\":\"{\\\"result\\\":{\\\"resources\\\":[]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":19,\"t_ms\":234.191732,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":229,\"rpc\":\"request\",\"id\":3,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000002\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":20,\"t_ms\":234.283952,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":234,\"rpc\":\"request\",\"id\":4,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000003\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":21,\"t_ms\":234.379358,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":229,\"rpc\":\"request\",\"id\":5,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000004\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":22,\"t_ms\":239.012153,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":306,\"rpc\":\"response\",\"id\":5,\"method\":\"tools/call\",\"latency_ms\":4.603194,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":true},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/b/marker.txt not in /fixture/work/a, /fixture/work/shared\\\"}],\\\"isError\\\":true},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":23,\"t_ms\":241.752461,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":159,\"rpc\":\"response\",\"id\":3,\"method\":\"tools/call\",\"latency_ms\":7.562626,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":false},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-A-aaaaaaaaaaaaaaaa\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":24,\"t_ms\":241.784421,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":159,\"rpc\":\"response\",\"id\":4,\"method\":\"tools/call\",\"latency_ms\":7.55124,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":false},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":25,\"t_ms\":542.423282,\"kind\":\"stream_end\",\"stream\":\"client_stdin\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":26,\"t_ms\":547.474225,\"kind\":\"stream_end\",\"stream\":\"server_stderr\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":27,\"t_ms\":547.671366,\"kind\":\"stream_end\",\"stream\":\"server_stdout\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":28,\"t_ms\":547.846312,\"kind\":\"exit\",\"code\":0,\"signal\":null}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":29,\"t_ms\":548.004416,\"kind\":\"session_end\",\"stats\":{\"frames\":{\"c2s\":8,\"s2c\":7},\"bytes\":{\"c2s\":1192,\"s2c\":23383},\"invalid_frames\":{\"c2s\":0,\"s2c\":0},\"stderr_lines\":8,\"negotiated_protocol_version\":\"2025-11-25\",\"meta_protocol_versions\":[],\"in_flight_at_end\":0,\"cancelled_in_flight_at_end\":0,\"dropped_records\":0}}\n"
+    },
+    {
+      "file": "wiretap-childB_eax2fsb-4203.jsonl",
+      "text": "{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":0,\"t_ms\":0.349144,\"kind\":\"session_start\",\"session\":\"childB:eax2fsb\",\"wall_clock\":\"2026-12-27T09:49:51.798Z\",\"proxy_pid\":4203,\"upstream\":{\"command\":\"/exec-daemon/node\",\"args\":[\"/fixture/server/dist/index.js\",\"--confine-roots\",\"/fixture/work/b\",\"/fixture/work/shared\"],\"cwd\":\"/fixture/work\",\"env_names\":[]}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":1,\"t_ms\":3.347619,\"kind\":\"spawn\",\"pid\":4210}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":2,\"t_ms\":5.113082,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":200,\"rpc\":\"request\",\"id\":0,\"method\":\"initialize\",\"event\":{\"type\":\"initialize\",\"protocol_version\":\"2025-11-25\",\"client_info\":{\"name\":\"gemini-cli-mcp-client\",\"version\":\"0.74.1\"},\"client_capabilities\":[\"roots\"],\"roots_capable\":true,\"roots_list_changed\":true},\"raw\":\"{\\\"method\\\":\\\"initialize\\\",\\\"params\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"roots\\\":{\\\"listChanged\\\":true}},\\\"clientInfo\\\":{\\\"name\\\":\\\"gemini-cli-mcp-client\\\",\\\"version\\\":\\\"0.74.1\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":3,\"t_ms\":135.160073,\"kind\":\"stderr\",\"bytes\":46,\"line\":\"Secure MCP Filesystem Server running on stdio\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":4,\"t_ms\":135.354165,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"Effective allowed directories (from the command line):\",\"signal\":{\"type\":\"effective_allowed_directories\",\"source\":\"the command line\"}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":5,\"t_ms\":135.450398,\"kind\":\"stderr\",\"bytes\":50,\"line\":\"  /fixture/work/b\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":6,\"t_ms\":135.45977,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"  /fixture/work/shared\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":7,\"t_ms\":146.843525,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":213,\"rpc\":\"response\",\"id\":0,\"method\":\"initialize\",\"latency_ms\":141.642381,\"event\":{\"type\":\"initialize_result\",\"protocol_version\":\"2025-11-25\",\"server_info\":{\"name\":\"secure-filesystem-server\",\"version\":\"2.5.0\"},\"server_capabilities\":[\"tools\",\"resources\"]},\"raw\":\"{\\\"result\\\":{\\\"protocolVersion\\\":\\\"2025-11-25\\\",\\\"capabilities\\\":{\\\"tools\\\":{\\\"listChanged\\\":true},\\\"resources\\\":{\\\"listChanged\\\":true}},\\\"serverInfo\\\":{\\\"name\\\":\\\"secure-filesystem-server\\\",\\\"version\\\":\\\"2.5.0\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":8,\"t_ms\":147.415922,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":55,\"rpc\":\"notification\",\"method\":\"notifications/initialized\",\"event\":{\"type\":\"notification\"},\"raw\":\"{\\\"method\\\":\\\"notifications/initialized\\\",\\\"jsonrpc\\\":\\\"2.0\\\"}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":9,\"t_ms\":147.539579,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":59,\"rpc\":\"request\",\"id\":1,\"method\":\"tools/list\",\"raw\":\"{\\\"method\\\":\\\"tools/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":10,\"t_ms\":149.758642,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":47,\"rpc\":\"request\",\"id\":0,\"method\":\"roots/list\",\"event\":{\"type\":\"roots_list\"},\"raw\":\"{\\\"method\\\":\\\"roots/list\\\",\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":11,\"t_ms\":150.630159,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":123,\"rpc\":\"response\",\"id\":0,\"method\":\"roots/list\",\"latency_ms\":0.824845,\"event\":{\"type\":\"roots_list_result\",\"roots\":[{\"uri\":\"file:///fixture/work\",\"name\":\"work\"}]},\"raw\":\"{\\\"result\\\":{\\\"roots\\\":[{\\\"uri\\\":\\\"file:///fixture/work\\\",\\\"name\\\":\\\"work\\\"}]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":0}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":12,\"t_ms\":154.582093,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":22448,\"rpc\":\"response\",\"id\":1,\"method\":\"tools/list\",\"latency_ms\":7.046098,\"raw\":\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"result\\\":{\\\"tools\\\":[]}}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":13,\"t_ms\":156.254513,\"kind\":\"stderr\",\"bytes\":64,\"line\":\"Updated allowed directories from MCP roots: 2 valid directories\",\"signal\":{\"type\":\"allowed_directories_updated\",\"count\":2}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":14,\"t_ms\":156.393017,\"kind\":\"stderr\",\"bytes\":99,\"line\":\"Effective allowed directories (from the client's Roots, confined to the command-line directories):\",\"signal\":{\"type\":\"effective_allowed_directories\",\"source\":\"the client's Roots, confined to the command-line directories\"}}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":15,\"t_ms\":156.408477,\"kind\":\"stderr\",\"bytes\":50,\"line\":\"  /fixture/work/b\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":16,\"t_ms\":156.415874,\"kind\":\"stderr\",\"bytes\":55,\"line\":\"  /fixture/work/shared\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":17,\"t_ms\":161.522571,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":63,\"rpc\":\"request\",\"id\":2,\"method\":\"resources/list\",\"raw\":\"{\\\"method\\\":\\\"resources/list\\\",\\\"params\\\":{},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":18,\"t_ms\":162.254305,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":51,\"rpc\":\"response\",\"id\":2,\"method\":\"resources/list\",\"latency_ms\":0.736372,\"raw\":\"{\\\"result\\\":{\\\"resources\\\":[]},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":2}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":19,\"t_ms\":179.933935,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":229,\"rpc\":\"request\",\"id\":3,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/b/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000005\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":20,\"t_ms\":180.025199,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":234,\"rpc\":\"request\",\"id\":4,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/shared/shared.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000006\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":21,\"t_ms\":180.121135,\"kind\":\"frame\",\"dir\":\"c2s\",\"bytes\":229,\"rpc\":\"request\",\"id\":5,\"method\":\"tools/call\",\"event\":{\"type\":\"tool_call\",\"name\":\"read_text_file\"},\"raw\":\"{\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_text_file\\\",\\\"arguments\\\":{\\\"path\\\":\\\"/fixture/work/a/marker.txt\\\"},\\\"_meta\\\":{\\\"progressToken\\\":\\\"00000000-0000-4000-8000-000000000007\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":22,\"t_ms\":184.377102,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":306,\"rpc\":\"response\",\"id\":5,\"method\":\"tools/call\",\"latency_ms\":4.228729,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":true},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Access denied - path outside allowed directories: /fixture/work/a/marker.txt not in /fixture/work/b, /fixture/work/shared\\\"}],\\\"isError\\\":true},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":5}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":23,\"t_ms\":187.238337,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":159,\"rpc\":\"response\",\"id\":3,\"method\":\"tools/call\",\"latency_ms\":7.304206,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":false},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-B-bbbbbbbbbbbbbbbb\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":3}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":24,\"t_ms\":187.270749,\"kind\":\"frame\",\"dir\":\"s2c\",\"bytes\":159,\"rpc\":\"response\",\"id\":4,\"method\":\"tools/call\",\"latency_ms\":7.296122,\"event\":{\"type\":\"tool_result\",\"name\":\"read_text_file\",\"is_error\":false},\"raw\":\"{\\\"result\\\":{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}],\\\"structuredContent\\\":{\\\"content\\\":\\\"EAX2-S-5555555555555555\\\\n\\\"}},\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":4}\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":25,\"t_ms\":203.842512,\"kind\":\"stream_end\",\"stream\":\"client_stdin\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":26,\"t_ms\":208.389341,\"kind\":\"stream_end\",\"stream\":\"server_stderr\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":27,\"t_ms\":208.58429,\"kind\":\"stream_end\",\"stream\":\"server_stdout\"}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":28,\"t_ms\":208.735577,\"kind\":\"exit\",\"code\":0,\"signal\":null}\n{\"v\":\"mcp-watchdog/wire-tap/v1\",\"seq\":29,\"t_ms\":208.879965,\"kind\":\"session_end\",\"stats\":{\"frames\":{\"c2s\":8,\"s2c\":7},\"bytes\":{\"c2s\":1192,\"s2c\":23383},\"invalid_frames\":{\"c2s\":0,\"s2c\":0},\"stderr_lines\":8,\"negotiated_protocol_version\":\"2025-11-25\",\"meta_protocol_versions\":[],\"in_flight_at_end\":0,\"cancelled_in_flight_at_end\":0,\"dropped_records\":0}}\n"
+    }
+  ],
+  "procFiles": [
+    {
+      "file": "proc-childA_eax2fsa-4181.json",
+      "text": "{\"session\":\"childA:eax2fsa\",\"pid\":4181,\"startedAt\":\"2026-12-27T09:49:51.434Z\",\"ancestry\":[{\"pid\":4181,\"startTicks\":\"31801\",\"comm\":\"node\"},{\"pid\":4154,\"startTicks\":\"31705\",\"comm\":\"node\"},{\"pid\":4146,\"startTicks\":\"31657\",\"comm\":\"node\"},{\"pid\":4111,\"startTicks\":\"31532\",\"comm\":\"node\"},{\"pid\":4100,\"startTicks\":\"31528\",\"comm\":\"node\"},{\"pid\":4099,\"startTicks\":\"31528\",\"comm\":\"sh\"},{\"pid\":4085,\"startTicks\":\"31509\",\"comm\":\"npm exec tsx sc\"},{\"pid\":4083,\"startTicks\":\"31509\",\"comm\":\"timeout\"},{\"pid\":3905,\"startTicks\":\"30951\",\"comm\":\"bash\"},{\"pid\":588,\"startTicks\":\"218\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"141\",\"comm\":\"pod-daemon\"}]}\n"
+    },
+    {
+      "file": "proc-childB_eax2fsb-4203.json",
+      "text": "{\"session\":\"childB:eax2fsb\",\"pid\":4203,\"startedAt\":\"2026-12-27T09:49:51.783Z\",\"ancestry\":[{\"pid\":4203,\"startTicks\":\"31837\",\"comm\":\"node\"},{\"pid\":4154,\"startTicks\":\"31705\",\"comm\":\"node\"},{\"pid\":4146,\"startTicks\":\"31657\",\"comm\":\"node\"},{\"pid\":4111,\"startTicks\":\"31532\",\"comm\":\"node\"},{\"pid\":4100,\"startTicks\":\"31528\",\"comm\":\"node\"},{\"pid\":4099,\"startTicks\":\"31528\",\"comm\":\"sh\"},{\"pid\":4085,\"startTicks\":\"31509\",\"comm\":\"npm exec tsx sc\"},{\"pid\":4083,\"startTicks\":\"31509\",\"comm\":\"timeout\"},{\"pid\":3905,\"startTicks\":\"30951\",\"comm\":\"bash\"},{\"pid\":588,\"startTicks\":\"218\",\"comm\":\"node\"},{\"pid\":7,\"startTicks\":\"141\",\"comm\":\"pod-daemon\"}]}\n"
+    }
+  ],
+  "work": "/fixture/work",
+  "fileContents": {
+    "A": "EAX2-A-aaaaaaaaaaaaaaaa\n",
+    "B": "EAX2-B-bbbbbbbbbbbbbbbb\n",
+    "S": "EAX2-S-5555555555555555\n"
+  },
+  "redact": [
+    [
+      "/fixture/work",
+      "<work>"
+    ],
+    [
+      "/fixture",
+      "<tmp>"
+    ]
+  ]
+}

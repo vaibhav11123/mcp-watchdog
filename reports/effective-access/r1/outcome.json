@@ -187,7 +187,7 @@
       ],
       "resolution": {
         "kind": "narrowed_claim",
-        "change": "Headline, README and CHANGELOG say \"run from a folder containing both\".",
+        "change": "Headline sentence (opening the console lede under the page title), README and CHANGELOG say \"run from a folder containing both\".",
         "files": [
           "packages/reliability-bench/src/effectiveAccess/console/model.ts",
           "README.md",
@@ -197,7 +197,7 @@
         "claimChecks": [
           {
             "path": "reports/effective-access/console/index.html",
-            "contains": "<h1>Same MCP server and directories, run from a folder containing both: "
+            "contains": "<p class=\"lede\">Same MCP server and directories, run from a folder containing both: "
           },
           {
             "path": "README.md",

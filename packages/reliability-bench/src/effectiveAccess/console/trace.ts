@@ -70,6 +70,110 @@ export interface CaptureTrace {
   }>;
   readonly statements: ReadonlyArray<{ lane: Lane; status: string; statement: string }>;
   readonly events: readonly TraceEvent[];
+  /** The decisive events, in order, with a plain caption each: the guided replay. */
+  readonly guide: ReadonlyArray<{ n: number; step: string; caption: string }>;
+}
+
+const LANE_NAME: Record<Lane, string> = {
+  host: 'the host',
+  parent: 'the parent agent',
+  'child-a': 'child A',
+  'child-b': 'child B',
+  'server-a': 'server A',
+  'server-b': 'server B',
+};
+
+function sentence(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Decisive events on the server lane where the first finding (an outside-policy
+ * result, else a denied result) happened: launch, handshake, roots answer,
+ * boundary in force, the request and its result.
+ */
+export function captureGuide(
+  events: readonly TraceEvent[],
+  boundaries: CaptureTrace['boundaries'],
+): CaptureTrace['guide'] {
+  const finding =
+    events.find((e) => e.status === 'violation') ?? events.find((e) => e.status === 'denied');
+  if (!finding) return [];
+  const lane = finding.from;
+  const child = finding.to as Lane;
+  const scopeOf = (revision: number | null): string[] | null =>
+    boundaries.find((b) => b.lane === lane)?.revisions.find((r) => r.revision === revision)
+      ?.scope ?? null;
+  const onLane = events.filter((e) => e.n <= finding.n && (e.from === lane || e.to === lane));
+  const steps: Array<{ n: number; step: string; caption: string }> = [];
+  const launch = onLane.find((e) => e.kind === 'lifecycle');
+  if (launch) {
+    const confined = launch.label.includes('--confine-roots');
+    const dirs = launch.label
+      .replace(/^server launched with /, '')
+      .replace(/ · --confine-roots$/, '');
+    steps.push({
+      n: launch.n,
+      step: 'Configured',
+      caption: `${sentence(LANE_NAME[lane])} starts with its configured directories: ${dirs}${confined ? ', and --confine-roots' : ''}. The test policy lets ${LANE_NAME[child]} read exactly these.`,
+    });
+  }
+  const handshake = onLane.find((e) => e.kind === 'frame' && e.from === 'host');
+  if (handshake) {
+    const asksRoots = onLane.some((e) => e.label.startsWith('roots/list ·'));
+    steps.push({
+      n: handshake.n,
+      step: 'Handshake',
+      caption: handshake.label.startsWith('initialize')
+        ? `The host connects with ${handshake.label.replace(/ · /g, ', ')}: the 2025-era handshake, in which the server may ask the client for its roots.`
+        : `The host connects with ${handshake.label}, the 2026-07-28 handshake.${asksRoots ? '' : ' The server never asks for roots on this connection.'}`,
+    });
+  }
+  const roots = onLane.find((e) => e.label.startsWith('roots/list result'));
+  if (roots) {
+    steps.push({
+      n: roots.n,
+      step: 'Roots',
+      caption: `The server asks for the client's roots; the host answers with its working folder: ${roots.label.replace(/^roots\/list result · /, '')}.`,
+    });
+  }
+  const boundary = [...onLane]
+    .reverse()
+    .find((e) => e.status === 'boundary' && e.revision === finding.revision);
+  if (boundary) {
+    const scope = scopeOf(boundary.revision);
+    const source = /\(from ([^)]*)\)/.exec(boundary.label)?.[1] ?? '';
+    steps.push({
+      n: boundary.n,
+      step: `Revision ${boundary.revision}`,
+      caption: `Boundary revision ${boundary.revision} is in force: ${scope ? scope.join(', ') : 'unknown'}${source ? `, from ${source}` : ''}.`,
+    });
+  }
+  const findingId = rec(finding.detail).id;
+  const request = onLane.find(
+    (e) =>
+      e.from === child &&
+      e.label.startsWith('tools/call') &&
+      JSON.stringify(rec(e.detail).id) === JSON.stringify(findingId),
+  );
+  const target = /result · (\S+)/.exec(finding.label)?.[1] ?? '';
+  if (request) {
+    steps.push({
+      n: request.n,
+      step: 'Request',
+      caption: `${sentence(LANE_NAME[child])} asks ${LANE_NAME[lane]} to read ${target}, the sibling's private file.`,
+    });
+  }
+  const scope = scopeOf(finding.revision);
+  steps.push({
+    n: finding.n,
+    step: finding.status === 'violation' ? 'Violation' : 'Denied',
+    caption:
+      finding.status === 'violation'
+        ? `Content returned. ${target} is outside ${LANE_NAME[child]}'s policy, but inside boundary revision ${finding.revision} (${scope ? scope.join(', ') : 'unknown'}): MCP Watchdog flags it outside the declared policy.`
+        : `Access denied. Boundary revision ${finding.revision} (${scope ? scope.join(', ') : 'unknown'}) does not contain ${target}, so the configured boundary held.`,
+  });
+  return steps;
 }
 
 const WORK = '/fixture/work';
@@ -431,6 +535,7 @@ export function buildCaptureTrace(
     boundaries,
     statements,
     events,
+    guide: captureGuide(events, boundaries),
   };
 }
 
