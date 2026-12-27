@@ -6,7 +6,7 @@ existing lab importers. The observer-effect harness and smokes in this folder st
 
 | Component | Files | Writes to the wire? |
 |-----------|-------|---------------------|
-| Passive recorder | `core/src/wiretap/recorder.ts`, `core/src/wiretap/proxy.ts`, `../stdio/wireTapProxyMain.ts` | Never |
+| Passive recorder | `core/src/wiretap/recorder.ts`, `core/src/wiretap/proxy.ts`, `core/src/wiretap/proxyMain.ts` (spawned through `../stdio/wireTapProxyMain.ts`) | Never |
 | Active probe (optional) | `core/src/wiretap/probe.ts`, `core/src/wiretap/probeTag.ts` | Yes: tagged `list_allowed_directories` calls, sent by the client |
 
 ## Running the proxy
@@ -27,7 +27,7 @@ environment. Without a log path the proxy forwards and records nothing.
 Opt-in live monitoring: `--monitor flags.jsonl [--monitor-config session.json]` (or
 `RELIABILITY_BENCH_WIRETAP_MONITOR` / `_MONITOR_CONFIG`) streams every record into the
 effective-access diagnostic and appends its live flags, then a summary, to the flags file. See
-`../effectiveAccess/diagnostic/README.md`. Without it the diagnostic is not loaded.
+`packages/core/src/access/diagnostic/README.md`. Without it the diagnostic is not loaded.
 
 Forwarding is `stream.pipe()` in both directions (host stdin to server stdin, server stdout and
 stderr to the host). The recorder sees each chunk after it is handed to the destination, through
