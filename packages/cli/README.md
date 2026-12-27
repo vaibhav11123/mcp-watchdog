@@ -8,16 +8,36 @@ editor extension and never prints env or header values.
 ## Run
 
 ```bash
-mcp-watchdog --help
-mcp-watchdog doctor                 # probe every server in ~/.claude.json and ./.mcp.json
-mcp-watchdog fix                    # plan only
-mcp-watchdog fix --yes              # backup + allowlisted apply + re-probe
+mcp-watchdog --help                         # every command; mcp-watchdog <command> --help for one
+mcp-watchdog doctor                         # lists each server in ~/.claude.json and ./.mcp.json, asks, then checks
+mcp-watchdog doctor --approve github,linear # non-interactive: check these (or all)
+mcp-watchdog fix --approve linear           # plan only
+mcp-watchdog fix --approve linear --yes     # backup + allowlisted apply + re-check
 mcp-watchdog restore --from .mcp-watchdog/backups/<file>
-mcp-watchdog guard -- <cmd> [args]  # Catalog Guard stdio proxy
+mcp-watchdog guard -- <cmd> [args]          # Catalog Guard stdio proxy
 ```
 
-Output is JSON (`--full` pretty-prints it). `doctor` exits 0 when every server responds and 1
-when one fails or no config is found.
+Checking a server starts its command or connects to its URL with your credentials, so
+Watchdog asks first. In scripts and agents, pass `--approve <name,...|all>` or set
+`MCP_WATCHDOG_APPROVE`.
+
+## Output
+
+Text on a terminal; one JSON document (`mcp-watchdog/cli/v1`) when piped. `--json` and `--text`
+choose explicitly, and `--full` pretty-prints the JSON. Every result says what Watchdog checked,
+what it observed, what stays unknown, and the next command to run.
+
+## Exit codes
+
+| Code | Meaning                                                                  |
+| ---- | ------------------------------------------------------------------------ |
+| 0    | Nothing failed (any unknowns are listed in the result)                   |
+| 1    | A check failed, or no MCP config was found                               |
+| 2    | Usage or input error                                                     |
+| 3    | `guard --strict-tools-only` refused a server that offers more than tools |
+| 4    | Approval needed: the plan is printed and nothing was started or written  |
+
+The full contract is in [docs/cli/contract.md](https://github.com/vaibhav11123/mcp-watchdog/blob/main/docs/cli/contract.md).
 
 ## Requirements
 
