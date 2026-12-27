@@ -748,7 +748,7 @@ async function approveReviewed(fingerprint: string): Promise<boolean> {
     await reloadServers();
     return false;
   }
-  await recordApproval(fingerprint, config.servers, Object.keys(config.servers), 'overview');
+  await recordApproval(fingerprint, config.servers, Object.keys(config.servers));
   return true;
 }
 
@@ -756,7 +756,6 @@ async function recordApproval(
   fingerprint: string,
   servers: Record<string, McpServerConfig>,
   allowed: string[],
-  surface: 'overview' | 'quickpick',
 ): Promise<void> {
   await trustStore.approve(fingerprint, allowed, computeServerFingerprints(servers));
   await extensionContext.workspaceState.update(REVIEW_DEFERRED_KEY, undefined);
@@ -765,7 +764,7 @@ async function recordApproval(
     await extensionContext.globalState.update(ONBOARDING_STATE_KEY, onboardingState);
   }
   logger.info(`[Watchdog] Approved monitoring ${allowed.length} server(s); running first check`);
-  telemetry.track('trust_decision', { outcome: 'allowed', allowedCount: allowed.length, surface });
+  telemetry.track('trust_decision', { outcome: 'allowed', allowedCount: allowed.length });
   notifyValueMoment();
   await reloadServers();
 }
@@ -773,7 +772,7 @@ async function recordApproval(
 async function deferReview(): Promise<void> {
   if (!currentReview) return;
   await extensionContext.workspaceState.update(REVIEW_DEFERRED_KEY, currentReview.fingerprint);
-  telemetry.track('trust_decision', { outcome: 'deferred', allowedCount: 0, surface: 'overview' });
+  telemetry.track('trust_decision', { outcome: 'deferred', allowedCount: 0 });
   refreshAllUi();
 }
 
@@ -836,11 +835,7 @@ async function reviewTrustQuickPick(): Promise<void> {
   if (selected.length === 0) {
     await trustStore.revoke();
     logger.info('[Watchdog] Trust revoked for this workspace');
-    telemetry.track('trust_decision', {
-      outcome: 'revoked',
-      allowedCount: 0,
-      surface: 'quickpick',
-    });
+    telemetry.track('trust_decision', { outcome: 'revoked', allowedCount: 0 });
     void vscode.window.showInformationMessage('MCP Watchdog: trust revoked for this workspace.');
     await reloadServers();
     return;
@@ -850,7 +845,6 @@ async function reviewTrustQuickPick(): Promise<void> {
     fingerprint,
     servers,
     selected.map((item) => item.serverName),
-    'quickpick',
   );
   await focusServersView();
 }
@@ -1016,10 +1010,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
       trackUi('reviewTrust');
       return reviewTrustQuickPick();
     }),
-    vscode.commands.registerCommand('mcpWatchdog.reviewAndStart', () => {
-      trackUi('reviewAndStart');
-      return reviewAndStart();
-    }),
+    vscode.commands.registerCommand('mcpWatchdog.reviewAndStart', () => reviewAndStart()),
     vscode.commands.registerCommand('mcpWatchdog.exportIncidentMarkdown', () => {
       trackUi('exportIncident');
       return exportIncidentMarkdown();
