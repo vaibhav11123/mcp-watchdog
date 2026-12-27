@@ -134,6 +134,7 @@ export function summarize(input: ReportInput): ReportSummary {
       evidence_scope: c.evidence_scope,
       transport: c.transport,
       findings,
+      ...(c.through_catalog_guard ? { through_catalog_guard: true as const } : {}),
     };
   });
   const verdict = connections.reduce<ConnectionVerdict>(

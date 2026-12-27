@@ -63,6 +63,55 @@
       "application": "gemini-3.5-flash-lite is reserved for this series, and the driver reads a ledger that holds only gemini-3.5-flash-lite lines (internal gemini-flash-lite-ledger.jsonl), so a daily refusal flagged there names this model. No harness code changes.",
       "firstUse": "Pacific day 2026-12-27: the only flag that day came from the ea-p3 reader worker and named other models (gemini-3.8-flash daily quota 20; three preview models with a free quota of 0). The series, stopped by that flag at 17:55 IST after 4 valid episodes, resumed the same day.",
       "preserves": "all 266 planned episodes, the controls, prompts, model configuration, frozen caps, seed 20261228 and its cell order"
+    },
+    {
+      "id": "AM3-machine-handover",
+      "kind": "protocol revision of experimentalUnit.seriesRule for the ea-x10 counted series (seed 20261228) only; operational; no design change",
+      "approvedBy": "Vaibhav Singh",
+      "approvedAt": "2026-12-27 19:18 IST",
+      "approval": "Explicit selection in chat, against the signing summary and the full text as stored at 19:17 IST.",
+      "signedText": {
+        "fullText": "ea-x10-am3-full-text.md (project agent store, internal/), sha256 3ab84c9ff5c7f04c4df88a1011436a225e545f7b1b3b404a58d683318574d70b",
+        "signingSummary": "ea-x10-am3-signing-summary.md (project agent store, internal/), sha256 4d17842d4d3ad8ba39bbad6a310470ce67a620f0b0f86e23aa8ee691f59902bc",
+        "note": "This entry is the full text's JSON with approvedAt filled in and these provenance fields added; no rule was edited."
+      },
+      "revises": "reports/effective-access/protocol.json experimentalUnit.seriesRule ('No mixing of machines or version tuples in one series'), for this series only",
+      "hosts": {
+        "primary": "The Cursor Cloud VM that has run the series since its first counted episode (Linux x86_64, native). It keeps priority for every Pacific day.",
+        "failover": [
+          "A GitHub-hosted runner (ubuntu-24.04) in the private repository vaibhav11123/mcp-watchdog-ops, running the pinned image (platform linux/amd64)",
+          "Vaibhav's Mac, only inside the pinned image under linux/amd64 emulation; never native darwin"
+        ],
+        "image": "ea-x10-harness:6fc0212, built by batch/image/build-image.sh in vaibhav11123/mcp-watchdog-ops from base node:22.24.0-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63, harness 6fc02125d788dda3d710456544b76943e82e38c8 (git archive), predictions.json sha256 573f7644795132d7754ab57043841a6175121cf905f956190d903f519b585b5f, and Gemini CLI 0.74.1 from the VM's stored lock (bundle sha256-Lh53b/L3BqCk8GtTyCzdHQc+fXLbjEjuPAHvQih8+DA=); no ripgrep; zone Etc/UTC. Pinned by content tree sha256 7c4e8a3fff19ce8addb14c553d55399116efe3726abd9cd87b37f77ea8439a0f (batch/image/tree-hash.sh over /agent/repos/mcp-watchdog and /tmp/ea-x10-hosts), not by image Id, because no-cache builds give different Ids. The wrapper refuses any image with another tree sha and records the image Id and tree sha per session."
+      },
+      "unchanged": "Version tuple (Gemini CLI 0.74.1, server-filesystem 2.5.0, gemini-3.5-flash-lite), harness code (identical to 6fc0212), seed 20261228 and its order, all 266 episodes, controls, prompts, model configuration, frozen caps, AM1 and AM2, the key and its project, the flash-lite ledger.",
+      "qualification": {
+        "everyHost": [
+          "Harness diff against 6fc0212 is empty for packages/reliability-bench/src/effectiveAccess, packages/reliability-bench/src/hygiene, scripts/ea-x10-live-arms.ts and package-lock.json; predictions.json sha256 matches main.",
+          "OS string parity with the VM: uname -sm prints 'Linux x86_64', and node -p process.platform prints 'linux'.",
+          "Toolchain: node -v v22.24.0, npm -v 10.9.9; Gemini CLI integrity and bundle sha256 as above; no rg on PATH; os.tmpdir() is /tmp.",
+          "TZ: a child started with exactly runUnit's environment (HOME, PATH, LANG, NO_COLOR, TERM) reports the zone UTC (Intl resolvedOptions timeZone 'UTC' or 'Etc/UTC'); LANG is en_US.UTF-8.",
+          "Zero-request checks pass: npm run test:unit and the ea-x3 deterministic fresh-machine rerun.",
+          "First counted episode on a host: its first model request's session context reads 'My operating system is: linux', uses /tmp/eax9-unit-* paths, and gives the UTC date at episode start. On any mismatch the host stops and is disqualified; the episode stays in the ledger and in that host's stratum."
+        ],
+        "recordedPerHost": "internal/ea-x10-series-20261228/runner-sessions.jsonl: host kind (vm | gha | mac-image), image tree sha and image Id (or 'native' for the VM), uname, node and npm versions, the TZ check result, harness commit, and the start and end of each session. The driver's sessions.jsonl keeps its constant VM label."
+      },
+      "lease": {
+        "authority": "Only the branch ea-x10-series in vaibhav11123/mcp-watchdog-ops is authoritative for the lease and for series state (attempts.jsonl, captures, sessions, ledger, lease.json). Every host, the VM included, acquires and renews the lease and publishes state by fast-forward-only git push (compare-and-swap); a rejected push means the lease is lost.",
+        "store": "The Project Agent Store, a sync replica on the Mac, is a read-only mirror written by the lease holder after each publish. No host decides to start, continue or stop from a store file (RUNNER.json, heartbeats or .conflict files).",
+        "rules": "Lease TTL 1800 s; heartbeat push every 5 minutes; publish after every attempt; a holder without a successful push for 10 minutes, or with a rejected push, stops its driver and publishes nothing further, keeping its unpublished diff for reconciliation by hand. A Pacific day whose allowance is used is closed and cannot be re-entered.",
+        "priority": "From the 13:30 IST reset to 15:30 IST, only the VM may acquire that Pacific day's lease. After 15:30 IST, a qualified failover host may acquire a lease that is closed for an earlier day or stale for 30 minutes."
+      },
+      "handover": {
+        "rule": "A host change happens only at a block boundary: the next action from nextAction is attempt 1 of the first episode of a block (index a multiple of 19), meaning every episode and repair of the earlier blocks is done.",
+        "dayEnd": "Each host ends its Pacific day at a block boundary: it starts no new block unless the day's remaining allowance under the cap covers 19 episodes at 1.2 times the series' running mean requests per counted attempt (about 11 so far, so about 250 requests). A block that still runs out of allowance ends the day mid-block, and only the same host continues it. Without a driver change this is done operationally: the host's wrapper stops the driver as soon as an attempt line completes a block that cannot be followed within the day's allowance. A next episode it has already started is stopped before or during its first requests and charged as an interrupted attempt (upper bound in the ledger, rerun as attempt 1), as for unit 6 on 27 Dec.",
+        "midBlockLoss": "If the holder is lost mid-block, no other host runs that block. The series waits until the holder returns, or until Vaibhav signs a further amendment.",
+        "recovery": "On every start: a capture without an attempt line is recovered from the capture with recover-attempt.ts, not rerun; an unclean end without a capture charges 22 requests to that Pacific day."
+      },
+      "cost": "$0. GitHub Actions runs only in the private ops repo on the account's included free minutes (about 85 minutes a day while it is in use). The account's Actions spending limit is $0, so a run past the included minutes is blocked rather than billed. The Mac and the VM add no cost. Gemini requests stay on the free tier; any response without -FreeTier quota ids, or any sign of billing, stops the series on every host.",
+      "reporting": "Primary verdicts use all episodes, intent to treat. Every criterion is also reported per host stratum (vm, gha, mac-image). Any cell whose accuracy differs by more than one episode between strata is flagged beside its verdict; flags never change verdicts.",
+      "activation": "AM3 takes effect only when, in order: (1) the pinned image builds with tree sha256 7c4e8a3f…a0f (done 27 Dec: dry run 52117145405); (2) the VM can push to ops branch ea-x10-series and joins the lease; (3) the branch is seeded from the store at a block boundary after the VM closes a Pacific day; (4) each failover host passes its qualification checks with zero model requests. Until then, only the VM runs counted episodes.",
+      "status": "signed; not yet active. Activation needs every step in activation; until then only the Cursor Cloud VM runs counted episodes."
     }
   ],
   "repetitionsPerCell": {

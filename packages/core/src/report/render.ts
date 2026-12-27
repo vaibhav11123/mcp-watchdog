@@ -81,7 +81,7 @@ function verdictSection(m: RenderModel): string {
   const rows = s.connections
     .map(
       (c) =>
-        `<tr><td>${esc(c.label)}</td><td>${roleTag(VERDICT_ROLE[c.verdict], VERDICT_TEXT[c.verdict])}</td><td>${c.evidence_scope === 'session' ? 'Recorded host session' : 'Watchdog probe'}</td><td>${esc(c.transport)}</td><td>${int(c.findings.failing)}</td><td>${int(c.findings.attention)}</td><td>${int(c.findings.ok)}</td></tr>`,
+        `<tr><td>${esc(c.label)}</td><td>${roleTag(VERDICT_ROLE[c.verdict], VERDICT_TEXT[c.verdict])}</td><td>${c.evidence_scope === 'session' ? (c.through_catalog_guard ? 'Recorded host session, through Catalog Guard' : 'Recorded host session') : 'Watchdog probe'}</td><td>${esc(c.transport)}</td><td>${int(c.findings.failing)}</td><td>${int(c.findings.attention)}</td><td>${int(c.findings.ok)}</td></tr>`,
     )
     .join('');
   return `<section id="verdict" aria-labelledby="verdict-h"><h2 id="verdict-h">Verdict</h2>

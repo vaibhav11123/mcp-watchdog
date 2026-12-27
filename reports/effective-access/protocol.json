@@ -225,7 +225,17 @@
     "independence": "Independence across machines and versions is reported separately by ea-x3, ea-r2 and the version axis of ea-x1.",
     "ordering": "Units run in a seeded random permutation interleaved across hosts. The seed is committed before the run, the run order is recorded, and order is analysed as a covariate.",
     "seriesRule": "No mixing of machines or version tuples in one series.",
-    "ledgerRule": "Append-only; every negative, inconclusive and harness_failed unit stays in the ledger."
+    "ledgerRule": "Append-only; every negative, inconclusive and harness_failed unit stays in the ledger.",
+    "seriesRuleRevisions": [
+      {
+        "id": "R1-ea-x10-failover-hosts",
+        "scope": "the ea-x10 counted series with seed 20261228 only; every other series keeps seriesRule unchanged",
+        "decidedBy": "Vaibhav Singh",
+        "decidedAt": "2026-12-27T19:18:00+05:30",
+        "rule": "Failover hosts are permitted under x10 predictions AM3-machine-handover: one pinned linux/amd64 image (content tree sha256 7c4e8a3fff19ce8addb14c553d55399116efe3726abd9cd87b37f77ea8439a0f), handovers only at block boundaries, host reported as a stratum.",
+        "resultsAlreadyCollected": "stay under the unrevised rule: all were collected on the Cursor Cloud VM"
+      }
+    ]
   },
   "versionTuples": {
     "historical": {

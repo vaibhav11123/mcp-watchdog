@@ -6,7 +6,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { recorderUpstream } from './config-core';
+import { watchdogLayers, type StdioCommandLine, type WatchdogLayer } from './config-core';
 
 export interface GuardWrapPreview {
   ok: true;
@@ -27,37 +27,71 @@ export interface GuardWrapFailure {
     | 'server_not_found'
     | 'http_sse_unsupported_in_stdio_guard_v1'
     | 'already_guarded'
-    | 'investigation_active';
+    | 'unrecognised_wrapper';
   detail: string;
 }
 
-export function isGuardedRawEntry(entry: unknown): boolean {
-  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
-  const e = entry as Record<string, unknown>;
-  if (!Array.isArray(e.args)) return false;
-  const args = e.args as unknown[];
-  const guardIdx = args.indexOf('guard');
-  const sepIdx = args.indexOf('--');
-  if (guardIdx < 0 || sepIdx < 0 || sepIdx <= guardIdx) return false;
-  const firstArg = typeof args[0] === 'string' ? args[0].replace(/\\/g, '/') : '';
-  return firstArg.endsWith('/dist/cli.js') || firstArg.endsWith('/bin/mcp-watchdog.mjs');
+/**
+ * Where Catalog Guard sits in an entry's wrapper stack. Watchdog edits exactly two shapes besides
+ * a bare server: `guard → server` and `record → guard → server`. Anything else it leaves alone.
+ */
+type GuardPlacement =
+  | { kind: 'none'; recorder: WatchdogLayer | null }
+  | { kind: 'outermost'; guard: WatchdogLayer }
+  | { kind: 'inside_recorder'; recorder: WatchdogLayer; guard: WatchdogLayer }
+  | { kind: 'unrecognised'; detail: string };
+
+function describeStack(layers: readonly WatchdogLayer[]): string {
+  return [...layers.map((l) => l.kind), 'server'].join(' → ');
 }
 
-export function unwrapGuardedRawEntry(entry: unknown): Record<string, unknown> | null {
-  if (!isGuardedRawEntry(entry)) return null;
-  const e = entry as Record<string, unknown>;
-  const args = e.args as string[];
-  const sepIdx = args.indexOf('--');
-  const upstreamCmd = args[sepIdx + 1];
-  if (!upstreamCmd) return null;
-  const upstreamArgs = args.slice(sepIdx + 2);
-  const out: Record<string, unknown> = { ...e, command: upstreamCmd };
-  if (upstreamArgs.length > 0) {
-    out.args = upstreamArgs;
-  } else {
-    delete out.args;
+function guardPlacement(entry: unknown): GuardPlacement {
+  const { layers, complete } = watchdogLayers(entry);
+  const stack = describeStack(layers);
+  if (!complete) {
+    return { kind: 'unrecognised', detail: `a Watchdog wrapper with no server command (${stack})` };
   }
+  const [first, second, third] = layers;
+  if (!first) return { kind: 'none', recorder: null };
+  if (first.kind === 'guard' && !second) return { kind: 'outermost', guard: first };
+  if (first.kind === 'record' && !second) return { kind: 'none', recorder: first };
+  if (first.kind === 'record' && second?.kind === 'guard' && !third) {
+    return { kind: 'inside_recorder', recorder: first, guard: second };
+  }
+  return { kind: 'unrecognised', detail: `wrappers in an order Watchdog does not edit (${stack})` };
+}
+
+function withCommandLine(
+  entry: Record<string, unknown>,
+  line: StdioCommandLine,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...entry, command: line.command };
+  if (line.args.length > 0) out.args = line.args;
+  else delete out.args;
   return out;
+}
+
+/** True when the entry runs through Catalog Guard, on its own or inside an investigation recorder. */
+export function isGuardedRawEntry(entry: unknown): boolean {
+  const p = guardPlacement(entry);
+  return p.kind === 'outermost' || p.kind === 'inside_recorder';
+}
+
+/**
+ * The entry with only its Catalog Guard layer removed: a recorder around the guard keeps
+ * recording the server directly. Null when the entry has no guard layer Watchdog can remove.
+ */
+export function unwrapGuardedRawEntry(entry: unknown): Record<string, unknown> | null {
+  const p = guardPlacement(entry);
+  const e = entry as Record<string, unknown>;
+  if (p.kind === 'outermost') return withCommandLine(e, p.guard.inner!);
+  if (p.kind === 'inside_recorder') {
+    return withCommandLine(e, {
+      command: p.recorder.command,
+      args: [...p.recorder.head, p.guard.inner!.command, ...p.guard.inner!.args],
+    });
+  }
+  return null;
 }
 
 function summarizeCommandEntry(entry: Record<string, unknown>): string {
@@ -135,19 +169,19 @@ export function previewGuardWrapForConfig(args: {
     };
   }
 
-  if (isGuardedRawEntry(e)) {
+  const placement = guardPlacement(e);
+  if (placement.kind === 'outermost' || placement.kind === 'inside_recorder') {
     return {
       ok: false,
       reason: 'already_guarded',
       detail: `Server "${args.serverName}" is already routed through Watchdog Catalog Guard.`,
     };
   }
-
-  if (recorderUpstream(e)) {
+  if (placement.kind === 'unrecognised') {
     return {
       ok: false,
-      reason: 'investigation_active',
-      detail: `Server "${args.serverName}" is being recorded for an investigation. Stop the investigation first.`,
+      reason: 'unrecognised_wrapper',
+      detail: `Server "${args.serverName}" runs through ${placement.detail}. Watchdog leaves it untouched.`,
     };
   }
 
@@ -160,6 +194,12 @@ export function previewGuardWrapForConfig(args: {
     };
   }
   const origArgs = Array.isArray(e.args) ? (e.args as unknown[]).map(String) : [];
+  // An investigation recorder stays outermost: the guard goes between it and the server.
+  const recorder = placement.recorder;
+  const guarded: StdioCommandLine = recorder
+    ? { command: recorder.inner!.command, args: recorder.inner!.args }
+    : { command: origCmd, args: origArgs };
+  const guardLine = [args.cliEntryPath, 'guard', '--', guarded.command, ...guarded.args];
 
   const mergedEnv =
     args.extraEnv && Object.keys(args.extraEnv).length > 0
@@ -173,8 +213,8 @@ export function previewGuardWrapForConfig(args: {
 
   const wrappedEntry: Record<string, unknown> = {
     ...e,
-    command: args.nodeExecutable,
-    args: [args.cliEntryPath, 'guard', '--', origCmd, ...origArgs],
+    command: recorder ? origCmd : args.nodeExecutable,
+    args: recorder ? [...recorder.head, args.nodeExecutable, ...guardLine] : guardLine,
     ...(mergedEnv !== undefined ? { env: mergedEnv } : {}),
   };
 
@@ -195,9 +235,16 @@ export function backupConfigFile(workspaceRoot: string, configPath: string): str
   fs.mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const base = path.basename(configPath);
-  const dest = path.join(dir, `${stamp}-${base}`);
-  fs.copyFileSync(configPath, dest);
-  return dest;
+  // Guard and investigation edits can land in the same millisecond; each keeps its own backup.
+  for (let n = 0; ; n++) {
+    const dest = path.join(dir, n === 0 ? `${stamp}-${base}` : `${stamp}-${n}-${base}`);
+    try {
+      fs.copyFileSync(configPath, dest, fs.constants.COPYFILE_EXCL);
+      return dest;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST' || n >= 100) throw err;
+    }
+  }
 }
 
 export function writeFileAtomic(targetPath: string, content: string): void {
@@ -228,35 +275,59 @@ export function applyGuardWrapToConfigFile(args: {
   return { ok: true, backupPath, preview };
 }
 
+function serversRootKey(parsed: Record<string, unknown>): 'servers' | 'mcpServers' | null {
+  return parsed.servers && typeof parsed.servers === 'object'
+    ? 'servers'
+    : parsed.mcpServers && typeof parsed.mcpServers === 'object'
+      ? 'mcpServers'
+      : null;
+}
+
+/**
+ * The backup's bytes when restoring it changes nothing but this one server's entry, and that
+ * entry is the bare server Catalog Guard wrapped. Otherwise null: the backup predates an
+ * investigation or other edits, and restoring the whole file would undo them.
+ */
+function backupRestoringOnlyGuard(
+  args: { workspaceRoot: string; serverName: string; backupPath?: string },
+  current: Record<string, unknown>,
+  rootKey: 'servers' | 'mcpServers',
+): string | null {
+  if (!args.backupPath) return null;
+  const resolvedBackup = path.resolve(args.backupPath);
+  const backupsDir = path.resolve(path.join(args.workspaceRoot, '.mcp-watchdog', 'backups'));
+  if (!resolvedBackup.startsWith(backupsDir + path.sep) || !fs.existsSync(resolvedBackup)) {
+    return null;
+  }
+  try {
+    const content = fs.readFileSync(resolvedBackup, 'utf8');
+    const backup = JSON.parse(content) as Record<string, unknown>;
+    if (!backup || typeof backup !== 'object' || serversRootKey(backup) !== rootKey) return null;
+    const original = (backup[rootKey] as Record<string, unknown>)[args.serverName];
+    if (original === undefined || watchdogLayers(original).layers.length > 0) return null;
+    const candidate = {
+      ...current,
+      [rootKey]: { ...(current[rootKey] as Record<string, unknown>), [args.serverName]: original },
+    };
+    return JSON.stringify(candidate) === JSON.stringify(backup) ? content : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes only the Catalog Guard layer of one entry, in place. An investigation recorder around
+ * the guard keeps running. The backup file is written back byte-for-byte only when nothing else
+ * in the file changed since Catalog Guard was enabled.
+ */
 export function unwrapGuardInConfigFile(args: {
   workspaceRoot: string;
   configPath: string;
   serverName: string;
   backupPath?: string;
 }):
-  | { ok: true; restoredFrom: 'backup' | 'unwrap'; detail: string }
+  | { ok: true; restoredFrom: 'backup' | 'unwrap'; keptRecorder: boolean; detail: string }
   | { ok: false; detail: string } {
-  if (args.backupPath) {
-    const resolvedBackup = path.resolve(args.backupPath);
-    const backupsDir = path.resolve(path.join(args.workspaceRoot, '.mcp-watchdog', 'backups'));
-    if (resolvedBackup.startsWith(backupsDir + path.sep) && fs.existsSync(resolvedBackup)) {
-      try {
-        const parsedBackup = JSON.parse(fs.readFileSync(resolvedBackup, 'utf8')) as unknown;
-        if (parsedBackup && typeof parsedBackup === 'object') {
-          const content = fs.readFileSync(resolvedBackup, 'utf8');
-          writeFileAtomic(args.configPath, content);
-          return {
-            ok: true,
-            restoredFrom: 'backup',
-            detail: `Restored ${path.basename(args.configPath)} from ${path.basename(resolvedBackup)}`,
-          };
-        }
-      } catch {
-        // Fall through to selective unwrap if backup JSON check failed
-      }
-    }
-  }
-
   if (!fs.existsSync(args.configPath)) {
     return { ok: false, detail: `Config file missing: ${args.configPath}` };
   }
@@ -269,17 +340,32 @@ export function unwrapGuardInConfigFile(args: {
       detail: err instanceof Error ? err.message : 'Invalid JSON in config file',
     };
   }
-  const rootKey: 'servers' | 'mcpServers' | null =
-    parsed.servers && typeof parsed.servers === 'object'
-      ? 'servers'
-      : parsed.mcpServers && typeof parsed.mcpServers === 'object'
-        ? 'mcpServers'
-        : null;
+  const rootKey = parsed && typeof parsed === 'object' ? serversRootKey(parsed) : null;
   if (!rootKey) {
     return { ok: false, detail: 'No servers or mcpServers block found' };
   }
   const block = parsed[rootKey] as Record<string, unknown>;
-  const unwrapped = unwrapGuardedRawEntry(block[args.serverName]);
+  const entry = block[args.serverName];
+  const placement = guardPlacement(entry);
+  if (placement.kind === 'unrecognised') {
+    return {
+      ok: false,
+      detail: `Server "${args.serverName}" runs through ${placement.detail}. Watchdog leaves it untouched.`,
+    };
+  }
+  if (placement.kind === 'outermost') {
+    const backupContent = backupRestoringOnlyGuard(args, parsed, rootKey);
+    if (backupContent !== null) {
+      writeFileAtomic(args.configPath, backupContent);
+      return {
+        ok: true,
+        restoredFrom: 'backup',
+        keptRecorder: false,
+        detail: `Restored ${path.basename(args.configPath)} from ${path.basename(args.backupPath!)}`,
+      };
+    }
+  }
+  const unwrapped = unwrapGuardedRawEntry(entry);
   if (!unwrapped) {
     return {
       ok: false,
@@ -291,6 +377,10 @@ export function unwrapGuardInConfigFile(args: {
   return {
     ok: true,
     restoredFrom: 'unwrap',
-    detail: `Removed Catalog Guard wrapper for "${args.serverName}" in ${path.basename(args.configPath)}.`,
+    keptRecorder: placement.kind === 'inside_recorder',
+    detail:
+      placement.kind === 'inside_recorder'
+        ? `Removed Catalog Guard for "${args.serverName}" in ${path.basename(args.configPath)}; the investigation keeps recording.`
+        : `Removed Catalog Guard wrapper for "${args.serverName}" in ${path.basename(args.configPath)}.`,
   };
 }

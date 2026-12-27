@@ -1,0 +1,4509 @@
+{
+  "schema": "mcp-watchdog/fleet-swarm-arms/v1",
+  "work_order": "FD-10",
+  "split": "development",
+  "campaign_seed": 20261227,
+  "model_tier": "scripted",
+  "live_model_requests": 0,
+  "checkedAt": "2026-12-27T13:37:51.960Z",
+  "checkedAtIst": "2026-12-27 19:07 IST",
+  "machine": {
+    "platform": "linux 6.12.120+",
+    "cpus": 4,
+    "node": "v22.24.0"
+  },
+  "qualification": {
+    "schema": "mcp-watchdog/fleet-swarm-qualification/v1",
+    "work_order": "FD-10",
+    "host": {
+      "name": "gemini-cli",
+      "version": "0.74.1"
+    },
+    "model_route": "scripted (mock/scriptedGeminiServer.ts)",
+    "probe_delay_ms": 800,
+    "parallel_function_calls": {
+      "offered_in_one_turn": 3,
+      "executed": 3,
+      "max_overlap": 3,
+      "responses_in_next_turn": 3,
+      "verdict": "concurrent"
+    },
+    "native_delegation": [
+      {
+        "children": 1,
+        "invoked": 1,
+        "child_model_requests": {
+          "fdq-child-1": 2
+        },
+        "child_tools": {
+          "fdq-child-1": [
+            "complete_task",
+            "mcp_fdq1_slow_probe"
+          ]
+        },
+        "child_tools_isolated": true,
+        "child_probe_calls": {
+          "fdq-child-1": 1
+        },
+        "max_child_overlap": 1,
+        "results_returned": 1,
+        "verdict": "native_concurrent"
+      },
+      {
+        "children": 2,
+        "invoked": 2,
+        "child_model_requests": {
+          "fdq-child-1": 2,
+          "fdq-child-2": 2
+        },
+        "child_tools": {
+          "fdq-child-1": [
+            "complete_task",
+            "mcp_fdq1_slow_probe"
+          ],
+          "fdq-child-2": [
+            "complete_task",
+            "mcp_fdq2_slow_probe"
+          ]
+        },
+        "child_tools_isolated": true,
+        "child_probe_calls": {
+          "fdq-child-1": 1,
+          "fdq-child-2": 1
+        },
+        "max_child_overlap": 2,
+        "results_returned": 2,
+        "verdict": "native_concurrent"
+      },
+      {
+        "children": 4,
+        "invoked": 4,
+        "child_model_requests": {
+          "fdq-child-1": 2,
+          "fdq-child-2": 2,
+          "fdq-child-3": 2,
+          "fdq-child-4": 2
+        },
+        "child_tools": {
+          "fdq-child-1": [
+            "complete_task",
+            "mcp_fdq1_slow_probe"
+          ],
+          "fdq-child-2": [
+            "complete_task",
+            "mcp_fdq2_slow_probe"
+          ],
+          "fdq-child-3": [
+            "complete_task",
+            "mcp_fdq3_slow_probe"
+          ],
+          "fdq-child-4": [
+            "complete_task",
+            "mcp_fdq4_slow_probe"
+          ]
+        },
+        "child_tools_isolated": true,
+        "child_probe_calls": {
+          "fdq-child-1": 1,
+          "fdq-child-2": 1,
+          "fdq-child-3": 1,
+          "fdq-child-4": 1
+        },
+        "max_child_overlap": 4,
+        "results_returned": 4,
+        "verdict": "native_concurrent"
+      },
+      {
+        "children": 8,
+        "invoked": 8,
+        "child_model_requests": {
+          "fdq-child-1": 2,
+          "fdq-child-2": 2,
+          "fdq-child-3": 2,
+          "fdq-child-4": 2,
+          "fdq-child-5": 2,
+          "fdq-child-6": 2,
+          "fdq-child-7": 2,
+          "fdq-child-8": 2
+        },
+        "child_tools": {
+          "fdq-child-1": [
+            "complete_task",
+            "mcp_fdq1_slow_probe"
+          ],
+          "fdq-child-2": [
+            "complete_task",
+            "mcp_fdq2_slow_probe"
+          ],
+          "fdq-child-3": [
+            "complete_task",
+            "mcp_fdq3_slow_probe"
+          ],
+          "fdq-child-4": [
+            "complete_task",
+            "mcp_fdq4_slow_probe"
+          ],
+          "fdq-child-5": [
+            "complete_task",
+            "mcp_fdq5_slow_probe"
+          ],
+          "fdq-child-6": [
+            "complete_task",
+            "mcp_fdq6_slow_probe"
+          ],
+          "fdq-child-7": [
+            "complete_task",
+            "mcp_fdq7_slow_probe"
+          ],
+          "fdq-child-8": [
+            "complete_task",
+            "mcp_fdq8_slow_probe"
+          ]
+        },
+        "child_tools_isolated": true,
+        "child_probe_calls": {
+          "fdq-child-1": 1,
+          "fdq-child-2": 1,
+          "fdq-child-3": 1,
+          "fdq-child-4": 1,
+          "fdq-child-5": 1,
+          "fdq-child-6": 1,
+          "fdq-child-7": 1,
+          "fdq-child-8": 1
+        },
+        "max_child_overlap": 8,
+        "results_returned": 8,
+        "verdict": "native_concurrent"
+      }
+    ],
+    "routes": [
+      {
+        "route": "gemini-cli/scripted",
+        "kind": "scripted",
+        "status": "qualified",
+        "note": "Host mechanism only: the scripted model emits the parallel calls and invoke_agent turns."
+      },
+      {
+        "route": "gemini-cli/gemini-3.8-flash",
+        "kind": "live",
+        "status": "pending_live",
+        "note": "Next live route: Gemini API free tier, tool-qualified, 5 RPM. One parent turn plus K child sessions per delegation check, paced through the x9 model proxy."
+      }
+    ],
+    "scope": "Qualifies Gemini CLI execution of parallel function calls and native subagents with a scripted model. Whether a live model chooses them is qualified per live route."
+  },
+  "summary": [
+    {
+      "arm": "D3",
+      "k": 1,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 1,
+      "mean_diagnostic_calls": 112.9,
+      "mean_model_requests": 9.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D3",
+      "k": 2,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 2,
+      "mean_diagnostic_calls": 114.9,
+      "mean_model_requests": 14.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D3",
+      "k": 4,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 4,
+      "mean_diagnostic_calls": 118.9,
+      "mean_model_requests": 24.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D3",
+      "k": 8,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 8,
+      "mean_diagnostic_calls": 126.9,
+      "mean_model_requests": 43.6,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D4",
+      "k": 1,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 1,
+      "mean_diagnostic_calls": 112.9,
+      "mean_model_requests": 13.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D4",
+      "k": 2,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 2,
+      "mean_diagnostic_calls": 114.9,
+      "mean_model_requests": 18.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D4",
+      "k": 4,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 4,
+      "mean_diagnostic_calls": 118.9,
+      "mean_model_requests": 28.1,
+      "delegation_failures": 0
+    },
+    {
+      "arm": "D4",
+      "k": 8,
+      "episodes": 15,
+      "end_to_end_correct": 15,
+      "max_overlapping_agents": 8,
+      "mean_diagnostic_calls": 126.9,
+      "mean_model_requests": 47.6,
+      "delegation_failures": 0
+    }
+  ],
+  "runs": [
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 124914,
+      "output_tokens": 5081,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1505
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 123040,
+      "output_tokens": 5081,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1503
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 123248,
+      "output_tokens": 5081,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1547
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 109,
+      "model_requests": 9,
+      "input_tokens": 120297,
+      "output_tokens": 4697,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 7337
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 111,
+      "model_requests": 9,
+      "input_tokens": 121418,
+      "output_tokens": 4844,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6669
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 112,
+      "model_requests": 9,
+      "input_tokens": 121711,
+      "output_tokens": 4890,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 10780
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 125818,
+      "output_tokens": 4926,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 7341
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 125924,
+      "output_tokens": 4977,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 7479
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 125924,
+      "output_tokens": 4976,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 10910
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 9,
+      "input_tokens": 123216,
+      "output_tokens": 5056,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1511
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 10,
+      "input_tokens": 174261,
+      "output_tokens": 5069,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 7546
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 9,
+      "input_tokens": 124614,
+      "output_tokens": 5102,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1567
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 9,
+      "input_tokens": 124612,
+      "output_tokens": 5090,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1580
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 10,
+      "input_tokens": 169744,
+      "output_tokens": 5080,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1598
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D3",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 9,
+      "input_tokens": 125938,
+      "output_tokens": 5124,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 1517
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 130035,
+      "output_tokens": 5127,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 1467
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 128182,
+      "output_tokens": 5127,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 1652
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 128160,
+      "output_tokens": 5126,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 1533
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 111,
+      "model_requests": 14,
+      "input_tokens": 125421,
+      "output_tokens": 4741,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 9313
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 14,
+      "input_tokens": 126551,
+      "output_tokens": 4890,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 7281
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 14,
+      "input_tokens": 126603,
+      "output_tokens": 4933,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 11789
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 130943,
+      "output_tokens": 4971,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 8366
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 131056,
+      "output_tokens": 5023,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 8347
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 131059,
+      "output_tokens": 5023,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 10878
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 14,
+      "input_tokens": 128121,
+      "output_tokens": 5101,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 2350
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 15,
+      "input_tokens": 156538,
+      "output_tokens": 5116,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 9554
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 14,
+      "input_tokens": 129526,
+      "output_tokens": 5147,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 2548
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 14,
+      "input_tokens": 129514,
+      "output_tokens": 5134,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 2018
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 15,
+      "input_tokens": 152010,
+      "output_tokens": 5128,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 2130
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D3",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 14,
+      "input_tokens": 131067,
+      "output_tokens": 5170,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 2262
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 140326,
+      "output_tokens": 5223,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 2112
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 138446,
+      "output_tokens": 5223,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 2082
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 138423,
+      "output_tokens": 5222,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1530
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 24,
+      "input_tokens": 135693,
+      "output_tokens": 4838,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 7744
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 117,
+      "model_requests": 24,
+      "input_tokens": 136810,
+      "output_tokens": 4986,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6873
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 118,
+      "model_requests": 24,
+      "input_tokens": 136879,
+      "output_tokens": 5031,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 10968
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 141210,
+      "output_tokens": 5066,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 7957
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 141327,
+      "output_tokens": 5121,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 7451
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 141321,
+      "output_tokens": 5119,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 10768
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 24,
+      "input_tokens": 138367,
+      "output_tokens": 5195,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1606
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 25,
+      "input_tokens": 155368,
+      "output_tokens": 5212,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 7185
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 24,
+      "input_tokens": 139789,
+      "output_tokens": 5245,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1555
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 24,
+      "input_tokens": 139780,
+      "output_tokens": 5231,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1683
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 25,
+      "input_tokens": 151952,
+      "output_tokens": 5221,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1732
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D3",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 24,
+      "input_tokens": 141325,
+      "output_tokens": 5267,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 4
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 1685
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 160912,
+      "output_tokens": 5412,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 2040
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 159026,
+      "output_tokens": 5412,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1912
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 43,
+      "input_tokens": 156681,
+      "output_tokens": 5406,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 7
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1845
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 123,
+      "model_requests": 41,
+      "input_tokens": 146093,
+      "output_tokens": 5015,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 9609
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 125,
+      "model_requests": 42,
+      "input_tokens": 152464,
+      "output_tokens": 5168,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 7
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7245
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 126,
+      "model_requests": 43,
+      "input_tokens": 154737,
+      "output_tokens": 5216,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 11417
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 161802,
+      "output_tokens": 5260,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7608
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 161908,
+      "output_tokens": 5306,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 8405
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 161904,
+      "output_tokens": 5310,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 11417
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 44,
+      "input_tokens": 158954,
+      "output_tokens": 5383,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1824
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 45,
+      "input_tokens": 172021,
+      "output_tokens": 5404,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7175
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 44,
+      "input_tokens": 160365,
+      "output_tokens": 5432,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1848
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 44,
+      "input_tokens": 160362,
+      "output_tokens": 5419,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1770
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 44,
+      "input_tokens": 166394,
+      "output_tokens": 5405,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1945
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D3",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 44,
+      "input_tokens": 161921,
+      "output_tokens": 5456,
+      "agents": [
+        "d3-harness",
+        "d3-synthesis",
+        "d3-worker-1",
+        "d3-worker-2",
+        "d3-worker-3",
+        "d3-worker-4",
+        "d3-worker-5",
+        "d3-worker-6",
+        "d3-worker-7",
+        "d3-worker-8"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 8
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 1801
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 173310,
+      "output_tokens": 6033,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6347
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 172182,
+      "output_tokens": 6033,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6696
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 172024,
+      "output_tokens": 6033,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6867
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 109,
+      "model_requests": 13,
+      "input_tokens": 171094,
+      "output_tokens": 5620,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 14638
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 111,
+      "model_requests": 13,
+      "input_tokens": 171393,
+      "output_tokens": 5782,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 12405
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 112,
+      "model_requests": 13,
+      "input_tokens": 171292,
+      "output_tokens": 5836,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 16879
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 173667,
+      "output_tokens": 5877,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 11631
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 173744,
+      "output_tokens": 5929,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 12789
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 173754,
+      "output_tokens": 5929,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 15717
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 13,
+      "input_tokens": 171999,
+      "output_tokens": 6007,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6320
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 14,
+      "input_tokens": 199472,
+      "output_tokens": 6025,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 11722
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 13,
+      "input_tokens": 172701,
+      "output_tokens": 6062,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6673
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 13,
+      "input_tokens": 172836,
+      "output_tokens": 6050,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6366
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 14,
+      "input_tokens": 196814,
+      "output_tokens": 6035,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6272
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D4",
+      "k": 1,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 13,
+      "input_tokens": 173599,
+      "output_tokens": 6084,
+      "agents": [
+        "d4-child-1",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "wall_ms": 6159
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 186553,
+      "output_tokens": 6210,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 6038
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 185425,
+      "output_tokens": 6210,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 6022
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 185415,
+      "output_tokens": 6210,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 6193
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 111,
+      "model_requests": 18,
+      "input_tokens": 184479,
+      "output_tokens": 5796,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 12051
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 113,
+      "model_requests": 18,
+      "input_tokens": 184782,
+      "output_tokens": 5959,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 11329
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 114,
+      "model_requests": 18,
+      "input_tokens": 184678,
+      "output_tokens": 6011,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 15242
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 187055,
+      "output_tokens": 6055,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 11209
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 187133,
+      "output_tokens": 6106,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 11022
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 187143,
+      "output_tokens": 6104,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 14625
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 18,
+      "input_tokens": 185386,
+      "output_tokens": 6184,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 5928
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 19,
+      "input_tokens": 201807,
+      "output_tokens": 6200,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 10829
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 18,
+      "input_tokens": 186087,
+      "output_tokens": 6238,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 1,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 5674
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 18,
+      "input_tokens": 186369,
+      "output_tokens": 6227,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 5647
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 19,
+      "input_tokens": 199165,
+      "output_tokens": 6212,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 6013
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D4",
+      "k": 2,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 116,
+      "model_requests": 18,
+      "input_tokens": 186984,
+      "output_tokens": 6259,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 2,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 4,
+        "completed": 4,
+        "failed": 0
+      },
+      "wall_ms": 6410
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 213329,
+      "output_tokens": 6551,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6363
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 212202,
+      "output_tokens": 6551,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6648
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 212189,
+      "output_tokens": 6551,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6246
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 115,
+      "model_requests": 28,
+      "input_tokens": 211400,
+      "output_tokens": 6140,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 12226
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 117,
+      "model_requests": 28,
+      "input_tokens": 211556,
+      "output_tokens": 6304,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 11114
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 118,
+      "model_requests": 28,
+      "input_tokens": 211455,
+      "output_tokens": 6354,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 15449
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 213835,
+      "output_tokens": 6399,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 11319
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 213911,
+      "output_tokens": 6450,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 12128
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 213919,
+      "output_tokens": 6449,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 15453
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 119,
+      "model_requests": 28,
+      "input_tokens": 212163,
+      "output_tokens": 6525,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6601
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 29,
+      "input_tokens": 223066,
+      "output_tokens": 6544,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 12280
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 28,
+      "input_tokens": 212864,
+      "output_tokens": 6581,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6449
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 28,
+      "input_tokens": 212854,
+      "output_tokens": 6568,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6479
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 29,
+      "input_tokens": 220832,
+      "output_tokens": 6555,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6281
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D4",
+      "k": 4,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 120,
+      "model_requests": 28,
+      "input_tokens": 213759,
+      "output_tokens": 6600,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 3,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 8,
+        "completed": 8,
+        "failed": 0
+      },
+      "wall_ms": 6292
+    },
+    {
+      "episode_id": "fleet-dev-S1-01",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 266922,
+      "output_tokens": 7258,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 5,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 6696
+    },
+    {
+      "episode_id": "fleet-dev-S1-02",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 265797,
+      "output_tokens": 7259,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 7,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7531
+    },
+    {
+      "episode_id": "fleet-dev-S1-03",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 47,
+      "input_tokens": 261485,
+      "output_tokens": 7258,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 6,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7511
+    },
+    {
+      "episode_id": "fleet-dev-S2-01",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 123,
+      "model_requests": 45,
+      "input_tokens": 248664,
+      "output_tokens": 6844,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 5,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 13393
+    },
+    {
+      "episode_id": "fleet-dev-S2-02",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 125,
+      "model_requests": 46,
+      "input_tokens": 256275,
+      "output_tokens": 7006,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 13171
+    },
+    {
+      "episode_id": "fleet-dev-S2-03",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 126,
+      "model_requests": 47,
+      "input_tokens": 260272,
+      "output_tokens": 7062,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 6,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 16809
+    },
+    {
+      "episode_id": "fleet-dev-S3-01",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 267427,
+      "output_tokens": 7103,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 6,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 13277
+    },
+    {
+      "episode_id": "fleet-dev-S3-02",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 267504,
+      "output_tokens": 7152,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 13820
+    },
+    {
+      "episode_id": "fleet-dev-S3-03",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 267513,
+      "output_tokens": 7156,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 5,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 16039
+    },
+    {
+      "episode_id": "fleet-dev-S4-01",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 127,
+      "model_requests": 48,
+      "input_tokens": 265758,
+      "output_tokens": 7232,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 5,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 6856
+    },
+    {
+      "episode_id": "fleet-dev-S4-02",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 49,
+      "input_tokens": 274626,
+      "output_tokens": 7249,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 8,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 12314
+    },
+    {
+      "episode_id": "fleet-dev-S4-03",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 48,
+      "input_tokens": 266606,
+      "output_tokens": 7289,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 7,
+        "final": 2
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 6749
+    },
+    {
+      "episode_id": "fleet-dev-S5-01",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 48,
+      "input_tokens": 266457,
+      "output_tokens": 7276,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 7,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7139
+    },
+    {
+      "episode_id": "fleet-dev-S5-02",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 48,
+      "input_tokens": 268291,
+      "output_tokens": 7260,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 4,
+        "final": 3
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 7185
+    },
+    {
+      "episode_id": "fleet-dev-S5-03",
+      "arm": "D4",
+      "k": 8,
+      "end_to_end_correct": true,
+      "diagnosis_recall": 1,
+      "diagnosis_precision": 1,
+      "root_cause_accuracy": 1,
+      "failed_predicates": [],
+      "phase_status": {
+        "initial": "completed",
+        "final": "completed"
+      },
+      "diagnostic_calls": 128,
+      "model_requests": 48,
+      "input_tokens": 267354,
+      "output_tokens": 7309,
+      "agents": [
+        "d4-child-1",
+        "d4-child-2",
+        "d4-child-3",
+        "d4-child-4",
+        "d4-child-5",
+        "d4-child-6",
+        "d4-child-7",
+        "d4-child-8",
+        "d4-parent"
+      ],
+      "peak_overlapping_agents": {
+        "initial": 5,
+        "final": 1
+      },
+      "delegation": {
+        "assigned": 16,
+        "completed": 16,
+        "failed": 0
+      },
+      "wall_ms": 6944
+    }
+  ]
+}

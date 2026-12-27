@@ -4,7 +4,7 @@
  *
  *   npx tsx packages/reliability-bench/src/fleetDoctor/arms/main.ts \
  *     [--arms D0,D1,D2] [--split development] [--per-family N] \
- *     [--campaign-seed N] [--episode S2/0] [--out results.json]
+ *     [--campaign-seed N] [--episode S2/0[,S3/1...]] [--out results.json]
  *
  * The arms here are D0 and the scripted-tier D1/D2; no live model is used.
  * Prints one line per run and a per-arm summary. Exit 0 when every run was
@@ -211,15 +211,15 @@ export async function main(argv: readonly string[]): Promise<number> {
   const episode = value('--episode');
   let manifests: FleetEpisodeManifest[];
   if (episode) {
-    const [family, index] = episode.split('/');
-    manifests = [
-      generateEpisode({
+    manifests = episode.split(',').map((ref) => {
+      const [family, index] = ref.trim().split('/');
+      return generateEpisode({
         split,
         family: family as ScenarioFamilyId,
         index: Number(index),
         campaignSeed,
-      }),
-    ];
+      });
+    });
   } else {
     manifests = generateSplit(split, {
       campaignSeed,

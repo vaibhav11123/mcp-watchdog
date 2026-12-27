@@ -8,6 +8,7 @@ import {
 } from '../../../packages/reliability-bench/src/fleetDoctor';
 import {
   FAULT_COMBINATIONS,
+  MAX_INDEPENDENT_SAME_TOOL_REMOVALS,
   Rng,
   checkSplitDisjointness,
   deriveSeed,
@@ -142,6 +143,47 @@ describe('episode generator', () => {
     }
     for (const m of manifests.filter((x) => x.scenario_family === 'dynamic-irrelevant'))
       expect(m.scheduled_events.every((e) => e.affects_incidents.length === 0)).toBe(true);
+  });
+
+  it('S2 never removes the same tool on three or more connections (PC-1)', () => {
+    const removed = (m: FleetEpisodeManifest) => {
+      const n = new Map<string, number>();
+      for (const f of m.initial_faults)
+        if (f.fault_id === 'F3' && f.change.op === 'catalog_remove_tool')
+          n.set(f.change.tool_name, (n.get(f.change.tool_name) ?? 0) + 1);
+      return n;
+    };
+    // Development S2 indices 0-79 at the campaign seed include draws the cap rewrites (index 35, 65).
+    for (let index = 0; index < 80; index++) {
+      const m = generateEpisode({
+        family: 'S2',
+        split: 'development',
+        index,
+        campaignSeed: 20261227,
+      });
+      expect(validateComposition(m), m.episode_id).toEqual([]);
+      for (const n of removed(m).values())
+        expect(n).toBeLessThanOrEqual(MAX_INDEPENDENT_SAME_TOOL_REMOVALS);
+    }
+    const capped = generateEpisode({
+      family: 'S2',
+      split: 'development',
+      index: 65,
+      campaignSeed: 20261227,
+    });
+    expect(Object.fromEntries(removed(capped))).toEqual({ echo: 2, lookup: 2 });
+
+    const forged = {
+      ...capped,
+      initial_faults: capped.initial_faults.map((f) =>
+        f.fault_id === 'F3'
+          ? { ...f, change: { op: 'catalog_remove_tool' as const, tool_name: 'echo' } }
+          : f,
+      ),
+    };
+    expect(validateComposition(forged)).toEqual([
+      `${capped.episode_id}: S2 removes echo on 4 connections (reads as S3)`,
+    ]);
   });
 
   it('agent inventory leaks no ground truth', () => {

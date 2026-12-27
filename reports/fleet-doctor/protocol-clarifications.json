@@ -1,0 +1,40 @@
+{
+  "schema": "fleet-protocol-clarifications/v1",
+  "protocol": "reports/fleet-doctor/protocol.json",
+  "about": "Dated clarifications of how the signed protocol is applied. The signed text in protocol.json is unchanged; each entry quotes the text it clarifies.",
+  "clarifications": [
+    {
+      "id": "PC-1",
+      "date": "2026-12-27",
+      "approvedBy": "Vaibhav Singh",
+      "approvedAt": "2026-12-27 19:05 IST",
+      "section": "scenarioFamilies S2 (broad independent failures)",
+      "signedText": "6-8 faulted connections with independent single causes drawn from F1-F4, F6; at least 2 F7",
+      "clarification": "Within one S2 episode, independent F3 faults remove the same tool on at most 2 connections.",
+      "rationale": "S3 is one shared state change with symptoms on 3-4 connections, for example a removed tool. Three or more S2 connections missing the same tool present exactly that symptom, so independence is capped below the smallest S3 group.",
+      "catalog": "Unchanged as signed: the fd-synthetic catalog is echo, lookup, status and list_allowed_directories, and echo and lookup are the removable tools.",
+      "implementation": {
+        "generator": "packages/reliability-bench/src/fleetDoctor/scenario/generate.ts: MAX_INDEPENDENT_SAME_TOOL_REMOVALS = 2. An independent F3 picks among the removable tools still below the cap, with the same single random draw, so episodes that never reach the cap are byte-identical.",
+        "validation": "validateComposition rejects an S2 manifest that removes one tool on 3 or more connections."
+      },
+      "effect": {
+        "campaignSeed": 20261227,
+        "developmentManifestsChanged": [
+          "fleet-dev-S2-36",
+          "fleet-dev-S2-66",
+          "fleet-dev-S2-96",
+          "fleet-dev-S2-126",
+          "fleet-dev-S2-176",
+          "fleet-dev-S2-202",
+          "fleet-dev-S2-216",
+          "fleet-dev-S2-246",
+          "fleet-dev-S2-292"
+        ],
+        "developmentManifestsCompared": "indices 1-300 of each family S1-S5 (1,500 manifests); the 1,491 others keep their digests",
+        "fdG02Golden": "reproduction/fd-g02-golden.json regenerated: all 14 fingerprints identical, and the reproducibility check passes",
+        "baselines": "baselines/fd09-development-scripted.json rerun on the same 40 development episodes: D0, D1 and D2 each 40/40 end-to-end correct. baselines/pc1-development-capped.json scores the 9 changed episodes: D0, D1 and D2 each 9/9. Generated without the cap, fleet-dev-S2-36, -66 and -216 failed root_cause_partition_exact for all three arms, which grouped the identical removals as one shared cause.",
+        "heldOut": "No held-out manifest at the campaign seed was generated, inspected or scored for this clarification."
+      }
+    }
+  ]
+}

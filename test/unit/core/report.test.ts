@@ -9,6 +9,7 @@ import {
   ReportRedactionError,
   buildReport,
   checkReport,
+  recordedThroughCatalogGuard,
   reportFromDiagnosis,
   writeReport,
   type ReportInput,
@@ -164,6 +165,47 @@ describe('watchdog-report/v1 from an offline diagnosis', () => {
     expect(html).toContain('Failing');
     expect(html).toContain('id="replay-data"');
     expect(html).toContain('access.outside_policy');
+  });
+
+  it('marks a session recorded through Catalog Guard and leaves others unmarked', () => {
+    const plain = recording().records();
+    const guarded = new SessionLog({
+      args: ['/ext/dist/cli.js', 'guard', '--', 'npx', 'server-filesystem', '/w/b', '/w/shared'],
+    })
+      .startup(['/w/b', '/w/shared'])
+      .initialize({ roots: false })
+      .end()
+      .records();
+    expect(recordedThroughCatalogGuard(guarded)).toBe(true);
+    expect(recordedThroughCatalogGuard(plain)).toBe(false);
+    const sessions = [
+      { label: 'raw', records: plain },
+      { label: 'guarded', records: guarded },
+    ];
+    const diagnosis = diagnoseRun(sessions.map((s) => ({ ...s, ...CONFIG })));
+    const built = buildReport(
+      reportFromDiagnosis(diagnosis, sessions, {
+        created_at: '2026-12-27T12:34:56.789Z',
+        generator: { name: 'mcp-watchdog', version: '0.0.0-test', commit: null },
+        platform: { platform: 'linux', arch: 'x64', node: 'v22.0.0' },
+        commands: [],
+      }),
+      { profile: 'public', context: CONTEXT },
+    );
+    const summary = JSON.parse(built.files['summary.json']);
+    expect(summary.connections[0]).not.toHaveProperty('through_catalog_guard');
+    expect(summary.connections[1]).toMatchObject({ id: 'guarded', through_catalog_guard: true });
+    expect(built.files['index.html']).toContain('Recorded host session, through Catalog Guard');
+    expect(built.files['reproduction.md']).toContain(
+      'recorded between the host and Watchdog Catalog Guard',
+    );
+    expect(built.manifest.schema).toBe('watchdog-report/v1');
+  });
+
+  it('an unguarded report has no Catalog Guard marker at all', () => {
+    const built = buildReport(input(), { profile: 'local' });
+    for (const text of Object.values(built.files)) expect(text).not.toContain('Catalog Guard');
+    expect(built.files['summary.json']).not.toContain('through_catalog_guard');
   });
 });
 
