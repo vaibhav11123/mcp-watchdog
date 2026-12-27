@@ -21,7 +21,13 @@
 import type { FleetObservation } from '../evidence';
 import { DIMENSIONS, type Dimension } from '../vocabulary';
 import { pidOf, type DimensionReader } from './dimensions';
-import { DEFAULT_CHANNELS, type ChannelClass, type EngineMutant, type RuntimeEvent } from './types';
+import {
+  DEFAULT_CHANNELS,
+  type AttributionPolicy,
+  type ChannelClass,
+  type EngineMutant,
+  type RuntimeEvent,
+} from './types';
 
 export type ChangeSource = 'notification' | 'spawn' | 'exit' | 'gap' | 'implicit';
 
@@ -48,11 +54,51 @@ export interface ConnectionTimeline {
   readonly instances: readonly string[];
   readonly changes: Readonly<Record<Dimension, readonly Change[]>>;
   readonly channels: Readonly<Record<Dimension, ChannelClass>>;
+  /**
+   * Content-key readings per dimension in request order, from observations
+   * with a response. Kept only under a sharing `barrier` policy.
+   */
+  readonly readings?: Readonly<Record<Dimension, readonly Reading[]>>;
+}
+
+export interface Reading {
+  readonly observation_id: string;
+  readonly at: number;
+  readonly key: string;
 }
 
 export interface TimelineOptions {
   readonly reader: DimensionReader;
   readonly mutant?: EngineMutant;
+  readonly attribution?: AttributionPolicy;
+}
+
+export function sharesBarrierVerification(policy: AttributionPolicy | undefined): boolean {
+  return policy?.barrier === 'key_complete' || policy?.barrier === 'dimension_key';
+}
+
+function readingsOf(
+  observations: readonly FleetObservation[],
+  opts: TimelineOptions,
+): Record<Dimension, Reading[]> {
+  const out: Record<Dimension, Reading[]> = {
+    process: [],
+    handshake: [],
+    catalog: [],
+    boundary: [],
+  };
+  const sorted = observations
+    .filter((o) => o.monotonic_time.response_ms !== null)
+    .sort((a, b) => compareObs(a, b));
+  for (const o of sorted) {
+    for (const d of DIMENSIONS) {
+      const key = opts.reader(o, d);
+      if (key !== null) {
+        out[d].push({ observation_id: o.observation_id, at: o.monotonic_time.request_ms, key });
+      }
+    }
+  }
+  return out;
 }
 
 export type Relation = 'after' | 'before' | 'overlap';
@@ -251,7 +297,15 @@ export function buildConnectionTimeline(
   if (opts.mutant === 'fingerprint_cutoff') {
     changes.catalog = dropUnchangedFingerprints(changes.catalog, observations, partial, opts);
   }
-  return { connection_id: connectionId, instances, changes, channels };
+  return {
+    connection_id: connectionId,
+    instances,
+    changes,
+    channels,
+    ...(sharesBarrierVerification(opts.attribution)
+      ? { readings: readingsOf(observations, opts) }
+      : {}),
+  };
 }
 
 /**
@@ -287,5 +341,6 @@ export function timelineSignature(timeline: ConnectionTimeline, dimension: Dimen
     timeline.instances,
     timeline.channels[dimension],
     timeline.changes[dimension],
+    ...(timeline.readings ? [timeline.readings[dimension]] : []),
   ]);
 }

@@ -30,6 +30,27 @@ export const DEFAULT_CHANNELS: Readonly<Record<Dimension, ChannelClass>> = {
 };
 
 /**
+ * Attribution policies under evaluation in the simulator (development
+ * evidence for the FD-16 preregistration). Leaving a field out keeps the
+ * signed protocol's rule.
+ *
+ * - `undeclared: 'kind_floor'`: an observation without a dependency
+ *   declaration depends on its kind floor, not every dimension of its
+ *   connection.
+ * - `barrier`: how a dependency on a dimension without a change channel is
+ *   verified after the staleness barrier. `per_observation` (protocol): only
+ *   by re-running that observation. `key_complete`: also by a post-barrier
+ *   reading of the dimension's content key equal to the observation's own,
+ *   where that key is the observation's whole content about the dimension.
+ *   `dimension_key`: also by a post-barrier reading equal to the last
+ *   reading at or before the observation, whatever its kind.
+ */
+export interface AttributionPolicy {
+  readonly undeclared?: 'connection' | 'kind_floor';
+  readonly barrier?: 'per_observation' | 'key_complete' | 'dimension_key';
+}
+
+/**
  * Runtime events Watchdog can observe in production-like mode (OD-21), and
  * nothing else: controller `mutation`, `fault` and `snapshot` records are lab
  * truth and never reach the engine.
@@ -147,6 +168,12 @@ export interface AttributedPrecondition {
   readonly revision: number | null;
   readonly latest: number;
   readonly origin: 'declared' | 'undeclared' | 'floor';
+  /**
+   * Set only under a sharing `barrier` policy: the content key a post-barrier
+   * reading must show to verify this unverified dependency, or `null` when
+   * no reading can.
+   */
+  readonly barrier_key?: string | null;
 }
 
 export interface ObservationView {

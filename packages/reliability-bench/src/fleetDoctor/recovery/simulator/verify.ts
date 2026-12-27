@@ -12,7 +12,11 @@
  */
 
 import type { CoveragePoint } from '../../evidenceGraph/graph';
-import { ENGINE_MUTANTS, type EngineMutant } from '../../evidenceGraph/types';
+import {
+  ENGINE_MUTANTS,
+  type AttributionPolicy,
+  type EngineMutant,
+} from '../../evidenceGraph/types';
 import { runSchedule, type CheckFamily, type RunResult } from './run';
 import { generateSchedule, type Schedule, type ScheduleOptions } from './schedule';
 
@@ -84,6 +88,8 @@ export interface VerifyOptions {
   readonly everyInputEvery?: number;
   /** Options for every schedule, such as fleet size. */
   readonly scheduleOptions?: ScheduleOptions;
+  /** Attribution policy for every engine run; omitted: the signed protocol. */
+  readonly attribution?: AttributionPolicy;
 }
 
 function sameOutcomes(a: RunResult, b: RunResult): string | null {
@@ -126,11 +132,13 @@ export function verifyEngine(opts: VerifyOptions): VerificationReport {
     const seed = opts.firstSeed + i;
     const schedule = generateSchedule(seed, opts.scheduleOptions);
     const every = opts.everyInputEvery ?? 0;
+    const policy = opts.attribution !== undefined ? { attribution: opts.attribution } : {};
     const selective = runSchedule(schedule, {
       mode: 'selective',
       checkEveryInput: every > 0 && i % every === 0,
+      ...policy,
     });
-    const broad = runSchedule(schedule, { mode: 'broad' });
+    const broad = runSchedule(schedule, { mode: 'broad', ...policy });
     for (const v of [...selective.violations, ...broad.violations]) flag(v.check, seed, v.detail);
     const disagreement = sameOutcomes(selective, broad);
     if (disagreement) flag('mode_disagreement', seed, disagreement);
@@ -145,6 +153,7 @@ export function verifyEngine(opts: VerifyOptions): VerificationReport {
       const shuffled = runSchedule(schedule, {
         mode: 'selective',
         shuffle: seed * 31 + 7,
+        ...policy,
       });
       for (const v of shuffled.violations) flag(v.check, seed, `shuffled: ${v.detail}`);
       const d = sameOutcomes(selective, shuffled);
@@ -154,7 +163,11 @@ export function verifyEngine(opts: VerifyOptions): VerificationReport {
     // Duplicates: the same schedule without them yields the same outcome and work.
     if (schedule.events.some((e) => e.duplicate !== null)) {
       duplicateChecks += 1;
-      const plain = runSchedule(schedule, { mode: 'selective', withoutDuplicates: true });
+      const plain = runSchedule(schedule, {
+        mode: 'selective',
+        withoutDuplicates: true,
+        ...policy,
+      });
       const d = sameOutcomes(selective, plain);
       if (d) flag('duplicates', seed, d);
       else if (plain.stats.revalidations !== selective.stats.revalidations) {

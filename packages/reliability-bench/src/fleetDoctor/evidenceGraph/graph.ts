@@ -128,6 +128,7 @@ export class EvidenceGraph implements GraphView {
       reader: options.reader ?? defaultDimensionReader,
       checker: options.checker ?? NO_RULE_CHECKER,
       ...(options.mutant !== undefined ? { mutant: options.mutant } : {}),
+      ...(options.attribution !== undefined ? { attribution: options.attribution } : {}),
     };
     this.maintenance = options.maintenance ?? 'incremental';
   }
@@ -258,7 +259,7 @@ export class EvidenceGraph implements GraphView {
           this.revalidatesOf.set(o.observation_id, input.revalidates);
           push(this.successors, input.revalidates, o.observation_id);
         }
-        for (const p of graphPreconditions(o, this.options.mutant)) {
+        for (const p of graphPreconditions(o, this.options.mutant, this.options.attribution)) {
           add(this.dependents, depKey(p.connection_id, p.dimension), o.observation_id);
         }
         dirtyObs.add(o.observation_id);

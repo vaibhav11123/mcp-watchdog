@@ -5,6 +5,10 @@
  * restart, per cell.
  *
  *   npx tsx scripts/fleet-recovery-sweep.ts run --out <dir> [--jobs 4] [--cache <dir>]
+ *     [--attribution '{"undeclared":"kind_floor","barrier":"key_complete"}']
+ *
+ * `--attribution` runs every engine under an attribution policy under
+ * evaluation (see `AttributionPolicy`); omitted, the signed protocol.
  *
  * Each 500-schedule chunk is a deterministic artifact: it is looked up in the
  * content-addressed cache before it is computed, so an interrupted sweep
@@ -68,12 +72,15 @@ export function sweepCells(): Cell[] {
   return [...cells.values()];
 }
 
-function chunkInputs(cell: Cell, k: number) {
+type Attribution = NonNullable<simulator.VerifyOptions['attribution']>;
+
+function chunkInputs(cell: Cell, k: number, attribution?: Attribution) {
   return {
     first_seed: firstSeed(cell.size, cell.faults) + k,
     schedules: Math.min(SWEEP.chunk, SWEEP.schedules - k),
     every_input_every: SWEEP.everyInputEvery,
     schedule_options: { connections: cell.size, faults: cell.faults, spreadFaults: true },
+    ...(attribution !== undefined ? { attribution } : {}),
   };
 }
 
@@ -86,6 +93,7 @@ function chunk(inputsJson: string, out: string): void {
     schedules: inputs.schedules,
     everyInputEvery: inputs.every_input_every,
     scheduleOptions: inputs.schedule_options,
+    ...('attribution' in inputs ? { attribution: inputs.attribution } : {}),
   });
   fs.writeFileSync(out, JSON.stringify(report));
 }
@@ -104,7 +112,12 @@ function child(args: readonly string[]): Promise<void> {
   });
 }
 
-async function run(out: string, jobs: number, cacheDir: string): Promise<void> {
+async function run(
+  out: string,
+  jobs: number,
+  cacheDir: string,
+  attribution?: Attribution,
+): Promise<void> {
   const cache = new ContentCache(cacheDir);
   fs.mkdirSync(path.join(out, 'tmp'), { recursive: true });
   const cells = sweepCells();
@@ -112,7 +125,7 @@ async function run(out: string, jobs: number, cacheDir: string): Promise<void> {
   let computed = 0;
   for (const cell of cells)
     for (let k = 0; k < SWEEP.schedules; k += SWEEP.chunk) {
-      const inputs = chunkInputs(cell, k);
+      const inputs = chunkInputs(cell, k, attribution);
       if (cache.get('sim-correctness-chunk', inputs)) continue;
       tasks.push(async () => {
         const tmp = path.join(out, 'tmp', `${cell.size}-${cell.faults}-${k}.json`);
@@ -140,8 +153,10 @@ async function run(out: string, jobs: number, cacheDir: string): Promise<void> {
     const reports: simulator.VerificationReport[] = [];
     for (let k = 0; k < SWEEP.schedules; k += SWEEP.chunk) {
       reports.push(
-        cache.get<simulator.VerificationReport>('sim-correctness-chunk', chunkInputs(cell, k))!
-          .result,
+        cache.get<simulator.VerificationReport>(
+          'sim-correctness-chunk',
+          chunkInputs(cell, k, attribution),
+        )!.result,
       );
     }
     const sum = (f: (r: simulator.VerificationReport) => number) =>
@@ -172,11 +187,13 @@ async function run(out: string, jobs: number, cacheDir: string): Promise<void> {
       /** Oracle-minimal re-runs over the broad restart's: the affected share of cited evidence. */
       affected_evidence_share: broad === 0 ? 0 : necessary / broad,
       work_ratio_broad_over_selective: selective === 0 ? null : broad / selective,
+      selective_over_necessary: necessary === 0 ? null : selective / necessary,
     };
   });
   const summary = {
     tier: 'simulator-only',
     implementation: implementationDigest(),
+    attribution: attribution ?? null,
     cache: { dir: cacheDir, cached_chunks: cachedChunks, computed_chunks: computed },
     sweep: SWEEP,
     rows,
@@ -198,6 +215,9 @@ async function main(): Promise<void> {
       path.resolve(arg(rest, 'out') ?? 'fleet-sweep'),
       Number(arg(rest, 'jobs') ?? 4),
       arg(rest, 'cache') ?? STORE_CACHE,
+      arg(rest, 'attribution') !== undefined
+        ? (JSON.parse(arg(rest, 'attribution')!) as Attribution)
+        : undefined,
     );
   throw new Error(`unknown command ${cmd ?? ''}`);
 }
