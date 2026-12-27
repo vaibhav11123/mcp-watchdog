@@ -1,9 +1,2 @@
-/**
- * Shared building blocks for generated report pages: tokens and status
- * roles, HTML helpers, and the trace replay with its evidence inspector.
- * Importable without the vscode module.
- */
-
-export * from './html';
-export * from './replay';
-export * from './tokens';
+/** Lives in packages/core; this path stays for existing lab importers. */
+export * from '../../../core/src/design';
