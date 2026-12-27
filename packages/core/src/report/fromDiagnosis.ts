@@ -255,6 +255,25 @@ function environmentOf(label: string, records: readonly WireTapRecord[]): Enviro
   };
 }
 
+function isWatchdogCli(arg: string | undefined): boolean {
+  const cli = (arg ?? '').replace(/\\/g, '/');
+  return cli.endsWith('/dist/cli.js') || cli.endsWith('/bin/mcp-watchdog.mjs');
+}
+
+/** True when the recorded upstream was Watchdog Catalog Guard wrapping the server. */
+export function recordedThroughCatalogGuard(records: readonly WireTapRecord[]): boolean {
+  const start = records.find((r) => r.kind === 'session_start');
+  if (start?.kind !== 'session_start') return false;
+  const { command, args } = start.upstream;
+  const sep = args.indexOf('--');
+  const own = sep >= 0 ? args.slice(0, sep) : args;
+  if (isWatchdogCli(args[0])) return own.slice(1).includes('guard');
+  return /(^|[\\/])mcp-watchdog(\.cmd|\.mjs)?$/.test(command) && own[0] === 'guard';
+}
+
+const GUARD_NOTE =
+  'Sessions marked through Catalog Guard were recorded between the host and Watchdog Catalog Guard: their frames show what the host sent and received with Catalog Guard in place.';
+
 export function reportFromDiagnosis(
   diagnosis: DiagnosisReport,
   sessions: readonly RecordedSession[],
@@ -273,6 +292,9 @@ export function reportFromDiagnosis(
     }
   });
 
+  const guarded = new Set(
+    sessions.filter((s) => recordedThroughCatalogGuard(s.records)).map((s) => s.label),
+  );
   const events: TraceEvent[] = [];
   for (const s of sessions) {
     for (const e of traceOf(s.label, s.records)) events.push({ ...e, n: events.length });
@@ -290,6 +312,7 @@ export function reportFromDiagnosis(
       evidence_scope: 'session',
       records: s.records,
       limitations: [...s.limitations],
+      ...(guarded.has(s.label) ? { through_catalog_guard: true as const } : {}),
     })),
     findings: diagnosis.sessions.flatMap(findingsOf),
     observations: diagnosis.sessions.flatMap((s) =>
@@ -311,6 +334,7 @@ export function reportFromDiagnosis(
       notes: [
         'The diagnosis is deterministic: rerunning it on the same recordings gives the same findings.',
         "The recordings capture one host session; a new session can differ with the host's and the model's choices.",
+        ...(guarded.size > 0 ? [GUARD_NOTE] : []),
       ],
     },
     sources: sessions.flatMap((s) => (s.source ? [s.source] : [])),
