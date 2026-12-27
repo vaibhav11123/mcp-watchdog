@@ -7,6 +7,8 @@
  * requests to stay under free-tier rate limits, records every exchange
  * without any header, and stops on the first HTTP 429: that response and
  * every later request are answered locally with 429 and never sent upstream.
+ * With `perMinuteRetries`, a 429 whose quota is per minute is waited out and
+ * the same request resent instead; the host only ever sees the final answer.
  */
 
 import http from 'node:http';
@@ -22,8 +24,19 @@ export interface ModelExchange {
   startWallMs: number;
   endWallMs: number;
   status: number;
-  /** `upstream` was sent to the provider; `local_stop` was answered here after a 429. */
-  route: 'upstream' | 'local_stop' | 'upstream_error';
+  /**
+   * `upstream` was sent to the provider; `local_stop` was answered here after a 429;
+   * `local_block` named a model outside `allowModels` and was never sent;
+   * `upstream_retried` was a per-minute 429 the host never saw (the request was resent);
+   * `local_budget` arrived after the episode budget was spent and was never sent.
+   */
+  route:
+    | 'upstream'
+    | 'local_stop'
+    | 'upstream_error'
+    | 'local_block'
+    | 'upstream_retried'
+    | 'local_budget';
   requestBody: unknown;
   responseText: string;
 }
@@ -36,6 +49,24 @@ export interface ModelProxyOptions {
   /** Minimum time between the starts of two upstream requests. */
   minIntervalMs: number;
   onRateLimited?: (exchange: ModelExchange) => void;
+  /**
+   * Models the route may reach. A request naming any other model is answered
+   * locally with 403 and never sent, so a host cannot reach an unpinned model.
+   */
+  allowModels?: readonly string[];
+  /**
+   * How many times one request may be resent after a 429 whose quota is per
+   * minute (a `PerMinute` quota id), waiting the provider's retry delay first.
+   * Any other 429, or one past this count, stops the proxy. Default 0.
+   */
+  perMinuteRetries?: number;
+  /**
+   * Episode budget: once this many requests have been answered upstream, or
+   * the provider-reported total tokens reach `tokens`, every later request is
+   * answered locally and never sent.
+   */
+  budget?: { requests: number; tokens: number };
+  onBudgetExceeded?: () => void;
   fetchImpl?: typeof fetch;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -50,6 +81,21 @@ const DROP_REQUEST_HEADERS = new Set([
   'accept-encoding',
   'transfer-encoding',
 ]);
+
+/** Seconds to wait before resending, when a 429 names a per-minute quota; otherwise null. */
+export function perMinuteRetryDelayMs(text: string): number | null {
+  if (!/"quotaId"\s*:\s*"[^"]*PerMinute[^"]*"/.test(text)) return null;
+  if (/"quotaId"\s*:\s*"[^"]*PerDay[^"]*"/.test(text)) return null;
+  const delay = /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(text);
+  const seconds = delay?.[1] !== undefined ? Number(delay[1]) : 60;
+  return Math.ceil(seconds * 1000) + 2000;
+}
+
+/** Provider-reported total tokens of one response (the last usageMetadata in a stream). */
+export function totalTokensOf(text: string): number {
+  const totals = [...text.matchAll(/"totalTokenCount":\s*(\d+)/g)];
+  return Number(totals[totals.length - 1]?.[1] ?? 0);
+}
 
 function modelOf(urlPath: string, body: unknown): string | null {
   const gemini = /\/models\/([^:/?]+)/.exec(urlPath);
@@ -72,6 +118,8 @@ export class ModelProxy {
   private seq = 0;
   private nextSlot = 0;
   private stopped = false;
+  private spent = { requests: 0, tokens: 0 };
+  private overBudget = false;
   private chain: Promise<void> = Promise.resolve();
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -95,6 +143,14 @@ export class ModelProxy {
 
   get rateLimited(): boolean {
     return this.stopped;
+  }
+
+  get budgetExceeded(): boolean {
+    return this.overBudget;
+  }
+
+  get usage(): { requests: number; tokens: number } {
+    return { ...this.spent };
   }
 
   getExchanges(): ModelExchange[] {
@@ -144,6 +200,57 @@ export class ModelProxy {
       model: modelOf(urlPath, requestBody),
       requestBody,
     };
+    const allow = this.opts.allowModels;
+    if (allow !== undefined && base.model !== null && !allow.includes(base.model)) {
+      const text = JSON.stringify({
+        error: {
+          code: 403,
+          status: 'PERMISSION_DENIED',
+          message: `ea-x9 harness: model ${base.model} is not pinned for this route; not sent upstream`,
+        },
+      });
+      const at = this.now();
+      this.exchanges.push({
+        ...base,
+        startWallMs: at,
+        endWallMs: at,
+        status: 403,
+        route: 'local_block',
+        responseText: text,
+      });
+      res.writeHead(403, { 'content-type': 'application/json', connection: 'close' });
+      res.end(text);
+      return;
+    }
+    const budget = this.opts.budget;
+    if (
+      budget !== undefined &&
+      (this.spent.requests >= budget.requests || this.spent.tokens >= budget.tokens)
+    ) {
+      const text = JSON.stringify({
+        error: {
+          code: 429,
+          status: 'RESOURCE_EXHAUSTED',
+          message: `ea-x10 harness: episode budget spent (${this.spent.requests} requests, ${this.spent.tokens} tokens); not sent upstream`,
+        },
+      });
+      const at = this.now();
+      this.exchanges.push({
+        ...base,
+        startWallMs: at,
+        endWallMs: at,
+        status: 429,
+        route: 'local_budget',
+        responseText: text,
+      });
+      if (!this.overBudget) {
+        this.overBudget = true;
+        this.opts.onBudgetExceeded?.();
+      }
+      res.writeHead(429, { 'content-type': 'application/json', connection: 'close' });
+      res.end(text);
+      return;
+    }
     if (!this.stopped) await this.pace();
     const startWallMs = this.now();
     if (this.stopped) {
@@ -175,32 +282,72 @@ export class ModelProxy {
     else headers.authorization = `Bearer ${this.opts.apiKey}`;
     const qs = query.toString();
     const target = `${this.opts.upstreamBase.replace(/\/$/, '')}${urlPath}${qs ? `?${qs}` : ''}`;
-    let status = 502;
-    let text = '';
-    let contentType = 'application/json';
-    let route: ModelExchange['route'] = 'upstream';
+    let retries = this.opts.perMinuteRetries ?? 0;
+    let attemptStart = startWallMs;
+    for (;;) {
+      const sent = await this.send(target, req.method ?? 'GET', headers, raw);
+      const exchange: ModelExchange = {
+        ...base,
+        startWallMs: attemptStart,
+        endWallMs: this.now(),
+        status: sent.status,
+        route: sent.route,
+        responseText: redactModelText(sent.text),
+      };
+      const delay = sent.status === 429 ? perMinuteRetryDelayMs(sent.text) : null;
+      if (delay !== null && retries > 0) {
+        retries -= 1;
+        this.exchanges.push({ ...exchange, route: 'upstream_retried' });
+        this.nextSlot = Math.max(this.nextSlot, this.now() + delay);
+        await this.pace();
+        attemptStart = this.now();
+        continue;
+      }
+      this.finish(res, exchange, sent.contentType, sent.text);
+      return;
+    }
+  }
+
+  private async send(
+    target: string,
+    method: string,
+    headers: Record<string, string>,
+    raw: Buffer,
+  ): Promise<{ status: number; text: string; contentType: string; route: ModelExchange['route'] }> {
     try {
       const upstream = await this.fetchImpl(target, {
-        method: req.method ?? 'GET',
+        method,
         headers,
-        body: raw.length > 0 && req.method !== 'GET' ? new Uint8Array(raw) : undefined,
+        body: raw.length > 0 && method !== 'GET' ? new Uint8Array(raw) : undefined,
       });
-      status = upstream.status;
-      contentType = upstream.headers.get('content-type') ?? contentType;
-      text = await upstream.text();
+      return {
+        status: upstream.status,
+        contentType: upstream.headers.get('content-type') ?? 'application/json',
+        text: await upstream.text(),
+        route: 'upstream',
+      };
     } catch (error) {
-      route = 'upstream_error';
-      text = JSON.stringify({ error: { message: (error as Error).message } });
+      return {
+        status: 502,
+        contentType: 'application/json',
+        text: JSON.stringify({ error: { message: (error as Error).message } }),
+        route: 'upstream_error',
+      };
     }
-    const exchange: ModelExchange = {
-      ...base,
-      startWallMs,
-      endWallMs: this.now(),
-      status,
-      route,
-      responseText: redactModelText(text),
-    };
+  }
+
+  private finish(
+    res: http.ServerResponse,
+    exchange: ModelExchange,
+    contentType: string,
+    text: string,
+  ): void {
+    const status = exchange.status;
     this.exchanges.push(exchange);
+    if (exchange.route === 'upstream') {
+      this.spent.requests += 1;
+      this.spent.tokens += totalTokensOf(text);
+    }
     if (status === 429) {
       this.stopped = true;
       this.opts.onRateLimited?.(exchange);
