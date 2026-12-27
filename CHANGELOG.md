@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `packages/core`: product capabilities shared by the extension and the CLI now have one home. The wire tap (`mcp-watchdog/wire-tap/v1` format, passive recorder, stdio proxy, active probe, redaction) lives in `packages/core/src/wiretap/`; the old `packages/reliability-bench/src/wiretap/` paths re-export it, so lab runs are unchanged. ESLint keeps `src/` and `packages/core` from importing the research packages, and a unit test bundles `dist/extension.js` and `dist/cli.js` and fails if any research-package file reaches them.
 - Effective-access investigation console redesign (`reports/effective-access/console/index.html`). The page reads in sections:
   - It opens on "When an agent's access boundary silently changes", with the three host outcomes and their tuples, the protocol-era cause and the caveat line on the first screen at 1280×720 and 390×844.
   - The interactive witness replays recorded sessions in a guided mode (the 5–6 decisive frames) or the full trace, with category filters, a boundary view that follows each step, an inspector (interpreted fields, raw JSON, attribution basis), per-event links (`#trace=<session>:<event>`) and keys (← → previous and next, V next violation, G guided or full).

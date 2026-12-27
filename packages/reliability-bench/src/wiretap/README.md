@@ -1,11 +1,13 @@
 # Wire tap: passive recorder and active probe
 
-Two separate components for effective-access evidence on stdio MCP servers.
+Two separate components for effective-access evidence on stdio MCP servers. The product
+modules live in `packages/core/src/wiretap/`; the files of the same name here re-export them for
+existing lab importers. The observer-effect harness and smokes in this folder stay lab-only.
 
 | Component | Files | Writes to the wire? |
 |-----------|-------|---------------------|
-| Passive recorder | `recorder.ts`, `proxy.ts`, `../stdio/wireTapProxyMain.ts` | Never |
-| Active probe (optional) | `probe.ts`, `probeTag.ts` | Yes: tagged `list_allowed_directories` calls, sent by the client |
+| Passive recorder | `core/src/wiretap/recorder.ts`, `core/src/wiretap/proxy.ts`, `../stdio/wireTapProxyMain.ts` | Never |
+| Active probe (optional) | `core/src/wiretap/probe.ts`, `core/src/wiretap/probeTag.ts` | Yes: tagged `list_allowed_directories` calls, sent by the client |
 
 ## Running the proxy
 
@@ -36,7 +38,7 @@ Network smoke against the real filesystem server: `npx tsx scripts/wiretap-files
 
 ## Frame format: `mcp-watchdog/wire-tap/v1`
 
-JSONL, one record per line. Types live in `format.ts`; `parseWireTapLog` reads a log and counts
+JSONL, one record per line. Types live in `core/src/wiretap/format.ts`; `parseWireTapLog` reads a log and counts
 a torn final line instead of throwing.
 
 Every record has:
