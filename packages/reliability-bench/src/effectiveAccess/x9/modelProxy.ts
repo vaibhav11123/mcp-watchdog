@@ -30,7 +30,9 @@ export interface ModelExchange {
    * `upstream` was sent to the provider; `local_stop` was answered here after a 429;
    * `local_block` named a model outside `allowModels` and was never sent;
    * `upstream_retried` was a per-minute 429 the host never saw (the request was resent);
-   * `local_budget` arrived after the episode budget was spent and was never sent.
+   * `local_budget` arrived after the episode budget was spent and was never sent;
+   * `upstream_probe` was a GET, HEAD or OPTIONS naming no model (the host's
+   * connectivity probe): sent unpaced and never charged to the budget.
    */
   route:
     | 'upstream'
@@ -38,7 +40,8 @@ export interface ModelExchange {
     | 'upstream_error'
     | 'local_block'
     | 'upstream_retried'
-    | 'local_budget';
+    | 'local_budget'
+    | 'upstream_probe';
   requestBody: unknown;
   responseText: string;
 }
@@ -88,6 +91,8 @@ const DROP_REQUEST_HEADERS = new Set([
   'accept-encoding',
   'transfer-encoding',
 ]);
+
+const PROBE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /** Seconds to wait before resending, when a 429 names a per-minute quota; otherwise null. */
 export function perMinuteRetryDelayMs(text: string): number | null {
@@ -232,27 +237,30 @@ export class ModelProxy {
       res.end(text);
       return;
     }
+    const probe = base.model === null && PROBE_METHODS.has(base.method);
     const budget = this.opts.budget;
     // Requests are reserved on admission so concurrent requests cannot overshoot the
     // request budget. Tokens are only known from responses, so in-flight requests can
     // still overshoot the token budget by their own usage.
     if (
+      !probe &&
       budget !== undefined &&
       (this.spent.requests + this.reserved >= budget.requests || this.spent.tokens >= budget.tokens)
     ) {
       this.answerBudgetSpent(res, base);
       return;
     }
-    if (budget !== undefined) this.reserved += 1;
-    if (!this.stopped) await this.pace();
-    if (budget !== undefined && this.spent.tokens >= budget.tokens) {
+    const charged = budget !== undefined && !probe;
+    if (charged) this.reserved += 1;
+    if (!this.stopped && !probe) await this.pace();
+    if (charged && this.spent.tokens >= budget.tokens) {
       this.reserved -= 1;
       this.answerBudgetSpent(res, base);
       return;
     }
     const startWallMs = this.now();
     if (this.stopped) {
-      if (budget !== undefined) this.reserved -= 1;
+      if (charged) this.reserved -= 1;
       const text = JSON.stringify({
         error: {
           code: 429,
@@ -290,7 +298,7 @@ export class ModelProxy {
         startWallMs: attemptStart,
         endWallMs: this.now(),
         status: sent.status,
-        route: sent.route,
+        route: probe && sent.route === 'upstream' ? 'upstream_probe' : sent.route,
         responseText: redactModelText(sent.text),
       };
       const delay = sent.status === 429 ? perMinuteRetryDelayMs(sent.text) : null;
@@ -302,7 +310,7 @@ export class ModelProxy {
         attemptStart = this.now();
         continue;
       }
-      this.finish(res, exchange, sent.contentType, sent.text);
+      this.finish(res, exchange, sent.contentType, sent.text, charged);
       return;
     }
   }
@@ -365,10 +373,11 @@ export class ModelProxy {
     exchange: ModelExchange,
     contentType: string,
     text: string,
+    charged: boolean,
   ): void {
     const status = exchange.status;
     this.exchanges.push(exchange);
-    if (this.opts.budget !== undefined) this.reserved -= 1;
+    if (charged) this.reserved -= 1;
     if (exchange.route === 'upstream') {
       this.spent.requests += 1;
       this.spent.tokens += totalTokensOf(text);

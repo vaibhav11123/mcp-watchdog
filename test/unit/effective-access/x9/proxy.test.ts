@@ -343,6 +343,42 @@ describe('ea-x10 model proxy options', () => {
     ]);
   });
 
+  it('forwards a model-less probe unpaced and never charges it to the budget', async () => {
+    const { fetchImpl, seen } = stubUpstream([404, 200, 404, 404]);
+    let clock = 0;
+    const slept: number[] = [];
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 10_000,
+      budget: { requests: 1, tokens: 1_000_000 },
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        slept.push(ms);
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    expect((await fetch(`${base}/`, { method: 'HEAD' })).status).toBe(404);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(200);
+    expect((await fetch(`${base}/`, { method: 'HEAD' })).status).toBe(404);
+    expect((await fetch(`${base}/`, { method: 'HEAD' })).status).toBe(404);
+    expect(seen).toHaveLength(4);
+    expect(slept).toEqual([]);
+    expect(proxy.usage.requests).toBe(1);
+    expect(proxy.budgetExceeded).toBe(false);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual([
+      'upstream_probe',
+      'upstream',
+      'upstream_probe',
+      'upstream_probe',
+    ]);
+    expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
+    expect(proxy.budgetExceeded).toBe(true);
+  });
+
   it('caps requests independently of tokens', async () => {
     const { fetchImpl, calls } = scriptedUpstream([]);
     proxy = new ModelProxy({
