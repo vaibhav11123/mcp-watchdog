@@ -638,6 +638,21 @@ function readAttempts(stateDir: string): SeriesAttempt[] {
     .map((line) => JSON.parse(line) as SeriesAttempt);
 }
 
+/** A state dir belongs to one seed: a restarted series never resumes a voided one. */
+function assertStateSeed(stateDir: string, seed: number): void {
+  const file = path.join(stateDir, 'sessions.jsonl');
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    const recorded = (JSON.parse(line) as { seed?: number }).seed;
+    if (recorded !== seed) {
+      throw new Error(
+        `${stateDir} holds a series run with seed ${String(recorded)}, not ${seed}; use a fresh --state-dir`,
+      );
+    }
+  }
+}
+
 function readLedger(ledgerPath: string): LedgerEntry[] {
   return fs.existsSync(ledgerPath) ? parseLedger(fs.readFileSync(ledgerPath, 'utf8')) : [];
 }
@@ -833,6 +848,7 @@ export async function main(
     }
     const dailyCap = Number(argValue(argv, '--daily-cap') ?? signed.dailyRequestCap);
     if (!Number.isInteger(dailyCap) || dailyCap <= 0) throw new Error('--daily-cap: integer > 0');
+    assertStateSeed(stateDir, signed.seed);
     if (argv.includes('--series-status')) {
       seriesStatus(signed, stateDir, ledgerPath, dailyCap);
       return 0;
