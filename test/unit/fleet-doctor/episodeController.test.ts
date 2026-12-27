@@ -242,6 +242,26 @@ describe('fleet episode controller (real processes)', () => {
     await ctl.barrier('B2');
   });
 
+  it('records each host answer after the server request it answers', () => {
+    for (const id of ctl.connectionIds()) {
+      const frames = ctl
+        .connection(id)
+        .wireRecords()
+        .flatMap((g) => g.records)
+        .filter((r) => r.kind === 'frame');
+      expect(
+        frames.filter((r) => r.flags?.unmatched_response),
+        id,
+      ).toEqual([]);
+    }
+    const rootsAnswers = ctl
+      .connection('c06')
+      .wireRecords()
+      .flatMap((g) => g.records)
+      .filter((r) => r.kind === 'frame' && r.event?.type === 'roots_list_result');
+    expect(rootsAnswers).toHaveLength(2);
+  });
+
   it('keeps the manifest and canary out of the episode directory', async () => {
     await ctl.close();
     const files: string[] = [];

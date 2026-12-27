@@ -84,7 +84,10 @@ export class ReferenceHost {
 
   constructor(private readonly opts: ReferenceHostOptions) {
     this.roots = opts.roots ? [...opts.roots] : null;
-    this.fromServer.on('data', (chunk: Buffer) => this.onData(chunk));
+    // The tap forwards a frame before recording it. A host in another process
+    // answers on a later turn; answering inside the same 'data' emit would put
+    // our reply in the log ahead of the request it answers.
+    this.fromServer.on('data', (chunk: Buffer) => setImmediate(() => this.onData(chunk)));
     this.serverErr.resume();
   }
 
