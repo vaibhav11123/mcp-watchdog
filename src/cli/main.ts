@@ -8,15 +8,31 @@ import { probeServerOnce } from './probeOnce';
 import { restoreMcpJsonFromBackup } from './restore';
 import { runCliRate } from './rate';
 import { runGuardCli } from './guardCommand';
+import { runInvestigateCli, runReportCli } from './investigate';
+import { resolveLab } from './labReproduce';
+import { runRecordCli } from './record';
 
 const HOSTS = new Set(['claude-code', 'pi', 'codex', 'opencode', 'auto']);
+const COMMANDS = [
+  'doctor',
+  'status',
+  'fix',
+  'restore',
+  'rate',
+  'guard',
+  'record',
+  'investigate',
+  'report',
+  'lab',
+] as const;
+type CliCommand = (typeof COMMANDS)[number];
 const PROBE_CONCURRENCY = 4;
 
 export function parseArgs(argv: string[]): {
   host: string;
   cwd: string;
   help: boolean;
-  command: 'doctor' | 'status' | 'fix' | 'restore' | 'rate' | 'guard';
+  command: CliCommand;
   yes: boolean;
   pretty: boolean;
   from?: string;
@@ -25,11 +41,12 @@ export function parseArgs(argv: string[]): {
     host: 'auto',
     cwd: process.cwd(),
     help: false,
-    command: 'doctor' as 'doctor' | 'status' | 'fix' | 'restore' | 'rate' | 'guard',
+    command: 'doctor' as CliCommand,
     yes: false,
     pretty: false,
     from: undefined as string | undefined,
   };
+  let commandSeen = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') break;
@@ -39,15 +56,9 @@ export function parseArgs(argv: string[]): {
     else if (a === '--from' && argv[i + 1]) out.from = argv[++i]!;
     else if (a === '--yes' || a === '-y') out.yes = true;
     else if (a === '--full' || a === '--pretty') out.pretty = true;
-    else if (
-      a === 'doctor' ||
-      a === 'status' ||
-      a === 'fix' ||
-      a === 'restore' ||
-      a === 'rate' ||
-      a === 'guard'
-    ) {
-      out.command = a;
+    else if (!commandSeen && (COMMANDS as readonly string[]).includes(a)) {
+      out.command = a as CliCommand;
+      commandSeen = true;
     }
   }
   return out;
@@ -60,6 +71,11 @@ Supported invoke (repo clone after npm run build — not on PATH from a VSIX ins
   node bin/mcp-watchdog.mjs [--host claude-code|pi|codex|opencode|auto] [--cwd <path>] [--full]
                             [doctor|status|fix|restore|rate] [--yes] [--from <backup>]
   node bin/mcp-watchdog.mjs guard [--off] [--strict-tools-only] [--cwd <dir>] -- <cmd> [args...]
+  node bin/mcp-watchdog.mjs record --log <file.jsonl> [--session <label>] -- <cmd> [args...]
+  node bin/mcp-watchdog.mjs investigate --log <file.jsonl> [--config <session.json>] [--log ...]
+                            [--report <dir>] [--profile local|share|public] [--text]
+  node bin/mcp-watchdog.mjs report --check <dir>
+  node bin/mcp-watchdog.mjs lab reproduce [harness|field-study|effective-access|mcp-001..mcp-004]
 
 Notes:
   - Same Doctor taxonomy as the VS Code/Cursor extension (causeId + Fix).
@@ -71,6 +87,11 @@ Notes:
   - Rate limit: max 3 mutates per cwd per 5 minutes.
   - restore --from <path>: restore .mcp.json from .mcp-watchdog/backups/ only.
   - guard: Catalog Guard stdio proxy preventing stale in-flight tools/list overwrites.
+  - record: passive stdio recorder; the host launches it as the server (env var names only).
+  - investigate: offline diagnosis of recordings; --report writes a watchdog-report/ folder.
+    Exit 1 when a finding fails. Each command takes --help.
+  - report --check: verify a written report against its manifest.json.
+  - lab reproduce: print the commands that rerun a published demonstration (never runs them).
   - rate: try gh star + open one store listing (does not auto-post reviews).
   - v1 loader: Claude Code (~/.claude.json + <cwd>/.mcp.json).
 `;
@@ -80,6 +101,28 @@ export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
   if (args.command === 'guard') {
     return runGuardCli(argv);
+  }
+  if (args.command === 'record') {
+    return runRecordCli(argv.slice(argv.indexOf('record') + 1), args.cwd);
+  }
+  if (args.command === 'investigate') {
+    return runInvestigateCli(argv.slice(argv.indexOf('investigate') + 1), args.cwd);
+  }
+  if (args.command === 'report') {
+    return runReportCli(argv.slice(argv.indexOf('report') + 1), args.cwd);
+  }
+  if (args.command === 'lab') {
+    const rest = argv.slice(argv.indexOf('lab') + 1).filter((a) => !a.startsWith('-'));
+    if (rest[0] !== 'reproduce') {
+      emitJson(
+        { ok: false, command: 'lab', message: 'usage: mcp-watchdog lab reproduce <id>' },
+        { pretty: args.pretty, cwd: args.cwd },
+      );
+      return 2;
+    }
+    const resolved = resolveLab(rest[1], args.cwd);
+    emitJson(resolved, { pretty: args.pretty, cwd: args.cwd });
+    return resolved.ok ? 0 : 2;
   }
   if (args.help) {
     process.stdout.write(usage());

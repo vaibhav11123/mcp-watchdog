@@ -107,6 +107,30 @@ node bin/mcp-watchdog.mjs rate         # gh star when possible + one store listi
 
 Always invoke via `node bin/mcp-watchdog.mjs …` from that clone (after `npm run build`).
 
+### Investigate a session
+
+`doctor` answers with Watchdog's own connection. To see what a host actually did with a stdio server, record the host's session and diagnose it:
+
+```bash
+# 1. In the host's MCP config, launch the server through the recorder:
+node bin/mcp-watchdog.mjs record --log .mcp-watchdog/recordings/fs.jsonl -- \
+  npx -y @modelcontextprotocol/server-filesystem /work/a /work/b
+
+# 2. After the session: diagnose it, and write a portable report
+node bin/mcp-watchdog.mjs investigate --log .mcp-watchdog/recordings/fs.jsonl \
+  --config fs.session.json --report watchdog-report --profile share
+node bin/mcp-watchdog.mjs report --check watchdog-report
+```
+
+- `record` forwards every byte unchanged and appends one `mcp-watchdog/wire-tap/v1` line per frame, stderr line and lifecycle event. Env var names are recorded, values never.
+- `investigate` runs the effective-access diagnosis offline. The optional `--config` (per `--log`) names the agent and its declared policy. It exits 1 when a finding fails.
+- `--report` writes `watchdog-report/`: one self-contained `index.html` with verdict, findings, trace replay and environment, plus `summary.json`, `findings.json`, `trace.json`, `environment.json`, `reproduction.md` and a `manifest.json` of sha256 digests.
+  - `--profile local` (default) keeps full frames.
+  - `share` labels home, workspace and temp paths and digests non-metadata frame bodies.
+  - `public` also replaces hostnames, process ids and machine ids.
+  - Credentials are scrubbed in every profile, and a report that still holds one is not written.
+- `lab reproduce <id>` prints the commands that rerun a published demonstration (`harness`, `field-study`, `effective-access`, `mcp-001`…`mcp-004`).
+
 Command Palette: **MCP Watchdog: Rate / review…** (GitHub star when signed in + in-IDE Marketplace details on VS Code, or one Open VSX page on Cursor). Does **not** auto-post store reviews. Ask-after-recovery is one-shot — **Not now** never nags again.
 
 Never prints secret env values. Editor Overview remains the primary product surface.
