@@ -450,6 +450,7 @@ export async function runUnit(
   });
   const baseUrl = await proxy.start();
   const startedAtIso = new Date().toISOString();
+  const t0 = Date.now();
   const run = await runGeminiProcess({
     binary: route.binary,
     prompt: parentPrompt(cell.monitoring),
@@ -475,7 +476,7 @@ export async function runUnit(
       minIntervalMs: route.minIntervalMs,
     },
     startedAtIso,
-    durationMs: run.durationMs,
+    durationMs: Date.now() - t0,
     exitCode: run.exitCode,
     signal: run.signal,
     timedOut: run.timedOut,
