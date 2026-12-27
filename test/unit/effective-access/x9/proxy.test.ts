@@ -525,6 +525,35 @@ describe('input-token pacing', () => {
     expect(proxy.estimateUndercount).toBe(false);
   });
 
+  it('scales the prompt count to counted tokens and allows the margin before an estimate error', async () => {
+    const run = async (promptTokenCount: number) => {
+      const { fetchImpl } = scriptedUpstream([
+        { status: 200, body: `{"usageMetadata":{"promptTokenCount":${promptTokenCount}}}` },
+      ]);
+      proxy = new ModelProxy({
+        upstreamBase: 'https://provider.invalid',
+        auth: 'x-goog-api-key',
+        apiKey: KEY,
+        minIntervalMs: 0,
+        inputTokens: {
+          perMinute: 900,
+          bytesPerToken: 1,
+          countedPerPromptToken: 1.2,
+          limit: 1000,
+        },
+        fetchImpl,
+      });
+      expect(await postBytes(await proxy.start(), 180)).toBe(200);
+      const result = [proxy.estimateUndercount, proxy.getExchanges()[0]?.inputTokenCharge];
+      await proxy.close();
+      proxy = null;
+      return result;
+    };
+    expect(await run(100)).toEqual([false, 180]);
+    expect(await run(166)).toEqual([false, 200]);
+    expect(await run(167)).toEqual([true, 201]);
+  });
+
   it('shares one window across proxies, so a new episode waits for the last one', async () => {
     const shared = new TokenWindow();
     const c = clocked();

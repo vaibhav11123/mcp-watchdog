@@ -118,6 +118,17 @@ export interface InputTokenPacing {
    * one run), so a new episode sees the previous one's recent sends.
    */
   window?: TokenWindow;
+  /**
+   * Tokens the provider counts per reported `promptTokenCount` token; default 1.
+   * A send's counted tokens are estimated as reported x this.
+   */
+  countedPerPromptToken?: number;
+  /**
+   * The provider's own per-minute limit; default `perMinute`. A send whose counted
+   * tokens exceed its charge x limit / perMinute is an estimate error: sends at that
+   * ratio could fill the window past the limit.
+   */
+  limit?: number;
 }
 
 /** One send's input-token charge; `endMs` is null while the request is in flight. */
@@ -454,9 +465,11 @@ export class ModelProxy {
       let undercount = false;
       if (slot !== null) {
         slot.endMs = this.now();
-        const reported = promptTokensOf(sent.text);
-        undercount = reported > charge;
-        slot.tokens = Math.max(slot.tokens, reported);
+        const counted = Math.ceil(promptTokensOf(sent.text) * (pacing?.countedPerPromptToken ?? 1));
+        const allowed =
+          charge * ((pacing?.limit ?? pacing?.perMinute ?? 1) / (pacing?.perMinute ?? 1));
+        undercount = counted > allowed;
+        slot.tokens = Math.max(slot.tokens, counted);
       }
       const exchange: ModelExchange = {
         ...base,
