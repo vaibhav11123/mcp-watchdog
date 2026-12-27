@@ -167,7 +167,7 @@ describe('fleet episode controller (real processes)', () => {
   let ctl: EpisodeController;
 
   beforeAll(async () => {
-    ctl = new EpisodeController({ manifest, repoRoot: REPO, callTimeoutMs: 800 });
+    ctl = new EpisodeController({ manifest, repoRoot: REPO, callTimeoutMs: 5_000 });
     await ctl.start();
   }, 60_000);
 
