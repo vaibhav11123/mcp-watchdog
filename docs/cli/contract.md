@@ -83,6 +83,24 @@ Every command prints the envelope below next to its own keys. Keys a command pri
 
 Watchdog's probe is its own connection. `doctor` and `fix` always include a `host-session` finding with basis `unknown`: a green probe never claims the host's own session works. Servers that were not approved appear with `indeterminate: "not_approved"`, never as passing.
 
+### Host configs (`doctor`, `status`)
+
+`--host auto` (the default) reads every host below that has a config file; `--host <id>` reads one.
+
+| `--host`         | Files, lowest precedence first                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `cursor`         | `~/.cursor/mcp.json`, `.cursor/mcp.json`                                                                |
+| `vscode`         | `~/.copilot/mcp-config.json` (Copilot CLI), VS Code user `mcp.json`, `.vscode/mcp.json`                 |
+| `windsurf`       | `~/.codeium/windsurf/mcp_config.json`                                                                   |
+| `claude-code`    | `~/.claude.json` user scope, `.mcp.json`, `~/.claude.json` local scope (`projects[<cwd>]`)              |
+| `claude-desktop` | `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude`, Windows `%APPDATA%\Claude`) |
+| `codex`          | `~/.codex/config.toml` (`$CODEX_HOME`), `.codex/config.toml` when the project is trusted                |
+| `gemini`         | `~/.gemini/settings.json`, `.gemini/settings.json`                                                      |
+
+Within one host a server defined in more than one file comes from the last file in the list; its whole entry wins, fields are not merged. Hosts never override each other: a name configured identically in several hosts is checked once, and differing definitions are checked separately as `<name>@<host>`. Servers a host disables (`disabled`, Codex `enabled = false`, Claude Code `disabledMcpServers`, Gemini `mcp.excluded`) are not started.
+
+`doctor` adds `hosts` (the hosts read) and keeps `host` (the one host read, or `auto`). Each server carries `origin`: `path`, `label`, `host`, `layer` (`user`, `project` or `workspace`) and `shadowed`, the definitions it overrode; a `layer:<name>` finding says which file won. `config` lists the `files` read, `unreadable` files (each a failing finding with its line and column), `skipped` entries with the reason (`invalid_entry`, `unsupported_transport`, `untrusted_project`, `disabled_in_host`) and loader `warnings` such as `missing_env:<NAME>` or `needs_input:<id>`. Env and header values never appear, only their names.
+
 ## Examples
 
 No approval yet (stdout piped):
@@ -160,8 +178,8 @@ An agent's loop: run `doctor`; on exit 4, show `approval.items` to the user and 
 
 | Command                      | Starts servers       | Notes                                                        |
 | ---------------------------- | -------------------- | ------------------------------------------------------------ |
-| `doctor` (default), `status` | Yes, after approval  | Reads Claude Code configs                                    |
-| `fix`                        | Yes, after approval  | `--yes` applies; backs up `.mcp.json` first                  |
+| `doctor` (default), `status` | Yes, after approval  | Reads every host's MCP config; `--host <id>` reads one       |
+| `fix`                        | Yes, after approval  | Claude Code configs; `--yes` applies, backs up `.mcp.json`   |
 | `restore --from <backup>`    | No                   | Only from `.mcp-watchdog/backups/`                           |
 | `investigate --log <file>`   | No                   | Reads recordings offline; `--report <dir>`                   |
 | `report --check <dir>`       | No                   | Verifies a report against its manifest                       |

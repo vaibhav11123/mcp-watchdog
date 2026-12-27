@@ -9,13 +9,18 @@ editor extension and never prints env or header values.
 
 ```bash
 mcp-watchdog --help                         # every command; mcp-watchdog <command> --help for one
-mcp-watchdog doctor                         # lists each server in ~/.claude.json and ./.mcp.json, asks, then checks
+mcp-watchdog doctor                         # lists the servers in every host's MCP config, asks, then checks
 mcp-watchdog doctor --approve github,linear # non-interactive: check these (or all)
+mcp-watchdog doctor --host codex            # one host: cursor, vscode, windsurf, claude-code, claude-desktop, codex, gemini
 mcp-watchdog fix --approve linear           # plan only
 mcp-watchdog fix --approve linear --yes     # backup + allowlisted apply + re-check
 mcp-watchdog restore --from .mcp-watchdog/backups/<file>
 mcp-watchdog guard -- <cmd> [args]          # Catalog Guard stdio proxy
 ```
+
+`doctor` reads Cursor, VS Code and Copilot CLI, Windsurf, Claude Code, Claude Desktop, Codex CLI
+and Gemini CLI configs, user and project files alike. Each server reports the config file it came
+from and the definitions it overrode.
 
 Checking a server starts its command or connects to its URL with your credentials, so
 Watchdog asks first. In scripts and agents, pass `--approve <name,...|all>` or set
