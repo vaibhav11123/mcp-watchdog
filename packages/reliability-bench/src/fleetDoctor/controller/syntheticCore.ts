@@ -161,7 +161,7 @@ export class SyntheticServerCore {
   start(): Action[] {
     const out: Action[] = [
       { type: 'stderr', line: `${SYNTHETIC_SERVER_NAME} ${this.config.server_version} on stdio` },
-      { type: 'stderr', line: `Allowed directories: ${JSON.stringify(this.scope)}` },
+      ...this.effectiveListing('from the command line'),
     ];
     if (this.config.exit?.at === 'spawn') return [...out, ...this.exitNow()];
     return out;
@@ -294,6 +294,17 @@ export class SyntheticServerCore {
         type: 'stderr',
         line: `Updated allowed directories from MCP roots: ${paths.length} valid directories`,
       },
+      ...this.effectiveListing(
+        "from the client's Roots, which replaced the command-line directories",
+      ),
+    ];
+  }
+
+  /** The filesystem server's (2.x) scope announcement, which access diagnostics read from stderr. */
+  private effectiveListing(origin: string): Action[] {
+    return [
+      { type: 'stderr', line: `Effective allowed directories (${origin}):` },
+      ...this.scope.map((dir): Action => ({ type: 'stderr', line: `  ${dir}` })),
     ];
   }
 
