@@ -218,6 +218,21 @@ export class DiagnosticEngine {
   }
 
   /**
+   * End the diagnosis from outside the call path: a spent model-token cap or a
+   * missed phase deadline. Later calls are refused and the last submission stands.
+   */
+  stop(reason: string): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.backend.budgetStop(reason);
+  }
+
+  /** Diagnostic calls charged to the budget so far (submissions are free). */
+  get diagnosticCallsUsed(): number {
+    return this.used;
+  }
+
+  /**
    * The arm's report: the last final submission, else the last submission. No
    * submission is accepted after a budget stop, so every accepted one counts.
    */
