@@ -97,9 +97,15 @@ Watchdog's probe is its own connection. `doctor` and `fix` always include a `hos
 | `codex`          | `~/.codex/config.toml` (`$CODEX_HOME`), `.codex/config.toml` when the project is trusted                |
 | `gemini`         | `~/.gemini/settings.json`, `.gemini/settings.json`                                                      |
 
-Within one host a server defined in more than one file comes from the last file in the list; its whole entry wins, fields are not merged. Hosts never override each other: a name configured identically in several hosts is checked once, and differing definitions are checked separately as `<name>@<host>`. Servers a host disables (`disabled`, Codex `enabled = false`, Claude Code `disabledMcpServers`, Gemini `mcp.excluded`) are not started.
+Within one host a server defined in more than one file comes from the last file in the list; its whole entry wins, fields are not merged. Hosts never override each other: a name configured identically in several hosts is checked once under its plain name, and differing definitions are checked separately as `<name>@<host>` (for example `db@cursor` and `db@claude-code`). `--approve` takes either form whenever it names one check: `db@cursor` selects Cursor's definition, and a plain name works unless several hosts define it differently, in which case Watchdog exits 2 and lists the `<name>@<host>` choices. Servers a host disables (`disabled`, Codex `enabled = false`, Claude Code `disabledMcpServers`, Gemini `mcp.excluded`) are not started.
 
-`doctor` adds `hosts` (the hosts read) and keeps `host` (the one host read, or `auto`). Each server carries `origin`: `path`, `label`, `host`, `layer` (`user`, `project` or `workspace`) and `shadowed`, the definitions it overrode; a `layer:<name>` finding says which file won. `config` lists the `files` read, `unreadable` files (each a failing finding with its line and column), `skipped` entries with the reason (`invalid_entry`, `unsupported_transport`, `untrusted_project`, `disabled_in_host`) and loader `warnings` such as `missing_env:<NAME>` or `needs_input:<id>`. Env and header values never appear, only their names.
+`doctor` adds `hosts` (the hosts read) and keeps `host` (the one host read, or `auto`). Each server carries `origin`: `path`, `label`, `host`, `layer` (`user`, `project` or `workspace`) and `shadowed`, the definitions it overrode; a `layer:<name>` finding says which file won. `config` lists the `files` read, `unreadable` files (each a failing finding with its line and column), `skipped` entries with the reason (`invalid_entry`, `unsupported_transport`, `untrusted_project`, `disabled_in_host`, `rejected_by_host`) and loader `warnings` such as `missing_env:<NAME>` or `needs_input:<id>`. Env and header values never appear, only their names.
+
+Watchdog reports what the host itself would do. A Claude Code entry with a `url` but no `type` is one Claude Code refuses, so Watchdog does not start it either: it is skipped as `rejected_by_host` (`detail: "missing_type"`), and a failing `config:rejected:<host>:<name>` finding says to add `"type": "http"` (or `"sse"`). An untrusted Codex project config is skipped as `untrusted_project` and never started. Unreadable files and refused entries fail `doctor` (exit 1) even when every probe passes.
+
+Not covered: VS Code Insiders and profiles, the VS Code settings `mcp` key and devcontainer configs; Windsurf Next and the Devin Desktop path; Copilot CLI `.github/mcp.json`; Gemini CLI system settings and trusted folders; Codex configs in parent directories; Claude Code managed, plugin and claude.ai connector servers; `envFile`; other hosts (OpenCode, Zed, Cline, Continue).
+
+`fix` edits Claude Code configs only (it writes `.mcp.json`). For a server another host configures, `fix` exits 2, says it cannot edit that host's config, names the file to edit, and gives `doctor --host <host>` as the next command; `fix --host <other host>` does the same. `fix` accepts the `<name>@claude-code` form `doctor` prints.
 
 ## Examples
 
@@ -179,7 +185,7 @@ An agent's loop: run `doctor`; on exit 4, show `approval.items` to the user and 
 | Command                      | Starts servers       | Notes                                                        |
 | ---------------------------- | -------------------- | ------------------------------------------------------------ |
 | `doctor` (default), `status` | Yes, after approval  | Reads every host's MCP config; `--host <id>` reads one       |
-| `fix`                        | Yes, after approval  | Claude Code configs; `--yes` applies, backs up `.mcp.json`   |
+| `fix`                        | Yes, after approval  | Claude Code only; `--yes` applies, backs up `.mcp.json`      |
 | `restore --from <backup>`    | No                   | Only from `.mcp-watchdog/backups/`                           |
 | `investigate --log <file>`   | No                   | Reads recordings offline; `--report <dir>`                   |
 | `report --check <dir>`       | No                   | Verifies a report against its manifest                       |

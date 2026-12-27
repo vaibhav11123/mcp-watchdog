@@ -20,7 +20,8 @@ mcp-watchdog guard -- <cmd> [args]          # Catalog Guard stdio proxy
 
 `doctor` reads Cursor, VS Code and Copilot CLI, Windsurf, Claude Code, Claude Desktop, Codex CLI
 and Gemini CLI configs, user and project files alike. Each server reports the config file it came
-from and the definitions it overrode.
+from and the definitions it overrode. `fix` edits Claude Code's `.mcp.json`; for other hosts it
+names the file to edit.
 
 Checking a server starts its command or connects to its URL with your credentials, so
 Watchdog asks first. In scripts and agents, pass `--approve <name,...|all>` or set
