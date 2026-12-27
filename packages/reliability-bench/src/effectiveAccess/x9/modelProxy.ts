@@ -21,6 +21,8 @@ export interface ModelExchange {
   /** Path without the query string, so no key-bearing query is ever kept. */
   path: string;
   model: string | null;
+  /** When the request reached the proxy, before pacing; absent in captures that predate it. */
+  arrivalWallMs?: number;
   startWallMs: number;
   endWallMs: number;
   status: number;
@@ -40,6 +42,11 @@ export interface ModelExchange {
   requestBody: unknown;
   responseText: string;
 }
+
+type ExchangeBase = Pick<
+  ModelExchange,
+  'seq' | 'arrivalWallMs' | 'method' | 'path' | 'model' | 'requestBody'
+>;
 
 export interface ModelProxyOptions {
   upstreamBase: string;
@@ -119,6 +126,8 @@ export class ModelProxy {
   private nextSlot = 0;
   private stopped = false;
   private spent = { requests: 0, tokens: 0 };
+  /** Requests admitted against the request budget that are still queued or in flight. */
+  private reserved = 0;
   private overBudget = false;
   private chain: Promise<void> = Promise.resolve();
   private readonly fetchImpl: typeof fetch;
@@ -195,6 +204,7 @@ export class ModelProxy {
     const seq = this.seq;
     const base = {
       seq,
+      arrivalWallMs: this.now(),
       method: req.method ?? 'GET',
       path: urlPath,
       model: modelOf(urlPath, requestBody),
@@ -223,37 +233,26 @@ export class ModelProxy {
       return;
     }
     const budget = this.opts.budget;
+    // Requests are reserved on admission so concurrent requests cannot overshoot the
+    // request budget. Tokens are only known from responses, so in-flight requests can
+    // still overshoot the token budget by their own usage.
     if (
       budget !== undefined &&
-      (this.spent.requests >= budget.requests || this.spent.tokens >= budget.tokens)
+      (this.spent.requests + this.reserved >= budget.requests || this.spent.tokens >= budget.tokens)
     ) {
-      const text = JSON.stringify({
-        error: {
-          code: 429,
-          status: 'RESOURCE_EXHAUSTED',
-          message: `ea-x10 harness: episode budget spent (${this.spent.requests} requests, ${this.spent.tokens} tokens); not sent upstream`,
-        },
-      });
-      const at = this.now();
-      this.exchanges.push({
-        ...base,
-        startWallMs: at,
-        endWallMs: at,
-        status: 429,
-        route: 'local_budget',
-        responseText: text,
-      });
-      if (!this.overBudget) {
-        this.overBudget = true;
-        this.opts.onBudgetExceeded?.();
-      }
-      res.writeHead(429, { 'content-type': 'application/json', connection: 'close' });
-      res.end(text);
+      this.answerBudgetSpent(res, base);
       return;
     }
+    if (budget !== undefined) this.reserved += 1;
     if (!this.stopped) await this.pace();
+    if (budget !== undefined && this.spent.tokens >= budget.tokens) {
+      this.reserved -= 1;
+      this.answerBudgetSpent(res, base);
+      return;
+    }
     const startWallMs = this.now();
     if (this.stopped) {
+      if (budget !== undefined) this.reserved -= 1;
       const text = JSON.stringify({
         error: {
           code: 429,
@@ -336,6 +335,31 @@ export class ModelProxy {
     }
   }
 
+  private answerBudgetSpent(res: http.ServerResponse, base: ExchangeBase): void {
+    const text = JSON.stringify({
+      error: {
+        code: 429,
+        status: 'RESOURCE_EXHAUSTED',
+        message: `ea-x10 harness: episode budget spent (${this.spent.requests} requests, ${this.spent.tokens} tokens); not sent upstream`,
+      },
+    });
+    const at = this.now();
+    this.exchanges.push({
+      ...base,
+      startWallMs: at,
+      endWallMs: at,
+      status: 429,
+      route: 'local_budget',
+      responseText: text,
+    });
+    if (!this.overBudget) {
+      this.overBudget = true;
+      this.opts.onBudgetExceeded?.();
+    }
+    res.writeHead(429, { 'content-type': 'application/json', connection: 'close' });
+    res.end(text);
+  }
+
   private finish(
     res: http.ServerResponse,
     exchange: ModelExchange,
@@ -344,6 +368,7 @@ export class ModelProxy {
   ): void {
     const status = exchange.status;
     this.exchanges.push(exchange);
+    if (this.opts.budget !== undefined) this.reserved -= 1;
     if (exchange.route === 'upstream') {
       this.spent.requests += 1;
       this.spent.tokens += totalTokensOf(text);

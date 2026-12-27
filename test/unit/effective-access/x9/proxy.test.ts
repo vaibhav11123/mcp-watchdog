@@ -142,6 +142,8 @@ describe('ea-x9 model proxy', () => {
     expect(waits).toEqual([5_000, 6_000]);
     const starts = proxy.getExchanges().map((e) => e.startWallMs);
     expect(starts).toEqual([1_000, 7_000, 13_000]);
+    const arrivals = proxy.getExchanges().map((e) => e.arrivalWallMs);
+    expect(arrivals).toEqual([1_000, 2_000, 7_000]);
   });
 
   it('records a network failure as upstream_error without a key', async () => {
@@ -356,5 +358,81 @@ describe('ea-x10 model proxy options', () => {
     expect((await post(base, '/v1beta/models/m:generateContent')).status).toBe(429);
     expect(calls()).toBe(1);
     expect(proxy.budgetExceeded).toBe(true);
+  });
+});
+
+describe('model proxy budget under concurrency', () => {
+  it('concurrent requests cannot overshoot the request budget', async () => {
+    let count = 0;
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const fetchImpl = (async () => {
+      count += 1;
+      await held;
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    const calls = () => count;
+    let clock = 0;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 6_000,
+      budget: { requests: 2, tokens: 1_000_000 },
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    const pending = [1, 2, 3, 4].map(
+      async () => (await post(base, '/v1beta/models/m:generateContent')).status,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    release();
+    const statuses = await Promise.all(pending);
+    expect(calls()).toBe(2);
+    expect([...statuses].sort()).toEqual([200, 200, 429, 429]);
+    expect(proxy.usage.requests).toBe(2);
+    const routes = proxy.getExchanges().map((e) => e.route);
+    expect(routes.filter((r) => r === 'local_budget')).toHaveLength(2);
+  });
+
+  it('rechecks the token budget after pacing', async () => {
+    let count = 0;
+    const fetchImpl = (async () => {
+      count += 1;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return new Response('{"usageMetadata":{"totalTokenCount":400}}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    let clock = 0;
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 6_000,
+      budget: { requests: 10, tokens: 400 },
+      fetchImpl,
+      now: () => clock,
+      sleep: async (ms) => {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        clock += ms;
+      },
+    });
+    const base = await proxy.start();
+    const [first, second] = await Promise.all([
+      post(base, '/v1beta/models/m:generateContent'),
+      post(base, '/v1beta/models/m:generateContent'),
+    ]);
+    expect([first.status, second.status]).toEqual([200, 429]);
+    expect(count).toBe(1);
+    expect(proxy.getExchanges().map((e) => e.route)).toEqual(['upstream', 'local_budget']);
   });
 });
