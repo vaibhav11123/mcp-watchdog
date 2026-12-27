@@ -65,6 +65,8 @@ export interface ScriptedGeminiExchange {
   /** Request body size; prompt tokens are estimated from it (chars / 4). */
   readonly request_chars: number;
   readonly prompt_tokens_estimate: number;
+  /** Reply parts size / 4. */
+  readonly output_tokens_estimate: number;
 }
 
 function textOf(parts: readonly GeminiPart[] | undefined): string {
@@ -97,7 +99,11 @@ export class ScriptedGeminiServer {
   private seq = 0;
   private failures: string[] = [];
 
-  constructor(private readonly policy: ScriptedGeminiPolicy) {
+  constructor(
+    private readonly policy: ScriptedGeminiPolicy,
+    /** Called as each exchange completes (usage accounting while the host runs). */
+    private readonly onExchange?: (exchange: ScriptedGeminiExchange) => void,
+  ) {
     this.server = http.createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on('data', (c: Buffer) => chunks.push(c));
@@ -145,12 +151,13 @@ export class ScriptedGeminiServer {
         ? calls.map((c) => ({ functionCall: { name: c.name, args: c.args } }))
         : [{ text: reply.text ?? '' }];
     const promptTokens = Math.ceil(raw.length / 4);
+    const outputTokens = Math.ceil(JSON.stringify(parts).length / 4);
     const payload = {
       candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP', index: 0 }],
       usageMetadata: {
         promptTokenCount: promptTokens,
-        candidatesTokenCount: 8,
-        totalTokenCount: promptTokens + 8,
+        candidatesTokenCount: outputTokens,
+        totalTokenCount: promptTokens + outputTokens,
       },
       modelVersion: parsed.model ?? 'scripted',
     };
@@ -161,7 +168,7 @@ export class ScriptedGeminiServer {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(payload));
     }
-    this.log.push({
+    const exchange: ScriptedGeminiExchange = {
       seq,
       agent: reply.agent,
       model: parsed.model,
@@ -172,7 +179,10 @@ export class ScriptedGeminiServer {
       reply_text: calls.length > 0 ? null : (reply.text ?? ''),
       request_chars: raw.length,
       prompt_tokens_estimate: promptTokens,
-    });
+      output_tokens_estimate: outputTokens,
+    };
+    this.log.push(exchange);
+    this.onExchange?.(exchange);
   }
 
   async start(): Promise<string> {

@@ -150,6 +150,7 @@ export function createStaticWorkersDriver(opts: StaticWorkersOptions = {}): ArmD
     async close() {
       await Promise.all([...sessions.values()].map((s) => s.close().catch(() => undefined)));
       sessions.clear();
+      histories.clear();
     },
   };
 }
