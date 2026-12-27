@@ -67,6 +67,15 @@ Method, the two passes and every per-server row: [docs/engineering/FIELD-STUDY-2
 2. **Reload**, open a folder, then click the **activity bar MCP Watchdog** icon → **Overview** (not the Extensions detail page).
 3. Overview lists the MCP servers Watchdog found and the file each came from. Click **Allow and run first check**; the first check starts right away. On failure: toast names the cause → **Fix…** → look for **Verified:** on the Overview row after recovery.
 
+## Try it safely
+
+See Watchdog catch a failure, fix it and verify the fix before you point it at your own servers:
+
+- **Editor:** Command Palette → **MCP Watchdog: Try the Demo (Synthetic Servers)**, or **Try the demo** on an empty Overview.
+- **Terminal:** `mcp-watchdog demo` (add `--json` for the machine document).
+
+The demo creates a temporary project with two synthetic MCP servers bundled with Watchdog: `demo-notes` is healthy, and `demo-weather` has its API key left blank in the config. Watchdog runs its real `doctor` and `fix` against that project. It names the cause (`auth.missing`), supplies the key from the demo's own environment in memory without writing it to the config, and re-probes to verify the fix. Every result is labelled a simulation. The demo never reads or writes your MCP configs, home directory or keys, and uses no network. When it finishes, fails or is interrupted, it stops every server it started and deletes the temporary project.
+
 ## Install channels
 
 | Channel                                                                                             | Who                                                      | How                                                                                                                 |
@@ -98,6 +107,7 @@ Unannounced CLI that checks the MCP servers of every major host from one termina
 git clone https://github.com/vaibhav11123/mcp-watchdog.git
 cd mcp-watchdog
 npm ci && npm run build
+node bin/mcp-watchdog.mjs demo                          # safe walkthrough on synthetic servers
 node bin/mcp-watchdog.mjs doctor                        # lists your servers, asks which to check
 node bin/mcp-watchdog.mjs doctor --approve github,linear # non-interactive: check these (or all)
 node bin/mcp-watchdog.mjs doctor --host cursor            # one host's config only
@@ -266,6 +276,7 @@ Watchdog keeps an in-memory ring of the last ~200 state transitions (not written
 - **MCP Watchdog: Remove Server** — Delete the key from the owning mcp.json (or Disable monitoring).
 - **MCP Watchdog: Review Servers and Run First Check** — Open the review on Overview (or the next setup step: trust the folder, open a folder, add MCP config).
 - **MCP Watchdog: Review Trusted Servers** — Change the approved subset or revoke trust.
+- **MCP Watchdog: Try the Demo (Synthetic Servers)** — Run `mcp-watchdog demo` from the bundled CLI and show its result in the **MCP Watchdog Demo** output channel: a diagnosis, a fix and its verification on synthetic servers in a temporary directory. Touches nothing of yours.
 - **MCP Watchdog: Enable Catalog Guard (Opt-in)…** — Inspect exact config diff, save `.mcp-watchdog/backups/` snapshot, and wrap a `stdio` server through Watchdog's generation-fenced `CatalogGuardBridge` (`stdio` only; HTTP/SSE entries remain unsupported in v1).
 - **MCP Watchdog: Disable Catalog Guard & Restore…** — Remove the guard from the entry in place, or restore the original `mcp.json` from `.mcp-watchdog/backups/` when nothing else in the file changed since. A running investigation keeps recording.
 - **MCP Watchdog: Investigate Server…** — With `investigation.enabled` on, preview the `mcp.json` diff, save a backup, and route one `stdio` server through the passive recorder (`record --log-dir`, one log per launch). Restart the server in your host and reproduce the problem. Watchdog's own health checks keep talking to the real server, so only the host's sessions are recorded.

@@ -460,6 +460,7 @@ describe('command registry', () => {
         'investigate',
         'report',
         'lab',
+        'demo',
       ]),
     );
   });
