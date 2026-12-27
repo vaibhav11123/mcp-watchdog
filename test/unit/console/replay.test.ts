@@ -12,9 +12,9 @@ import {
   roleLegend,
   roleTag,
   type ReplayConfig,
-} from '../../../packages/reliability-bench/src/console';
+} from '../../../packages/core/src/design';
 
-const KIT = path.resolve(__dirname, '../../../packages/reliability-bench/src/console');
+const KIT = path.resolve(__dirname, '../../../packages/core/src/design');
 
 function config(): ReplayConfig {
   const ev = (n: number, role: 'failed' | 'changed' | null) => ({
