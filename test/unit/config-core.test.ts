@@ -226,3 +226,11 @@ describe('emptyViewMessage', () => {
     ).toContain('Approval required');
   });
 });
+
+describe('emptyViewMessage restricted', () => {
+  it('explains that nothing is read or started', () => {
+    expect(emptyViewMessage({ kind: 'restricted' })).toMatch(
+      /Restricted Mode: Watchdog does not read MCP config or start servers/,
+    );
+  });
+});

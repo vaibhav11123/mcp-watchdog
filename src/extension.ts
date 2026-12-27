@@ -2,14 +2,39 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
 import { ServerMonitor, ServerStatus, ServerState } from './monitor';
-import { emptyViewMessage, loadMcpConfig, McpConfigStatus, watchMcpConfig } from './config';
+import {
+  configSearchLocations,
+  emptyViewMessage,
+  loadMcpConfig,
+  McpConfigStatus,
+  watchMcpConfig,
+} from './config';
 import type { McpServerConfig, ServerOrigin } from './config-core';
 import { McpStatusBar } from './statusBar';
 import { Logger } from './logger';
 import { ServersTreeProvider } from './serversTree';
-import { OverviewViewProvider } from './overviewView';
+import { OverviewViewProvider, type OverviewMessage } from './overviewView';
 import { STATE_PRESENTATION } from './ui/statePresentation';
-import { computeServerSetFingerprint, formatServerSummary, TrustStore } from './trust';
+import {
+  computeServerFingerprints,
+  computeServerSetFingerprint,
+  formatServerSummary,
+  TrustStore,
+} from './trust';
+import {
+  AWAITING_APPROVAL,
+  buildReview,
+  DEMO_COMMAND_ID,
+  mcpConfigSkeleton,
+  NOT_APPROVED,
+  ONBOARDING_STATE_KEY,
+  onboardingStage,
+  resolveOnboardingState,
+  type InstallKind,
+  type OnboardingStage,
+  type OnboardingState,
+  type ReviewModel,
+} from './onboarding';
 import { AlertManager, type AlertDecision } from './alerts';
 import { debounce, resolveServerOptions, type MonitorOptions } from './options';
 import { ConfigDiagnostics } from './configDiagnostics';
@@ -92,9 +117,15 @@ let lastConfigStatus: McpConfigStatus = { kind: 'no_workspace' };
 let configWatcher: vscode.Disposable | undefined;
 let trustStore: TrustStore;
 let extensionContext: vscode.ExtensionContext;
-let pendingServers: Record<string, McpServerConfig> | null = null;
-let pendingFingerprint: string | null = null;
-let trustPromptShown = false;
+let onboardingState: OnboardingState = { firstSeenVersion: 'unknown', approvedOnce: true };
+let installKind: InstallKind = 'existing';
+let currentReview: ReviewModel | undefined;
+let currentStage: OnboardingStage = 'no_workspace';
+let demoAvailable = false;
+let appliedContext = '';
+/** Host tests cannot open Restricted Mode (the test runner disables workspace trust). */
+let workspaceTrustOverrideForTests: boolean | undefined;
+const REVIEW_DEFERRED_KEY = 'mcpWatchdog.reviewDeferred';
 let alertManager: AlertManager;
 let lastAlertForTest: AlertDecision | undefined;
 const changedForTests = new vscode.EventEmitter<void>();
@@ -151,15 +182,90 @@ function annotateStatuses(list: ServerStatus[]): ServerStatus[] {
   });
 }
 
+function workspaceTrusted(): boolean {
+  return workspaceTrustOverrideForTests ?? vscode.workspace.isTrusted;
+}
+
+function reviewDeferred(): boolean {
+  const deferred = extensionContext.workspaceState.get<string>(REVIEW_DEFERRED_KEY);
+  return deferred !== undefined && deferred === currentReview?.fingerprint;
+}
+
 function refreshAllUi(): void {
   const list = annotateStatuses([...statuses.values()]);
+  const deferred = reviewDeferred();
+  currentStage = onboardingStage(lastConfigStatus, deferred);
   statusBar.update(statusesForChip(list, acceptedNames), lastConfigStatus);
   serversTreeProvider?.refresh();
-  overviewProvider?.update(list, lastConfigStatus, latencyHistory.snapshot());
+  overviewProvider?.update(list, lastConfigStatus, latencyHistory.snapshot(), {
+    review: currentReview,
+    deferred,
+    searchLocations:
+      lastConfigStatus.kind === 'no_config'
+        ? configSearchLocations().map(({ label, path: p }) => ({ label, path: p }))
+        : undefined,
+    demoAvailable,
+  });
   if (serversView) {
-    serversView.message = emptyViewMessage(lastConfigStatus);
+    // Empty stages use the view's welcome content (package.json viewsWelcome) instead.
+    serversView.message =
+      currentStage === 'review' || currentStage === 'deferred'
+        ? emptyViewMessage(lastConfigStatus)
+        : undefined;
   }
+  applyContextKeys();
   changedForTests.fire();
+}
+
+/** Drives viewsWelcome and walkthrough `when` clauses. */
+function applyContextKeys(): void {
+  const key = `${currentStage}|${demoAvailable}`;
+  if (key === appliedContext) return;
+  appliedContext = key;
+  void vscode.commands.executeCommand('setContext', 'mcpWatchdog.stage', currentStage);
+  void vscode.commands.executeCommand('setContext', 'mcpWatchdog.demoAvailable', demoAvailable);
+}
+
+async function refreshDemoAvailability(): Promise<void> {
+  if (demoAvailable) return;
+  try {
+    demoAvailable = (await vscode.commands.getCommands(true)).includes(DEMO_COMMAND_ID);
+  } catch {
+    demoAvailable = false;
+  }
+}
+
+function buildCurrentReview(
+  servers: Record<string, McpServerConfig>,
+  fingerprint: string,
+  sources: string[],
+): ReviewModel {
+  const globals = getOptions();
+  const per = getPerServerOverrides();
+  const authProbeServers: string[] = [];
+  const enabled = new Set<string>();
+  for (const name of Object.keys(servers)) {
+    const resolved = resolveServerOptions(globals, per, name);
+    if (!resolved.enabled) continue;
+    enabled.add(name);
+    if (resolved.options.authProbe) authProbeServers.push(name);
+  }
+  return buildReview({
+    fingerprint,
+    servers,
+    origins: serverOrigins,
+    sources,
+    approval: trustStore.get(),
+    firstTime: !onboardingState.approvedOnce,
+    isEnabled: (name) => enabled.has(name),
+    homeDir: os.homedir(),
+    plan: {
+      probeMode: globals.probeMode,
+      pingIntervalMs: globals.pingIntervalMs,
+      listsTools: Boolean(globals.checkEmptyTools || globals.detectToolDrift),
+      authProbeServers,
+    },
+  });
 }
 
 function transportOf(name: string): TransportKind {
@@ -278,7 +384,6 @@ function resetConfigWatcher(): void {
   configWatcher?.dispose();
   configWatcher = watchMcpConfig(() => {
     logger.info('[Watchdog] MCP config changed — reloading servers');
-    trustPromptShown = false;
     configDiagnostics?.refresh();
     void reloadServers();
   });
@@ -291,18 +396,20 @@ function requireApproval(): boolean {
 function setUntrustedPlaceholders(
   servers: Record<string, McpServerConfig>,
   sources: string[],
+  fingerprint: string,
 ): void {
   lastConfigStatus = {
     kind: 'untrusted',
     sources,
     serverCount: Object.keys(servers).length,
   };
+  currentReview = buildCurrentReview(servers, fingerprint, sources);
   for (const name of Object.keys(servers)) {
     statuses.set(name, {
       name,
       state: 'disconnected',
       retryCount: 0,
-      lastError: 'Awaiting approval',
+      lastError: AWAITING_APPROVAL,
     });
   }
 }
@@ -475,9 +582,9 @@ async function acceptFailure(
 ): Promise<void> {
   if (!serverName) return;
   const st = statuses.get(serverName);
-  if (st?.lastError === 'Awaiting approval') {
+  if (st?.lastError === AWAITING_APPROVAL) {
     void vscode.window.showInformationMessage(
-      'Use Review & Allow for untrusted servers — Accept is for probe failures only.',
+      'This server has not been checked yet. Review it in Overview first; Accept is for failed checks only.',
     );
     return;
   }
@@ -591,32 +698,99 @@ async function loadCredentialOverlay(
   }
 }
 
-async function offerTrustPrompt(): Promise<void> {
-  if (!pendingServers || !pendingFingerprint) {
-    const { status, config } = loadMcpConfig();
-    if (!config || status.kind !== 'ok') {
+/**
+ * One entry point for "start using Watchdog here", from the walkthrough, status bar,
+ * Servers rows and commands. Never approves by itself: approval happens in the
+ * Overview review (or the Choose servers list).
+ */
+async function reviewAndStart(): Promise<void> {
+  switch (currentStage) {
+    case 'restricted':
+      await vscode.commands.executeCommand('workbench.trust.manage');
       return;
-    }
-    pendingServers = config.servers;
-    pendingFingerprint = computeServerSetFingerprint(config.servers);
-  }
-
-  const count = Object.keys(pendingServers).length;
-  const choice = await vscode.window.showInformationMessage(
-    `MCP Watchdog: monitor ${count} MCP server(s)? This connects to them (stdio commands / HTTP URLs).`,
-    'Review & Allow',
-    'Not now',
-  );
-
-  if (choice === 'Review & Allow') {
-    await reviewTrustQuickPick();
-  } else {
-    telemetry.track('trust_decision', { outcome: 'deferred', allowedCount: 0 });
+    case 'no_workspace':
+      await vscode.commands.executeCommand('vscode.openFolder');
+      return;
+    case 'no_config':
+    case 'empty_servers':
+      await openMcpConfig();
+      return;
+    case 'deferred':
+      await resumeReview();
+      return;
+    default:
+      await focusServersView();
   }
 }
 
-async function reviewTrustQuickPick(): Promise<void> {
+async function onOverviewReviewMessage(msg: OverviewMessage): Promise<void> {
+  if (msg.type === 'approveReview' && typeof msg.fingerprint === 'string') {
+    await approveReviewed(msg.fingerprint);
+  } else if (msg.type === 'deferReview') {
+    await deferReview();
+  } else if (msg.type === 'resumeReview') {
+    await resumeReview();
+  }
+}
+
+/**
+ * Approves every server in the review the user saw. A config that changed after the
+ * review was rendered is not approved; the Overview re-renders with the new review.
+ */
+async function approveReviewed(fingerprint: string): Promise<boolean> {
+  if (!workspaceTrusted()) return false;
   const { status, config } = loadMcpConfig();
+  if (!config || status.kind !== 'ok') {
+    await reloadServers();
+    return false;
+  }
+  if (computeServerSetFingerprint(config.servers) !== fingerprint) {
+    logger.info('[Watchdog] MCP config changed after review was shown; showing the new review');
+    await reloadServers();
+    return false;
+  }
+  await recordApproval(fingerprint, config.servers, Object.keys(config.servers));
+  return true;
+}
+
+async function recordApproval(
+  fingerprint: string,
+  servers: Record<string, McpServerConfig>,
+  allowed: string[],
+): Promise<void> {
+  await trustStore.approve(fingerprint, allowed, computeServerFingerprints(servers));
+  await extensionContext.workspaceState.update(REVIEW_DEFERRED_KEY, undefined);
+  if (!onboardingState.approvedOnce) {
+    onboardingState = { ...onboardingState, approvedOnce: true };
+    await extensionContext.globalState.update(ONBOARDING_STATE_KEY, onboardingState);
+  }
+  logger.info(`[Watchdog] Approved monitoring ${allowed.length} server(s); running first check`);
+  telemetry.track('trust_decision', { outcome: 'allowed', allowedCount: allowed.length });
+  notifyValueMoment();
+  await reloadServers();
+}
+
+async function deferReview(): Promise<void> {
+  if (!currentReview) return;
+  await extensionContext.workspaceState.update(REVIEW_DEFERRED_KEY, currentReview.fingerprint);
+  telemetry.track('trust_decision', { outcome: 'deferred', allowedCount: 0 });
+  refreshAllUi();
+}
+
+async function resumeReview(): Promise<void> {
+  await extensionContext.workspaceState.update(REVIEW_DEFERRED_KEY, undefined);
+  refreshAllUi();
+  await focusServersView();
+}
+
+async function reviewTrustQuickPick(): Promise<void> {
+  if (!workspaceTrusted()) {
+    void vscode.window.showInformationMessage(
+      'MCP Watchdog does not start servers in Restricted Mode. Trust this folder first.',
+    );
+    return;
+  }
+  const { status, config, origins = {} } = loadMcpConfig();
   if (!config || status.kind !== 'ok') {
     void vscode.window.showInformationMessage('No MCP servers to review.');
     return;
@@ -632,10 +806,13 @@ async function reviewTrustQuickPick(): Promise<void> {
 
   const quickPick = vscode.window.createQuickPick<vscode.QuickPickItem & { serverName: string }>();
   quickPick.canSelectMany = true;
-  quickPick.title = 'MCP Watchdog: Trusted Servers';
-  quickPick.placeholder = 'Select servers to monitor. Confirm with none selected to revoke trust.';
+  quickPick.title = 'MCP Watchdog: Choose servers to check';
+  quickPick.placeholder =
+    'Selected servers are started and checked right away. Confirm with none selected to revoke approval.';
   quickPick.items = Object.entries(servers).map(([name, cfg]) => ({
-    label: `${name} — ${formatServerSummary(cfg)}`,
+    label: name,
+    description: origins[name]?.label,
+    detail: `${cfg.type === 'stdio' ? 'Starts' : 'Connects to'} ${redactSecrets(formatServerSummary(cfg))}`,
     serverName: name,
   }));
   quickPick.selectedItems = quickPick.items.filter((item) => preselected.has(item.serverName));
@@ -661,19 +838,16 @@ async function reviewTrustQuickPick(): Promise<void> {
     logger.info('[Watchdog] Trust revoked for this workspace');
     telemetry.track('trust_decision', { outcome: 'revoked', allowedCount: 0 });
     void vscode.window.showInformationMessage('MCP Watchdog: trust revoked for this workspace.');
-    trustPromptShown = false;
     await reloadServers();
     return;
   }
 
-  const allowed = selected.map((item) => item.serverName);
-  await trustStore.approve(fingerprint, allowed);
-  logger.info(`[Watchdog] Approved monitoring ${allowed.length} server(s)`);
-  telemetry.track('trust_decision', { outcome: 'allowed', allowedCount: allowed.length });
-  notifyValueMoment();
-  trustPromptShown = false;
-  await reloadServers();
-  await maybeFirstOpenNudge(extensionContext);
+  await recordApproval(
+    fingerprint,
+    servers,
+    selected.map((item) => item.serverName),
+  );
+  await focusServersView();
 }
 
 export interface McpWatchdogApi {
@@ -694,7 +868,21 @@ export interface McpWatchdogApi {
    * Host-test hook: Overview card click path (webview `data-action`).
    * Use `{ type: 'showOutput' }` to assert Show Log → Output, not reconnect.
    */
-  dispatchOverviewMessageForTests(msg: { type?: string; server?: string }): void;
+  dispatchOverviewMessageForTests(msg: OverviewMessage): void;
+  /** Host-test hook: first-run state as the Overview and context keys see it. */
+  getOnboardingForTests(): {
+    stage: OnboardingStage;
+    installKind: InstallKind;
+    approvedOnce: boolean;
+    reviewFingerprint?: string;
+    monitorCount: number;
+    demoAvailable: boolean;
+    overviewBody?: string;
+  };
+  /** Host-test hook: re-read the onboarding record as on a new activation. */
+  reloadOnboardingStateForTests(opts?: { clear?: boolean }): Promise<void>;
+  /** Host-test hook: act as if `workspace.isTrusted` were this value (undefined = real value). */
+  setWorkspaceTrustForTests(trusted: boolean | undefined): Promise<void>;
   getCatalogGuardStateForTests(): {
     provideCalls: number;
     resolveCalls: number;
@@ -716,9 +904,24 @@ export interface McpWatchdogApi {
   settleForTests(): Promise<void>;
 }
 
+async function loadOnboardingState(context: vscode.ExtensionContext): Promise<void> {
+  const version = (context.extension.packageJSON as { version?: string }).version ?? '0.0.0';
+  const resolved = resolveOnboardingState(
+    context.globalState.get(ONBOARDING_STATE_KEY),
+    context.globalState.keys(),
+    version,
+  );
+  onboardingState = resolved.state;
+  installKind = resolved.installKind;
+  if (resolved.changed) {
+    await context.globalState.update(ONBOARDING_STATE_KEY, onboardingState);
+  }
+}
+
 export async function activate(context: vscode.ExtensionContext): Promise<McpWatchdogApi> {
   extensionContext = context;
   trustStore = new TrustStore(context.globalState, workspacePath());
+  await loadOnboardingState(context);
 
   logger = new Logger();
   telemetry.init(context);
@@ -747,7 +950,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
   );
   statusBar = new McpStatusBar('mcpWatchdog.showStatus');
 
-  overviewProvider = new OverviewViewProvider(context.extensionUri);
+  overviewProvider = new OverviewViewProvider(
+    context.extensionUri,
+    (msg) => void onOverviewReviewMessage(msg),
+  );
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('mcpWatchdog.overview', overviewProvider),
   );
@@ -805,6 +1011,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
       trackUi('reviewTrust');
       return reviewTrustQuickPick();
     }),
+    vscode.commands.registerCommand('mcpWatchdog.reviewAndStart', () => reviewAndStart()),
     vscode.commands.registerCommand('mcpWatchdog.exportIncidentMarkdown', () => {
       trackUi('exportIncident');
       return exportIncidentMarkdown();
@@ -894,7 +1101,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     vscode.workspace.onDidChangeWorkspaceFolders(() => {
       trustStore = new TrustStore(extensionContext.globalState, workspacePath());
       resetConfigWatcher();
-      trustPromptShown = false;
+      void reloadServers();
+    }),
+    vscode.workspace.onDidGrantWorkspaceTrust(() => {
+      logger.info('[Watchdog] Folder trusted — loading MCP config');
       void reloadServers();
     }),
   );
@@ -949,6 +1159,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     }),
   );
 
+  await refreshDemoAvailability();
   try {
     await reloadServers();
   } catch (err) {
@@ -972,15 +1183,41 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     $set_once: { firstEditor: editor },
   });
 
-  // One hard first-open nudge (STATUS Convert) — not toast spam; once per install.
-  void maybeFirstOpenNudge(context);
-
   return {
     getStatuses: () => annotateStatuses([...statuses.values()]),
     getLastAlert: () => lastAlertForTest,
     revokeTrustForTests: async () => {
       await trustStore.revoke();
-      trustPromptShown = false;
+      await context.workspaceState.update(REVIEW_DEFERRED_KEY, undefined);
+      await reloadServers();
+    },
+    getOnboardingForTests: () => ({
+      stage: currentStage,
+      installKind,
+      approvedOnce: onboardingState.approvedOnce,
+      reviewFingerprint: currentReview?.fingerprint,
+      monitorCount: monitors.size,
+      demoAvailable,
+      overviewBody: overviewProvider?.getLastBodyForTests(),
+    }),
+    reloadOnboardingStateForTests: async (opts) => {
+      if (opts?.clear) {
+        for (const key of context.globalState.keys()) {
+          if (
+            key === ONBOARDING_STATE_KEY ||
+            key.startsWith('mcpWatchdog.trust.') ||
+            key === 'mcpWatchdog.didFirstOpenNudge' ||
+            key === 'mcpWatchdog.didRevealServersView'
+          ) {
+            await context.globalState.update(key, undefined);
+          }
+        }
+      }
+      await loadOnboardingState(context);
+      await reloadServers();
+    },
+    setWorkspaceTrustForTests: async (trusted) => {
+      workspaceTrustOverrideForTests = trusted;
       await reloadServers();
     },
     acceptFailureForTests: async (serverName: string) => {
@@ -992,7 +1229,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     setVerifiedOutcomeForTests: (serverName: string, outcome: VerifiedOutcome) => {
       setVerifiedOutcome(serverName, outcome);
     },
-    dispatchOverviewMessageForTests: (msg: { type?: string; server?: string }) => {
+    dispatchOverviewMessageForTests: (msg: OverviewMessage) => {
       overviewProvider?.dispatchMessage(msg);
     },
     getCatalogGuardStateForTests: () =>
@@ -1029,33 +1266,6 @@ async function focusServersView(): Promise<void> {
   await vscode.commands.executeCommand('mcpWatchdog.overview.focus');
 }
 
-const FIRST_OPEN_NUDGE_KEY = 'mcpWatchdog.didFirstOpenNudge';
-
-/**
- * Convert silent installs → Overview (STATUS Growth step 1).
- * One information prompt + focus; never a failure toast; once per machine install id store.
- */
-async function maybeFirstOpenNudge(context: vscode.ExtensionContext): Promise<void> {
-  if (context.globalState.get<boolean>(FIRST_OPEN_NUDGE_KEY)) {
-    return;
-  }
-  await context.globalState.update(FIRST_OPEN_NUDGE_KEY, true);
-  // Also mark legacy soft-reveal so older installs don't double-focus later.
-  await context.globalState.update('mcpWatchdog.didRevealServersView', true);
-
-  const choice = await vscode.window.showInformationMessage(
-    'MCP Watchdog is ready — open Overview to see MCP server health.',
-    'Open Overview',
-  );
-  trackUi('focusServersView');
-  if (choice === 'Open Overview') {
-    await focusServersView();
-  } else {
-    // Still reveal once so trust→UI cliff shrinks even if they dismiss.
-    await focusServersView();
-  }
-}
-
 function reloadServers(): Promise<void> {
   const run = reloadServersNow();
   reloadsInFlight.add(run);
@@ -1076,6 +1286,16 @@ async function reloadServersNow(): Promise<void> {
   statuses.clear();
 
   trustStore = new TrustStore(extensionContext.globalState, workspacePath());
+  currentReview = undefined;
+
+  if (!workspaceTrusted()) {
+    logger.info('[Watchdog] Restricted Mode — not reading MCP config or starting servers');
+    lastConfigStatus = { kind: 'restricted' };
+    serverOrigins = {};
+    serverConfigs = {};
+    refreshAllUi();
+    return;
+  }
 
   const loaded = loadMcpConfig();
   const { status, config } = loaded;
@@ -1109,16 +1329,13 @@ async function reloadServersNow(): Promise<void> {
             ? 'No workspace folder open'
             : 'MCP config not loaded';
     logger.info(`[Watchdog] ${detail}`);
-    pendingServers = null;
-    pendingFingerprint = null;
+    if (status.kind === 'no_config') await refreshDemoAvailability();
     statusBar.update([]);
     refreshAllUi();
     return;
   }
 
   const fingerprint = computeServerSetFingerprint(config.servers);
-  pendingServers = config.servers;
-  pendingFingerprint = fingerprint;
   const opts = getOptions();
 
   if (requireApproval()) {
@@ -1126,15 +1343,11 @@ async function reloadServersNow(): Promise<void> {
     const trusted = approval?.fingerprint === fingerprint ? new Set(approval.allowedServers) : null;
 
     if (!trusted) {
-      setUntrustedPlaceholders(config.servers, status.sources);
+      setUntrustedPlaceholders(config.servers, status.sources, fingerprint);
       logger.info(
-        `[Watchdog] ${Object.keys(config.servers).length} server(s) awaiting trust approval`,
+        `[Watchdog] ${Object.keys(config.servers).length} server(s) awaiting review in Overview`,
       );
       refreshAllUi();
-      if (!trustPromptShown) {
-        trustPromptShown = true;
-        void offerTrustPrompt();
-      }
       return;
     }
 
@@ -1144,7 +1357,7 @@ async function reloadServersNow(): Promise<void> {
           name,
           state: 'disconnected',
           retryCount: 0,
-          lastError: 'Not in trusted subset',
+          lastError: NOT_APPROVED,
         });
         continue;
       }
@@ -1309,21 +1522,17 @@ async function openMcpConfig(): Promise<void> {
   if (!pick) return;
 
   const uri = vscode.Uri.joinPath(root, ...pick.path.split('/'));
-  const template = pick.path.includes('.cursor')
-    ? '{\n  "mcpServers": {\n    "example": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-memory"]\n    }\n  }\n}\n'
-    : '{\n  "servers": {\n    "example": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-memory"]\n    }\n  }\n}\n';
-
-  await vscode.workspace.fs.writeFile(uri, Buffer.from(template, 'utf8'));
+  await vscode.workspace.fs.writeFile(uri, Buffer.from(mcpConfigSkeleton(pick.path), 'utf8'));
   const doc = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(doc);
   void vscode.window.showInformationMessage(
-    'MCP config created. Save the file to start monitoring.',
+    'MCP config created. Add your servers and save; Watchdog lists them for review.',
   );
 }
 
 async function reconnectAll(): Promise<void> {
-  if (lastConfigStatus.kind === 'untrusted') {
-    await offerTrustPrompt();
+  if (lastConfigStatus.kind === 'untrusted' || lastConfigStatus.kind === 'restricted') {
+    await reviewAndStart();
     return;
   }
   void vscode.window.showInformationMessage('MCP Watchdog: retrying probes…');
@@ -1331,8 +1540,8 @@ async function reconnectAll(): Promise<void> {
 }
 
 async function reconnectServer(): Promise<void> {
-  if (lastConfigStatus.kind === 'untrusted') {
-    await offerTrustPrompt();
+  if (lastConfigStatus.kind === 'untrusted' || lastConfigStatus.kind === 'restricted') {
+    await reviewAndStart();
     return;
   }
   const names = [...monitors.keys()];
@@ -1359,19 +1568,9 @@ const QUICK_PICK_ICON: Record<ServerState, string> = {
 };
 
 async function showStatusPanel(): Promise<void> {
-  if (lastConfigStatus.kind === 'untrusted') {
-    await offerTrustPrompt();
-    return;
-  }
-
-  if (statuses.size === 0) {
-    const msg =
-      lastConfigStatus.kind === 'no_workspace'
-        ? 'Open a workspace folder first.'
-        : lastConfigStatus.kind === 'no_config'
-          ? 'No MCP config found. Use "MCP Watchdog: Open MCP Config" or add .cursor/mcp.json / .vscode/mcp.json.'
-          : 'No MCP servers configured or all entries were invalid.';
-    void vscode.window.showInformationMessage(msg);
+  // Before the first check, the Overview explains the next step better than a list.
+  if (currentStage !== 'monitoring' || statuses.size === 0) {
+    await focusServersView();
     return;
   }
 

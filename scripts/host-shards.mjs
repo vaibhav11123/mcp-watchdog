@@ -5,6 +5,6 @@
  * in exactly one shard (scripts/test-host.mjs checks).
  */
 export const HOST_SHARDS = {
-  a: ['liveEh', 'trust', 'investigation'],
+  a: ['liveEh', 'trust', 'investigation', 'onboarding'],
   b: ['triage', 'alerts', 'catalogGuard', 'extension'],
 };

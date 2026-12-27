@@ -1,14 +1,29 @@
 import * as vscode from 'vscode';
 import type { ServerStatus } from './monitor';
 import type { McpConfigStatus } from './config';
-import { statusesSnapshot, renderOverviewBody, wrapOverviewDocument } from './ui/overviewHtml';
+import {
+  statusesSnapshot,
+  renderOverviewBody,
+  wrapOverviewDocument,
+  type OverviewContext,
+} from './ui/overviewHtml';
+
+export interface OverviewMessage {
+  type?: string;
+  server?: string;
+  fingerprint?: string;
+}
 
 export class OverviewViewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   /** Last full document HTML — re-applied on resolve/visibility so untrusted never sticks as no_workspace. */
   private lastHtml?: string;
+  private lastBody?: string;
 
-  constructor(private readonly extensionUri: vscode.Uri) {}
+  constructor(
+    private readonly extensionUri: vscode.Uri,
+    private readonly onReviewMessage: (msg: OverviewMessage) => void = () => {},
+  ) {}
 
   resolveWebviewView(
     webviewView: vscode.WebviewView,
@@ -35,16 +50,21 @@ export class OverviewViewProvider implements vscode.WebviewViewProvider {
       }
     });
 
-    webview.onDidReceiveMessage((msg: { type?: string; server?: string }) => {
+    webview.onDidReceiveMessage((msg: OverviewMessage) => {
       void this.dispatchMessage(msg);
     });
+  }
+
+  /** Host-test hook: body HTML of the last render (what the webview shows). */
+  getLastBodyForTests(): string | undefined {
+    return this.lastBody;
   }
 
   /**
    * Host-test / EH hook: same path as Overview webview button clicks
    * (failed-row Show Log → showOutput, not reconnect).
    */
-  dispatchMessage(msg: { type?: string; server?: string }): void {
+  dispatchMessage(msg: OverviewMessage): void {
     switch (msg.type) {
       case 'reconnectAll':
         void vscode.commands.executeCommand('mcpWatchdog.reconnectAll');
@@ -56,10 +76,21 @@ export class OverviewViewProvider implements vscode.WebviewViewProvider {
         void vscode.commands.executeCommand('mcpWatchdog.showOutput');
         break;
       case 'openFolder':
-        void vscode.commands.executeCommand('workbench.action.openFolder');
+        void vscode.commands.executeCommand('vscode.openFolder');
+        break;
+      case 'manageTrust':
+        void vscode.commands.executeCommand('workbench.trust.manage');
+        break;
+      case 'openDemo':
+        void vscode.commands.executeCommand('mcpWatchdog.openDemo');
         break;
       case 'reviewTrust':
         void vscode.commands.executeCommand('mcpWatchdog.reviewTrust');
+        break;
+      case 'approveReview':
+      case 'deferReview':
+      case 'resumeReview':
+        this.onReviewMessage(msg);
         break;
       case 'reconnect':
         if (typeof msg.server === 'string') {
@@ -81,15 +112,20 @@ export class OverviewViewProvider implements vscode.WebviewViewProvider {
     statuses: ServerStatus[],
     configStatus: McpConfigStatus,
     latencyByServer: Record<string, number[]> = {},
+    context?: OverviewContext,
   ): void {
-    const snapshot = statusesSnapshot(statuses, configStatus, latencyByServer);
-    const html = wrapOverviewDocument(renderOverviewBody(snapshot), String(Date.now()));
+    const snapshot = statusesSnapshot(statuses, configStatus, latencyByServer, context);
+    const body = renderOverviewBody(snapshot);
+    const html = wrapOverviewDocument(body, String(Date.now()));
+    this.lastBody = body;
     this.lastHtml = html;
     if (this.view) {
       this.view.webview.html = html;
     }
     if (!this.view) return;
-    if (statuses.some((s) => s.state === 'failed' || s.state === 'degraded')) {
+    if (configStatus.kind === 'untrusted') {
+      this.view.description = 'Needs review';
+    } else if (statuses.some((s) => s.state === 'failed' || s.state === 'degraded')) {
       this.view.description = 'Needs attention';
     } else if (statuses.length > 0 && statuses.every((s) => s.state === 'healthy')) {
       this.view.description = 'All healthy';

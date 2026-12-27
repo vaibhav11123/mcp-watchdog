@@ -9,6 +9,8 @@ export interface MementoLike {
 export interface TrustApproval {
   fingerprint: string;
   allowedServers: string[];
+  /** Per-server fingerprints at approval time; absent on approvals from older releases. */
+  serverFingerprints?: Record<string, string>;
 }
 
 /** Strip query/fragment so tokens in URLs never appear in trust UI. */
@@ -54,6 +56,19 @@ export function computeServerSetFingerprint(servers: Record<string, McpServerCon
   return createHash('sha256').update(lines.join('\n'), 'utf8').digest('hex');
 }
 
+/** Same inputs as the set fingerprint, per server, so a review can mark new or changed entries. */
+export function computeServerFingerprints(
+  servers: Record<string, McpServerConfig>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of Object.keys(servers).sort()) {
+    out[name] = createHash('sha256')
+      .update(fingerprintEntry(name, servers[name]), 'utf8')
+      .digest('hex');
+  }
+  return out;
+}
+
 export class TrustStore {
   constructor(
     private readonly memento: MementoLike,
@@ -68,10 +83,15 @@ export class TrustStore {
     return this.memento.get<TrustApproval>(this.storageKey());
   }
 
-  approve(fingerprint: string, allowedServers: string[]): Thenable<void> {
+  approve(
+    fingerprint: string,
+    allowedServers: string[],
+    serverFingerprints?: Record<string, string>,
+  ): Thenable<void> {
     return this.memento.update(this.storageKey(), {
       fingerprint,
       allowedServers: [...allowedServers].sort(),
+      ...(serverFingerprints ? { serverFingerprints } : {}),
     });
   }
 

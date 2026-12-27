@@ -21,6 +21,8 @@ export interface FlapState {
   failureTimes: number[];
   flapping: boolean;
   flapAlertSent: boolean;
+  /** A server that never answered is retrying, not flapping; its failure alert names the cause. */
+  seenHealthy?: boolean;
 }
 
 const FLAP_WINDOW_MS = 10 * 60 * 1000;
@@ -52,6 +54,7 @@ export function decideAlert(
   degradedAlertDelayMs = DEFAULT_DEGRADED_ALERT_DELAY_MS,
 ): { alert?: AlertDecision; flap: FlapState; degradedSince?: number } {
   const outFlap = { ...flap, failureTimes: [...flap.failureTimes] };
+  if (next.state === 'healthy') outFlap.seenHealthy = true;
 
   if (notify === 'none' || next.disabled) {
     return { flap: outFlap, degradedSince };
@@ -84,7 +87,7 @@ export function decideAlert(
   }
 
   const isFailureTransition =
-    (prevState === 'healthy' || prevState === 'connecting') &&
+    (prevState === 'healthy' || (prevState === 'connecting' && outFlap.seenHealthy === true)) &&
     (nextState === 'degraded' || nextState === 'failed');
 
   if (isFailureTransition) {
