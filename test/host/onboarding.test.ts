@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import {
@@ -177,12 +178,35 @@ suite('MCP Watchdog first run (host)', () => {
       ]) {
         assert.ok(body.includes(expected), `no-config state should show "${expected}"`);
       }
-      assert.strictEqual(ob.demoAvailable, false);
-      assert.ok(!body.includes('openDemo'), 'demo button waits for the demo command');
+      assert.strictEqual(ob.demoAvailable, true);
+      assert.ok(body.includes('data-action="openDemo"'), 'no-config state offers the demo');
     } finally {
       for (const f of moved) fs.renameSync(`${f}.bak`, f);
       await vscode.commands.executeCommand('mcpWatchdog.refresh');
     }
     await waitForStage(api, 'review');
+  });
+
+  test('Try the demo runs the bundled CLI on synthetic servers and cleans up', async () => {
+    const sandboxes = () =>
+      new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('mcp-watchdog-demo-')));
+    const before = sandboxes();
+    const monitorsBefore = api.getOnboardingForTests().monitorCount;
+    const result = (await vscode.commands.executeCommand('mcpWatchdog.openDemo')) as
+      | { exitCode: number | null; text: string; cancelled: boolean }
+      | undefined;
+    assert.ok(result, 'demo returned a result');
+    assert.strictEqual(result.exitCode, 0, result.text);
+    assert.strictEqual(result.cancelled, false);
+    assert.match(result.text, /^Simulation on synthetic servers/);
+    assert.ok(result.text.includes('auth.missing'), 'names the diagnosed cause');
+    assert.ok(result.text.includes('Verified   resolved'), 'fix verified');
+    assert.ok(result.text.includes('$ npx mcp-watchdog doctor'), 'next step for the terminal');
+    assert.deepStrictEqual(
+      [...sandboxes()].filter((n) => !before.has(n)),
+      [],
+      'demo sandbox removed',
+    );
+    assert.strictEqual(api.getOnboardingForTests().monitorCount, monitorsBefore);
   });
 });
