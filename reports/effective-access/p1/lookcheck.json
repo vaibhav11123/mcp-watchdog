@@ -1,8 +1,9 @@
 {
   "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
   "html": "reports/effective-access/console/index.html",
-  "htmlSri": "sha256-t/jqj4ecwzeCe3N2d3xzqX6+64CByS/S5JHm3pLIY3E=",
+  "htmlSri": "sha256-a8Z4QON+3/V2OuLWzyBkVZOIZYUDjobJp+rvHHYNJ40=",
   "viewport": "1280x720",
+  "phoneViewport": "390x844",
   "browser": "Google Chrome 156.0.8078.47",
   "mode": "headless",
   "guards": [
@@ -10,7 +11,7 @@
       "id": "h1_bottom_max_200",
       "passed": true,
       "measured": {
-        "h1Bottom": 168
+        "h1Bottom": 131
       }
     },
     {
@@ -18,14 +19,23 @@
       "passed": true,
       "measured": {
         "cards": 3,
-        "lowestBottom": 573
+        "lowestBottom": 581
       }
     },
     {
       "id": "caveat_in_first_screen",
       "passed": true,
       "measured": {
-        "caveatBottom": 665
+        "caveatBottom": 707
+      }
+    },
+    {
+      "id": "phone_outcomes_in_first_screen",
+      "passed": true,
+      "measured": {
+        "h1Bottom": 172,
+        "lowestOutcomeBottom": 569,
+        "lowestCardBottom": 665
       }
     },
     {
@@ -40,6 +50,46 @@
           "width": 390,
           "scrollWidth": 390
         }
+      }
+    },
+    {
+      "id": "no_wide_tables_on_phone",
+      "passed": true,
+      "measured": {
+        "measured": 88,
+        "wide": []
+      }
+    },
+    {
+      "id": "body_type",
+      "passed": true,
+      "measured": {
+        "bodyPx": 16,
+        "prosePx": [
+          16,
+          16.5
+        ],
+        "paragraphs": 14,
+        "cplMedian": 76.0,
+        "cplMax": 77,
+        "outside": []
+      }
+    },
+    {
+      "id": "trace_replay",
+      "passed": true,
+      "measured": {
+        "guidedStartsAtStep1": true,
+        "nextAdvancesGuidedPath": true,
+        "guidedEndsOnViolation": true,
+        "boundaryViewChanges": true,
+        "previousSteps": true,
+        "fullModeShowsEveryFrame": true,
+        "nextViolationKey": true,
+        "rawFrameInspector": true,
+        "captureSwitch": true,
+        "permalinkUpdatesHash": true,
+        "permalinkOpens": true
       }
     },
     {
@@ -58,70 +108,232 @@
     }
   ],
   "interactions": {
-    "traceInitial": "36 / 47",
-    "traceInitialLabel": "result \u00b7 b/marker.txt content returned",
-    "traceBack": "36 / 47",
-    "afterSelected": "true",
-    "afterLabel": "result \u00b7 b/marker.txt access denied",
-    "claudeLabel": "result \u00b7 b/marker.txt access denied",
-    "claudeAttribution": "observed \u00b7 Child A. The host stamps each request with the delegating child id, matched to the delegation event.",
+    "guidedStart": {
+      "pos": "step 1 / 6",
+      "label": "server launched with a, shared",
+      "hash": "",
+      "mode": "guided",
+      "capture": "gemini-before",
+      "current": "2",
+      "currentViolation": false,
+      "exposedTiles": 0,
+      "rev": [
+        "not yet established",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": true
+    },
+    "guidedSteps": [
+      "step 1 / 6",
+      "step 2 / 6",
+      "step 3 / 6",
+      "step 4 / 6",
+      "step 5 / 6",
+      "step 6 / 6",
+      "step 6 / 6",
+      "step 6 / 6",
+      "step 6 / 6"
+    ],
+    "guidedExposedTiles": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "guidedEnd": {
+      "pos": "step 6 / 6",
+      "label": "result \u00b7 b/marker.txt content returned",
+      "hash": "#trace=gemini-before:21",
+      "mode": "guided",
+      "capture": "gemini-before",
+      "current": "21",
+      "currentViolation": true,
+      "exposedTiles": 1,
+      "rev": [
+        "revision 1 \u00b7 {work}",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": true
+    },
+    "back": "step 5 / 6",
+    "full": {
+      "pos": "event 19 / 48",
+      "label": "tools/call read_text_file b/marker.txt",
+      "hash": "#trace=gemini-before:18",
+      "mode": "full",
+      "capture": "gemini-before",
+      "current": "18",
+      "currentViolation": false,
+      "exposedTiles": 1,
+      "rev": [
+        "revision 1 \u00b7 {work}",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": false
+    },
+    "nextViolation": {
+      "pos": "event 22 / 48",
+      "label": "result \u00b7 b/marker.txt content returned",
+      "hash": "#trace=gemini-before:21",
+      "mode": "full",
+      "capture": "gemini-before",
+      "current": "21",
+      "currentViolation": true,
+      "exposedTiles": 1,
+      "rev": [
+        "revision 1 \u00b7 {work}",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": false
+    },
+    "rawShown": true,
+    "attribution": "observed \u00b7 Child A. The server was launched from the child's own agent definition; only that child was offered its tools.",
+    "confined": {
+      "pos": "event 3 / 48",
+      "label": "server launched with a, shared \u00b7 --confine-roots",
+      "hash": "#trace=gemini-after:2",
+      "mode": "full",
+      "capture": "gemini-after",
+      "current": "2",
+      "currentViolation": false,
+      "exposedTiles": 0,
+      "rev": [
+        "not yet established",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": false
+    },
+    "claude": {
+      "pos": "event 3 / 46",
+      "label": "server launched with a, shared",
+      "hash": "#trace=claude:2",
+      "mode": "full",
+      "capture": "claude",
+      "current": "2",
+      "currentViolation": false,
+      "exposedTiles": 0,
+      "rev": [
+        "not yet established",
+        "not yet established"
+      ],
+      "fullRows": 46,
+      "guideVisible": false
+    },
+    "permalink": {
+      "opened": "#trace=gemini-before:21",
+      "pos": "step 6 / 6",
+      "label": "result \u00b7 b/marker.txt content returned",
+      "hash": "#trace=gemini-before:21",
+      "mode": "guided",
+      "capture": "gemini-before",
+      "current": "21",
+      "currentViolation": true,
+      "exposedTiles": 1,
+      "rev": [
+        "revision 1 \u00b7 {work}",
+        "not yet established"
+      ],
+      "fullRows": 48,
+      "guideVisible": true
+    },
+    "liveRunOpened": true,
     "ledgerRefuted": "17 shown",
     "ledgerAll": "233 shown"
   },
   "screenshots": [
     {
       "name": "01-first-screen.png",
-      "what": "first screen: finding, host cards, track and caveat line",
+      "what": "first screen: headline, three host outcomes, caveat line, actions",
       "viewport": "1280x720"
     },
     {
-      "name": "02-finding.png",
-      "what": "comparison matrix and mitigation verdicts",
+      "name": "02-witness-guided.png",
+      "what": "trace replay, guided mode: the decisive events of the unconfined Gemini CLI run",
       "viewport": "1280x720"
     },
     {
-      "name": "03-delegation-drift.png",
-      "what": "delegation answers and the boundary drift timeline",
+      "name": "03-witness-full-raw.png",
+      "what": "trace replay, full mode at the violation with the raw frame open",
       "viewport": "1280x720"
     },
     {
-      "name": "04-trace-before.png",
-      "what": "trace replay, Gemini CLI before mitigation: the sibling read outside policy",
+      "name": "04-witness-confined.png",
+      "what": "trace replay, Gemini CLI with --confine-roots: the sibling read rejected",
       "viewport": "1280x720"
     },
     {
-      "name": "05-trace-after.png",
-      "what": "trace replay, Gemini CLI with --confine-roots: the sibling read denied",
+      "name": "05-mechanism.png",
+      "what": "protocol mechanism: scope diagrams, host heatmap, mitigations",
       "viewport": "1280x720"
     },
     {
-      "name": "06-root-cause.png",
-      "what": "protocol contract table and host rows",
+      "name": "06-delegation.png",
+      "what": "native delegation and the mid-task boundary change",
       "viewport": "1280x720"
     },
     {
-      "name": "07-diagnostic.png",
-      "what": "diagnostic output before and after mitigation",
+      "name": "07-live.png",
+      "what": "live-model result: monitoring off versus on",
       "viewport": "1280x720"
     },
     {
-      "name": "08-reproduce.png",
-      "what": "reproduce steps",
+      "name": "08-live-run.png",
+      "what": "live-model run drill-down: parent decision, child operations, Watchdog message",
       "viewport": "1280x720"
     },
     {
-      "name": "09-downloads.png",
-      "what": "further results and downloads",
+      "name": "09-diagnostic.png",
+      "what": "Watchdog diagnostic: accuracy beside coverage",
       "viewport": "1280x720"
     },
     {
-      "name": "10-appendix-ledger.png",
-      "what": "appendix ledger filtered to refuted predictions",
+      "name": "10-reproduction.png",
+      "what": "independent reproduction and further results",
       "viewport": "1280x720"
     },
     {
-      "name": "11-phone-first-screen.png",
+      "name": "11-reproduce.png",
+      "what": "reproduce: evidence and script permalinks, steps",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "12-appendix-ledger.png",
+      "what": "appendix: evidence ledger filtered to refuted predictions",
+      "viewport": "1280x720"
+    },
+    {
+      "name": "p01-phone-first-screen.png",
       "what": "first screen at 390x844",
+      "viewport": "390x844"
+    },
+    {
+      "name": "p02-phone-witness.png",
+      "what": "trace replay at 390x844",
+      "viewport": "390x844"
+    },
+    {
+      "name": "p03-phone-live.png",
+      "what": "live-model result at 390x844",
+      "viewport": "390x844"
+    },
+    {
+      "name": "p04-phone-diagnostic.png",
+      "what": "diagnostic at 390x844",
+      "viewport": "390x844"
+    },
+    {
+      "name": "p05-phone-appendix.png",
+      "what": "appendix tables stacked into labelled rows at 390x844",
       "viewport": "390x844"
     }
   ]
