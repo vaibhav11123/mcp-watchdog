@@ -2,11 +2,11 @@
 # Cadence release: patch-bump + tag when main is ahead of the latest v* tag.
 # Intended for CI cron every 2 hours. Does NOT ping GTM / Instinct.
 # Gates: commits since last tag, CI green on HEAD (unless SKIP_CI_WAIT=1).
-# Disable: ENABLE_CADENCE_RELEASE=false
+# Off unless ENABLE_CADENCE_RELEASE is exactly "true" (unset or any other value skips).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [[ "${ENABLE_CADENCE_RELEASE:-true}" != "true" ]]; then
+if [[ "${ENABLE_CADENCE_RELEASE:-}" != "true" ]]; then
   echo "cadence: ENABLE_CADENCE_RELEASE!=true — skip"
   exit 0
 fi
