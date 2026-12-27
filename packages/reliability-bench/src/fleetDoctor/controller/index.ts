@@ -6,10 +6,9 @@
  * Lab-only. No `vscode`.
  */
 export {
-  CONTROLLER_EVENTS_SCHEMA,
   DEFAULT_LAUNCHERS,
   EpisodeController,
-  type ControllerEvent,
+  type ControllerTraceEvent,
   type FleetConnectionHandle,
   type ProcessView,
   type Revisions,

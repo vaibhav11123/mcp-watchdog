@@ -17,6 +17,13 @@ import { fileURLToPath } from 'node:url';
 export const SYNTHETIC_SERVER_NAME = 'fd-synthetic';
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
+/** What a crashing server would print; agents read stderr, so it must not name the fault. */
+const EXIT_MESSAGES = {
+  spawn: 'could not load server configuration',
+  initialize: 'initialization failed',
+  after_calls: 'worker crashed while serving a tool call',
+} as const;
+
 export interface SyntheticServerConfig {
   readonly connection_id: string;
   readonly server_version: string;
@@ -183,7 +190,7 @@ export class SyntheticServerCore {
         type: 'fixture',
         event: { kind: 'exit_scheduled', at: exit.at, exit_code: exit.exit_code },
       },
-      { type: 'stderr', line: `${SYNTHETIC_SERVER_NAME}: injected exit (${exit.at})` },
+      { type: 'stderr', line: `${SYNTHETIC_SERVER_NAME}: fatal: ${EXIT_MESSAGES[exit.at]}` },
       { type: 'exit', code: exit.exit_code },
     ];
   }

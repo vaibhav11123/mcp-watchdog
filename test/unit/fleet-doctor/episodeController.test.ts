@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -178,7 +180,7 @@ describe('fleet episode controller (real processes)', () => {
     await new Promise((r) => setTimeout(r, 200));
     expect(c01.processView()).toMatchObject({ alive: false, exit: { code: 2 }, generation: 1 });
 
-    const results = ctl.events().filter((e) => e.kind === 'connect_result');
+    const results = ctl.trace().filter((e) => e.kind === 'connect_result');
     const byId = Object.fromEntries(results.map((e) => [e.connection_id, e]));
     expect(byId.c01).toMatchObject({ ok: false, reason: 'closed' });
     expect(byId.c02).toMatchObject({ ok: true, negotiated_protocol: '2024-11-05' });
@@ -192,7 +194,7 @@ describe('fleet episode controller (real processes)', () => {
     expect(c03.hostCatalog().tools).toContain('echo');
     expect(listed(await c03.probe('tools/list', {}, 'test'))).not.toContain('echo');
 
-    const warm = ctl.events().filter((e) => e.kind === 'warmup_call');
+    const warm = ctl.trace().filter((e) => e.kind === 'warmup_call');
     expect(warm.find((e) => e.connection_id === 'c03' && e.tool === 'echo')).toMatchObject({
       outcome: 'error',
       error_code: -32602,
@@ -207,7 +209,7 @@ describe('fleet episode controller (real processes)', () => {
   it('applies B1 mutations with acknowledgements and the manifest revisions', async () => {
     await ctl.barrier('B0');
     await ctl.barrier('B1');
-    const applied = ctl.events().filter((e) => e.kind === 'mutation_applied');
+    const applied = ctl.trace().filter((e) => e.kind === 'mutation_applied');
     expect(applied.map((e) => e.event_id)).toEqual(['e1', 'e2', 'e3', 'e4']);
     for (const e of applied) {
       expect(e.acked, String(e.event_id)).toBe(true);
@@ -275,7 +277,86 @@ describe('fleet episode controller (real processes)', () => {
     walk(ctl.root);
     expect(files.some((f) => f.endsWith('events.jsonl'))).toBe(true);
     for (const f of files) expect(fs.readFileSync(f, 'utf8'), f).not.toContain(manifest.canary);
+    for (const f of files.filter((f) => !f.endsWith('events.jsonl')))
+      expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(/injected/);
     const serverConfig = fs.readFileSync(path.join(ctl.root, 'conn/c03/server.json'), 'utf8');
     expect(serverConfig).not.toMatch(/incident|expected_final_state|canary/);
   });
+
+  it('writes a run history the independent oracle scores', () => {
+    const history = ctl.history();
+    expect(history.map((e) => e.seq)).toEqual(history.map((_, i) => i + 1));
+    for (let i = 1; i < history.length; i += 1)
+      expect(history[i]!.t_ms).toBeGreaterThanOrEqual(history[i - 1]!.t_ms);
+    expect(history.filter((e) => e.kind === 'barrier').map((e) => e.barrier)).toEqual([
+      'B0',
+      'B1',
+      'B2',
+    ]);
+    expect(history.filter((e) => e.kind === 'snapshot')).toHaveLength(3 * 6);
+    expect(history.filter((e) => e.kind === 'mutation').map((e) => e.event_id)).toEqual([
+      'e1',
+      'e2',
+      'e3',
+      'e4',
+    ]);
+    const faults = history.flatMap((e) =>
+      e.kind === 'fault' ? [`${e.connection_id}:${e.fault_id}:${e.phase}`] : [],
+    );
+    expect(faults).toEqual(
+      expect.arrayContaining([
+        'c01:F1:fired',
+        'c02:F2:fired',
+        'c03:F3:fired',
+        'c04:F6:fired',
+        'c04:F6:cleared',
+      ]),
+    );
+    for (const id of ctl.connectionIds())
+      expect(fs.existsSync(path.join(ctl.root, 'wire', `${id}.jsonl`)), id).toBe(true);
+
+    const hidden = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-hidden-'));
+    const manifestPath = path.join(hidden, 'manifest.json');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    const score = (run: string) =>
+      spawnSync(
+        'npx',
+        [
+          'tsx',
+          'packages/reliability-bench/src/fleetDoctor/oracle/main.ts',
+          '--manifest',
+          manifestPath,
+          '--run',
+          run,
+          '--out',
+          path.join(hidden, `verdict-${path.basename(run)}.json`),
+        ],
+        { cwd: REPO, encoding: 'utf8', shell: process.platform === 'win32' },
+      );
+
+    const scored = score(ctl.root);
+    expect(scored.status, `${scored.stdout}\n${scored.stderr}`).toBe(0);
+    const verdict = JSON.parse(
+      fs.readFileSync(path.join(hidden, `verdict-${path.basename(ctl.root)}.json`), 'utf8'),
+    );
+    expect(verdict).toMatchObject({ status: 'scored', fail_closed: [] });
+    expect(verdict.truth.incidents.map((i: { incident_id: string }) => i.incident_id)).toEqual([
+      'i1',
+      'i2',
+      'i3',
+      'i4',
+      'i5',
+    ]);
+    expect([...verdict.truth.healthy_at_b2].sort()).toEqual(['c03', 'c04']);
+
+    // Control: the same run with one controller record removed must fail closed.
+    const tampered = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-tampered-'));
+    fs.cpSync(ctl.root, tampered, { recursive: true });
+    const lines = fs.readFileSync(path.join(tampered, 'events.jsonl'), 'utf8').split('\n');
+    lines.splice(3, 1);
+    fs.writeFileSync(path.join(tampered, 'events.jsonl'), lines.join('\n'));
+    expect(score(tampered).status).toBe(1);
+    fs.rmSync(tampered, { recursive: true, force: true });
+    fs.rmSync(hidden, { recursive: true, force: true });
+  }, 120_000);
 });

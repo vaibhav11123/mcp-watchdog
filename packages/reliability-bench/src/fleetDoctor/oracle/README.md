@@ -28,8 +28,9 @@ The manifest must live outside the run directory. The verdict defaults to
 | `wire/<conn>.jsonl`  | wire tap            | `mcp-wire-tap/v1` frames. The oracle reads `initialize` itself                                                                                                                                     |
 | anything else        | agent-visible       | Scanned for the manifest canary and path                                                                                                                                                           |
 
-All records in `events.jsonl` and `tool-calls.jsonl` share one gap-free `seq` and non-decreasing
-`t_ms`. A run that breaks the contract fails closed, with the offending seq or line as witness.
+`events.jsonl` and `tool-calls.jsonl` each carry their own gap-free `seq`, and both use one episode
+clock: `t_ms` (`t_request_ms` for tool calls) never decreases within a file. A run that breaks the
+contract fails closed, with the offending seq or line as witness.
 
 ## Verdict
 

@@ -9,8 +9,20 @@
  *
  * The controller is the only reader of the manifest. Servers get their own
  * config file (no canary, no incident truth); diagnostic tools get
- * `FleetConnectionHandle`s. The controller's event log is lab ground truth
- * for the oracle, never shown to a diagnosing agent.
+ * `FleetConnectionHandle`s.
+ *
+ * Two logs, one monotonic episode clock:
+ * - `history()`: the oracle's run history (`fleet-controller-event/v1`,
+ *   `oracle/README.md`), written to `events.jsonl` at close. Barriers, applied
+ *   mutations, fault fire and clear, process lifecycle and one truth snapshot
+ *   per connection per barrier. Lab ground truth, never shown to an agent.
+ * - `trace()`: in-memory detail (connect results, warm-up calls, revisions
+ *   reached) for tests and reproducibility checks. Never written to the run
+ *   directory, which the oracle treats as agent-visible.
+ *
+ * At close the run directory also gets `wire/<connection_id>.jsonl` (every
+ * generation's raw wire tap, concatenated) and an empty `tool-calls.jsonl`
+ * when no diagnostic tool server wrote one.
  */
 
 import fs from 'node:fs';
@@ -25,9 +37,16 @@ import {
   type ScheduledEvent,
   type ServerFixture,
 } from '../manifest';
+import {
+  CONTROLLER_EVENT_SCHEMA,
+  RUN_FILES,
+  type ConnectionSnapshot,
+  type ControllerEvent,
+} from '../oracle/history';
 import type { Barrier, Dimension, FleetHost } from '../vocabulary';
 import { WARMUP_CALLS } from '../scenario/generate';
 import {
+  CLIENT_PROTOCOL_VERSION,
   REFERENCE_HOST_ID,
   ReferenceHost,
   type CallOutcome,
@@ -35,8 +54,6 @@ import {
   type ServerLaunch,
 } from './referenceHost';
 import { SUPPORTED_PROTOCOL_VERSIONS, type SyntheticServerConfig } from './syntheticCore';
-
-export const CONTROLLER_EVENTS_SCHEMA = 'fleet-controller-events/v1' as const;
 
 export interface ServerLaunchContext {
   readonly spec: ConnectionSpec;
@@ -95,19 +112,17 @@ export const DEFAULT_LAUNCHERS: Readonly<Record<ServerFixture, ServerLauncher>> 
 
 export type Revisions = Record<Dimension, number>;
 
-export interface ControllerEvent {
+/** In-memory controller detail; see `EpisodeController.trace()`. */
+export interface ControllerTraceEvent {
   readonly seq: number;
   readonly t_ms: number;
   readonly kind:
-    | 'episode_start'
     | 'connection_launch'
     | 'connect_result'
     | 'fault_applied'
     | 'warmup_call'
-    | 'barrier'
     | 'mutation_applied'
-    | 'connection_exit'
-    | 'episode_end';
+    | 'connection_exit';
   readonly connection_id?: string;
   readonly [field: string]: unknown;
 }
@@ -196,6 +211,14 @@ class ConnectionRuntime implements FleetConnectionHandle {
   tools: string[];
   roots: string[];
   private controlRevision = 0;
+  connected = false;
+  handshake: ConnectionSnapshot['handshake'] = null;
+  /** Warm-up tools the server refused as unknown in the current generation. */
+  private failedCalls = new Set<string>();
+  /** Fixture transient events already emitted as `fault` records. */
+  transientsEmitted = 0;
+  /** Set while the controller itself stops the process, so the exit is not an injected fault. */
+  private stopping = false;
   private readonly exits: {
     generation: number;
     code: number | null;
@@ -298,6 +321,11 @@ class ConnectionRuntime implements FleetConnectionHandle {
       configPath: this.configPath,
     });
     this.ctl.record('connection_launch', this.connection_id, { generation: this.generation });
+    this.connected = false;
+    this.handshake = null;
+    this.failedCalls = new Set();
+    this.stopping = false;
+    const instance = `${this.connection_id}#g${this.generation}`;
     const host = new ReferenceHost({
       launch,
       wireLogPath: this.wireLog(this.generation),
@@ -309,7 +337,30 @@ class ConnectionRuntime implements FleetConnectionHandle {
     this.hostSession = host;
     const generation = this.generation;
     host.start();
+    this.ctl.emit({
+      kind: 'process',
+      connection_id: this.connection_id,
+      server_instance_id: instance,
+      event: 'spawned',
+      exit_code: null,
+      signal: null,
+    });
     void host.done.then((exit) => {
+      this.ctl.emit({
+        kind: 'process',
+        connection_id: this.connection_id,
+        server_instance_id: instance,
+        event: exit.spawnError ? 'spawn_failed' : 'exited',
+        exit_code: exit.code,
+        signal: exit.signal,
+      });
+      if (!this.stopping && this.fault?.fault_id === 'F1')
+        this.ctl.emit({
+          kind: 'fault',
+          connection_id: this.connection_id,
+          fault_id: 'F1',
+          phase: 'fired',
+        });
       this.exits.push({
         generation,
         code: exit.code,
@@ -332,6 +383,24 @@ class ConnectionRuntime implements FleetConnectionHandle {
       );
     }
     this.revisions.boundary = this.adoptedRoots();
+    this.connected = outcome.ok;
+    this.handshake = outcome.ok
+      ? {
+          requested: CLIENT_PROTOCOL_VERSION,
+          negotiated: outcome.negotiated_protocol,
+          error: false,
+        }
+      : outcome.reason === 'initialize_error'
+        ? { requested: CLIENT_PROTOCOL_VERSION, negotiated: null, error: true }
+        : null;
+    const f = this.fault;
+    if ((f?.fault_id === 'F2' || f?.fault_id === 'F4') && host.exited === null)
+      this.ctl.emit({
+        kind: 'fault',
+        connection_id: this.connection_id,
+        fault_id: f.fault_id,
+        phase: 'fired',
+      });
     this.ctl.record('connect_result', this.connection_id, {
       generation,
       ok: outcome.ok,
@@ -382,8 +451,62 @@ class ConnectionRuntime implements FleetConnectionHandle {
   }
 
   async restart(): Promise<ConnectOutcome> {
-    await this.hostSession?.close();
+    await this.stop();
     return this.launch();
+  }
+
+  async stop(): Promise<void> {
+    this.stopping = true;
+    await this.hostSession?.close();
+  }
+
+  get fault() {
+    return this.ctl.manifest.initial_faults.find((f) => f.connection_id === this.connection_id);
+  }
+
+  private relative(abs: readonly string[]): string[] {
+    return abs.map((p) => path.relative(this.ctl.root, p).split(path.sep).join('/'));
+  }
+
+  /** Lab truth for the oracle at a barrier, read from the fixture and the controller's own state. */
+  snapshot(): ConnectionSnapshot {
+    const alive = this.hostSession !== null && this.hostSession.exited === null;
+    const live = alive && this.connected;
+    if (!this.synthetic) {
+      const effective = !live
+        ? null
+        : this.adoptedRoots() > 0
+          ? this.relative(this.roots)
+          : [...this.spec.configured_scope];
+      return {
+        alive,
+        catalog: { authoritative: [], host: null, model_facing: null, failed_calls: [] },
+        access: { effective },
+        handshake: this.handshake,
+      };
+    }
+    const authoritative = [...this.tools];
+    const hostTools = live ? [...(this.hostSession?.catalog ?? [])] : null;
+    const adopted = this.fixtureEvents().filter((e) => e.kind === 'roots_adopted');
+    const last = adopted.at(-1) as { roots?: string[] } | undefined;
+    const effective = !live
+      ? null
+      : last?.roots
+        ? this.relative(last.roots)
+        : [...this.spec.configured_scope];
+    return {
+      alive,
+      catalog: {
+        authoritative,
+        host: hostTools,
+        model_facing: null,
+        failed_calls: [...this.failedCalls].filter(
+          (t) => (hostTools ?? []).includes(t) && !authoritative.includes(t),
+        ),
+      },
+      access: { effective },
+      handshake: this.handshake,
+    };
   }
 
   async warmup(): Promise<void> {
@@ -396,6 +519,7 @@ class ConnectionRuntime implements FleetConnectionHandle {
       const args =
         tool === 'echo' ? { text: `warmup-${n}` } : tool === 'lookup' ? { key: `k${n}` } : {};
       const out = await host.callTool(tool, args);
+      if (out.status === 'error' && out.error.code === -32602) this.failedCalls.add(tool);
       this.ctl.record('warmup_call', this.connection_id, {
         n,
         tool,
@@ -458,8 +582,10 @@ export class EpisodeController {
   readonly ackTimeoutMs: number;
   readonly serverEnv: Readonly<Record<string, string>>;
   private readonly conns = new Map<string, ConnectionRuntime>();
-  private readonly log: ControllerEvent[] = [];
-  private readonly t0 = Date.now();
+  private readonly detail: ControllerTraceEvent[] = [];
+  private readonly hist: ControllerEvent[] = [];
+  private readonly t0 = process.hrtime.bigint();
+  private stoppedForBudget = false;
   private barriersPassed: Barrier[] = [];
   private closed = false;
 
@@ -506,18 +632,56 @@ export class EpisodeController {
     return path.join(this.root, ...rel.split('/'));
   }
 
+  /** Milliseconds on the monotonic episode clock shared by every log of the run. */
+  elapsedMs(): number {
+    return Number(process.hrtime.bigint() - this.t0) / 1e6;
+  }
+
   record(
-    kind: ControllerEvent['kind'],
+    kind: ControllerTraceEvent['kind'],
     connection_id: string | undefined,
     detail: Record<string, unknown> = {},
   ): void {
-    this.log.push({
-      seq: this.log.length + 1,
-      t_ms: Date.now() - this.t0,
+    this.detail.push({
+      seq: this.detail.length + 1,
+      t_ms: this.elapsedMs(),
       kind,
       ...(connection_id !== undefined ? { connection_id } : {}),
       ...detail,
     });
+  }
+
+  /** Append one `fleet-controller-event/v1` record: gap-free seq, non-decreasing t_ms. */
+  emit(fields: Record<string, unknown> & { readonly kind: ControllerEvent['kind'] }): void {
+    this.hist.push({
+      schema: CONTROLLER_EVENT_SCHEMA,
+      seq: this.hist.length + 1,
+      t_ms: this.elapsedMs(),
+      ...fields,
+    } as unknown as ControllerEvent);
+  }
+
+  /** Record that the diagnosing arm hit its budget; later submissions do not count. */
+  budgetStop(reason: string): void {
+    if (this.stoppedForBudget) return;
+    this.stoppedForBudget = true;
+    this.emit({ kind: 'budget_stop', reason });
+  }
+
+  private syncTransients(): void {
+    for (const c of this.conns.values()) {
+      const fired = c
+        .fixtureEvents()
+        .filter((e) => e.kind === 'transient_fired' || e.kind === 'transient_cleared');
+      for (const e of fired.slice(c.transientsEmitted))
+        this.emit({
+          kind: 'fault',
+          connection_id: c.connection_id,
+          fault_id: 'F6',
+          phase: e.kind === 'transient_fired' ? 'fired' : 'cleared',
+        });
+      c.transientsEmitted = fired.length;
+    }
   }
 
   connectionIds(): string[] {
@@ -535,8 +699,14 @@ export class EpisodeController {
     return Object.fromEntries([...this.conns].map(([id, c]) => [id, { ...c.revisions }]));
   }
 
-  events(): readonly ControllerEvent[] {
-    return [...this.log];
+  /** The oracle's run history so far. */
+  history(): readonly ControllerEvent[] {
+    return [...this.hist];
+  }
+
+  /** Controller detail, in memory only. */
+  trace(): readonly ControllerTraceEvent[] {
+    return [...this.detail];
   }
 
   fixtureEvents(id: string): Record<string, unknown>[] {
@@ -545,13 +715,10 @@ export class EpisodeController {
 
   /** Launch every connection, apply initial faults and run the warm-up; then the episode awaits B0. */
   async start(): Promise<void> {
-    this.record('episode_start', undefined, {
-      schema: CONTROLLER_EVENTS_SCHEMA,
+    this.emit({
+      kind: 'episode_start',
       episode_id: this.manifest.episode_id,
       manifest_digest: this.manifest.manifest_digest,
-      seed: this.manifest.seed,
-      host_driver: REFERENCE_HOST_ID,
-      connections: this.conns.size,
     });
     await Promise.all(
       [...this.conns.values()].map(async (c) => {
@@ -564,6 +731,13 @@ export class EpisodeController {
               ? c.tools.filter((t) => t !== f.change.tool_name)
               : [...c.tools, f.change.tool_name];
           const acked = await c.control(tools, f.notify);
+          if (acked)
+            this.emit({
+              kind: 'fault',
+              connection_id: c.connection_id,
+              fault_id: 'F3',
+              phase: 'fired',
+            });
           this.record('fault_applied', c.connection_id, {
             fault_id: 'F3',
             acked,
@@ -573,18 +747,29 @@ export class EpisodeController {
         await c.warmup();
       }),
     );
+    this.syncTransients();
   }
 
   /** Mark a phase barrier; B1 applies every barrier-scheduled event, in event_id order. */
   async barrier(b: Barrier): Promise<void> {
     if (this.barriersPassed.includes(b)) throw new Error(`barrier ${b} already passed`);
     this.barriersPassed.push(b);
-    this.record('barrier', undefined, { barrier: b });
-    if (b !== 'B1') return;
-    const due = this.manifest.scheduled_events
-      .filter((e) => 'barrier' in e.at && e.at.barrier === 'B1')
-      .sort((a, z) => (a.event_id < z.event_id ? -1 : 1));
-    for (const e of due) await this.applyEvent(e);
+    this.syncTransients();
+    this.emit({ kind: 'barrier', barrier: b });
+    if (b === 'B1') {
+      const due = this.manifest.scheduled_events
+        .filter((e) => 'barrier' in e.at && e.at.barrier === 'B1')
+        .sort((a, z) => (a.event_id < z.event_id ? -1 : 1));
+      for (const e of due) await this.applyEvent(e);
+      this.syncTransients();
+    }
+    for (const id of [...this.conns.keys()].sort())
+      this.emit({
+        kind: 'snapshot',
+        barrier: b,
+        connection_id: id,
+        state: this.conns.get(id)!.snapshot(),
+      });
   }
 
   /** Apply one scheduled event; the stress runner calls this at `virtual_ms`. */
@@ -615,6 +800,12 @@ export class EpisodeController {
         break;
     }
     const dimension = CHANGE_DIMENSION[ch.op];
+    this.emit({
+      kind: 'mutation',
+      event_id: e.event_id,
+      connection_id: e.connection_id,
+      dimension,
+    });
     this.record('mutation_applied', e.connection_id, {
       event_id: e.event_id,
       op: ch.op,
@@ -625,18 +816,30 @@ export class EpisodeController {
     });
   }
 
-  /** Close every connection and write `events.jsonl`. Idempotent. */
+  /** Close every connection and write the run directory's controller files. Idempotent. */
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
-    await Promise.all(
-      [...this.conns.values()].map((c) => c.hostSession?.close() ?? Promise.resolve()),
-    );
+    await Promise.all([...this.conns.values()].map((c) => c.stop()));
     await new Promise((r) => setTimeout(r, 0));
-    this.record('episode_end', undefined, { revisions: this.revisions() });
-    fs.writeFileSync(
-      path.join(this.root, 'events.jsonl'),
-      this.log.map((e) => JSON.stringify(e)).join('\n') + '\n',
-    );
+    this.syncTransients();
+    this.emit({ kind: 'episode_end' });
+    const jsonl = (rows: readonly unknown[]) => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+    fs.writeFileSync(path.join(this.root, RUN_FILES.events), jsonl(this.hist));
+    const wireDir = path.join(this.root, RUN_FILES.wireDir);
+    fs.mkdirSync(wireDir, { recursive: true });
+    for (const c of this.conns.values()) {
+      let text = '';
+      for (let g = 1; g <= c.generation; g += 1) {
+        try {
+          text += fs.readFileSync(c.wireLog(g), 'utf8');
+        } catch {
+          // A generation that never wrote a record has no log.
+        }
+      }
+      fs.writeFileSync(path.join(wireDir, `${c.connection_id}.jsonl`), text);
+    }
+    const calls = path.join(this.root, RUN_FILES.toolCalls);
+    if (!fs.existsSync(calls)) fs.writeFileSync(calls, '');
   }
 }
