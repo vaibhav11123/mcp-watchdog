@@ -64,7 +64,19 @@ export interface GraphStats {
   inputs: number;
   observations_recomputed: number;
   findings_recomputed: number;
+  /** Events and observations read while rebuilding connection timelines. */
+  timeline_items: number;
 }
+
+/**
+ * `incremental`: after each input, recompute only the reverse-dependency
+ * closure of what changed. `full`: rebuild every timeline and recompute every
+ * view after each input. `full` is the recomputation comparator for the
+ * fleet-size ablation; it reaches the same views by construction.
+ */
+export type Maintenance = 'incremental' | 'full';
+
+export type EvidenceGraphOptions = Partial<GraphOptions> & { readonly maintenance?: Maintenance };
 
 export interface FullRecomputation {
   readonly observations: ReadonlyMap<string, ObservationView>;
@@ -85,8 +97,14 @@ function add<K, V>(map: Map<K, Set<V>>, key: K, value: V): void {
 
 export class EvidenceGraph implements GraphView {
   readonly options: GraphOptions;
+  readonly maintenance: Maintenance;
   context: EvaluationContext = {};
-  readonly stats: GraphStats = { inputs: 0, observations_recomputed: 0, findings_recomputed: 0 };
+  readonly stats: GraphStats = {
+    inputs: 0,
+    observations_recomputed: 0,
+    findings_recomputed: 0,
+    timeline_items: 0,
+  };
   readonly coverage = new Map<CoveragePoint, number>();
 
   private readonly log: GraphInput[] = [];
@@ -105,18 +123,16 @@ export class EvidenceGraph implements GraphView {
   private readonly lastSeenMs = new Map<string, number>();
   private readonly noticeLog: InvalidationNotice[] = [];
 
-  constructor(options: Partial<GraphOptions> = {}) {
+  constructor(options: EvidenceGraphOptions = {}) {
     this.options = {
       reader: options.reader ?? defaultDimensionReader,
       checker: options.checker ?? NO_RULE_CHECKER,
       ...(options.mutant !== undefined ? { mutant: options.mutant } : {}),
     };
+    this.maintenance = options.maintenance ?? 'incremental';
   }
 
-  static fromLog(
-    inputs: readonly GraphInput[],
-    options: Partial<GraphOptions> = {},
-  ): EvidenceGraph {
+  static fromLog(inputs: readonly GraphInput[], options: EvidenceGraphOptions = {}): EvidenceGraph {
     const g = new EvidenceGraph(options);
     for (const input of inputs) g.ingest(input);
     return g;
@@ -267,6 +283,13 @@ export class EvidenceGraph implements GraphView {
         break;
       }
     }
+    if (this.maintenance === 'full') {
+      for (const c of new Set([...this.eventsByConn.keys(), ...this.obsByConn.keys()])) {
+        this.rebuild(c);
+      }
+      for (const id of this.store.keys()) dirtyObs.add(id);
+      for (const id of this.findingStore.keys()) dirtyFindings.add(id);
+    }
     const notices = this.recompute(dirtyObs, dirtyFindings, cause);
     if (changedDimensions > 0 && this.findingStore.size > 0 && dirtyFindings.size === 0) {
       this.hit('unrelated_change');
@@ -303,12 +326,10 @@ export class EvidenceGraph implements GraphView {
   /** Rebuilds one connection's timeline; returns the dimensions whose signature changed. */
   private rebuild(connectionId: string): Dimension[] {
     const before = this.timelines.get(connectionId);
-    const after = buildConnectionTimeline(
-      connectionId,
-      this.eventsByConn.get(connectionId) ?? [],
-      this.obsByConn.get(connectionId) ?? [],
-      this.options,
-    );
+    const events = this.eventsByConn.get(connectionId) ?? [];
+    const observations = this.obsByConn.get(connectionId) ?? [];
+    this.stats.timeline_items += events.length + observations.length;
+    const after = buildConnectionTimeline(connectionId, events, observations, this.options);
     this.timelines.set(connectionId, after);
     const implicitBefore = before
       ? DIMENSIONS.reduce(

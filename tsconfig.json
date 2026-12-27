@@ -54,7 +54,9 @@
     "scripts/ea-x10-live-arms.ts",
     "scripts/measure/*.ts",
     "scripts/fleet-swarm-arms.ts",
-    "scripts/fleet-swarm-live.ts"
+    "scripts/fleet-swarm-live.ts",
+    "scripts/fleet-recovery-ablation.ts",
+    "scripts/fleet-recovery-real.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

@@ -24,11 +24,11 @@
 import { known, unknown } from '../../../effectiveAccess/evidence/schema';
 import { mulberry32 } from '../../../effectiveAccess/x1/matrix';
 import { responseDigest, type FleetObservation, type Precondition } from '../../evidence';
-import type { GraphFinding } from '../../evidenceGraph/types';
-import { COVERAGE_POINTS, type CoveragePoint } from '../../evidenceGraph/graph';
+import type { EvaluationContext, GraphFinding } from '../../evidenceGraph/types';
+import { COVERAGE_POINTS, type CoveragePoint, type GraphInput } from '../../evidenceGraph/graph';
 import { REVALIDATABLE_REASONS, type EngineMutant } from '../../evidenceGraph/types';
 import { DIMENSION_REVISION_KEY, type Dimension } from '../../vocabulary';
-import { RecoveryEngine, type RecoveryStats } from '../engine';
+import { RecoveryEngine, type RecoveryStats, type Revalidator } from '../engine';
 import type { RecoveryMode } from '../plan';
 import { CLAIM_SUBJECT, KIND_FLOOR, subjectDimensions } from '../../evidenceGraph/dimensions';
 import {
@@ -235,55 +235,58 @@ function changePoints(
     ]);
 }
 
-interface Action {
+/** One delivery to the engine, at its time on the virtual clock. */
+export interface TimedInput {
   readonly t: number;
-  readonly priority: number;
-  readonly seq: number;
-  readonly run: () => void;
+  readonly input: GraphInput;
 }
 
-export function runSchedule(s: Schedule, opts: RunOptions): RunResult {
-  const engine = new RecoveryEngine(opts.mode, {
-    checker: simulatorChecker,
-    ...(opts.mutant !== undefined ? { mutant: opts.mutant } : {}),
-  });
-  const g = engine.graph;
-  const violations: Violation[] = [];
+/** A schedule turned into engine inputs, with what the revalidator and the oracle need. */
+export interface PreparedSchedule {
+  readonly schedule: Schedule;
+  /** In delivery order; the B2 evaluation context is not included. */
+  readonly inputs: readonly TimedInput[];
+  readonly context: EvaluationContext;
+  readonly specs: Map<string, ObsSpec>;
+  readonly conns: ReadonlyMap<string, SimConnection>;
+  /** Delivered wire events by connection, for the tool server's stamps. */
+  readonly wireByConn: ReadonlyMap<string, readonly EventSpec[]>;
+}
+
+export function prepareSchedule(
+  s: Schedule,
+  opts: Pick<RunOptions, 'withoutDuplicates' | 'shuffle'> = {},
+): PreparedSchedule {
   const specs = new Map<string, ObsSpec>(s.observations.map((o) => [o.id, o]));
   const conns = new Map<string, SimConnection>(s.connections.map((c) => [c.id, c]));
   const wire = s.events.filter((e) => !opts.withoutDuplicates || e.duplicate === null);
-  const stamps = new Map<string, Readonly<Record<Dimension, number>>>(
-    s.observations.map((o) => [o.id, toolServerStamps(wire, o.connection_id, o.request_ms)]),
-  );
-  const g04 = (where: string): void => {
-    for (const d of g.differencesFromFullRecomputation()) {
-      violations.push({ check: 'FD-G04', detail: `${where}: ${d}` });
-    }
-  };
-
-  const actions: Action[] = [];
-  let seq = 0;
-  const at = (t: number, priority: number, run: () => void): void => {
-    actions.push({ t, priority, seq: (seq += 1), run });
-  };
+  const wireByConn = new Map<string, EventSpec[]>();
   for (const e of wire) {
-    at(e.deliver_at, 0, () => {
-      g.ingest({ type: 'event', event: e.event });
-    });
+    const list = wireByConn.get(e.event.connection_id);
+    if (list) list.push(e);
+    else wireByConn.set(e.event.connection_id, [e]);
   }
+  const stamps = new Map<string, Readonly<Record<Dimension, number>>>(
+    s.observations.map((o) => [
+      o.id,
+      toolServerStamps(wireByConn.get(o.connection_id) ?? [], o.connection_id, o.request_ms),
+    ]),
+  );
+
+  const actions: { t: number; priority: number; seq: number; input: GraphInput }[] = [];
+  const at = (t: number, priority: number, input: GraphInput): void => {
+    actions.push({ t, priority, seq: actions.length + 1, input });
+  };
+  for (const e of wire) at(e.deliver_at, 0, { type: 'event', event: e.event });
   for (const o of s.observations) {
     if (o.deliver_at === null) continue;
-    at(o.deliver_at, 2, () => {
-      g.ingest({
-        type: 'observation',
-        observation: toObservation(s.episode_id, o, stamps.get(o.id)!),
-      });
+    at(o.deliver_at, 2, {
+      type: 'observation',
+      observation: toObservation(s.episode_id, o, stamps.get(o.id)!),
     });
   }
   for (const f of s.findings) {
-    at(f.submit_at, 3, () => {
-      g.ingest({ type: 'finding', finding: toFinding(s.episode_id, f, specs, stamps) });
-    });
+    at(f.submit_at, 3, { type: 'finding', finding: toFinding(s.episode_id, f, specs, stamps) });
   }
   actions.sort((a, b) => a.t - b.t || a.priority - b.priority || a.seq - b.seq);
   if (opts.shuffle !== undefined) {
@@ -293,18 +296,82 @@ export function runSchedule(s: Schedule, opts: RunOptions): RunResult {
       [actions[i], actions[j]] = [actions[j], actions[i]];
     }
   }
+  return {
+    schedule: s,
+    inputs: actions.map((a) => ({ t: a.t, input: a.input })),
+    context: { stale_before_ms: s.b1_settled_ms },
+    specs,
+    conns,
+    wireByConn,
+  };
+}
+
+/**
+ * Re-runs an observation's query against the simulated world after B2, as
+ * the tool server's `revalidate` would. Each call advances the clock 3 ms.
+ * Adds the fresh observation's spec to `p.specs`.
+ */
+export function simulatorRevalidator(p: PreparedSchedule): Revalidator {
+  const s = p.schedule;
+  let clock = s.b2_ms;
+  let revalidationSeq = 0;
+  return {
+    revalidate: (id) => {
+      const old = p.specs.get(id);
+      if (!old) return null;
+      const c = p.conns.get(old.connection_id)!;
+      clock += 3;
+      revalidationSeq += 1;
+      const state = stateAt(c, clock);
+      const spec: ObsSpec = {
+        ...old,
+        id: `${s.episode_id}/r${revalidationSeq}`,
+        agent: 'watchdog',
+        request_ms: clock,
+        response_ms: clock + 1,
+        answer: answer(old.query, state),
+        instance: state.instance,
+        declaration: 'full',
+        deliver_at: clock + 1,
+        stamp_skew: 0,
+        phase: 'revalidation',
+      };
+      p.specs.set(spec.id, spec);
+      return toObservation(
+        s.episode_id,
+        spec,
+        toolServerStamps(p.wireByConn.get(old.connection_id) ?? [], old.connection_id, clock),
+      );
+    },
+  };
+}
+
+export function runSchedule(s: Schedule, opts: RunOptions): RunResult {
+  const engine = new RecoveryEngine(opts.mode, {
+    checker: simulatorChecker,
+    ...(opts.mutant !== undefined ? { mutant: opts.mutant } : {}),
+  });
+  const g = engine.graph;
+  const violations: Violation[] = [];
+  const prepared = prepareSchedule(s, opts);
+  const { specs, conns } = prepared;
+  const g04 = (where: string): void => {
+    for (const d of g.differencesFromFullRecomputation()) {
+      violations.push({ check: 'FD-G04', detail: `${where}: ${d}` });
+    }
+  };
 
   let checkedB1 = false;
-  for (const a of actions) {
+  for (const a of prepared.inputs) {
     if (!checkedB1 && opts.shuffle === undefined && a.t >= s.b1_ms) {
       g04('before B1');
       checkedB1 = true;
     }
-    a.run();
+    g.ingest(a.input);
     if (opts.checkEveryInput) g04(`after input at ${a.t}`);
   }
   if (!checkedB1) g04('before B1');
-  g.ingest({ type: 'context', context: { stale_before_ms: s.b1_settled_ms } });
+  g.ingest({ type: 'context', context: prepared.context });
   g04('at B2');
 
   const fresh = (spec: ObsSpec): string => {
@@ -325,33 +392,7 @@ export function runSchedule(s: Schedule, opts: RunOptions): RunResult {
     }
   }
 
-  let clock = s.b2_ms;
-  let revalidationSeq = 0;
-  engine.recover({
-    revalidate: (id) => {
-      const old = specs.get(id);
-      if (!old) return null;
-      const c = conns.get(old.connection_id)!;
-      clock += 3;
-      revalidationSeq += 1;
-      const state = stateAt(c, clock);
-      const spec: ObsSpec = {
-        ...old,
-        id: `${s.episode_id}/r${revalidationSeq}`,
-        agent: 'watchdog',
-        request_ms: clock,
-        response_ms: clock + 1,
-        answer: answer(old.query, state),
-        instance: state.instance,
-        declaration: 'full',
-        deliver_at: clock + 1,
-        stamp_skew: 0,
-        phase: 'revalidation',
-      };
-      specs.set(spec.id, spec);
-      return toObservation(s.episode_id, spec, toolServerStamps(wire, old.connection_id, clock));
-    },
-  });
+  engine.recover(simulatorRevalidator(prepared));
   g04('after recovery');
 
   // --- ground truth --------------------------------------------------------
