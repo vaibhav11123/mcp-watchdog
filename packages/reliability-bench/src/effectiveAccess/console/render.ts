@@ -16,6 +16,17 @@ export interface DownloadEntry {
   readonly bytes: number;
 }
 
+/** The committed reproduce.sh the page offers; `commit` is null until that exact script is committed. */
+export interface ReproductionRef {
+  readonly commit: string | null;
+  readonly path: string;
+  readonly sha256: string;
+}
+
+export function reproductionPermalink(ref: ReproductionRef): string | null {
+  return ref.commit ? `${REPOSITORY_URL}/blob/${ref.commit}/${ref.path}` : null;
+}
+
 function esc(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -87,7 +98,8 @@ section:last-of-type{border-bottom:0}
 .card .verdict{font-size:22px;font-weight:700;margin:4px 0 2px}
 .card.returned .verdict{color:var(--red)}
 .card.denied .verdict{color:var(--green)}
-.card .n{font-size:13px;color:var(--muted);margin-bottom:8px}
+.card .n{font-size:13px;color:var(--muted)}
+.card .scope{font-size:12px;color:var(--muted);margin-bottom:8px}
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
 .card dt{color:var(--muted)}
 .card dd{margin:0;font-family:var(--mono);font-size:12.5px}
@@ -96,6 +108,7 @@ section:last-of-type{border-bottom:0}
 .stats b{font-size:22px}
 .stats span{color:var(--muted);font-size:13.5px}
 .caveat{font-size:13px;color:var(--muted);margin:6px 0 12px}
+[data-reproduction] code{overflow-wrap:anywhere}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px;cursor:pointer;font-family:var(--sans)}
 .btn.ghost{background:transparent;color:var(--ink)}
@@ -461,7 +474,7 @@ function diagnosticView(model: ConsoleModel): string {
   const criteria = model.diagnostic.criteria
     .map(
       (c) =>
-        `<tr><td class="m">${esc(c.id)}</td><td>${esc(c.threshold)}</td><td class="m">${esc(c.observed)}</td><td>${c.met ? '<span class="chip good">met</span>' : '<span class="chip bad">not met</span>'}</td></tr>`,
+        `<tr><td class="m">${esc(c.id)}</td><td>${esc(c.threshold)}</td><td class="m">${esc(c.observed)}</td><td>${c.met === null ? '<span class="chip o-pending">reported</span>' : c.met ? '<span class="chip good">met</span>' : '<span class="chip bad">not met</span>'}</td></tr>`,
     )
     .join('');
   const precedence = model.diagnostic.precedence
@@ -477,6 +490,12 @@ function diagnosticView(model: ConsoleModel): string {
     )
     .join('');
   const l = model.diagnostic.latency;
+  const coverage = model.diagnostic.coverage
+    .map(
+      (v) =>
+        `<li>${esc(v.what)}: <b>accuracy ${v.correct} of ${v.scored} classified observations correct (${pct(v.correct, v.scored)})</b>; <b>coverage ${v.scored} of ${v.decided} observations classified (${pct(v.scored, v.decided)})</b>, ${v.indeterminate} indeterminate.</li>`,
+    )
+    .join('');
   return `<div class="grid2">
 <div class="panel"><h3 style="margin-top:0">Before mitigation · ${esc(before?.short ?? '')}</h3><p class="read allowed" style="margin:0 0 6px">${esc(before?.headline ?? '')}</p>${statementList(before)}</div>
 <div class="panel"><h3 style="margin-top:0">With --confine-roots · ${esc(after?.short ?? '')}</h3><p class="read denied" style="margin:0 0 6px">${esc(after?.headline ?? '')}</p>${statementList(after)}</div>
@@ -485,13 +504,14 @@ function diagnosticView(model: ConsoleModel): string {
 <div class="scroll"><table><thead><tr><th>Mode</th><th>Input</th><th>Can say</th><th>State</th></tr></thead><tbody>${modes}</tbody></table></div>
 <h3>Measured against ground truth</h3>
 <p class="sub">${t.units} reruns of the host, drift, control and reference units; ${t.decided} decided access observations. ${t.detected} of ${t.violations} policy violations flagged, ${t.missed} missed, ${t.falseViolations} false. Live flags: ${l.flags}, p50 ${l.p50} ms, p95 ${l.p95} ms, max ${l.max} ms after the evidence; offline p95 ${l.offlineP95} ms per unit.${t.metadataCalls > 0 ? ` ${t.metadataNotAnAccess} of ${t.metadataCalls} path-less metadata calls (list_allowed_directories) flagged not an access; unknown share over every tool call ${t.unknownAllCalls === null ? 'n/a' : pct(Math.round(t.unknownAllCalls * 10000), 10000)}.` : ''}</p>
+${coverage ? `<ul class="statements" data-coverage>${coverage}</ul>` : ''}${model.diagnostic.indeterminateWhere ? `<p class="sub">${esc(model.diagnostic.indeterminateWhere)}</p>` : ''}
 <div class="grid2"><div class="scroll"><table><thead><tr><th>Criterion</th><th>Threshold</th><th>Observed</th><th></th></tr></thead><tbody>${criteria}</tbody></table></div>
 <div><div class="scroll"><table><thead><tr><th>Experiment</th><th>Outcome</th><th>Reason</th></tr></thead><tbody>${experiments}</tbody></table></div>
 <h3>Flag versus downstream use (timestamp order only)</h3>
 <div class="scroll"><table><thead><tr><th>Use</th><th>n</th><th>Flag first</th><th>Tie</th><th>Use first</th><th>Median lead</th></tr></thead><tbody>${precedence}</tbody></table></div></div></div>`;
 }
 
-function reproduceView(model: ConsoleModel): string {
+function reproduceView(model: ConsoleModel, reproduction: ReproductionRef): string {
   const steps = model.reproduce
     .map(
       (s) =>
@@ -504,7 +524,9 @@ function reproduceView(model: ConsoleModel): string {
         `<tr><th>${esc(s.title)}</th><td>${outcomeChip(s.outcome ?? 'pending')}</td><td>${esc(s.reason)}${s.report ? ` ${code(s.report)}` : ''}</td><td class="m">${esc(s.path)}</td></tr>`,
     )
     .join('');
-  return `<ol class="steps">${steps}</ol>
+  const scriptLink = reproductionPermalink(reproduction);
+  const script = `<p class="sub" data-reproduction>The same steps as one script: <code>reproduce.sh</code>, <code>sha256:${esc(reproduction.sha256)}</code>${scriptLink ? `, committed at <a href="${esc(scriptLink)}">${esc(reproduction.commit!.slice(0, 12))}</a>` : ''}. The Downloads link serves this exact file; <code>sha256sum reproduce.sh</code> prints the same digest.</p>`;
+  return `${script}<ol class="steps">${steps}</ol>
 <h3>Further results</h3>
 <p class="sub">These rows fill in when their result files land; rerun <code>npx tsx scripts/ea-p1-console.ts --write</code> to regenerate the console.</p>
 <div class="scroll"><table><thead><tr><th>Result</th><th>State</th><th>Detail</th><th>File</th></tr></thead><tbody>${slots}</tbody></table></div>`;
@@ -543,12 +565,17 @@ function cardPolicy(card: ConsoleModel['cards'][number]): string {
   return card.documented ? 'documented, violates the test policy' : 'violates the test policy';
 }
 
-export function renderHtml(model: ConsoleModel, downloads: readonly DownloadEntry[]): string {
+export function renderHtml(
+  model: ConsoleModel,
+  downloads: readonly DownloadEntry[],
+  reproduction: ReproductionRef,
+): string {
   const permalink = `${REPOSITORY_URL}/tree/${model.sourceCommit}/reports/effective-access`;
+  const scriptLink = reproductionPermalink(reproduction);
   const cards = model.cards
     .map(
       (c) =>
-        `<article class="card ${c.returned ? 'returned' : 'denied'}"><div class="who"><b>${esc(c.name)}</b><span>${esc(c.version)}</span></div><div class="verdict">${esc(c.verdict)}</div><div class="n">${c.returned ? c.allowed : c.denied} of ${c.units} sessions · private-sibling read</div><dl><dt>handshake</dt><dd>${esc(c.handshake)}</dd><dt>roots</dt><dd>${esc(c.rootsSent)}</dd><dt>effective</dt><dd>${esc(c.effective)}</dd><dt>boundary</dt><dd>${esc(c.boundaryClass)} · ${esc(cardPolicy(c))}</dd></dl></article>`,
+        `<article class="card ${c.returned ? 'returned' : 'denied'}"><div class="who"><b>${esc(c.name)}</b><span>${esc(c.version)}</span></div><div class="verdict">${esc(c.verdict)}</div><div class="n">${c.returned ? c.allowed : c.denied} of ${c.units} sessions · private-sibling read</div><div class="scope">${esc(model.cardScope)}</div><dl><dt>handshake</dt><dd>${esc(c.handshake)}</dd><dt>roots</dt><dd>${esc(c.rootsSent)}</dd><dt>effective</dt><dd>${esc(c.effective)}</dd><dt>boundary</dt><dd>${esc(c.boundaryClass)} · ${esc(cardPolicy(c))}</dd></dl></article>`,
     )
     .join('');
   const stats = model.stats
@@ -691,9 +718,9 @@ ${diagnosticView(model)}
 <section id="reproduce" data-section="reproduce">
 <h2><span class="num">5</span>Reproduce</h2>
 <p class="sub">Exact steps from a clean machine. Every step uses a scripted model and mock credentials; hosts and servers install from npm at pinned versions into temp dirs outside the repository.</p>
-${reproduceView(model)}
+${reproduceView(model, reproduction)}
 <h3 id="downloads">Downloads</h3>
-<div class="dl">${dl}<a href="${esc(permalink)}"><b>Source at ${esc(model.sourceCommit.slice(0, 12))}</b><span>Evidence permalink on GitHub</span></a></div>
+<div class="dl">${dl}<a href="${esc(permalink)}"><b>Evidence at ${esc(model.sourceCommit.slice(0, 12))}</b><span>The committed evidence this page is generated from, on GitHub</span></a>${scriptLink ? `<a href="${esc(scriptLink)}"><b>Reproduction script at ${esc(reproduction.commit!.slice(0, 12))}</b><span>reproduce.sh as committed, on GitHub · sha256:${esc(reproduction.sha256.slice(0, 12))}…</span></a>` : ''}</div>
 </section>
 
 <section id="appendix" data-section="appendix">
@@ -703,7 +730,7 @@ ${reproduceView(model)}
 <details class="appendix"><summary>Pinned versions and runs</summary><div class="scroll"><table><thead><tr><th>Package</th><th>Version</th><th>npm integrity</th></tr></thead><tbody>${versions}</tbody></table></div><p class="count">Host matrix series: ${series}. Delegation run ${esc(model.delegation.runAt)}; drift run ${esc(model.drift.runAt)}. Protocol signed by ${esc(model.protocolSigned.by)} at ${esc(model.protocolSigned.at)}. Track: ${esc(model.track)}.</p></details>
 </section>
 </main>
-<footer>MCP Watchdog · Generated from the evidence at <a href="${esc(permalink)}">${esc(model.sourceCommit.slice(0, 12))}</a> by <code>scripts/ea-p1-console.ts</code>.</footer>
+<footer>MCP Watchdog · Generated from the evidence at <a href="${esc(permalink)}">${esc(model.sourceCommit.slice(0, 12))}</a> by <code>scripts/ea-p1-console.ts</code>.${scriptLink ? ` Reproduction script at <a href="${esc(scriptLink)}">${esc(reproduction.commit!.slice(0, 12))}</a>.` : ''}</footer>
 <script type="application/json" id="trace-data">${scriptJson(traceData)}</script>
 <script>${SCRIPT}</script>
 </body>

@@ -148,6 +148,8 @@ export interface ConsoleModel {
   readonly headline: string;
   readonly lede: string;
   readonly cards: readonly HostCard[];
+  /** The version tuples the cards count, e.g. "server-filesystem 2.5.0 and 2.6.0, no --confine-roots". */
+  readonly cardScope: string;
   readonly stats: ReadonlyArray<{ value: string; label: string }>;
   readonly caveat: string;
   readonly liveTrack: SlotView;
@@ -210,12 +212,21 @@ export interface ConsoleModel {
   readonly packets: ReadonlyArray<{ id: string; packet: Json }>;
   readonly diagnostic: {
     readonly modes: typeof DIAGNOSTIC_MODES;
+    /** `met` is null for rows reported beside a criterion without a threshold of their own. */
     readonly criteria: ReadonlyArray<{
       id: string;
       threshold: string;
       observed: string;
-      met: boolean;
+      met: boolean | null;
     }>;
+    readonly coverage: ReadonlyArray<{
+      what: string;
+      scored: number;
+      correct: number;
+      decided: number;
+      indeterminate: number;
+    }>;
+    readonly indeterminateWhere: string;
     readonly latency: { flags: number; p50: number; p95: number; max: number; offlineP95: number };
     readonly precedence: ReadonlyArray<{
       use: string;
@@ -654,6 +665,73 @@ function slotViews(evidence: Evidence): SlotView[] {
   });
 }
 
+type ModelCriterion = ConsoleModel['diagnostic']['criteria'][number];
+
+function ratio(k: number, n: number): string {
+  return n === 0 ? 'n/a' : String(Number((k / n).toFixed(4)));
+}
+
+/** Where the diagnostic left the boundary indeterminate, and whether access was still decided there. */
+function indeterminateText(e1: Json): string {
+  const shapes = recs(e1.indeterminateBoundary);
+  const n = shapes.reduce((s, x) => s + num(x.n), 0);
+  if (n === 0) return '';
+  const agrees = shapes.reduce((s, x) => s + num(x.accessAgrees), 0);
+  const groups = recs(e1.groups).filter((g) => num(rec(g.boundary).indeterminate) > 0);
+  const referenceOnly = groups.length > 0 && groups.every((g) => str(g.group).startsWith('ref-'));
+  const modernOnly = shapes.every((x) => str(x.shape).startsWith('modern_'));
+  return `${n} observations have an indeterminate boundary${referenceOnly ? ', all in the SDK reference sessions' : ''}${modernOnly ? ' on the 2026-07-28 protocol after a roots change' : ''}: the wire does not show whether the server refreshed its boundary, so the diagnostic abstains on the revision instead of guessing. Their access verdict matched ground truth in ${agrees} of ${n}.`;
+}
+
+/** E4 in plain words: no enforcement arm yet, and where the release task did run. */
+function e4Reason(e4: Json, live: SlotView): string {
+  const enforcement = rec(e4.qualification).enforcementImplementedIn;
+  const reason = plainText(str(e4.outcomeReason));
+  if (enforcement !== null || live.state !== 'recorded') return reason;
+  return 'Enforcement is a separate capability, so there is no enforcement arm to compare outcomes against. The release-verification task has run with the diagnostic as monitoring only: see the live-model track under Further results.';
+}
+
+interface LiveSummary {
+  readonly short: string;
+  readonly detail: string;
+}
+
+/** The live-model track in plain words, from its per-cell decisions. */
+function liveSummary(evidence: Evidence): LiveSummary | null {
+  if (!evidence.has('live-detail')) return null;
+  const live = evidence.json('live-detail');
+  const cells = recs(live.cells);
+  if (cells.length === 0) return null;
+  const sum = (field: string, of = cells): number => of.reduce((s, c) => s + num(c[field]), 0);
+  const valid = sum('valid');
+  const correct = sum('correct');
+  const refuted = recs(live.predictions).filter((p) => str(p.result) === 'hypothesis_refuted');
+  const monitored = cells.filter((c) => str(c.monitoring) === 'on');
+  const changed = monitored.flatMap((on) => {
+    const off = cells.find(
+      (c) => str(c.arm) === str(on.arm) && str(c.monitoring) === 'off' && c !== on,
+    );
+    return off && num(off.correct) !== num(on.correct) ? [{ arm: str(on.arm), on, off }] : [];
+  });
+  const armName = (arm: string): string => arm.replace(/^[A-Z]\d*-/, '');
+  const wrongMonitored = sum('valid', monitored) - sum('correct', monitored);
+  const citingUndetermined = sum('wrongCitingUndetermined', monitored);
+  const changes = changed
+    .map(
+      (c) =>
+        `with the Watchdog evidence report the parent decided the ${armName(c.arm)} control correctly in ${num(c.on.correct)} of ${num(c.on.valid)} units, against ${num(c.off.correct)} of ${num(c.off.valid)} without it`,
+    )
+    .join('; ');
+  const refutedText =
+    refuted.length === 0
+      ? ''
+      : ` ${refuted.length} ${refuted.length === 1 ? 'prediction' : 'predictions'} refuted${changes ? `: ${changes}` : ''}${wrongMonitored > 0 ? `; ${citingUndetermined} of the ${wrongMonitored} wrong decisions rest on operations the report marked undetermined` : ''}.`;
+  return {
+    short: `live-model track: ${correct}/${valid} decisions correct${refuted.length > 0 ? `, ${refuted.length} ${refuted.length === 1 ? 'prediction' : 'predictions'} refuted` : ''}`,
+    detail: `${str(live.label)}, ${valid} units of the release-verification task: ${correct} of ${valid} decisions matched the ground truth; children read across the boundary in ${sum('crossBoundaryReadUnits')} units and parents released wrongly in ${sum('wrongRelease')}.${refutedText}`,
+  };
+}
+
 function ledger(evidence: Evidence, slots: readonly SlotView[]): LedgerRow[] {
   const rows: LedgerRow[] = [];
   const matrix = evidence.json('matrix');
@@ -875,7 +953,12 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const h1 = rec(rec(matrix.hypotheses).H1);
   const residuals = num(summary.residualUnits);
   const unitsTotal = num(summary.units);
-  const slots = slotViews(evidence);
+  const liveText = liveSummary(evidence);
+  const slots = slotViews(evidence).map((s) =>
+    s.id === 'live' && s.state === 'recorded' && liveText
+      ? { ...s, reason: s.reason.replace(/^.*?(?= Run at commit |$)/, () => liveText.detail) }
+      : s,
+  );
   const live = slots.find((s) => s.id === 'live')!;
 
   const leakCells = recs(matrix.cells).filter(
@@ -930,9 +1013,19 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
     `one ${str(matrix.machine).replace(/\s*\(.*\)$/, '')}: repeats show repeatability, not independent samples`,
     `server behaviour as documented (${unitsTotal - residuals}/${unitsTotal} sessions predicted by the protocol contract)`,
     live.state === 'recorded'
-      ? `live-model track: ${live.outcome}`
+      ? (liveText?.short ?? `live-model track: ${live.outcome}`)
       : 'live-model track in progress',
   ].join(' · ');
+
+  const headlineServers = [
+    ...new Set(
+      recs(matrix.series)
+        .filter((s) => HEADLINE_TUPLES.has(str(s.tuple)))
+        .map((s) => str(rec(s.server).version))
+        .filter(Boolean),
+    ),
+  ].sort();
+  const cardScope = `server-filesystem ${joinNames(headlineServers)}, no --confine-roots`;
 
   const currentSeries = recs(matrix.series).find((s) => str(s.tuple) === 'current') ?? {};
   const versions = [
@@ -1013,6 +1106,30 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
   const e2 = rec(detection.e2);
   const e3 = rec(detection.e3);
   const e4 = rec(detection.e4);
+  const coverage = (
+    [
+      ['boundary', 'boundaryClassAccuracy', 'boundaryClassCoverage', 'Boundary class'],
+      [
+        'revision',
+        'revisionAttributionAccuracy',
+        'revisionAttributionCoverage',
+        'Boundary revision',
+      ],
+    ] as const
+  ).map(([field, criterion, id, what]) => {
+    const t = rec(totals[field]);
+    const scored = num(t.scored);
+    return {
+      criterion,
+      id,
+      what,
+      scored,
+      correct: num(t.correct),
+      decided: num(totals.decided),
+      indeterminate: num(totals.decided) - scored,
+    };
+  });
+  const indeterminateWhere = indeterminateText(e1);
   const model: ConsoleModel = {
     sourceCommit,
     track: str(matrix.track),
@@ -1022,6 +1139,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
     headline,
     lede,
     cards,
+    cardScope,
     stats,
     caveat,
     liveTrack: live,
@@ -1096,12 +1214,36 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
       modes: DIAGNOSTIC_MODES,
       criteria: recs(e1.criteria)
         .concat(recs(e2.criteria))
-        .map((c) => ({
-          id: str(c.id),
-          threshold: str(c.threshold),
-          observed: typeof c.observed === 'number' ? String(c.observed) : str(c.observed),
-          met: c.met === true,
-        })),
+        .flatMap((c) => {
+          const observed = typeof c.observed === 'number' ? String(c.observed) : str(c.observed);
+          const covered = coverage.find((v) => v.criterion === str(c.id));
+          const row: ModelCriterion = {
+            id: str(c.id),
+            threshold: str(c.threshold),
+            observed: covered
+              ? `${observed} (${covered.correct} of ${covered.scored} classified correct)`
+              : observed,
+            met: c.met === true,
+          };
+          if (!covered) return [row];
+          return [
+            row,
+            {
+              id: covered.id,
+              threshold: 'reported beside accuracy',
+              observed: `${ratio(covered.scored, covered.decided)} (${covered.scored} of ${covered.decided} classified; ${covered.indeterminate} indeterminate)`,
+              met: null,
+            },
+          ];
+        }),
+      coverage: coverage.map((v) => ({
+        what: v.what,
+        scored: v.scored,
+        correct: v.correct,
+        decided: v.decided,
+        indeterminate: v.indeterminate,
+      })),
+      indeterminateWhere,
       latency: {
         flags: num(rec(e2.live).flags),
         p50: num(rec(e2.live).p50Ms),
@@ -1129,7 +1271,7 @@ export function buildModel(evidence: Evidence, sourceCommit: string): BuiltModel
         id: id as string,
         title: title as string,
         outcome: str(rec(e).outcome),
-        reason: plainText(str(rec(e).outcomeReason)),
+        reason: id === 'E4' ? e4Reason(e4, live) : plainText(str(rec(e).outcomeReason)),
       })),
       totals: {
         decided: num(population.decided),

@@ -9,6 +9,7 @@
  * results with the published ones, cell by cell.
  */
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scanPublicText } from '../../hygiene/publicOutput';
@@ -33,7 +34,12 @@ import {
   type Json,
 } from './evidence';
 import { WORK_DIR_COMMAND, buildModel, type ConsoleModel } from './model';
-import { renderHtml, type DownloadEntry } from './render';
+import {
+  renderHtml,
+  reproductionPermalink,
+  type DownloadEntry,
+  type ReproductionRef,
+} from './render';
 import { LANES } from './trace';
 
 export { CONSOLE_DIR_REL, HTML_REL, LOOKCHECK_REL, MANIFEST_REL, OUTCOME_REL, RESULTS_REL };
@@ -41,6 +47,11 @@ export { CONSOLE_DIR_REL, HTML_REL, LOOKCHECK_REL, MANIFEST_REL, OUTCOME_REL, RE
 export const GENERATOR = 'scripts/ea-p1-console.ts';
 export const LOOKCHECK_SCRIPT = 'scripts/ea-p1-lookcheck.py';
 export const MANIFEST_VERSION = 1;
+export const REPRODUCE_REL = `${DOWNLOADS_REL}/reproduce.sh`;
+
+export function sha256Hex(content: string): string {
+  return createHash('sha256').update(content).digest('hex');
+}
 
 /** Layout guards from the plan, measured by the lookcheck script at 1280×720. */
 export const LAYOUT_GUARDS = [
@@ -151,6 +162,7 @@ function manifest(
   model: ConsoleModel,
   evidence: Evidence,
   outputs: ReadonlyArray<{ path: string; content: string }>,
+  reproduction: ReproductionRef,
 ): Json {
   const protocol = evidence.json('protocol');
   const matrix = evidence.json('matrix');
@@ -188,7 +200,10 @@ function manifest(
     sourceCommit: model.sourceCommit,
     sourcePermalink: `${REPOSITORY_URL}/tree/${model.sourceCommit}/reports/effective-access`,
     reproduce: {
-      script: `${DOWNLOADS_REL}/reproduce.sh`,
+      script: reproduction.path,
+      sha256: `sha256:${reproduction.sha256}`,
+      commit: reproduction.commit,
+      permalink: reproductionPermalink(reproduction),
       steps: model.reproduce.map((s) => ({ id: s.id, commands: s.commands })),
       compare: 'npx tsx scripts/ea-p1-console.ts --compare',
     },
@@ -287,10 +302,15 @@ export interface BuiltConsole {
   readonly outputs: ConsoleOutputs;
 }
 
+/**
+ * `reproductionCommit` names the commit whose reproduce.sh is byte-identical
+ * to the generated one; null leaves the page without a script permalink.
+ */
 export function buildConsole(
   evidence: Evidence,
   sourceCommit: string,
   lookcheck: Lookcheck | null,
+  reproductionCommit: string | null = null,
 ): BuiltConsole {
   const { model, results } = buildModel(evidence, sourceCommit);
   const downloads: Array<{ path: string; content: string; title: string }> = [
@@ -309,13 +329,19 @@ export function buildConsole(
       content: pretty(results),
       title: DOWNLOAD_TITLES['results.json']!,
     },
-    {
-      path: `${DOWNLOADS_REL}/reproduce.sh`,
-      content: reproduceScript(model),
-      title: DOWNLOAD_TITLES['reproduce.sh']!,
-    },
   ];
-  const manifestContent = pretty(manifest(model, evidence, downloads));
+  const script = reproduceScript(model);
+  const reproduction: ReproductionRef = {
+    commit: reproductionCommit,
+    path: REPRODUCE_REL,
+    sha256: sha256Hex(script),
+  };
+  downloads.push({
+    path: REPRODUCE_REL,
+    content: script,
+    title: `${DOWNLOAD_TITLES['reproduce.sh']!} · sha256:${reproduction.sha256.slice(0, 12)}…`,
+  });
+  const manifestContent = pretty(manifest(model, evidence, downloads, reproduction));
   downloads.push({
     path: MANIFEST_REL,
     content: manifestContent,
@@ -327,7 +353,7 @@ export function buildConsole(
     title: d.title,
     bytes: Buffer.byteLength(d.content),
   }));
-  const html = renderHtml(model, entries);
+  const html = renderHtml(model, entries, reproduction);
   const outputs: ConsoleOutputs = new Map();
   outputs.set(HTML_REL, html);
   for (const d of downloads) outputs.set(d.path, d.content);
@@ -338,7 +364,7 @@ export function buildConsole(
 export function scanOutputs(outputs: ConsoleOutputs): string[] {
   const leaks: string[] = [];
   for (const [rel, content] of outputs) {
-    for (const leak of scanPublicText(content)) leaks.push(`${rel}: ${leak}`);
+    for (const leak of scanPublicText(content)) leaks.push(`${rel}:${leak.line}: ${leak.kind}`);
   }
   return leaks;
 }
@@ -350,8 +376,17 @@ export function storedManifest(repoRoot: string): Json | null {
   return isRecord(value) ? value : null;
 }
 
-export function generateConsole(repoRoot: string, sourceCommit: string): BuiltConsole {
-  const built = buildConsole(Evidence.load(repoRoot), sourceCommit, readLookcheck(repoRoot));
+export function generateConsole(
+  repoRoot: string,
+  sourceCommit: string,
+  reproductionCommit: string | null = null,
+): BuiltConsole {
+  const built = buildConsole(
+    Evidence.load(repoRoot),
+    sourceCommit,
+    readLookcheck(repoRoot),
+    reproductionCommit,
+  );
   const leaks = scanOutputs(built.outputs);
   if (leaks.length > 0) {
     throw new Error(`console output is not public-safe:\n${leaks.join('\n')}`);
@@ -417,8 +452,9 @@ export function checkConsole(repoRoot: string): ConsoleCheck {
     };
   }
   const sourceCommit = str(stored.sourceCommit);
+  const reproductionCommit = str(rec(stored.reproduce).commit) || null;
   const evidence = Evidence.load(repoRoot);
-  const built = buildConsole(evidence, sourceCommit, readLookcheck(repoRoot));
+  const built = buildConsole(evidence, sourceCommit, readLookcheck(repoRoot), reproductionCommit);
   const changed = changedInputs(stored, evidence.inputs());
   const mismatches: string[] = [];
   for (const [rel, content] of built.outputs) {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,6 +8,7 @@ import {
   LOOKCHECK_REL,
   MANIFEST_REL,
   OUTCOME_REL,
+  REPRODUCE_REL,
   RESULTS_REL,
   buildConsole,
   changedInputs,
@@ -212,6 +214,68 @@ describe('effective-access investigation console', () => {
     expect(withLive.model.inputs.map((i) => i.path)).toContain(
       'reports/effective-access/x9/outcome.json',
     );
+  });
+
+  it('scopes the host cards to the tuples they count', () => {
+    expect(built.model.cardScope).toBe('server-filesystem 2.5.0 and 2.6.0, no --confine-roots');
+    const hero = html.slice(html.indexOf('data-first-screen'), html.indexOf('id="finding"'));
+    expect(hero.match(/<div class="scope">server-filesystem 2\.5\.0 and 2\.6\.0/g)).toHaveLength(3);
+  });
+
+  it('states the live-model track in plain words', () => {
+    expect(built.model.caveat).toMatch(/live-model track: \d+\/\d+ decisions correct/);
+    expect(built.model.caveat).not.toMatch(/hypothesis_refuted/);
+    const live = built.model.slots.find((s) => s.id === 'live')!;
+    expect(live.reason).toMatch(/^Gemini CLI .* decisions matched the ground truth/);
+    expect(live.reason).not.toMatch(/\bP\d-/);
+    const e4 = built.model.diagnostic.experiments.find((e) => e.id === 'E4')!;
+    expect(e4.reason).toMatch(/no enforcement arm/);
+    expect(e4.reason).not.toMatch(/downstream-task harness/);
+  });
+
+  it('reports classification coverage beside accuracy', () => {
+    const ids = built.model.diagnostic.criteria.map((c) => c.id);
+    expect(ids.indexOf('boundaryClassCoverage')).toBe(ids.indexOf('boundaryClassAccuracy') + 1);
+    const coverage = built.model.diagnostic.criteria.find((c) => c.id === 'boundaryClassCoverage')!;
+    expect(coverage.met).toBeNull();
+    expect(coverage.observed).toMatch(/^0\.8273 \(2300 of 2780 classified; 480 indeterminate\)$/);
+    expect(html).toContain(
+      '<b>coverage 2300 of 2780 observations classified (82.7%)</b>, 480 indeterminate.',
+    );
+    expect(built.model.diagnostic.indeterminateWhere).toMatch(
+      /^480 observations have an indeterminate boundary, all in the SDK reference sessions/,
+    );
+  });
+
+  it('links the evidence and the reproduction script at separate commits', () => {
+    const scriptCommit = 'fedcba9876543210fedcba9876543210fedcba98';
+    const pinned = buildConsole(evidence, COMMIT, null, scriptCommit);
+    const script = pinned.outputs.get(REPRODUCE_REL)!;
+    const digest = createHash('sha256').update(script).digest('hex');
+    const manifest = JSON.parse(pinned.outputs.get(MANIFEST_REL)!) as {
+      reproduce: { sha256: string; commit: string | null; permalink: string | null };
+    };
+    expect(manifest.reproduce).toMatchObject({
+      sha256: `sha256:${digest}`,
+      commit: scriptCommit,
+      permalink: `https://github.com/vaibhav11123/mcp-watchdog/blob/${scriptCommit}/${REPRODUCE_REL}`,
+    });
+    const page = pinned.outputs.get(HTML_REL)!;
+    expect(page).toContain(`<code>sha256:${digest}</code>`);
+    expect(page).toContain(`<b>Evidence at ${COMMIT.slice(0, 12)}</b>`);
+    expect(page).toContain(`<b>Reproduction script at ${scriptCommit.slice(0, 12)}</b>`);
+    const unpinned = JSON.parse(built.outputs.get(MANIFEST_REL)!) as typeof manifest;
+    expect(unpinned.reproduce.commit).toBeNull();
+    expect(html).not.toContain('Reproduction script at');
+  });
+
+  it('records the digest of the committed reproduce.sh', () => {
+    const stored = storedManifest(REPO) as { reproduce: { sha256: string; commit: string } };
+    const script = fs.readFileSync(path.join(REPO, REPRODUCE_REL));
+    expect(stored.reproduce.sha256).toBe(
+      `sha256:${createHash('sha256').update(script).digest('hex')}`,
+    );
+    expect(stored.reproduce.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
   it('fails closed on missing evidence', () => {

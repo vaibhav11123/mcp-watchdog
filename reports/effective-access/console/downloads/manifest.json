@@ -118,6 +118,9 @@
   "sourcePermalink": "https://github.com/vaibhav11123/mcp-watchdog/tree/316345c2c40d42b70f63005c38009a47697f5483/reports/effective-access",
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
+    "sha256": "sha256:d8320458e3e1938c69405a506cdbc13ad51b645756636366a88495ed3b11c923",
+    "commit": "688fa81b6aae843549639c55012b0eacbd8a14d2",
+    "permalink": "https://github.com/vaibhav11123/mcp-watchdog/blob/688fa81b6aae843549639c55012b0eacbd8a14d2/reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
       {
         "id": "setup",
@@ -300,6 +303,14 @@
       "title": "Independent reproduction",
       "sri": "sha256-5pLTA7QKmZdxP0ASlHIgbuIqtygxF1Hd4kX+L+xTSSc=",
       "bytes": 44579
+    },
+    {
+      "id": "live-detail",
+      "path": "reports/effective-access/x9/live.json",
+      "role": "slot",
+      "title": "Live-model track: per-cell decisions",
+      "sri": "sha256-aoIQaDSpSSimcedF56L/uVdensYAFPOX3KuHJ180IVo=",
+      "bytes": 107305
     }
   ],
   "outputs": [
