@@ -98,14 +98,19 @@ Unannounced CLI for Claude Code-style configs (same cause taxonomy; **host sessi
 git clone https://github.com/vaibhav11123/mcp-watchdog.git
 cd mcp-watchdog
 npm ci && npm run build
-node bin/mcp-watchdog.mjs doctor
-node bin/mcp-watchdog.mjs fix          # plan only
-node bin/mcp-watchdog.mjs fix --yes    # backup + allowlisted apply + re-probe
+node bin/mcp-watchdog.mjs doctor                        # lists your servers, asks which to check
+node bin/mcp-watchdog.mjs doctor --approve github,linear # non-interactive: check these (or all)
+node bin/mcp-watchdog.mjs fix --approve linear           # plan only
+node bin/mcp-watchdog.mjs fix --approve linear --yes     # backup + allowlisted apply + re-probe
 node bin/mcp-watchdog.mjs restore --from .mcp-watchdog/backups/<file>
-node bin/mcp-watchdog.mjs rate         # gh star when possible + one store listing
+node bin/mcp-watchdog.mjs --help                         # every command; <command> --help for one
 ```
 
 From the clone, invoke it via `node bin/mcp-watchdog.mjs …` (after `npm run build`).
+
+- **You approve what runs.** Checking a server starts its command or connects to its URL with your credentials, so Watchdog asks first. On a terminal it lists each server with what will run (secret values redacted, env and header names only). In scripts and agents, pass `--approve <name,...|all>` or set `MCP_WATCHDOG_APPROVE`; without it Watchdog starts nothing and exits 4 with the list. `fix` applies only with `--yes`.
+- **Readable on a terminal, JSON for agents.** Text when stdout is a terminal; one JSON document (`mcp-watchdog/cli/v1`) when piped or with `--json`. Every result says what Watchdog checked, what it observed, what it inferred, what stays unknown (always including the host's own session), the next command, and whether that needs approval.
+- **Exit codes:** `0` ok, `1` a check failed, `2` usage or input error, `3` Catalog Guard refused the upstream server, `4` approval needed. Full reference: [`docs/cli/contract.md`](docs/cli/contract.md).
 
 ### Investigate a session
 
