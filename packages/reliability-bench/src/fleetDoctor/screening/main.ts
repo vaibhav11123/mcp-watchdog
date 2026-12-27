@@ -7,7 +7,8 @@
  *
  * Resumable: deterministic stages go through the content-addressed cache in
  * `<dir>/cache`; real-process measurements are stored per episode in
- * `<dir>/real/` and reused; every stage appends a line to `<dir>/ledger.jsonl`.
+ * `<dir>/real/` and reused only for the same manifest digest and measuring
+ * code; every stage appends a line to `<dir>/ledger.jsonl`.
  * Rerunning after an interruption recomputes only what is missing.
  *
  * No live model calls, development episodes only.
@@ -35,19 +36,66 @@ export const REPO_ROOT = path.resolve(__dirname, '../../../../..');
 const FLEET_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_TRACES = '/cursor/stores/self/internal/ea-x9-live-evidence.jsonl.gz';
 
-/** Files whose content decides tier-1 results: the cache's implementation digest. */
+/**
+ * Sources tier 1 imports (its full import graph, checked by a unit test).
+ * Scenario manifests are not among them: tier 1 runs FD-13 schedules only.
+ */
+export const TIER1_SOURCES: readonly string[] = [
+  'packages/core/src/access/evidence',
+  'packages/reliability-bench/src/effectiveAccess/evidence',
+  'packages/reliability-bench/src/effectiveAccess/protocolReference/contract.ts',
+  'packages/reliability-bench/src/effectiveAccess/x1/matrix.ts',
+  'packages/reliability-bench/src/fleetDoctor/evidence.ts',
+  'packages/reliability-bench/src/fleetDoctor/vocabulary.ts',
+  'packages/reliability-bench/src/fleetDoctor/evidenceGraph',
+  'packages/reliability-bench/src/fleetDoctor/recovery',
+  ...['simTier', 'candidate', 'compression', 'costModel', 'design'].map(
+    (n) => `packages/reliability-bench/src/fleetDoctor/screening/${n}.ts`,
+  ),
+];
+
+/** The tier-1 cache's implementation digest. */
 export function tier1Implementation(): string {
+  return implementationDigest(
+    TIER1_SOURCES.map((p) => path.join(REPO_ROOT, p)),
+    REPO_ROOT,
+  );
+}
+
+/** Code a real-process measurement depends on: controller, tool server, scenario fixtures, the sweep. */
+export function realImplementation(): string {
   const roots = [
     ...fs
       .readdirSync(FLEET_ROOT)
       .filter((n) => n !== 'screening')
       .map((n) => path.join(FLEET_ROOT, n)),
-    ...['simTier.ts', 'candidate.ts', 'compression.ts', 'design.ts'].map((n) =>
-      path.join(__dirname, n),
-    ),
-    path.resolve(FLEET_ROOT, '../effectiveAccess/evidence/digest.ts'),
+    path.join(__dirname, 'realTier.ts'),
+    path.join(__dirname, 'compression.ts'),
   ];
   return implementationDigest(roots, REPO_ROOT);
+}
+
+type StoredMeasurement = RealEpisodeCalibration & { readonly implementation: string };
+
+/**
+ * A stored measurement is reused only for the same manifest digest and the
+ * same measuring code; anything else (missing, unreadable, changed) is
+ * measured again.
+ */
+export function reusableMeasurement(
+  file: string,
+  manifestDigest: string,
+  implementation: string,
+): RealEpisodeCalibration | null {
+  try {
+    const stored = JSON.parse(fs.readFileSync(file, 'utf8')) as Partial<StoredMeasurement>;
+    if (stored.manifest_digest !== manifestDigest || stored.implementation !== implementation) {
+      return null;
+    }
+    return stored as RealEpisodeCalibration;
+  } catch {
+    return null;
+  }
 }
 
 function writeJson(file: string, value: unknown): void {
@@ -90,16 +138,18 @@ export async function realCalibration(
   log: (line: Record<string, unknown>) => void,
 ): Promise<{ episodes: RealEpisodeCalibration[]; summary: RealCalibrationSummary }> {
   const episodes: RealEpisodeCalibration[] = [];
+  const implementation = realImplementation();
   for (const ref of REPRODUCTION_SET) {
     const manifest = manifestFor(ref);
     const file = path.join(dir, `${manifest.episode_id}.json`);
-    if (fs.existsSync(file)) {
-      episodes.push(JSON.parse(fs.readFileSync(file, 'utf8')) as RealEpisodeCalibration);
+    const stored = reusableMeasurement(file, manifest.manifest_digest, implementation);
+    if (stored) {
+      episodes.push(stored);
       log({ stage: 'real', episode: manifest.episode_id, reused: true });
       continue;
     }
     const e = await calibrateEpisode(manifest, REPO_ROOT, DEFAULT_CALIBRATION.evidence);
-    writeJson(file, e);
+    writeJson(file, { ...e, implementation });
     episodes.push(e);
     log({
       stage: 'real',
