@@ -1,7 +1,7 @@
 {
   "schema": "mcp-watchdog/effective-access-console-lookcheck/v1",
   "html": "reports/effective-access/console/index.html",
-  "htmlSri": "sha256-+/UFtLfBv+uzioixkBDRF+R9RCt+EBlntogld+CgBzY=",
+  "htmlSri": "sha256-nIKREw9pDWMagYcra2UlL+WhNAFB3dyRRTjSs0Bmg1E=",
   "viewport": "1280x720",
   "phoneViewport": "390x844",
   "browser": "Google Chrome 156.0.8078.47",
@@ -11,7 +11,7 @@
       "id": "h1_bottom_max_200",
       "passed": true,
       "measured": {
-        "h1Bottom": 131
+        "h1Bottom": 123
       }
     },
     {
@@ -19,23 +19,143 @@
       "passed": true,
       "measured": {
         "cards": 3,
-        "lowestBottom": 581
+        "lowestBottom": 625
       }
     },
     {
       "id": "caveat_in_first_screen",
       "passed": true,
       "measured": {
-        "caveatBottom": 707
+        "caveatBottom": 392
       }
     },
     {
-      "id": "phone_outcomes_in_first_screen",
+      "id": "phone_caveat_before_cards",
       "passed": true,
       "measured": {
-        "h1Bottom": 172,
-        "lowestOutcomeBottom": 569,
-        "lowestCardBottom": 665
+        "h1Bottom": 170,
+        "caveatBottom": 685,
+        "firstCardTop": 697
+      }
+    },
+    {
+      "id": "first_screen_fold_margin",
+      "passed": true,
+      "measured": {
+        "minCaveatMarginPx": 64,
+        "builds": [
+          {
+            "browser": "Google Chrome 156.0.8078.47",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "caveat": 392,
+                "cards": 625,
+                "legacyLine": 586,
+                "evidence": 676
+              },
+              "caveatBottom": 392,
+              "caveatMargin": 328,
+              "firstScreenBottom": 676,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 720
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 470,
+                "caveat": 685,
+                "cards": 1137,
+                "legacyLine": null,
+                "evidence": 1269
+              },
+              "caveatBottom": 685,
+              "caveatMargin": 159,
+              "firstScreenBottom": 685,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 844
+            }
+          },
+          {
+            "browser": "Playwright Chromium headless shell 161.0.8219.4",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "caveat": 392,
+                "cards": 643,
+                "legacyLine": 604,
+                "evidence": 694
+              },
+              "caveatBottom": 392,
+              "caveatMargin": 328,
+              "firstScreenBottom": 694,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 720
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 470,
+                "caveat": 665,
+                "cards": 1117,
+                "legacyLine": null,
+                "evidence": 1249
+              },
+              "caveatBottom": 665,
+              "caveatMargin": 179,
+              "firstScreenBottom": 665,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 844
+            }
+          },
+          {
+            "browser": "Playwright Chromium 161.0.8219.4",
+            "desktop": {
+              "bottoms": {
+                "lede": 299,
+                "caveat": 392,
+                "cards": 625,
+                "legacyLine": 586,
+                "evidence": 676
+              },
+              "caveatBottom": 392,
+              "caveatMargin": 328,
+              "firstScreenBottom": 676,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 720
+            },
+            "phone": {
+              "bottoms": {
+                "lede": 470,
+                "caveat": 685,
+                "cards": 1137,
+                "legacyLine": null,
+                "evidence": 1269
+              },
+              "caveatBottom": 685,
+              "caveatMargin": 159,
+              "firstScreenBottom": 685,
+              "missing": [],
+              "caveatBeforeCards": true,
+              "overflow": 0,
+              "fontsLoaded": true,
+              "viewportHeight": 844
+            }
+          }
+        ]
       }
     },
     {
@@ -66,12 +186,11 @@
       "measured": {
         "bodyPx": 16,
         "prosePx": [
-          16,
-          16.5
+          16
         ],
         "paragraphs": 14,
         "cplMedian": 76.0,
-        "cplMax": 77,
+        "cplMax": 78,
         "outside": []
       }
     },

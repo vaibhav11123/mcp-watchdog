@@ -3,9 +3,10 @@
 
 Measures the layout guards in packages/reliability-bench/src/effectiveAccess/console/index.ts at
 1280x720 and 390x844: the headline, the three host outcomes and the caveat line inside the first
-screen; no horizontal scroll and no table wider than a phone; body type and line length; the
+screen, with the caveat before the host cards on a phone; no horizontal scroll and no table wider than a phone; body type and line length; the
 trace replay (guided and full modes, next/previous/next-violation keys, permalinks, the boundary
-view); no script errors; no network requests outside the file. Saves screenshots into --shots
+view); the caveat's fold margin and the whole first screen in Google Chrome and in Playwright's
+bundled Chromium (headless shell and full build), whose text metrics differ, after fonts settle; no script errors; no network requests outside the file. Saves screenshots into --shots
 and writes reports/effective-access/p1/lookcheck.json keyed to the HTML's SRI digest. Rerun
 `npx tsx scripts/ea-p1-console.ts --write` afterwards so the outcome records the guards.
 Not part of the extension.
@@ -30,6 +31,7 @@ OUT = REPO / "reports/effective-access/p1/lookcheck.json"
 CHROME = "/usr/bin/google-chrome"
 WIDTH, HEIGHT = 1280, 720
 PHONE_W, PHONE_H = 390, 844
+CAVEAT_FOLD_MARGIN = 64
 
 CURSOR_SCRIPT = """
 (() => {
@@ -71,6 +73,28 @@ FIRST_SCREEN_JS = """() => {
     viewportHeight: window.innerHeight,
     viewportWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
+  };
+}"""
+
+FOLD_JS = """async () => {
+  await document.fonts.ready;
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const hero = document.querySelector('[data-first-screen]');
+  const parts = { lede: '.lede', caveat: '[data-caveat]', cards: '.cards', legacyLine: '.card .extra', evidence: '.evidence-line' };
+  const bottoms = {};
+  for (const [k, sel] of Object.entries(parts)) {
+    const els = [...hero.querySelectorAll(sel)].filter((e) => e.getClientRects().length > 0);
+    bottoms[k] = els.length ? Math.round(Math.max(...els.map((e) => e.getBoundingClientRect().bottom))) : null;
+  }
+  const card = hero.querySelector('.card');
+  const overflowing = [...hero.querySelectorAll('*')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').length
+    + [...hero.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length;
+  return {
+    viewportHeight: window.innerHeight,
+    bottoms,
+    firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : null,
+    overflow: overflowing + (document.documentElement.scrollWidth > document.documentElement.clientWidth ? 1 : 0),
+    fontsLoaded: document.fonts.check('16px Inter') && document.fonts.check('13px "IBM Plex Mono"'),
   };
 }"""
 
@@ -178,6 +202,35 @@ def guided_walkthrough(browser, url, video_dir):
     path = page.video.path()
     ctx.close()
     return str(path)
+
+
+def fold_margins(p):
+    """First-screen fold at both viewports in each browser build: Chrome, bundled Chromium headless shell, bundled Chromium."""
+    builds = [("Google Chrome", {"executable_path": CHROME}),
+              ("Playwright Chromium headless shell", {}),
+              ("Playwright Chromium", {"channel": "chromium"})]
+    out = []
+    for name, kw in builds:
+        b = p.chromium.launch(headless=True, args=["--no-sandbox"], **kw)
+        row = {"browser": f"{name} {b.version}"}
+        for key_, vp, extra in [("desktop", (WIDTH, HEIGHT), {}),
+                                ("phone", (PHONE_W, PHONE_H), {"device_scale_factor": 2, "is_mobile": True, "has_touch": True})]:
+            ctx = b.new_context(viewport={"width": vp[0], "height": vp[1]}, **extra)
+            page = ctx.new_page()
+            page.goto(HTML.as_uri(), wait_until="load")
+            m = page.evaluate(FOLD_JS)
+            caveat = m["bottoms"]["caveat"]
+            need = ["lede", "caveat", "cards", "legacyLine", "evidence"] if key_ == "desktop" else ["lede", "caveat"]
+            lowest = max((m["bottoms"][k] for k in need if m["bottoms"][k] is not None), default=None)
+            row[key_] = {"bottoms": m["bottoms"], "caveatBottom": caveat,
+                         "caveatMargin": None if caveat is None else m["viewportHeight"] - caveat,
+                         "firstScreenBottom": lowest, "missing": [k for k in need if m["bottoms"][k] is None],
+                         "caveatBeforeCards": caveat is not None and m["firstCardTop"] is not None and caveat <= m["firstCardTop"],
+                         "overflow": m["overflow"], "fontsLoaded": m["fontsLoaded"], "viewportHeight": m["viewportHeight"]}
+            ctx.close()
+        b.close()
+        out.append(row)
+    return out
 
 
 def main():
@@ -328,6 +381,7 @@ def main():
         shot(phone, "p05-phone-appendix", "appendix tables stacked into labelled rows at 390x844")
         phone_ctx.close()
         browser.close()
+        folds = fold_margins(p)
 
     cpl = [r["cpl"] for r in desktop_type["rows"]]
     sizes = {r["size"] for r in desktop_type["rows"]} | {desktop_type["body"], phone_type["body"]}
@@ -353,12 +407,19 @@ def main():
          "measured": {"cards": len(first["cards"]), "lowestBottom": max((c["bottom"] for c in first["cards"]), default=None)}},
         {"id": "caveat_in_first_screen", "passed": first["caveat"] is not None and first["caveat"]["bottom"] <= first["viewportHeight"],
          "measured": {"caveatBottom": first["caveat"]["bottom"] if first["caveat"] else None}},
-        {"id": "phone_outcomes_in_first_screen",
-         "passed": phone_first["h1"] is not None and len(phone_first["verdicts"]) == 3
-         and all(v is not None and v["bottom"] <= phone_first["viewportHeight"] for v in phone_first["verdicts"]),
+        {"id": "phone_caveat_before_cards",
+         "passed": phone_first["h1"] is not None and phone_first["caveat"] is not None and len(phone_first["cards"]) == 3
+         and phone_first["caveat"]["bottom"] <= phone_first["viewportHeight"]
+         and phone_first["caveat"]["bottom"] <= min(c["top"] for c in phone_first["cards"]),
          "measured": {"h1Bottom": phone_first["h1"]["bottom"] if phone_first["h1"] else None,
-                      "lowestOutcomeBottom": max((v["bottom"] for v in phone_first["verdicts"] if v), default=None),
-                      "lowestCardBottom": max((c["bottom"] for c in phone_first["cards"]), default=None)}},
+                      "caveatBottom": phone_first["caveat"]["bottom"] if phone_first["caveat"] else None,
+                      "firstCardTop": min((c["top"] for c in phone_first["cards"]), default=None)}},
+        {"id": "first_screen_fold_margin",
+         "passed": all(
+             not f[v]["missing"] and f[v]["fontsLoaded"] and f[v]["overflow"] == 0 and f[v]["caveatBeforeCards"]
+             and f[v]["firstScreenBottom"] <= f[v]["viewportHeight"] for f in folds for v in ("desktop", "phone"))
+         and all(f["desktop"]["caveatMargin"] >= CAVEAT_FOLD_MARGIN for f in folds),
+         "measured": {"minCaveatMarginPx": CAVEAT_FOLD_MARGIN, "builds": folds}},
         {"id": "no_horizontal_scroll",
          "passed": desktop_scroll["scrollWidth"] <= desktop_scroll["width"] and phone_scroll["scrollWidth"] <= phone_scroll["width"],
          "measured": {"desktop": desktop_scroll, "phone": phone_scroll}},

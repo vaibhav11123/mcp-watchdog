@@ -226,6 +226,13 @@ export const SOURCES: readonly SourceSpec[] = [
     required: false,
     title: 'Live-model track: per-cell decisions',
   },
+  {
+    id: 'live-rerun',
+    path: 'reports/effective-access/x10/outcome.json',
+    role: 'slot',
+    required: false,
+    title: 'Live-model track: matched rerun of the corrected Watchdog text',
+  },
 ];
 
 export interface InputRecord {

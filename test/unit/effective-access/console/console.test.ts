@@ -75,10 +75,13 @@ describe('effective-access investigation console', () => {
     expect(html).toContain('MCP Watchdog <span>· Engineering investigation</span>');
     expect(hero).toContain('data-first-screen="finding"');
     expect(hero).toContain('<h1>When an agent&#39;s access boundary silently changes</h1>');
+    expect(hero).toContain('The split follows the protocol era each host negotiates');
     expect(hero).toContain(
-      'The split follows the protocol era each host negotiates with this server',
+      'Against the 2025-only server-filesystem 1.0.0, Claude Code reads it too',
     );
     expect(hero.match(/<article class="card /g)).toHaveLength(3);
+    expect(hero.indexOf('data-caveat')).toBeGreaterThan(hero.indexOf('<p class="lede">'));
+    expect(hero.indexOf('data-caveat')).toBeLessThan(hero.indexOf('<div class="cards">'));
     expect(hero).toContain('data-caveat');
     expect(hero).toContain('Deterministic track');
     expect(hero).toMatch(/href="#trace=gemini-before:\d+"[^>]*>Inspect evidence/);
@@ -320,6 +323,64 @@ describe('effective-access investigation console', () => {
     expect(e4.reason).not.toMatch(/downstream-task harness/);
   });
 
+  it('splits the detected violations by the detection evidence groups', () => {
+    const detection = JSON.parse(
+      fs.readFileSync(path.join(REPO, 'reports/effective-access/x5/detection.json'), 'utf8'),
+    ) as {
+      series: Array<{ series: string; hosts: Array<{ host: string }> }>;
+      e1: {
+        groups: Array<{ group: string; truthViolations: number }>;
+        totals: { conformant: number };
+      };
+    };
+    const ran = new Set(
+      detection.series.flatMap((s) => s.hosts.map((h) => `${s.series}/${h.host}`)),
+    );
+    let realHost = 0;
+    let reference = 0;
+    for (const g of detection.e1.groups) {
+      if (ran.has(g.group)) realHost += g.truthViolations;
+      else reference += g.truthViolations;
+    }
+    expect([realHost, reference]).toEqual([25, 55]);
+    expect(built.model.diagnostic.violationGroups).toEqual({
+      known: realHost + reference,
+      detected: realHost + reference,
+      realHost,
+      reference,
+    });
+    expect(hero).toContain(
+      `MCP Watchdog detected 80/80 known policy violations: ${realHost} in real host CLI sessions and ${reference} in reference or SDK fixture runs, with 0 false violations across 2,700 conformant observations.`,
+    );
+    expect(html).toContain(
+      `${realHost} in real host CLI sessions, ${reference} in reference or SDK fixture runs`,
+    );
+    expect(html).not.toMatch(/in host sessions/);
+  });
+
+  it('states the live result without monitoring against with it', () => {
+    expect(built.model.caveat).toContain(
+      'live-model track: 20/20 decisions correct without monitoring, 17/20 with it; no confirmed live recovery yet, and the metadata correction is not yet validated by a matched live rerun',
+    );
+    expect(html).toContain(
+      '<p data-live-status><b>No confirmed live recovery yet, and the metadata correction is not yet validated by a matched live rerun.</b></p>',
+    );
+    const dir = scratch({
+      'reports/effective-access/x9/live.json': fs.readFileSync(
+        path.join(REPO, 'reports/effective-access/x9/live.json'),
+        'utf8',
+      ),
+      'reports/effective-access/x10/outcome.json': JSON.stringify({
+        outcome: 'completed',
+        reason: 'corrected text rerun on matched arms',
+      }),
+    });
+    const rerun = buildConsole(Evidence.load(dir), COMMIT, null);
+    expect(rerun.model.liveStatus).toBe(
+      'no confirmed live recovery yet, and matched live rerun of the metadata correction: corrected text rerun on matched arms',
+    );
+  });
+
   it('reports classification coverage beside accuracy', () => {
     const ids = built.model.diagnostic.criteria.map((c) => c.id);
     expect(ids.indexOf('boundaryClassCoverage')).toBe(ids.indexOf('boundaryClassAccuracy') + 1);
@@ -327,8 +388,17 @@ describe('effective-access investigation console', () => {
     expect(coverage.met).toBeNull();
     expect(coverage.observed).toMatch(/^0\.8273 \(2300 of 2780 classified; 480 indeterminate\)$/);
     expect(html).toContain(
-      '<b>coverage 2300 of 2780 observations classified (82.7%)</b>, 480 indeterminate.',
+      '<b>coverage 2300 of 2780 observations classified (82.73%)</b>, 480 indeterminate.',
     );
+    const kpis = html.slice(html.indexOf('data-kpis="classification"'));
+    for (const figure of [
+      '<b>2,780</b><span>access observations decided</span>',
+      '<b class="t-verified">2,300/2,300</b><span>boundary classifications correct</span>',
+      '<b class="t-unknown">480</b><span>indeterminate',
+      '<b>82.73%</b><span>coverage',
+    ]) {
+      expect(kpis.slice(0, kpis.indexOf('</div>\n</div>'))).toContain(figure);
+    }
     expect(built.model.diagnostic.indeterminateWhere).toMatch(
       /^480 observations have an indeterminate boundary, all in the SDK reference sessions/,
     );
