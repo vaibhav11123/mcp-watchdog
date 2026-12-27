@@ -1,5 +1,10 @@
 dist
 node_modules
+
+# Generated npm package for the terminal CLI (scripts/pack-cli.mjs); README and budget are source
+/packages/cli/*
+!/packages/cli/README.md
+!/packages/cli/package-budget.json
 *.vsix
 *.local.md
 launch/

@@ -455,6 +455,8 @@
     "build:ext": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
     "build:cli": "esbuild src/cli/main.ts --bundle --outfile=dist/cli.js --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
     "build": "npm run build:ext && npm run build:cli",
+    "pack:cli": "node scripts/pack-cli.mjs",
+    "test:cli-package": "node scripts/check-cli-tarball.mjs",
     "watch": "npm run build:ext -- --watch",
     "compile": "tsc --noEmit",
     "smoke": "node scripts/smoke-connect.mjs",
