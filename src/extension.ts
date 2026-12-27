@@ -58,7 +58,7 @@ import {
   registerReviewAskCommands,
 } from './reviewAsk';
 import { CatalogGuardHost, type CatalogGuardProviderEntry } from './catalogGuardHost';
-import { InvestigationHost } from './investigationHost';
+import { InvestigationHost, type StopResult } from './investigationHost';
 
 function trackUi(command: UiCommandName): void {
   telemetry.track('ui_command', { command });
@@ -705,6 +705,8 @@ export interface McpWatchdogApi {
   setGuardProviderDefinitionsForTests(defs: CatalogGuardProviderEntry[]): void;
   enableCatalogGuardForTests(serverName: string): Promise<boolean>;
   disableCatalogGuardForTests(serverName: string): Promise<boolean>;
+  startInvestigationForTests(serverName: string): Promise<boolean>;
+  stopInvestigationForTests(serverName: string): Promise<StopResult>;
   /** Host-test hook: fires after any status, acceptance, verified-outcome or alert change. */
   onDidChangeForTests: vscode.Event<void>;
   /**
@@ -1008,6 +1010,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
       (await catalogGuardHost?.enableCatalogGuardInteractive(serverName)) ?? false,
     disableCatalogGuardForTests: async (serverName: string) =>
       (await catalogGuardHost?.disableCatalogGuardInteractive(serverName)) ?? false,
+    startInvestigationForTests: async (serverName: string) =>
+      (await investigationHost?.startInteractive(serverName)) ?? false,
+    stopInvestigationForTests: async (serverName: string) =>
+      (await investigationHost?.stopInteractive(serverName)) ?? { stopped: false },
     onDidChangeForTests: changedForTests.event,
     settleForTests: async () => {
       debouncedSettingsReload.flush();

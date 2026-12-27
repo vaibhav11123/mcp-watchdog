@@ -7,6 +7,7 @@ import { resolveCliEntryPath, resolveNodeForGuard } from './catalogGuardHost';
 import type { Logger } from './logger';
 import {
   applyRecordWrapToConfigFile,
+  launchLogsSince,
   previewRecordWrapForConfig,
   unwrapRecordInConfigFile,
 } from './recordConfigEdit';
@@ -29,20 +30,15 @@ interface InvestigateCliResult {
   message?: string;
 }
 
+export interface StopResult {
+  stopped: boolean;
+  launches?: number;
+  verdict?: InvestigateCliResult['verdict'];
+  reportIndex?: string;
+}
+
 const ACTIVE_STATE_KEY = 'mcpWatchdog.investigation.active';
 const SETTINGS_SECTION = 'mcpWatchdog';
-
-/** Recordings of one investigation: launch logs written since it started, oldest first. */
-export function launchLogsSince(logDir: string, startedAtIso: string): string[] {
-  if (!fs.existsSync(logDir)) return [];
-  const since = Date.parse(startedAtIso) - 1_000;
-  return fs
-    .readdirSync(logDir)
-    .filter((f) => f.endsWith('.jsonl'))
-    .map((f) => path.join(logDir, f))
-    .filter((f) => fs.statSync(f).mtimeMs >= since && fs.statSync(f).size > 0)
-    .sort();
-}
 
 export class InvestigationHost {
   constructor(
@@ -73,23 +69,26 @@ export class InvestigationHost {
     return Object.keys(this.active()).sort();
   }
 
-  private async ensureEnabled(): Promise<boolean> {
+  private ensureEnabled(): boolean {
     if (this.settings().get<boolean>('investigation.enabled', false)) return true;
-    const choice = await vscode.window.showInformationMessage(
-      'Investigations are off. Turn on mcpWatchdog.investigation.enabled to record a server session.',
-      'Open Settings',
-    );
-    if (choice === 'Open Settings') {
-      await vscode.commands.executeCommand(
-        'workbench.action.openSettings',
-        'mcpWatchdog.investigation',
-      );
-    }
+    void vscode.window
+      .showInformationMessage(
+        'Investigations are off. Turn on mcpWatchdog.investigation.enabled to record a server session.',
+        'Open Settings',
+      )
+      .then((choice) => {
+        if (choice === 'Open Settings') {
+          void vscode.commands.executeCommand(
+            'workbench.action.openSettings',
+            'mcpWatchdog.investigation',
+          );
+        }
+      });
     return false;
   }
 
   async startInteractive(preselectedServer?: string): Promise<boolean> {
-    if (!(await this.ensureEnabled())) return false;
+    if (!this.ensureEnabled()) return false;
     const { configs, origins } = this.getState();
     const running = new Set(this.activeServers());
     let serverName = preselectedServer;
@@ -199,12 +198,12 @@ export class InvestigationHost {
     return true;
   }
 
-  async stopInteractive(preselectedServer?: string): Promise<boolean> {
+  async stopInteractive(preselectedServer?: string): Promise<StopResult> {
     const active = this.active();
     const names = Object.keys(active).sort();
     if (names.length === 0) {
       void vscode.window.showInformationMessage('No investigation is running.');
-      return false;
+      return { stopped: false };
     }
     let serverName = preselectedServer && active[preselectedServer] ? preselectedServer : undefined;
     if (!serverName) {
@@ -221,7 +220,7 @@ export class InvestigationHost {
                 { placeHolder: 'Select the investigation to stop' },
               )
             )?.serverName;
-      if (!serverName) return false;
+      if (!serverName) return { stopped: false };
     }
     const inv = active[serverName]!;
 
@@ -246,7 +245,7 @@ export class InvestigationHost {
         `Investigation stopped for "${serverName}". No launch was recorded: restart the server in ` +
           `your MCP host after starting an investigation so it runs through the recorder.`,
       );
-      return true;
+      return { stopped: true, launches: 0 };
     }
 
     const stamp = inv.startedAtIso.replace(/[:.]/g, '-');
@@ -256,13 +255,18 @@ export class InvestigationHost {
       void vscode.window.showErrorMessage(
         `Investigation report for "${serverName}" was not written: ${result.message ?? 'unknown error'}`,
       );
-      return true;
+      return { stopped: true, launches: logs.length };
     }
     this.logger.info(
       `[Watchdog] Investigation report for ${serverName}: verdict=${result.verdict} launches=${logs.length}`,
     );
     this.openReport(serverName, result.report.index);
-    return true;
+    return {
+      stopped: true,
+      launches: logs.length,
+      verdict: result.verdict,
+      reportIndex: result.report.index,
+    };
   }
 
   private runInvestigate(

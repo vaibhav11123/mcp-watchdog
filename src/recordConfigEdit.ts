@@ -4,6 +4,7 @@
  */
 
 import * as fs from 'fs';
+import * as path from 'path';
 import { recorderUpstream } from './config-core';
 import { backupConfigFile, isGuardedRawEntry, writeFileAtomic } from './guardConfigEdit';
 
@@ -222,4 +223,16 @@ export function unwrapRecordInConfigFile(args: {
   found.block[args.serverName] = restored;
   writeFileAtomic(args.configPath, JSON.stringify(parsed, null, 2) + '\n');
   return { ok: true, detail: `Restored "${args.serverName}" in ${args.configPath}.` };
+}
+
+/** Recordings of one investigation: launch logs written since it started, oldest first. */
+export function launchLogsSince(logDir: string, startedAtIso: string): string[] {
+  if (!fs.existsSync(logDir)) return [];
+  const since = Date.parse(startedAtIso) - 1_000;
+  return fs
+    .readdirSync(logDir)
+    .filter((f) => f.endsWith('.jsonl'))
+    .map((f) => path.join(logDir, f))
+    .filter((f) => fs.statSync(f).mtimeMs >= since && fs.statSync(f).size > 0)
+    .sort();
 }
