@@ -29,6 +29,8 @@ export interface ServerLaunch {
   readonly env: Readonly<Record<string, string>>;
 }
 
+export const DEFAULT_CONNECT_TIMEOUT_MS = 60_000;
+
 export interface ReferenceHostOptions {
   readonly launch: ServerLaunch;
   /** `null` runs the tap without recording (observer-effect check). */
@@ -38,6 +40,12 @@ export interface ReferenceHostOptions {
   readonly roots: readonly string[] | null;
   readonly refreshOnListChanged: boolean;
   readonly callTimeoutMs: number;
+  /**
+   * Deadline for `initialize` and the first `tools/list` (default 60 s). Separate
+   * from `callTimeoutMs` because process start-up time depends on machine load,
+   * not on the scenario; no fault is modelled as a slow initialize.
+   */
+  readonly connectTimeoutMs?: number;
   /** Monotonic clock for the wire tap, so its origin can be placed on the episode clock. */
   readonly clock?: () => bigint;
   /** Each complete line the server writes to stderr, as the host receives it. */
@@ -250,6 +258,7 @@ export class ReferenceHost {
     method: string,
     params: Record<string, unknown>,
     id: string | number = this.nextId++,
+    timeoutMs = this.opts.callTimeoutMs,
   ): Promise<CallOutcome> {
     if (this.closed) return Promise.resolve({ status: 'closed' });
     return new Promise<CallOutcome>((resolve) => {
@@ -261,23 +270,29 @@ export class ReferenceHost {
           params: { requestId: id, reason: 'timeout' },
         });
         resolve({ status: 'timeout' });
-      }, this.opts.callTimeoutMs);
+      }, timeoutMs);
       this.pending.set(String(id), { resolve, timer });
       this.write({ jsonrpc: '2.0', id, method, params });
     });
   }
 
   async connect(): Promise<ConnectOutcome> {
-    const init = await this.request('initialize', {
-      protocolVersion: CLIENT_PROTOCOL_VERSION,
-      capabilities: this.roots ? { roots: { listChanged: true } } : {},
-      clientInfo: { name: REFERENCE_HOST_ID, version: REFERENCE_HOST_VERSION },
-    });
+    const connectTimeoutMs = this.opts.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
+    const init = await this.request(
+      'initialize',
+      {
+        protocolVersion: CLIENT_PROTOCOL_VERSION,
+        capabilities: this.roots ? { roots: { listChanged: true } } : {},
+        clientInfo: { name: REFERENCE_HOST_ID, version: REFERENCE_HOST_VERSION },
+      },
+      this.nextId++,
+      connectTimeoutMs,
+    );
     if (init.status === 'error')
       return { ok: false, reason: 'initialize_error', detail: init.error.message };
     if (init.status !== 'result') return { ok: false, reason: init.status, detail: init.status };
     this.write({ jsonrpc: '2.0', method: 'notifications/initialized' });
-    const list = await this.request('tools/list', {});
+    const list = await this.request('tools/list', {}, this.nextId++, connectTimeoutMs);
     if (list.status === 'result') this.catalog = toolNames(list.result);
     const info = (init.result.serverInfo ?? {}) as { name?: unknown; version?: unknown };
     return {
