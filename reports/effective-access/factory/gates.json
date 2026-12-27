@@ -1228,9 +1228,63 @@
       "consumes": ["p1/page"],
       "predicates": [
         {
+          "name": "p3_key_tooling",
+          "kind": "vitestFiles",
+          "files": ["test/unit/effective-access/p3/key.test.ts"],
+          "timeoutMs": 300000
+        },
+        {
+          "name": "p3_key_commitment",
+          "kind": "artifact",
+          "path": "reports/effective-access/p3/key-commitment.json"
+        },
+        {
+          "name": "p3_key",
+          "kind": "artifact",
+          "path": "reports/effective-access/p3/answer-key.json"
+        },
+        {
+          "name": "p3_key_decided_by",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/p3/answer-key.json",
+          "field": "decidedBy"
+        },
+        {
+          "name": "p3_key_decided_at",
+          "kind": "jsonNonEmpty",
+          "path": "reports/effective-access/p3/answer-key.json",
+          "field": "decidedAt"
+        },
+        {
+          "name": "p3_key_signed",
+          "kind": "jsonEquals",
+          "path": "reports/effective-access/p3/answer-key.json",
+          "field": "status",
+          "equals": "signed"
+        },
+        {
           "name": "p3_outcome",
           "kind": "artifact",
           "path": "reports/effective-access/p3/outcome.json"
+        },
+        {
+          "name": "p3_key_reveal_verified",
+          "kind": "command",
+          "argv": ["npx", "tsx", "scripts/ea-p3-key.ts", "verify"],
+          "timeoutMs": 120000
+        },
+        {
+          "name": "p3_key_citations",
+          "kind": "command",
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/ea-p3-key.ts",
+            "check",
+            "--key",
+            "reports/effective-access/p3/answer-key.json"
+          ],
+          "timeoutMs": 120000
         }
       ],
       "outcome": {
