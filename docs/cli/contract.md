@@ -40,7 +40,7 @@ Reading config files needs no approval. Starting a stdio server, or connecting t
 | Environment | `MCP_WATCHDOG_APPROVE=all mcp-watchdog doctor` (same syntax as the flag) |
 | Terminal    | Watchdog lists the servers and asks: `all`, `none`, or names and numbers |
 
-Without approval, Watchdog starts nothing and exits 4. The document lists each server in `approval.items` with what approving it does (command and arguments with secret values redacted, env and header names only, URLs without their query), and gives the exact command in `approval.command`.
+Without approval, Watchdog starts nothing and exits 4. The document lists each server in `approval.items` with what approving it does, and gives the exact command in `approval.command`. Each item has `name` and a one-line `detail`, plus `command` (command and arguments, secret values redacted) or `url` (without its query), and `envNames` or `headerNames`. Names only, never values. A very long command or URL is clipped to 300 characters; env and header names are always listed in full, in their own field and at the end of `detail`.
 
 `fix` asks twice. `--approve` lets it start the servers to re-check them; `--yes` (or `y` at the terminal prompt) applies the plan. Without `--yes`, `fix` prints the plan and exits 4 with `status: "confirmation_required"`.
 

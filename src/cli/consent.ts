@@ -60,26 +60,29 @@ export function approvedServers(
 /** What approving a server will do, in words: never env or header values, never URL queries. */
 export function describeServer(name: string, config: McpServerConfig): ApprovalItem {
   if (config.type === 'http' || config.type === 'sse') {
-    const headers = Object.keys(config.headers ?? {});
+    const url = clip(scrubCredentials(displayUrl(config.url)), LIMITS.statementChars);
+    const headerNames = Object.keys(config.headers ?? {});
     return {
       name,
-      detail: clip(
-        `connect (${config.type}) to ${scrubCredentials(displayUrl(config.url))}` +
-          (headers.length ? ` with headers ${headers.join(', ')}` : ''),
-        LIMITS.statementChars,
-      ),
+      detail:
+        `connect (${config.type}) to ${url}` +
+        (headerNames.length ? ` with headers ${headerNames.join(', ')}` : ''),
+      url,
+      ...(headerNames.length ? { headerNames } : {}),
     };
   }
   const env = config.env ?? {};
   const args = redactArgs(config.args ?? [], redactionsFromEnv(env));
+  const command = clip(
+    scrubCredentials([config.command, ...args].join(' ')),
+    LIMITS.statementChars,
+  );
   const envNames = Object.keys(env);
   return {
     name,
-    detail: clip(
-      `start: ${scrubCredentials([config.command, ...args].join(' '))}` +
-        (envNames.length ? ` (env ${envNames.join(', ')})` : ''),
-      LIMITS.statementChars,
-    ),
+    detail: `start: ${command}` + (envNames.length ? ` (env ${envNames.join(', ')})` : ''),
+    command,
+    ...(envNames.length ? { envNames } : {}),
   };
 }
 

@@ -76,7 +76,16 @@ export interface CliFinding {
 
 export interface ApprovalItem {
   readonly name: string;
+  /** One line for people. Only the command or URL part is ever clipped; env and header names are always whole. */
   readonly detail: string;
+  /** Command and arguments that approval starts, secret values redacted. */
+  readonly command?: string;
+  /** URL that approval connects to, without its query. */
+  readonly url?: string;
+  /** Env var names the server gets. Never values. */
+  readonly envNames?: readonly string[];
+  /** Header names sent to the server. Never values. */
+  readonly headerNames?: readonly string[];
 }
 
 export interface CliApproval {

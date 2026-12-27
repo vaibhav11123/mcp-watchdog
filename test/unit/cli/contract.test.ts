@@ -201,11 +201,16 @@ describe('consent: starting servers needs approval', () => {
       approval: { required: true, action: 'start_servers' },
     });
     expect(doc!.approval.items!.map((i) => i.name)).toEqual(['a', 'remote']);
-    expect(doc!.approval.items![0]!.detail).toContain('[redacted]');
-    expect(doc!.approval.items![0]!.detail).toContain('env API_KEY');
-    expect(doc!.approval.items![1]!.detail).toBe(
-      'connect (http) to https://mcp.example.invalid/mcp with headers Authorization',
-    );
+    const [stdio, remote] = doc!.approval.items!;
+    expect(stdio!.command).toContain('[redacted]');
+    expect(stdio!.envNames).toEqual(['API_KEY']);
+    expect(stdio!.detail.endsWith(' (env API_KEY)')).toBe(true);
+    expect(remote).toEqual({
+      name: 'remote',
+      detail: 'connect (http) to https://mcp.example.invalid/mcp with headers Authorization',
+      url: 'https://mcp.example.invalid/mcp',
+      headerNames: ['Authorization'],
+    });
     expect(doc!.nextAction).toMatchObject({ requiresApproval: true });
     expect(doc!.nextAction!.command).toContain('doctor --approve a,remote');
     expect(JSON.stringify(doc)).not.toContain('querysecret');
@@ -600,6 +605,31 @@ describe('contract helpers', () => {
     expect(d).not.toContain(SECRET_ARG);
     expect(d).not.toContain(SECRET_ENV);
     expect(d).toContain('env TOKEN');
+  });
+
+  it('clips a long command or URL but always shows every env and header name', () => {
+    const stdio = describeServer('s', {
+      type: 'stdio',
+      command: `/${'very-long-directory/'.repeat(50)}node`,
+      args: ['-e', 'x'.repeat(500), `--token=${SECRET_ARG}`],
+      env: { API_KEY: SECRET_ENV, SECOND_NAME: SECRET_ENV, THIRD_NAME: SECRET_ENV },
+    });
+    expect(stdio.command!.length).toBeLessThanOrEqual(LIMITS.statementChars);
+    expect(stdio.envNames).toEqual(['API_KEY', 'SECOND_NAME', 'THIRD_NAME']);
+    expect(stdio.detail).toBe(`start: ${stdio.command} (env API_KEY, SECOND_NAME, THIRD_NAME)`);
+    expect(JSON.stringify(stdio)).not.toContain(SECRET_ENV);
+    expect(JSON.stringify(stdio)).not.toContain(SECRET_ARG);
+
+    const remote = describeServer('r', {
+      type: 'http',
+      url: `https://mcp.example.invalid/${'p/'.repeat(500)}mcp?key=${SECRET_ARG}`,
+      headers: { Authorization: `Bearer ${SECRET_ENV}`, 'X-Api-Key': SECRET_ENV },
+    });
+    expect(remote.url!.length).toBeLessThanOrEqual(LIMITS.statementChars);
+    expect(remote.headerNames).toEqual(['Authorization', 'X-Api-Key']);
+    expect(remote.detail.endsWith(' with headers Authorization, X-Api-Key')).toBe(true);
+    expect(JSON.stringify(remote)).not.toContain(SECRET_ENV);
+    expect(JSON.stringify(remote)).not.toContain(SECRET_ARG);
   });
 
   it('next commands use the way Watchdog was started', () => {
