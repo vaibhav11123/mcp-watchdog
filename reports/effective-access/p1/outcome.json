@@ -1,74 +1,123 @@
 {
   "schema": "mcp-watchdog/effective-access-console-outcome/v1",
   "workOrder": "ea-p1-page",
-  "outcome": "inconclusive",
-  "reason": "layout guards not measured for this HTML; run python3 scripts/ea-p1-lookcheck.py then scripts/ea-p1-console.ts --write",
+  "outcome": "completed",
+  "reason": "console generated from 19 evidence files; every layout guard holds at 1280x720",
   "sourceCommit": "328c0cc684817cbdf2975c22f8c843106341d091",
   "page": "reports/effective-access/console/index.html",
   "layoutGuards": {
-    "passed": false,
-    "viewport": null,
+    "passed": true,
+    "viewport": "1280x720",
     "lookcheck": "reports/effective-access/p1/lookcheck.json",
     "guards": [
       {
         "id": "h1_bottom_max_200",
         "title": "h1 bottom edge at most 200 px",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "h1Bottom": 131
+        }
       },
       {
         "id": "host_cards_in_first_screen",
         "title": "three host cards inside the first screen",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "cards": 3,
+          "lowestBottom": 581
+        }
       },
       {
         "id": "caveat_in_first_screen",
         "title": "track and caveat line inside the first screen",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "caveatBottom": 707
+        }
       },
       {
         "id": "phone_outcomes_in_first_screen",
         "title": "h1 and the three host outcomes inside the first 390×844 screen",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "h1Bottom": 172,
+          "lowestOutcomeBottom": 569,
+          "lowestCardBottom": 665
+        }
       },
       {
         "id": "no_horizontal_scroll",
         "title": "no horizontal scroll at 1280 and 390 px",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "desktop": {
+            "width": 1280,
+            "scrollWidth": 1280
+          },
+          "phone": {
+            "width": 390,
+            "scrollWidth": 390
+          }
+        }
       },
       {
         "id": "no_wide_tables_on_phone",
         "title": "no table or figure wider than the 390 px viewport",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "measured": 88,
+          "wide": []
+        }
       },
       {
         "id": "body_type",
         "title": "body text 15–17 px, prose 65–80 characters per line",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "bodyPx": 16,
+          "prosePx": [
+            16,
+            16.5
+          ],
+          "paragraphs": 14,
+          "cplMedian": 76,
+          "cplMax": 77,
+          "outside": []
+        }
       },
       {
         "id": "trace_replay",
         "title": "guided and full trace modes, permalinks and keys work",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "guidedStartsAtStep1": true,
+          "nextAdvancesGuidedPath": true,
+          "guidedEndsOnViolation": true,
+          "boundaryViewChanges": true,
+          "previousSteps": true,
+          "fullModeShowsEveryFrame": true,
+          "nextViolationKey": true,
+          "rawFrameInspector": true,
+          "captureSwitch": true,
+          "permalinkUpdatesHash": true,
+          "permalinkOpens": true
+        }
       },
       {
         "id": "no_console_errors",
         "title": "no script errors",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "errors": 0
+        }
       },
       {
         "id": "no_external_requests",
         "title": "no network requests outside the file",
-        "passed": false,
-        "measured": null
+        "passed": true,
+        "measured": {
+          "requests": 0
+        }
       }
     ]
   },
@@ -173,7 +222,7 @@
   "outputs": [
     {
       "path": "reports/effective-access/console/index.html",
-      "sri": "sha256-RoXoK06fne+gCCP5v27vMIKmaJlPKy1oj29l/BSCrQQ="
+      "sri": "sha256-+/UFtLfBv+uzioixkBDRF+R9RCt+EBlntogld+CgBzY="
     },
     {
       "path": "reports/effective-access/console/downloads/trace.json",
@@ -205,7 +254,7 @@
     },
     {
       "path": "reports/effective-access/console/downloads/manifest.json",
-      "sri": "sha256-kNxCqN/dUa3VgiilF+0UkD+5ExaMpVjmgqSrcPznFL0="
+      "sri": "sha256-LEsEkd11UNiMKiDfGQcS1ghqwQKoJgQkF9p5r1F+nMk="
     }
   ]
 }

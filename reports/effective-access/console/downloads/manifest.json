@@ -119,8 +119,8 @@
   "reproduce": {
     "script": "reports/effective-access/console/downloads/reproduce.sh",
     "sha256": "sha256:b12f94b031c68713fd9362d855f9e3be9561675994462c5bbb5f6009cc4ce1dd",
-    "commit": null,
-    "permalink": null,
+    "commit": "e7828a4b4a9e43d85b6e84dd99384e7ff40ebc44",
+    "permalink": "https://github.com/vaibhav11123/mcp-watchdog/blob/e7828a4b4a9e43d85b6e84dd99384e7ff40ebc44/reports/effective-access/console/downloads/reproduce.sh",
     "steps": [
       {
         "id": "setup",
