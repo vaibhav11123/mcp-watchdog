@@ -1,0 +1,310 @@
+/**
+ * Generates packages/core/src/capabilities/capabilities.json from executable checks.
+ *
+ *   npx tsx scripts/capabilities.ts            # write the manifest
+ *   npx tsx scripts/capabilities.ts --check    # exit 1 if the committed manifest is stale
+ *   npx tsx scripts/capabilities.ts --vsix-list <file>   # use a saved `vsce ls` output
+ *
+ * Facts come from package.json, the extension and CLI bundles rebuilt in memory with the
+ * exact options of their package.json build scripts, the built CLI's `--help`, the VSIX file
+ * list from `vsce ls` (needs `npm run build` first, and the npm registry unless --vsix-list
+ * is given), and `npm pack --dry-run --json` of packages/cli when that package exists.
+ */
+
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { build, type BuildOptions } from 'esbuild';
+import { CAPABILITY_CATALOG } from '../packages/core/src/capabilities/catalog';
+import {
+  deriveCapabilityManifest,
+  mentionCandidates,
+  NPM_PACKAGE_MANIFEST,
+  referencedPaths,
+  serializeCapabilityManifest,
+  type BundleFacts,
+  type CapabilityFacts,
+  type SettingFacts,
+} from '../packages/core/src/capabilities/derive';
+import type { CapabilityManifest } from '../packages/core/src/capabilities/schema';
+
+export const ROOT = path.resolve(__dirname, '..');
+export const MANIFEST_PATH = 'packages/core/src/capabilities/capabilities.json';
+/** Pinned so the file list does not move with vsce releases; release.yml packages with vsce too. */
+export const VSCE = '@vscode/vsce@4.1.1';
+
+const toPosix = (p: string): string => p.replace(/\\/g, '/');
+
+/** esbuild options from a package.json build script, so the facts describe what ships. */
+export function esbuildOptionsFrom(script: string, root: string): BuildOptions {
+  const args = script.trim().split(/\s+/);
+  if (args[0] !== 'esbuild') throw new Error(`not an esbuild script: ${script}`);
+  const entryPoints: string[] = [];
+  const external: string[] = [];
+  const alias: Record<string, string> = {};
+  const opts: BuildOptions = {
+    absWorkingDir: root,
+    write: false,
+    metafile: true,
+    logLevel: 'silent',
+  };
+  for (const arg of args.slice(1)) {
+    if (!arg.startsWith('--')) entryPoints.push(arg);
+    else if (arg === '--bundle') opts.bundle = true;
+    else if (arg.startsWith('--external:')) external.push(arg.slice('--external:'.length));
+    else if (arg.startsWith('--format=')) opts.format = arg.slice(9) as BuildOptions['format'];
+    else if (arg.startsWith('--platform=')) {
+      opts.platform = arg.slice(11) as BuildOptions['platform'];
+    } else if (arg.startsWith('--alias:')) {
+      const [from, to] = arg.slice('--alias:'.length).split('=');
+      alias[from!] = to!;
+    } else if (arg.startsWith('--outfile=')) opts.outfile = arg.slice('--outfile='.length);
+    else if (arg !== '--watch') throw new Error(`unhandled esbuild flag ${arg}`);
+  }
+  return { ...opts, entryPoints, external, alias };
+}
+
+async function bundleFacts(
+  script: string,
+  root: string,
+  candidates: readonly string[],
+): Promise<{ facts: BundleFacts; text: string }> {
+  const opts = esbuildOptionsFrom(script, root);
+  const result = await build(opts);
+  const text = result.outputFiles![0]!.text;
+  const inputs = Object.keys(result.metafile!.inputs)
+    .map(toPosix)
+    .filter((p) => !p.includes('node_modules/'))
+    .sort();
+  const registeredCommands = [
+    ...new Set([...text.matchAll(/registerCommand\(\s*["']([^"']+)["']/g)].map((m) => m[1]!)),
+  ].sort();
+  const mentions = candidates.filter(
+    (c) =>
+      text.includes(`"${c}"`) ||
+      text.includes(`'${c}'`) ||
+      new RegExp(`\\.${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text),
+  );
+  return {
+    facts: { outfile: toPosix(String(opts.outfile)), inputs, registeredCommands, mentions },
+    text,
+  };
+}
+
+/** Runs the freshly bundled CLI's `--help` from a temp dir, the way a user would. */
+function cliHelpOf(bundleText: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcpw-capabilities-'));
+  try {
+    const file = path.join(dir, 'cli.js');
+    fs.writeFileSync(file, bundleText);
+    const run = spawnSync(process.execPath, [file, '--help'], {
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    if (run.status !== 0) throw new Error(`CLI --help exited ${run.status}: ${run.stderr}`);
+    return run.stdout;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function vsceList(root: string): { lister: string; files: string[] } {
+  const run = spawnSync('npx', ['--yes', VSCE, 'ls', '--no-dependencies'], {
+    cwd: root,
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+    timeout: 300_000,
+  });
+  if (run.status !== 0) {
+    throw new Error(
+      `vsce ls failed (exit ${run.status}); it needs the npm registry, or pass --vsix-list <file>`,
+    );
+  }
+  return { lister: `${VSCE} ls --no-dependencies`, files: parseList(run.stdout) };
+}
+
+function parseList(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('npm warn'))
+    .map(toPosix)
+    .sort();
+}
+
+function npmPackFacts(root: string): CapabilityFacts['npmPackage'] {
+  const manifest = path.join(root, NPM_PACKAGE_MANIFEST);
+  if (!fs.existsSync(manifest)) return null;
+  const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
+    name?: string;
+    bin?: string | Record<string, string>;
+  };
+  const run = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: path.dirname(manifest),
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+    timeout: 120_000,
+  });
+  if (run.status !== 0) throw new Error(`npm pack --dry-run failed (exit ${run.status})`);
+  const packed = JSON.parse(run.stdout) as Array<{ files: Array<{ path: string }> }>;
+  const bin = typeof pkg.bin === 'string' ? { [pkg.name ?? 'bin']: pkg.bin } : (pkg.bin ?? {});
+  return {
+    lister: 'npm pack --dry-run --json',
+    files: packed[0]!.files.map((f) => toPosix(f.path)).sort(),
+    bin,
+  };
+}
+
+interface PackageJson {
+  main?: string;
+  bin?: string | Record<string, string>;
+  name?: string;
+  scripts?: Record<string, string>;
+  contributes?: {
+    commands?: Array<{ command: string }>;
+    configuration?: { properties?: Record<string, Record<string, unknown>> };
+  };
+}
+
+export type VsixSource = { kind: 'vsce' } | { kind: 'file'; file: string } | { kind: 'committed' };
+
+export async function collectFacts(
+  root: string = ROOT,
+  vsix: VsixSource = { kind: 'vsce' },
+): Promise<CapabilityFacts> {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as PackageJson;
+  const scripts = pkg.scripts ?? {};
+  const settings: Record<string, SettingFacts> = {};
+  for (const [key, schema] of Object.entries(pkg.contributes?.configuration?.properties ?? {})) {
+    const extra = schema.additionalProperties as
+      | { properties?: Record<string, unknown> }
+      | undefined;
+    settings[key] = {
+      default: schema.default,
+      ...(Array.isArray(schema.tags) ? { tags: schema.tags as string[] } : {}),
+      ...(extra?.properties ? { properties: Object.keys(extra.properties).sort() } : {}),
+    };
+  }
+  const candidates = mentionCandidates(CAPABILITY_CATALOG, Object.keys(settings));
+
+  const ext = scripts['build:ext']
+    ? await bundleFacts(scripts['build:ext'], root, candidates)
+    : null;
+  const cli = scripts['build:cli'] ? await bundleFacts(scripts['build:cli'], root, []) : null;
+
+  let vsixFacts: CapabilityFacts['vsix'];
+  if (vsix.kind === 'file') {
+    vsixFacts = {
+      lister: `${VSCE} ls --no-dependencies`,
+      files: parseList(fs.readFileSync(vsix.file, 'utf8')),
+    };
+  } else if (vsix.kind === 'committed') {
+    const committed = readCommitted(root);
+    const env = committed?.environments.find((e) => e.id === 'vscode-extension');
+    vsixFacts = env?.artifact ?? null;
+  } else {
+    vsixFacts = vsceList(root);
+  }
+
+  const bin = typeof pkg.bin === 'string' ? { [pkg.name ?? 'bin']: pkg.bin } : (pkg.bin ?? {});
+  return {
+    packageJson: {
+      main: pkg.main,
+      bin,
+      scripts,
+      commands: (pkg.contributes?.commands ?? []).map((c) => c.command),
+      settings,
+    },
+    existingPaths: [
+      ...referencedPaths(CAPABILITY_CATALOG),
+      ...Object.values(bin).map((b) => b.replace(/^\.\//, '')),
+    ]
+      .filter((p) => fs.existsSync(path.join(root, p)))
+      .sort(),
+    extensionBundle: ext?.facts ?? null,
+    cliBundle: cli?.facts ?? null,
+    cliHelp: cli ? cliHelpOf(cli.text) : null,
+    vsix: vsixFacts,
+    npmPackage: npmPackFacts(root),
+  };
+}
+
+export function readCommitted(root: string = ROOT): CapabilityManifest | null {
+  const file = path.join(root, MANIFEST_PATH);
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as CapabilityManifest;
+}
+
+/** Status lines that differ between two manifests, for a readable `--check` failure. */
+export function statusChanges(
+  before: CapabilityManifest | null,
+  after: CapabilityManifest,
+): string[] {
+  const out: string[] = [];
+  for (const cap of after.capabilities) {
+    const old = before?.capabilities.find((c) => c.id === cap.id);
+    for (const [env, s] of Object.entries(cap.environments)) {
+      const was = old?.environments[env as keyof typeof cap.environments]?.status ?? '(none)';
+      if (was !== s.status) out.push(`${cap.id} in ${env}: ${was} -> ${s.status}`);
+    }
+  }
+  for (const cap of before?.capabilities ?? []) {
+    if (!after.capabilities.some((c) => c.id === cap.id)) out.push(`${cap.id}: removed`);
+  }
+  return out;
+}
+
+async function main(argv: string[]): Promise<number> {
+  const check = argv.includes('--check');
+  const listAt = argv.indexOf('--vsix-list');
+  const vsix: VsixSource =
+    listAt >= 0 && argv[listAt + 1] ? { kind: 'file', file: argv[listAt + 1]! } : { kind: 'vsce' };
+
+  const facts = await collectFacts(ROOT, vsix);
+  const { manifest, errors } = deriveCapabilityManifest(facts);
+  if (errors.length > 0) {
+    process.stderr.write(`Capability checks found contradictions:\n- ${errors.join('\n- ')}\n`);
+    return 1;
+  }
+  const text = serializeCapabilityManifest(manifest);
+  const file = path.join(ROOT, MANIFEST_PATH);
+  const committed = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+
+  if (check) {
+    if (committed === text) {
+      process.stdout.write(`${MANIFEST_PATH} is up to date.\n`);
+      return 0;
+    }
+    const changes = statusChanges(readCommitted(), manifest);
+    process.stderr.write(
+      `${MANIFEST_PATH} is stale. Run: npm run build && npm run capabilities\n` +
+        (changes.length
+          ? `Status changes:\n- ${changes.join('\n- ')}\n`
+          : 'Evidence or lists changed.\n'),
+    );
+    return 1;
+  }
+  fs.writeFileSync(file, text);
+  const counts = new Map<string, number>();
+  for (const c of manifest.capabilities) {
+    for (const s of Object.values(c.environments))
+      counts.set(s.status, (counts.get(s.status) ?? 0) + 1);
+  }
+  process.stdout.write(
+    `Wrote ${MANIFEST_PATH}: ${manifest.capabilities.length} capabilities; ` +
+      `${[...counts].map(([k, v]) => `${k} ${v}`).join(', ')}\n`,
+  );
+  return 0;
+}
+
+if (/capabilities\.ts$/.test(toPosix(process.argv[1] ?? ''))) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (err: unknown) => {
+      process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+      process.exit(1);
+    },
+  );
+}

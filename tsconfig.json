@@ -8,6 +8,7 @@
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
@@ -52,7 +53,8 @@
     "scripts/ea-x3-fresh-machine.ts",
     "scripts/ea-x7-drift.ts",
     "scripts/ea-x10-live-arms.ts",
-    "scripts/measure/*.ts"
+    "scripts/measure/*.ts",
+    "scripts/capabilities.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
