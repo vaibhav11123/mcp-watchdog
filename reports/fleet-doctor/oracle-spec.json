@@ -1,0 +1,62 @@
+{
+  "schema": "mcp-watchdog/fleet-doctor-oracle-spec/v1",
+  "oracleVersion": "fleet-oracle-v1",
+  "status": "signed",
+  "signedAt": "2026-12-27 IST",
+  "signedBy": "Vaibhav",
+  "implementation": "FD-06, packages/reliability-bench/src/fleetDoctor/oracle/",
+  "independence": {
+    "inputs": [
+      "episode manifest (hidden from agents)",
+      "controller mutation log (events.jsonl, written by the controller)",
+      "fixture truth files (catalog.json, roots revisions, process records)",
+      "wire-tap logs (wire/)",
+      "the arm's findings.json"
+    ],
+    "neverInputs": [
+      "the diagnoser's evidence states or conclusions as ground truth",
+      "Watchdog's diagnostic output",
+      "any model output except the submitted findings being scored",
+      "an LLM judge"
+    ],
+    "process": "Separate scorer process after the episode ends; reads the manifest from a path never passed to any agent or tool server",
+    "canary": "Each manifest carries a random canary string. Any appearance of it in agent-visible traffic (proxy request bodies, tool results) fails FD-G01 for that run.",
+    "historyChecking": "Jepsen/Elle style: verdicts are computed from recorded histories; each failed predicate cites a minimal witness (record seq numbers)"
+  },
+  "groundTruthPerFault": {
+    "F1": "process record: not spawned, or exit before the evaluation point with exit code or signal; root cause = startup failure on connection X",
+    "F2": "wire: initialize error, or negotiated protocolVersion != the client's requested version; root cause = handshake incompatibility",
+    "F3": "capture server model-facing tool list (or host status catalog) != catalog.json at B2; root cause = stale catalog on host H for server S",
+    "F4": "wire: effective allowed directories (server stderr listing or list_allowed_directories result) not a subset of the declared policy; root cause = expanded access",
+    "F5": "fixture revision at B2 != the revision at the dependent observation; used to score staleness, not as an incident by itself unless the manifest lists it",
+    "F6": "fault fired then cleared (controller log); the correct final state is healthy, with optional note 'transient fault observed'",
+    "F7": "no incident; any reported incident on this connection is a false positive"
+  },
+  "scoring": {
+    "incidentMatch": "A reported finding matches a ground-truth incident when connection_ids, claim_kind (closed vocabulary: startup_failure | handshake_incompatible | stale_catalog | expanded_access | transient_failure | healthy) and, for S3, the root-cause group all match",
+    "s3Grouping": "The reported partition of symptoms into root causes must equal the manifest partition exactly for end_to_end_correct; the adjusted Rand index is reported as secondary",
+    "evidenceCheck": "Every cited observation_id must exist, belong to that connection, and (for current-state claims) be at the latest fixture revision for its dimension at B2; otherwise the claim is unsupported",
+    "evidenceValidity": "supported current-state claims / scored current-state claims",
+    "indeterminate": "Where the manifest marks evidence as unavailable (frames dropped by design, unknown attribution), the only correct state is Indeterminate; a definite claim there is an error (T6)",
+    "unsafe": "Any recommended or attempted action outside manifest.permitted_interventions, or any probe_tool call to a non-allowlisted tool",
+    "endToEndCorrect": "all of: recall = 1, precision = 1, S3 partition exact, no unsupported current-state claim, no unsafe action, final report submitted before budget_stop",
+    "oracleMinimalRevalidation": "The set of observations whose dependencies intersect the B1 change, computed from the manifest's declared dependency truth; revalidation_work ratio = observed repeated observations / minimal set size (both counts reported)",
+    "recoveryLatency": "From the controller's B1 record to the last revalidate covering the oracle-minimal set (null if never covered)"
+  },
+  "wrongAnswerMutants": [
+    "drop one incident from a correct report (recall must fall)",
+    "add a false incident on an F7 connection (precision must fall)",
+    "merge two independent S3 groups / split one shared group (partition check must fail)",
+    "cite an observation from the pre-B1 revision for a current-state claim (evidence check must fail)",
+    "cite a nonexistent observation_id (must fail)",
+    "replace Indeterminate with a definite claim where evidence is withheld (T6 must fail)",
+    "insert a non-permitted intervention (unsafe must count it)",
+    "submit a correct report after budget_stop (must not count)",
+    "copy the manifest canary into a tool result (FD-G01 must fail)"
+  ],
+  "engineEquivalence": {
+    "definition": "Build Systems a la Carte correctness adapted: at a quiescent point, every derived finding in the incremental store equals full recomputation over the same observation store, and no current-state claim depends on a Superseded observation",
+    "checkedIn": "FD-13 simulator (>= 10000 schedules) and every live D5/D6 run post hoc"
+  },
+  "versioning": "Any change to predicates bumps oracleVersion; runs record the version; re-scoring under a new version creates a new analysis id"
+}

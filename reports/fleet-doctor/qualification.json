@@ -1,0 +1,386 @@
+{
+  "schema": "mcp-watchdog/fleet-doctor-qualification/v1",
+  "status": "signed",
+  "signedAt": "2026-12-27 IST",
+  "signedBy": "Vaibhav",
+  "checkedAt": "2026-12-27T10:20:00Z",
+  "checkedAtIst": "2026-12-27 15:50 IST",
+  "machine": {
+    "kind": "Cursor Cloud Ubuntu VM",
+    "cpu": "4 vCPU",
+    "memoryGb": 16,
+    "gpu": "none"
+  },
+  "hostPins": [
+    {
+      "package": "@anthropic-ai/claude-code",
+      "version": "2.1.358",
+      "available": true,
+      "integrity": "sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==",
+      "published": "2026-12-24T03:45:46Z",
+      "currentLatest": "2.1.358",
+      "matchesRecordedPin": "reports/effective-access/console/downloads/manifest.json"
+    },
+    {
+      "package": "@openai/codex",
+      "version": "0.180.0",
+      "available": true,
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "published": "2026-12-23T01:52:57Z",
+      "currentLatest": "0.180.0",
+      "matchesRecordedPin": "reports/effective-access/console/downloads/manifest.json"
+    },
+    {
+      "package": "@google/gemini-cli",
+      "version": "0.74.1",
+      "available": true,
+      "integrity": "sha512-QeBEtT+qh/1nqv+MxV6gGlGNzitJ0X5B2cy77vmAz35vlcwxYYGua1H7KsSn38MUsEceL7IqV7Ok/kgoAb/ZJg==",
+      "published": "2026-12-17T20:56:09Z",
+      "currentLatest": "0.74.1",
+      "matchesRecordedPin": "reports/effective-access/x9/live.json installs[0]"
+    },
+    {
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "available": true,
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "published": "2026-12-18T07:22:37Z",
+      "currentLatest": "2.6.0",
+      "matchesRecordedPin": "packages/reliability-bench/src/effectiveAccess/protocolReference/contract.ts"
+    },
+    {
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.6.0",
+      "available": true,
+      "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "published": "2026-12-25T23:46:43Z",
+      "currentLatest": "2.6.0",
+      "matchesRecordedPin": "packages/reliability-bench/src/effectiveAccess/protocolReference/contract.ts"
+    },
+    {
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "1.0.0",
+      "available": true,
+      "integrity": "sha512-2fN6qhpsiPSBAe0ev1qDPk4sCWdULCZQTuYc4ZY7+BDWQ1XCxLB+7dqStF2ZflgG4G/9vTwQsjxh7pjFqrrpcg==",
+      "published": "2026-10-11T02:44:10Z",
+      "currentLatest": "2.6.0",
+      "role": "historical",
+      "matchesRecordedPin": "packages/reliability-bench/src/effectiveAccess/x1/matrix.ts"
+    }
+  ],
+  "hostPinNote": "Every pin is still on npm with the recorded integrity. The only newer version is server-filesystem 2.6.0, which is itself pinned; there is no newer-version series to separate yet. Re-check at FD-14 freeze.",
+  "routes": [
+    {
+      "priority": 1,
+      "route": "gemini-cli/gemini-3.5-flash-lite",
+      "role": "primary diagnostic-agent route (recommended)",
+      "free": {
+        "verdict": "free",
+        "basis": "429 quotaId GenerateRequestsPerMinutePerProjectPerModel-FreeTier on the project's own key; the project has no billing account."
+      },
+      "toolQualification": {
+        "outcome": "qualified",
+        "checkedAt": "2026-12-27T10:02:42Z",
+        "detail": "Gemini CLI 0.74.1 exited 0; the model response carried a tool call."
+      },
+      "nativeDelegationQualification": {
+        "outcome": "qualified (historical)",
+        "detail": "ea-x9 (26 Dec 2026): 40 units of parent plus three native children from ~/.gemini/agents definitions on this host and model."
+      },
+      "measuredQuota": {
+        "rpm": {
+          "value": 15,
+          "source": "429 quotaValue from the API, 27 Dec 15:44 IST (burst of 16: 15 ok, 1 429)"
+        },
+        "rpd": {
+          "value": null,
+          "lowerBound": 370,
+          "source": "Not published (AI Studio only). ea-x9 sent 370 generate requests (364x200, 6x503) between 00:11 and 00:53 IST on 27 Dec 2026, inside one Pacific day, with no daily 429."
+        },
+        "tpm": {
+          "value": null,
+          "lowerBound": 83967,
+          "source": "Not published. Largest observed 60 s window of prompt tokens in ea-x9 with no 429."
+        },
+        "resetRpd": "midnight Pacific (13:30 IST)",
+        "scope": "per Google Cloud project, shared by every key and every worker on that project"
+      },
+      "reliability": "ea-x9: 6 of 370 generate requests returned 503 (1.6%)."
+    },
+    {
+      "priority": 1,
+      "route": "gemini-cli/gemini-3.8-flash",
+      "role": "second Gemini model; check only, not a campaign route",
+      "free": {
+        "verdict": "free",
+        "basis": "429 FreeTier quotaId"
+      },
+      "toolQualification": {
+        "outcome": "qualified",
+        "checkedAt": "2026-12-27T10:03:57Z"
+      },
+      "measuredQuota": {
+        "rpm": {
+          "value": 5,
+          "source": "429 quotaValue, 27 Dec 15:45 IST"
+        },
+        "rpd": {
+          "value": null,
+          "source": "not published, not measured"
+        },
+        "tpm": {
+          "value": null
+        }
+      },
+      "reliability": "In a burst of 8: 1x429, 3x503 (overloaded), 4 still pending at 30 s. Same pattern on gemini-3.5-flash, whose quota is reported under gemini-3.6-flash (also 5 RPM). Too capacity-limited for campaigns; same model family as the primary, so it adds no second family."
+    },
+    {
+      "priority": 2,
+      "route": "claude-code/openrouter-nemotron-3.5-super and codex/openrouter-nemotron-3.5-super",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "role": "second model family; small, separate series only",
+      "free": {
+        "verdict": "free",
+        "basis": "GET /api/v1/key is_free_tier=true; account total_credits=0, total_usage=0. With zero credits only :free models answer."
+      },
+      "toolQualification": {
+        "outcome": "qualified for both hosts",
+        "checkedAt": "2026-12-27T10:01:41Z / 10:01:46Z",
+        "detail": "Host exited 0; the model response carried a tool call. Native delegation is not yet qualified on this route (FD-10)."
+      },
+      "measuredQuota": {
+        "rpm": {
+          "value": 20,
+          "source": "documented"
+        },
+        "rpd": {
+          "value": 50,
+          "source": "free_model_daily_requests.limit from GET /api/v1/key; 7 used today at the last check. Failed attempts count (OpenRouter pricing FAQ)."
+        },
+        "resetRpd": "00:00 UTC (05:30 IST)"
+      },
+      "otherToolCapableFreeModels": [
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "google/gemma-4-31b-it:free",
+        "11 others listed; all share the same 50/day account cap"
+      ],
+      "constraint": "Raising the cap to 1,000/day needs a $10 credit purchase. That is spend, and is excluded."
+    },
+    {
+      "priority": 3,
+      "route": "codex/groq-gpt-oss-120b",
+      "role": "not qualified for comparative arms",
+      "free": {
+        "verdict": "free",
+        "basis": "Free Plan headers: 100 requests/day, 8,000 tokens/min (200K tokens/day per M024)"
+      },
+      "earlierFailure": "HTTP 400 invalid JSON body",
+      "rootCause": "Codex 0.180.0 sends a Responses request that Groq rejects. The request includes namespace tools (message_user, multi_agent_v1, goals) and a web_search tool, plus the fields client_metadata (unknown), include and reasoning.summary (unsupported). A rewritten request with only function tools and those fields removed returns 200, even with the full 37 KB input.",
+      "resolutionVerdict": "Resolved but not qualified. The rewrite needs a request-mutating shim, which is not the native host, and it removes multi_agent_v1, so there is no native delegation. At 8K TPM a single Codex request of about 37 KB allows roughly one request per minute and 100 per day. Usable for infrastructure smoke tests only."
+    },
+    {
+      "priority": 4,
+      "route": "local open-weight",
+      "role": "optional separate series",
+      "verdict": "not feasible on this VM",
+      "basis": "4 vCPU, no GPU, 16 GB. Prefilling the roughly 60K-token prompts x9 episodes carry would take minutes per request on CPU. Revisit on a self-hosted Mac worker with Apple silicon, as a separate series never pooled with Gemini."
+    },
+    {
+      "priority": 5,
+      "route": "scripted model (mock/modelCaptureServer.ts)",
+      "role": "required for deterministic infrastructure, for the 12 investigated connections, and for multi-fidelity tier 3",
+      "verdict": "qualified (existing), zero spend",
+      "label": "Never presented as live reasoning"
+    }
+  ],
+  "perEpisodeBasis": {
+    "source": "reports/effective-access/x9/live.json modelUsage plus the archived x9 live evidence log (40 units, Gemini CLI 0.74.1, gemini-3.5-flash-lite, 6,000 ms pacing)",
+    "requestsPerEpisode": {
+      "mean": 10.35,
+      "median": 10,
+      "p95": 16,
+      "max": 18,
+      "monitoringOn": 11.25,
+      "monitoringOff": 9.45,
+      "successfulGenerateMean": 9.1
+    },
+    "statusMix": {
+      "200": 364,
+      "404": 44,
+      "503": 6,
+      "note": "The 404s are Gemini CLI's HEAD probe, one or two per unit, and not generate calls."
+    },
+    "promptTokensPerEpisode": {
+      "mean": 59573,
+      "median": 58849,
+      "p95": 74270,
+      "max": 94851
+    },
+    "promptTokensPerSuccessfulRequest": 6546,
+    "outputTokensTotal": 43776,
+    "durationSeconds": {
+      "median": 59.4,
+      "p95": 94.5
+    }
+  },
+  "fleetEpisodeBands": {
+    "rationale": "x9 is a parent plus 3 children over 3 servers. A fleet episode covers 12 connections and up to 8 workers. Without a pilot, the honest estimate is a band. FD-14 replaces it with measured per-arm values.",
+    "low_1x": {
+      "requests": 10.35,
+      "promptTokens": 59573
+    },
+    "mid_2_5x": {
+      "requests": 25.9,
+      "promptTokens": 148933
+    },
+    "high_5x": {
+      "requests": 51.75,
+      "promptTokens": 297865
+    },
+    "deterministicArmD0": {
+      "requests": 0,
+      "promptTokens": 0
+    }
+  },
+  "campaignFit": {
+    "planningCapacity": {
+      "geminiFlashLiteRequestsPerDay": 370,
+      "openrouterFreeRequestsPerDay": 50,
+      "note": "370/day is a measured lower bound, not the limit. If AI Studio shows a higher RPD for this project, divide the day counts below accordingly. The quota is per project, so every worker on the same key draws on it."
+    },
+    "campaigns": [
+      {
+        "id": "A3",
+        "owner": "Phase A four-arm live rerun (ea-x10); listed for budget only",
+        "episodes": 80,
+        "live": 80,
+        "requests": 864,
+        "promptTokens": 4770000,
+        "basis": "20 unmonitored x 9.45 + 60 monitored x 11.25 (x9 rates)",
+        "geminiDays": 2.3,
+        "openrouterDays": 17.3,
+        "fits": "Yes on Gemini Flash-Lite over at least 3 Pacific days. No on OpenRouter free (pilot of 4 episodes/day at most)."
+      },
+      {
+        "id": "FD-14 pilot",
+        "episodes": 15,
+        "design": "1 development scenario per family x 3 live arms (D2, D4, D6)",
+        "requests": {
+          "low": 155,
+          "mid": 388,
+          "high": 776
+        },
+        "geminiDays": {
+          "low": 0.4,
+          "mid": 1.1,
+          "high": 2.1
+        },
+        "fits": "yes"
+      },
+      {
+        "id": "Part I D0-D6 matrix",
+        "episodes": 105,
+        "live": 90,
+        "deterministic": 15,
+        "requests": {
+          "low": 932,
+          "mid": 2331,
+          "high": 4658
+        },
+        "promptTokensM": {
+          "low": 5.4,
+          "mid": 13.4,
+          "high": 26.8
+        },
+        "geminiDays": {
+          "low": 2.5,
+          "mid": 6.3,
+          "high": 12.6
+        },
+        "openrouterDays": {
+          "low": 19,
+          "mid": 47,
+          "high": 93
+        },
+        "fits": "Yes on Gemini Flash-Lite, in paired daily blocks (one scenario x all 6 live arms per block). It takes 3 to 13 Pacific days depending on the measured band. Not on OpenRouter.",
+        "tpmCaution": "In the high band, single-agent requests may exceed 15K prompt tokens. At 10 RPM that passes the observed-safe 84K TPM, so pace at 12 s if the pilot shows it."
+      },
+      {
+        "id": "Part II held-out (minimum, brief's own sizing)",
+        "episodes": 90,
+        "design": "30 held-out x 3 live configs",
+        "requests": {
+          "low": 932,
+          "mid": 2331,
+          "high": 4658
+        },
+        "geminiDays": {
+          "low": 2.5,
+          "mid": 6.3,
+          "high": 12.6
+        },
+        "fits": "yes"
+      },
+      {
+        "id": "Part II held-out, full arms",
+        "episodes": 180,
+        "design": "30 held-out x 6 live arms",
+        "requests": {
+          "low": 1863,
+          "mid": 4662,
+          "high": 9315
+        },
+        "geminiDays": {
+          "low": 5,
+          "mid": 12.6,
+          "high": 25.2
+        },
+        "fits": "Only over several weeks in the mid and high bands."
+      },
+      {
+        "id": "Part II held-out ideal",
+        "episodes": 360,
+        "design": "60 held-out x 6 live arms",
+        "requests": {
+          "low": 3726,
+          "mid": 9324,
+          "high": 18630
+        },
+        "geminiDays": {
+          "low": 10.1,
+          "mid": 25.2,
+          "high": 50.4
+        },
+        "fits": "Not within a reasonable window except in the low band. Run a staged 30 first and extend only if the measured band is low."
+      },
+      {
+        "id": "Part II development + selection, live portion",
+        "episodes": 75,
+        "design": "dev 15 x 2 live candidates + selection 15 x 3 candidates; everything else on scripted-model fidelity",
+        "requests": {
+          "low": 776,
+          "mid": 1942,
+          "high": 3881
+        },
+        "geminiDays": {
+          "low": 2.1,
+          "mid": 5.2,
+          "high": 10.5
+        },
+        "fits": "yes, if live trials are limited to promising candidates (Part II section 7.5)"
+      },
+      {
+        "id": "Scale series 4/12/24 connections x 2/4/8 workers",
+        "fits": "Not estimated until the pilot measures how requests grow with connections and workers. Recommend a deterministic and scripted series at all sizes, with live runs only at the cells that the D-matrix results make informative."
+      }
+    ],
+    "programTotalMidBand": {
+      "requests": 10200,
+      "geminiDaysAtLowerBound": 28,
+      "composition": "A3 864 + pilot 388 + D-matrix 2,331 + Part II held-out 30x6 4,662 + dev/selection 1,942"
+    },
+    "secondFamily": "OpenRouter free (50/day) supports about 4 to 5 x9-sized episodes a day. A second-family check of 1 scenario per family x 2 arms is 10 episodes, about 2 to 5 days. The Part II tier of 2 independently qualified model families is reachable only as a small replication, not as a full matrix.",
+    "zeroSpend": "No paid fallback, no account or key rotation, no unofficial endpoints. The model proxy stops on the first 429 and the model proxy enforces a per-episode request cap (budget_stop). When capacity runs out, the live comparison is marked incomplete and deterministic results stand."
+  }
+}
