@@ -37,6 +37,34 @@
       "campaignCaps": "apply to the restarted series' own attempts"
     }
   ],
+  "amendments": [
+    {
+      "id": "AM1-budget",
+      "kind": "budget only",
+      "approvedBy": "Vaibhav Singh",
+      "approvedAt": "2026-12-27 18:02 IST (budget); key project confirmed 2026-12-27 18:04 IST",
+      "keyProject": "The AI Studio Usage page for the project matches the shared ledger for gemini-3.5-flash-lite (at least 370 requests on Pacific day 2026-12-26, the ea-x9 series; about 234 on 2026-12-27), so the series key belongs to the project whose limits were read. Every observed 429 carried a -FreeTier quota id, and the per-minute one reported quotaValue 15.",
+      "verifiedLimits": {
+        "model": "gemini-3.5-flash-lite",
+        "requestsPerDay": 500,
+        "requestsPerMinute": 15,
+        "inputTokensPerMinute": 250000
+      },
+      "change": "Operational daily cap 370 -> 460 requests per Pacific day (40 under the verified 500), applied with --daily-cap 460. budget.frozen.dailyRequestCap stays 370 as the signed default; per-episode and campaign caps and the 10 s pacing (at most 6 requests per minute) are unchanged.",
+      "preserves": "all 266 planned episodes, the controls, prompts, model configuration, frozen per-episode and campaign caps, seed 20261228 and its cell order"
+    },
+    {
+      "id": "AM2-day-closing",
+      "kind": "operational rule; no design change",
+      "approvedBy": "Vaibhav Singh",
+      "approvedAt": "2026-12-27 18:04 IST",
+      "supersedes": "the last sentence of budget.series.dailyCap ('A day on which the provider refused a request is closed for every worker')",
+      "rule": "A provider refusal for a daily quota closes the Pacific day only for the model its quota dimensions name. Per-minute refusals are handled by pacing and the proxy's per-minute retries as before.",
+      "application": "gemini-3.5-flash-lite is reserved for this series, and the driver reads a ledger that holds only gemini-3.5-flash-lite lines (internal gemini-flash-lite-ledger.jsonl), so a daily refusal flagged there names this model. No harness code changes.",
+      "firstUse": "Pacific day 2026-12-27: the only flag that day came from the ea-p3 reader worker and named other models (gemini-3.8-flash daily quota 20; three preview models with a free quota of 0). The series, stopped by that flag at 17:55 IST after 4 valid episodes, resumed the same day.",
+      "preserves": "all 266 planned episodes, the controls, prompts, model configuration, frozen caps, seed 20261228 and its cell order"
+    }
+  ],
   "repetitionsPerCell": {
     "minimum": 5,
     "extended": 14,
