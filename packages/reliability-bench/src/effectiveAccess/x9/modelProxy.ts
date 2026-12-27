@@ -31,7 +31,7 @@ export interface ModelExchange {
   /**
    * `upstream` was sent to the provider; `local_stop` was answered here after a 429;
    * `local_block` named a model outside `allowModels` and was never sent;
-   * `upstream_retried` was a per-minute 429, or a 503 under `unavailableRetries`,
+   * `upstream_retried` was a per-minute 429, or a 503 (HTTP or in-stream) under `unavailableRetries`,
    * that the host never saw (the request was resent);
    * `local_budget` arrived after the episode budget was spent and was never sent;
    * `local_oversize` was estimated above the whole `inputTokens` minute and was never sent;
@@ -92,7 +92,10 @@ export interface ModelProxyOptions {
    * whose own charge exceeds `perMinute` is answered locally with 413 and never sent.
    */
   inputTokens?: InputTokenPacing;
-  /** How many times one request may be resent after an upstream 503. Default 0. */
+  /**
+   * How many times one request may be resent after an upstream 503, or a 200
+   * stream cut off by an in-stream 503. Default 0.
+   */
   unavailableRetries?: number;
   /** Called with every exchange as it is recorded, resent attempts included. */
   onExchange?: (exchange: ModelExchange) => void;
@@ -113,6 +116,17 @@ export const DEFAULT_TOKEN_WINDOW_MS = 62_000;
 /** The pre-send charge of a request body under `inputTokens` pacing. */
 export function estimateInputTokens(bodyBytes: number, bytesPerToken: number): number {
   return Math.ceil(bodyBytes / bytesPerToken);
+}
+
+/** The error code a provider wrote into a streamed response body that began with HTTP 200, or null. */
+export function streamErrorCode(text: string): number | null {
+  const code = /"error"\s*:\s*\{\s*"code"\s*:\s*(\d+)/.exec(text)?.[1];
+  return code === undefined ? null : Number(code);
+}
+
+/** HTTP 503, or a 200 stream the provider cut off with an in-stream 503 (UNAVAILABLE). */
+export function isUnavailable(status: number, text: string): boolean {
+  return status === 503 || (status === 200 && streamErrorCode(text) === 503);
 }
 
 /** Provider-reported prompt tokens of one response (the last usageMetadata), or 0. */
@@ -408,7 +422,7 @@ export class ModelProxy {
         attemptStart = this.now();
         continue;
       }
-      if (sent.status === 503 && sent.route === 'upstream' && unavailable > 0) {
+      if (sent.route === 'upstream' && isUnavailable(sent.status, sent.text) && unavailable > 0) {
         unavailable -= 1;
         this.record({ ...exchange, route: 'upstream_retried' });
         slot = await this.pace(charge);

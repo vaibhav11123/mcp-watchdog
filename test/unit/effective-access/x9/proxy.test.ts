@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   ModelProxy,
   estimateInputTokens,
+  isUnavailable,
   perMinuteRetryDelayMs,
   promptTokensOf,
   redactModelText,
@@ -610,6 +611,39 @@ describe('input-token pacing', () => {
       ['m', 200, 'upstream', 100],
     ]);
     expect(lines.join('\n')).not.toMatch(/contents|usageMetadata|real-key/);
+  });
+
+  it('resends a 200 stream cut off by an in-stream 503 and logs the stream error', async () => {
+    const cut = [
+      'data: {"candidates":[{"content":{"parts":[{"text":"I need to","thought":true}]}}]}',
+      'data: {"error": {"code": 503,"message": "high demand","status": "UNAVAILABLE"}}',
+    ].join('\n\n');
+    const { fetchImpl, calls } = scriptedUpstream([
+      { status: 200, body: cut },
+      { status: 200, body: '{"candidates":[]}' },
+    ]);
+    const lines: string[] = [];
+    proxy = new ModelProxy({
+      upstreamBase: 'https://provider.invalid',
+      auth: 'x-goog-api-key',
+      apiKey: KEY,
+      minIntervalMs: 0,
+      unavailableRetries: 2,
+      onExchange: (e) => lines.push(exchangeLine(e, 'pinned')),
+      fetchImpl,
+    });
+    const base = await proxy.start();
+    const res = await post(base, '/v1beta/models/m:generateContent');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('{"candidates":[]}');
+    expect(calls()).toBe(2);
+    const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(parsed.map((l) => [l.status, l.route, l.streamError])).toEqual([
+      [200, 'upstream_retried', 503],
+      [200, 'upstream', undefined],
+    ]);
+    expect(isUnavailable(200, '{"error":{"code":429}}')).toBe(false);
+    expect(isUnavailable(503, '')).toBe(true);
   });
 
   it('leaves records unchanged when input-token pacing is off', async () => {

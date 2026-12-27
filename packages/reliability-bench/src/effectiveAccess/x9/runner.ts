@@ -16,7 +16,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ModelProxy, type InputTokenPacing, type ModelExchange } from './modelProxy';
+import {
+  ModelProxy,
+  streamErrorCode,
+  type InputTokenPacing,
+  type ModelExchange,
+} from './modelProxy';
 import { roleSession, type CapturedLog } from './evidence';
 import type { WatchdogFormat } from './watchdogReport';
 import {
@@ -125,6 +130,9 @@ export function exchangeLine(exchange: ModelExchange, model: string): string {
     status: exchange.status,
     route: exchange.route,
     ms: exchange.endWallMs - exchange.startWallMs,
+    ...(exchange.status === 200 && streamErrorCode(exchange.responseText) !== null
+      ? { streamError: streamErrorCode(exchange.responseText) }
+      : {}),
     ...(exchange.inputTokenCharge !== undefined
       ? { inputTokenCharge: exchange.inputTokenCharge }
       : {}),
