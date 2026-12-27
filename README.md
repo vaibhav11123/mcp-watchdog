@@ -209,6 +209,8 @@ If you self-host later: remote health checks, schema change alerts, and configur
 }
 ```
 
+**Create MCP config** (Overview or the Servers view) asks which file to create, writes an empty `{ "mcpServers": {} }` to `.cursor/mcp.json` or `{ "servers": {} }` to `.vscode/mcp.json`, and opens it so you add your own servers. Watchdog never adds a server for you.
+
 **Security:** only configure servers you trust. This extension runs **`command`** (e.g. `npx`, `node`) and opens **HTTP(S)** URLs you specify. In VS Code **Restricted Mode** it does not read the folder's MCP config or start anything (`untrustedWorkspaces.supported: "limited"`); Overview explains why and links to **Manage Workspace Trust**. Trust the folder, then approve servers through Watchdog's own review.
 
 Config strings expand **`${workspaceFolder}`**, **`${userHome}`**, and **`${env:NAME}`** (see below). A third transport is **SSE**: `type: "sse"` (or `url` plus `transport: "sse"`); prefer Streamable HTTP when the server supports it.

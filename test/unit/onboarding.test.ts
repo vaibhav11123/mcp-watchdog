@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { McpServerConfig } from '../../src/config-core';
 import {
   buildReview,
+  mcpConfigSkeleton,
   onboardingStage,
   resolveOnboardingState,
   type ProbePlan,
@@ -182,5 +183,16 @@ describe('buildReview home paths', () => {
       homeDir: '/home/dev',
     });
     expect(r.servers[0].target).toBe('~/bin/mcp ~/x');
+  });
+});
+
+describe('mcpConfigSkeleton', () => {
+  it('writes an empty Cursor-style config with no servers', () => {
+    expect(JSON.parse(mcpConfigSkeleton('.cursor/mcp.json'))).toEqual({ mcpServers: {} });
+  });
+
+  it('writes an empty VS Code config with no servers', () => {
+    expect(JSON.parse(mcpConfigSkeleton('.vscode/mcp.json'))).toEqual({ servers: {} });
+    expect(mcpConfigSkeleton('.vscode\\mcp.json')).not.toMatch(/command|npx|url/);
   });
 });

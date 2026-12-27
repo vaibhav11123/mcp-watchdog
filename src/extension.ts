@@ -25,6 +25,7 @@ import {
   AWAITING_APPROVAL,
   buildReview,
   DEMO_COMMAND_ID,
+  mcpConfigSkeleton,
   NOT_APPROVED,
   ONBOARDING_STATE_KEY,
   onboardingStage,
@@ -1521,15 +1522,11 @@ async function openMcpConfig(): Promise<void> {
   if (!pick) return;
 
   const uri = vscode.Uri.joinPath(root, ...pick.path.split('/'));
-  const template = pick.path.includes('.cursor')
-    ? '{\n  "mcpServers": {\n    "example": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-memory"]\n    }\n  }\n}\n'
-    : '{\n  "servers": {\n    "example": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-memory"]\n    }\n  }\n}\n';
-
-  await vscode.workspace.fs.writeFile(uri, Buffer.from(template, 'utf8'));
+  await vscode.workspace.fs.writeFile(uri, Buffer.from(mcpConfigSkeleton(pick.path), 'utf8'));
   const doc = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(doc);
   void vscode.window.showInformationMessage(
-    'MCP config created. Save the file to start monitoring.',
+    'MCP config created. Add your servers and save; Watchdog lists them for review.',
   );
 }
 

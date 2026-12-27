@@ -212,3 +212,9 @@ function formatInterval(ms: number): string {
   if (ms % 60_000 === 0) return ms === 60_000 ? 'minute' : `${ms / 60_000} min`;
   return `${Math.round(ms / 1000)} s`;
 }
+
+/** Empty config for "Create MCP config": the user adds their own servers; Watchdog never writes one. */
+export function mcpConfigSkeleton(relativePath: string): string {
+  const root = relativePath.replace(/\\/g, '/').startsWith('.vscode/') ? 'servers' : 'mcpServers';
+  return `${JSON.stringify({ [root]: {} }, null, 2)}\n`;
+}

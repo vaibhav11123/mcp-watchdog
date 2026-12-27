@@ -57,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Create MCP config** writes an empty config (`{ "mcpServers": {} }` for `.cursor/mcp.json`, `{ "servers": {} }` for `.vscode/mcp.json`) and opens it, so you add your own servers. It no longer writes an example server.
 - Install is quiet: the trust and "ready" notifications are gone, and the sidebar is no longer focused for you. The walkthrough follows the new path: find servers, review once, read the result.
 - Restricted Mode: Watchdog activates with limited support (`untrustedWorkspaces.supported: "limited"`) and does not read the folder's MCP config or start servers until the folder is trusted; settings that start processes or send data are ignored from untrusted workspace settings.
 - A server that has never answered is reported with its cause (e.g. **Command not found**) on the first check instead of as flapping while Watchdog retries.
