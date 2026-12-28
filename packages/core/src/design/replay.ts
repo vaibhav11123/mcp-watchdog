@@ -82,6 +82,7 @@ export const REPLAY_CSS = `
 .c-body{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
 .c-main{min-width:0;display:flex;flex-direction:column;gap:12px}
 .guide-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.guide-list[hidden]{display:none}
 .guide-list li button{width:100%;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:10px 12px;border:1px solid var(--graphite3);border-radius:5px;background:var(--graphite2);color:var(--c-text);cursor:pointer;font:15px/1.5 var(--sans);opacity:.62}
 .guide-list li button[aria-current=true]{opacity:1;border-color:var(--cobalt-dk);background:#202a3e}
 .guide-list .k{grid-row:span 2;font:600 13px var(--mono);color:var(--c-muted);padding-top:2px}
