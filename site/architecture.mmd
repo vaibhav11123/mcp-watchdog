@@ -1,0 +1,9 @@
+flowchart TD
+  Host[Editor or agent host] --> Server[MCP server]
+  Probe[Independent Watchdog probe] --> Server
+  Host -. opt-in recorder .-> Evidence[Observed evidence]
+  Probe --> Evidence
+  Server -. opt-in stdio guard .-> Evidence
+  Evidence --> Diagnosis[Diagnosis]
+  Diagnosis --> Verify[Re-probe and verify]
+  Host -. not inferred .-> Unknown[Unobserved host state stays unknown]
