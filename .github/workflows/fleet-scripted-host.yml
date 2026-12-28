@@ -1,0 +1,52 @@
+name: Fleet Doctor scripted host verification
+
+on:
+  pull_request:
+    paths:
+      - 'packages/reliability-bench/src/fleetDoctor/arms/**'
+      - 'packages/reliability-bench/src/effectiveAccess/x9/runner.ts'
+      - 'test/unit/fleet-doctor/evidenceSwarm.test.ts'
+      - '.github/workflows/fleet-scripted-host.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-gemini-scripted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Gemini CLI (no credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/gemini-pin" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.74.1
+          echo "GEMINI_BIN=$RUNNER_TEMP/gemini-pin/node_modules/.bin/gemini" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/gemini-pin/node_modules/.bin/gemini" --version
+      - name: Native delegation integration with local scripted model
+        run: npx vitest run test/unit/fleet-doctor/evidenceSwarm.test.ts
+      - name: Five-family development witness, matched D5 and D6
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fleet-scripted"
+          mkdir -p "$out"
+          node --import tsx packages/reliability-bench/src/fleetDoctor/arms/main.ts --arms D5,D6 --split development --episode S1/0,S2/0,S3/0,S4/0,S5/0 --recovery selective --out "$out/selective.json"
+          node --import tsx packages/reliability-bench/src/fleetDoctor/arms/main.ts --arms D5,D6 --split development --episode S1/0,S2/0,S3/0,S4/0,S5/0 --recovery broad --out "$out/broad.json"
+          node -e 'const fs=require("node:fs");for(const file of process.argv.slice(1)){const p=JSON.parse(fs.readFileSync(file));if(p.runs.length!==10||p.runs.some(r=>r.status!=="scored"||!r.end_to_end_correct||!r.model.startsWith("scripted:")))throw Error("Incomplete or incorrect scripted witness: "+file)}' "$out/selective.json" "$out/broad.json"
+      - name: Save scored witness, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-scripted-development-witness
+          path: ${{ runner.temp }}/fleet-scripted
+          if-no-files-found: warn
