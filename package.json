@@ -159,6 +159,10 @@
       {
         "command": "mcpWatchdog.stopInvestigation",
         "title": "MCP Watchdog: Stop Investigation & Open Report"
+      },
+      {
+        "command": "mcpWatchdog.openDemo",
+        "title": "MCP Watchdog: Try the Demo (Synthetic Servers)"
       }
     ],
     "menus": {
@@ -521,6 +525,9 @@
     }
   },
   "scripts": {
+    "site:build": "node scripts/build-public-site.mjs",
+    "site:check": "node --test scripts/public-site.test.mjs",
+    "site:lookcheck": "python3 scripts/public-site-lookcheck.py",
     "vscode:prepublish": "npm run build",
     "build:ext": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
     "build:cli": "esbuild src/cli/main.ts --bundle --outfile=dist/cli.js --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
@@ -561,6 +568,9 @@
     "swarm:station3": "tsx scripts/swarm-station3.ts",
     "capabilities": "tsx scripts/capabilities.ts",
     "capabilities:check": "tsx scripts/capabilities.ts --check",
+    "fleet:recovery-ablation": "tsx scripts/fleet-recovery-ablation.ts",
+    "fleet:recovery-real": "tsx scripts/fleet-recovery-real.ts",
+    "fleet:recovery-sweep": "tsx scripts/fleet-recovery-sweep.ts",
     "harness": "tsx packages/detection-harness/src/cli.ts",
     "harness:json": "tsx packages/detection-harness/src/cli.ts --json",
     "test:cli-recovery": "vitest run test/unit/cli",
@@ -574,8 +584,8 @@
     "measure:runtime": "tsx scripts/measure/runtime.ts",
     "policy-demo": "tsx scripts/policy-audit-demo.ts",
     "test:host": "tsc -p tsconfig.test.json && node scripts/test-host.mjs",
-    "lint": "eslint src test packages/core/src packages/reliability-bench/src packages/detection-harness/src scripts/reliability-bench.ts scripts/capabilities.ts scripts/swarm-gate.ts scripts/swarm-measure.ts scripts/factory-dev.ts scripts/swarm-verify.ts scripts/swarm-preflight.ts scripts/swarm-bench.ts scripts/swarm-discover.ts scripts/swarm-replay.ts scripts/swarm-compare.ts scripts/swarm-report.ts scripts/swarm-investigate.ts scripts/ea-p2-recording.ts scripts/measure/runtime.ts scripts/measure/runtimeLib.ts scripts/fleet-swarm-arms.ts scripts/fleet-swarm-live.ts",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"packages/core/src/**/*.ts\" \"packages/reliability-bench/src/**/*.ts\" \"packages/detection-harness/src/**/*.ts\" \"packages/detection-harness/corpus/**/*.json\" \"scripts/reliability-bench.ts\" \"scripts/capabilities.ts\" \"scripts/swarm-gate.ts\" \"scripts/swarm-measure.ts\" \"scripts/factory-dev.ts\" \"scripts/swarm-verify.ts\" \"scripts/swarm-preflight.ts\" \"scripts/swarm-bench.ts\" \"scripts/swarm-discover.ts\" \"scripts/swarm-replay.ts\" \"scripts/swarm-compare.ts\" \"scripts/swarm-report.ts\" \"scripts/swarm-investigate.ts\" \"scripts/ea-p2-recording.ts\" \"scripts/measure/*.ts\" \"scripts/fleet-swarm-arms.ts\" \"scripts/fleet-swarm-live.ts\"",
+    "lint": "eslint src test packages/core/src packages/reliability-bench/src packages/detection-harness/src scripts/reliability-bench.ts scripts/capabilities.ts scripts/swarm-gate.ts scripts/swarm-measure.ts scripts/factory-dev.ts scripts/swarm-verify.ts scripts/swarm-preflight.ts scripts/swarm-bench.ts scripts/swarm-discover.ts scripts/swarm-replay.ts scripts/swarm-compare.ts scripts/swarm-report.ts scripts/swarm-investigate.ts scripts/ea-p2-recording.ts scripts/measure/runtime.ts scripts/measure/runtimeLib.ts scripts/fleet-swarm-arms.ts scripts/fleet-swarm-live.ts scripts/fleet-recovery-ablation.ts scripts/fleet-recovery-real.ts scripts/fleet-recovery-sweep.ts scripts/fleet-recovery-cache.ts",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"packages/core/src/**/*.ts\" \"packages/reliability-bench/src/**/*.ts\" \"packages/detection-harness/src/**/*.ts\" \"packages/detection-harness/corpus/**/*.json\" \"scripts/reliability-bench.ts\" \"scripts/capabilities.ts\" \"scripts/swarm-gate.ts\" \"scripts/swarm-measure.ts\" \"scripts/factory-dev.ts\" \"scripts/swarm-verify.ts\" \"scripts/swarm-preflight.ts\" \"scripts/swarm-bench.ts\" \"scripts/swarm-discover.ts\" \"scripts/swarm-replay.ts\" \"scripts/swarm-compare.ts\" \"scripts/swarm-report.ts\" \"scripts/swarm-investigate.ts\" \"scripts/ea-p2-recording.ts\" \"scripts/measure/*.ts\" \"scripts/fleet-swarm-arms.ts\" \"scripts/fleet-swarm-live.ts\" \"scripts/fleet-recovery-ablation.ts\" \"scripts/fleet-recovery-real.ts\" \"scripts/fleet-recovery-sweep.ts\" \"scripts/fleet-recovery-cache.ts\"",
     "test": "npm run compile && npm run build && npm run lint && npm run format:check && npm run test:unit && npm run smoke && node scripts/test-integration.mjs",
     "ci:local": "npm run lint && npm run format:check && npm run compile && npm run test:unit && npm run build",
     "walkthrough": "node scripts/run-walkthrough.mjs",

@@ -58,8 +58,10 @@ import {
   type ObservationKind,
 } from '../vocabulary';
 import {
+  compareRuntimeEvents,
   runtimeEvents,
   type EvidenceFindingView,
+  type EvidenceRuntimeEvent,
   type EvidenceHistory,
   type EvidenceLayer,
   type ProcessRecord,
@@ -190,6 +192,8 @@ export class DiagnosticEngine {
   private readonly callLog: DiagnosticCallRecord[] = [];
   private readonly submissions: Submission[] = [];
   private readonly delivered = new Set<string>();
+  /** Wire generations whose events are all delivered, keyed `connection#generation`, with the record count and origin seen. */
+  private readonly wireSeen = new Map<string, { records: number; origin_ms: number | null }>();
   private callSeq = 0;
   private used = 0;
   private stopped = false;
@@ -606,14 +610,22 @@ export class DiagnosticEngine {
 
   /** Hand the layer runtime events it has not seen yet, in episode-clock order. */
   private deliverEvents(layer: EvidenceLayer): void {
-    const wire = new Map(
-      this.inventoryView.map((c) => [
-        c.connection_id,
-        this.backend.connection(c.connection_id)?.wireRecords() ?? [],
-      ]),
-    );
-    for (const e of runtimeEvents(this.backend.processRecords(), wire)) {
-      if (this.delivered.has(e.event_id)) continue;
+    const fresh: EvidenceRuntimeEvent[] = [];
+    const take = (events: readonly EvidenceRuntimeEvent[]) => {
+      for (const e of events) if (!this.delivered.has(e.event_id)) fresh.push(e);
+    };
+    take(runtimeEvents(this.backend.processRecords(), new Map()));
+    // A wire log only grows, and each event depends only on earlier records, so a
+    // generation with the same record count and origin has nothing undelivered.
+    for (const c of this.inventoryView)
+      for (const g of this.backend.connection(c.connection_id)?.wireRecords() ?? []) {
+        const key = `${c.connection_id}#${g.generation}`;
+        const seen = this.wireSeen.get(key);
+        if (seen && seen.records === g.records.length && seen.origin_ms === g.origin_ms) continue;
+        take(runtimeEvents([], new Map([[c.connection_id, [g]]])));
+        this.wireSeen.set(key, { records: g.records.length, origin_ms: g.origin_ms });
+      }
+    for (const e of fresh.sort(compareRuntimeEvents)) {
       this.delivered.add(e.event_id);
       layer.recordEvent(e);
     }

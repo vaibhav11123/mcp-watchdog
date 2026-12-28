@@ -105,6 +105,12 @@ export type RouteId = 'gemini-flash-lite' | 'gemma-4-31b' | 'gemma-4-26b';
  */
 const GEMMA_HOST_REQUEST_TIMEOUT_MS = 30 * 60_000;
 
+/**
+ * At about one request a minute shared by three subagents, a subagent's 8-15 turns
+ * outlast Gemini CLI's 10-minute subagent limit (dev run 4: child-c TIMEOUT).
+ */
+const GEMMA_SUBAGENT_TIMEOUT_MINS = 60;
+
 interface RouteSpec {
   provider: string;
   model: string;
@@ -118,6 +124,7 @@ interface RouteSpec {
   unavailableRetries?: number;
   timeoutMs?: number;
   hostRequestTimeoutMs?: number;
+  subagentTimeoutMins?: number;
 }
 
 export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
@@ -143,8 +150,9 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     perMinuteRetries: 0,
     inputTokens: GEMMA_PACING,
     unavailableRetries: 3,
-    timeoutMs: 75 * 60_000,
+    timeoutMs: 90 * 60_000,
     hostRequestTimeoutMs: GEMMA_HOST_REQUEST_TIMEOUT_MS,
+    subagentTimeoutMins: GEMMA_SUBAGENT_TIMEOUT_MINS,
   },
   'gemma-4-26b': {
     provider: 'Gemini Developer API (generativelanguage.googleapis.com/v1beta), AI Studio key',
@@ -154,12 +162,13 @@ export const ROUTES: Readonly<Record<RouteId, RouteSpec>> = {
     freeBasis:
       'Gemini API pricing page: Gemma 4 is "Free of charge" on the Free tier and "Not available" on the Paid tier, so no request to it can be billed on any tier. AI Studio project limits (Vaibhav, 2026-12-27): 14,400 requests/day, 30 requests/min, 16,000 input tokens/min.',
     capacity:
-      "Paced on input tokens: every send is charged body bytes / 4 against 14,400 (16,000 less a 10% margin), held while in flight and for 62 s after its response, in one window shared by every episode of the run. x10 requests (24-57 KB; 204 recorded) go out about one per minute. The provider charges at least bytes / 4, more than promptTokenCount: two ~33.5 KB requests (7,088 prompt tokens each) in one minute drew its input-token 429, and so did a 503 plus one request. A response reporting more prompt tokens than bytes / 4 stops the route as an estimate error; so does any 429. 503s, including 200 streams cut off by an in-stream 503, are waited out by the proxy. Gemini CLI's request headers timeout is raised to 30 minutes on this route (its 60 s default abandons and resends every held request), and a request the host abandons is never sent.",
+      "Paced on input tokens: every send is charged body bytes / 4 against 14,400 (16,000 less a 10% margin), held while in flight and for 62 s after its response, in one window shared by every episode of the run. x10 requests (24-57 KB; 204 recorded) go out about one per minute. The provider charges at least bytes / 4, more than promptTokenCount: two ~33.5 KB requests (7,088 prompt tokens each) in one minute drew its input-token 429, and so did a 503 plus one request. A response reporting more prompt tokens than bytes / 4 stops the route as an estimate error; so does any 429. 503s, including 200 streams cut off by an in-stream 503, are waited out by the proxy. Gemini CLI's request headers timeout is raised to 30 minutes on this route (its 60 s default abandons and resends every held request), a request the host abandons is never sent, and each subagent may run 60 minutes (Gemini CLI's 10-minute default timed subagents out mid-task).",
     perMinuteRetries: 0,
     inputTokens: GEMMA_PACING,
     unavailableRetries: 3,
-    timeoutMs: 75 * 60_000,
+    timeoutMs: 90 * 60_000,
     hostRequestTimeoutMs: GEMMA_HOST_REQUEST_TIMEOUT_MS,
+    subagentTimeoutMins: GEMMA_SUBAGENT_TIMEOUT_MINS,
   },
 };
 
@@ -300,6 +309,9 @@ function liveRoute(
     ...(ROUTES[id].timeoutMs !== undefined ? { timeoutMs: ROUTES[id].timeoutMs } : {}),
     ...(ROUTES[id].hostRequestTimeoutMs !== undefined
       ? { hostRequestTimeoutMs: ROUTES[id].hostRequestTimeoutMs }
+      : {}),
+    ...(ROUTES[id].subagentTimeoutMins !== undefined
+      ? { subagentTimeoutMins: ROUTES[id].subagentTimeoutMins }
       : {}),
     ...(exchangeLog !== undefined ? { exchangeLog } : {}),
   };

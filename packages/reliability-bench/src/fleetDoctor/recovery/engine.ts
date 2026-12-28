@@ -15,8 +15,7 @@
  */
 
 import type { FleetObservation } from '../evidence';
-import { EvidenceGraph, type GraphInput } from '../evidenceGraph/graph';
-import type { GraphOptions } from '../evidenceGraph/state';
+import { EvidenceGraph, type EvidenceGraphOptions, type GraphInput } from '../evidenceGraph/graph';
 import type { InvalidationNotice } from '../evidenceGraph/types';
 import { plan, type RecoveryMode, type RevalidationRequest } from './plan';
 
@@ -49,7 +48,7 @@ export class RecoveryEngine {
   readonly mode: RecoveryMode;
   readonly stats: RecoveryStats = { rounds: 0, revalidations: 0, early_cutoffs: 0, unserved: 0 };
 
-  constructor(mode: RecoveryMode, options: Partial<GraphOptions> = {}) {
+  constructor(mode: RecoveryMode, options: EvidenceGraphOptions = {}) {
     this.mode = mode;
     this.graph = new EvidenceGraph(options);
   }

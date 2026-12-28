@@ -114,6 +114,21 @@ describe('Gemini CLI swarm qualification (pure)', () => {
     ).toBe('not_delegated');
   });
 
+  it('writes timeout_mins only when the definition sets it', () => {
+    const def = {
+      name: 'child-1',
+      description: 'A child',
+      model: 'm',
+      tools: ['mcp_s1_*'],
+      mcpServers: { s1: { command: 'node', args: ['a.js'] } },
+      body: 'Body text.',
+    };
+    expect(agentDefinitionMarkdown({ ...def, timeoutMins: 60 })).toContain(
+      'tools:\n  - "mcp_s1_*"\ntimeout_mins: 60\nmcp_servers:\n',
+    );
+    expect(agentDefinitionMarkdown(def)).toContain('tools:\n  - "mcp_s1_*"\nmcp_servers:\n');
+  });
+
   it('writes agent definitions with per-server env, cwd and excluded tools', () => {
     const md = agentDefinitionMarkdown({
       name: 'child-1',
@@ -149,9 +164,22 @@ describe('Gemini CLI swarm qualification (pure)', () => {
 describe('scripted Gemini server', () => {
   it('answers generateContent with the policy reply, concurrently, and logs each exchange', async () => {
     const seen: ScriptedGeminiExchange[] = [];
+    let inFlight = 0;
+    let overlapped = false;
+    let release!: () => void;
+    const bothArrived = new Promise<void>((r) => (release = r));
     const server = new ScriptedGeminiServer(
       async (req) => {
-        if (req.toolNames.includes('slow')) await new Promise((r) => setTimeout(r, 200));
+        if (req.toolNames.includes('slow')) {
+          inFlight += 1;
+          if (inFlight === 2) {
+            overlapped = true;
+            release();
+          }
+          // A server that serialised requests would never see both here; it fails after the cap.
+          await Promise.race([bothArrived, new Promise((r) => setTimeout(r, 2_000))]);
+          inFlight -= 1;
+        }
         return req.toolNames.length > 0
           ? { agent: 'a', calls: [{ name: req.toolNames[0]!, args: { x: 1 } }] }
           : { agent: 'b', text: 'hello' };
@@ -172,9 +200,8 @@ describe('scripted Gemini server', () => {
             }),
           },
         ).then((r) => r.text());
-      const t0 = Date.now();
       const [a, b] = await Promise.all([post(['slow'], true), post(['slow'], false)]);
-      expect(Date.now() - t0).toBeLessThan(390);
+      expect(overlapped).toBe(true);
       expect(a.startsWith('data: ')).toBe(true);
       expect(JSON.parse(b).candidates[0].content.parts[0].functionCall).toEqual({
         name: 'slow',

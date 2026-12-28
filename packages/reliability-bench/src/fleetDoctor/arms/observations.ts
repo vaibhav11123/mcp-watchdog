@@ -33,9 +33,26 @@ export function observationOf(text: string): ObservationView | null {
   } catch {
     return null;
   }
-  const o = (parsed as { observation?: unknown } | null)?.observation as
-    | Partial<ObservationView>
+  const raw = (parsed as { observation?: unknown } | null)?.observation as
+    | (Partial<ObservationView> & {
+        id?: unknown;
+        c?: unknown;
+        k?: unknown;
+        t?: unknown;
+        f?: unknown;
+      })
     | undefined;
+  // A compact view (screening factor B) carries the same record under short keys.
+  const o: Partial<ObservationView> | undefined =
+    raw && typeof raw.id === 'string'
+      ? {
+          observation_id: raw.id,
+          connection_id: raw.c as string,
+          kind: raw.k as string,
+          observed_at_ms: raw.t as number,
+          facts: raw.f as Record<string, unknown>,
+        }
+      : raw;
   if (!o || typeof o.observation_id !== 'string' || typeof o.connection_id !== 'string')
     return null;
   return {

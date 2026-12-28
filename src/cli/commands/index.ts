@@ -1,3 +1,4 @@
+import { demoCommand } from './demo';
 import { doctorCommand } from './doctor';
 import { fixCommand } from './fix';
 import { guardCommand } from './guard';
@@ -16,6 +17,7 @@ export const COMMANDS: readonly CliCommand[] = [
   statusCommand,
   fixCommand,
   restoreCommand,
+  demoCommand,
   investigateCommand,
   reportCommand,
   recordCommand,

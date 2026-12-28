@@ -29,7 +29,7 @@
 import type { FleetObservation } from '../evidence';
 import type { FindingView, InvalidationNotice, ObservationView } from '../evidenceGraph/types';
 import type { EvaluationContext, GraphFinding, RuntimeEvent } from '../evidenceGraph/types';
-import type { GraphOptions } from '../evidenceGraph/state';
+import type { EvidenceGraphOptions } from '../evidenceGraph/graph';
 import { RecoveryEngine } from './engine';
 import type { RecoveryMode, RevalidationRequest } from './plan';
 
@@ -65,7 +65,7 @@ export interface FleetEvidenceHook {
 
 export function createEvidenceHook(
   mode: RecoveryMode,
-  options: Partial<GraphOptions> = {},
+  options: EvidenceGraphOptions = {},
 ): FleetEvidenceHook & { readonly engine: RecoveryEngine } {
   const engine = new RecoveryEngine(mode, options);
   const graph = engine.graph;
