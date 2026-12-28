@@ -8,6 +8,7 @@
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
@@ -53,6 +54,7 @@
     "scripts/ea-x7-drift.ts",
     "scripts/ea-x10-live-arms.ts",
     "scripts/measure/*.ts",
+    "scripts/capabilities.ts",
     "scripts/fleet-swarm-arms.ts",
     "scripts/fleet-swarm-live.ts",
     "scripts/fleet-recovery-ablation.ts",

@@ -1,0 +1,2019 @@
+{
+  "schema": "mcp-watchdog/capabilities/v1",
+  "generator": "scripts/capabilities.ts",
+  "statuses": [
+    "available",
+    "opt-in",
+    "experimental",
+    "research-only",
+    "unsupported"
+  ],
+  "environments": [
+    {
+      "id": "vscode-extension",
+      "surface": "extension",
+      "name": "VS Code / Open VSX extension",
+      "present": true,
+      "evidence": "@vscode/vsce@4.1.1 ls --no-dependencies lists 23 files, including dist/extension.js",
+      "artifact": {
+        "lister": "@vscode/vsce@4.1.1 ls --no-dependencies",
+        "files": [
+          ".tours/evidence-probe.tour",
+          "ACCESSIBILITY.md",
+          "AGENTS.md",
+          "ARCHITECTURE.md",
+          "CHANGELOG.md",
+          "LICENSE",
+          "PLAN.md",
+          "README.md",
+          "SECURITY.md",
+          "WALKTHROUGH.md",
+          "bin/mcp-watchdog.mjs",
+          "dist/cli.js",
+          "dist/extension.js",
+          "images/demo.gif",
+          "images/icon.png",
+          "images/screenshot-overview-verified.png",
+          "images/screenshot-servers-view.png",
+          "images/screenshot-status-bar.png",
+          "package.json",
+          "telemetry.json",
+          "walkthrough/find-servers.md",
+          "walkthrough/restricted.md",
+          "walkthrough/review.md"
+        ]
+      }
+    },
+    {
+      "id": "source-checkout",
+      "surface": "cli",
+      "name": "Source checkout (clone, npm ci, npm run build)",
+      "present": true,
+      "evidence": "bin bin/mcp-watchdog.mjs loads dist/cli.js; --help ran"
+    },
+    {
+      "id": "npm-cli",
+      "surface": "cli",
+      "name": "npm package",
+      "present": true,
+      "evidence": "scripts/pack-cli.mjs stage + npm pack --dry-run --json lists 9 files for mcp-watchdog; the packed bin ran --help",
+      "artifact": {
+        "lister": "scripts/pack-cli.mjs stage + npm pack --dry-run --json",
+        "files": [
+          "LICENSE",
+          "README.md",
+          "bin/mcp-watchdog.mjs",
+          "dist/cli.js",
+          "package.json",
+          "skills/mcp-watchdog/SKILL.md",
+          "skills/mcp-watchdog/references/approval.md",
+          "skills/mcp-watchdog/references/commands.md",
+          "skills/mcp-watchdog/references/contract.md"
+        ]
+      }
+    },
+    {
+      "id": "agent-skill",
+      "surface": "agent-skill",
+      "name": "Agent Skill",
+      "present": true,
+      "evidence": "skills/mcp-watchdog/SKILL.md exists"
+    },
+    {
+      "id": "mcp-adapter",
+      "surface": "mcp-adapter",
+      "name": "MCP server adapter",
+      "present": false,
+      "evidence": "There is no MCP adapter in this repository yet (src/agent/)."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "agent-skill-guidance",
+      "name": "Agent Skill guidance",
+      "description": "Packages instructions for coding agents to diagnose servers, request approval and verify fixes using the CLI.",
+      "surfaces": [
+        "agent-skill"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/SKILL.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/SKILL.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/approval.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/approval.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/commands.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/commands.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/contract.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/contract.md",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cli-config-discovery",
+      "name": "Seven-host terminal config discovery",
+      "description": "The CLI discovers user and project MCP configuration for seven hosts and identifies the winning configuration layer.",
+      "surfaces": [
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/cli/hostConfig.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/cli/hostConfig.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "server-health",
+      "name": "Server health checks",
+      "description": "Opens Watchdog's own connection to each approved MCP server and reports whether it is healthy, degraded or failed.",
+      "surfaces": [
+        "extension",
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.showStatus",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.showStatus",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/monitor.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/monitor.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/monitor.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "approval-gate",
+      "name": "Approval before connecting",
+      "description": "Launches no server command and contacts no server URL until you approve that server.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.reviewTrust",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.reviewTrust",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.requireApproval",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "requireApproval",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.requireApproval",
+              "ok": true,
+              "detail": "on by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/trust.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "source-checkout",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "npm-cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "config-discovery",
+      "name": "Finds your MCP configs",
+      "description": "Reads MCP server configs from Cursor, VS Code, Windsurf, Claude Code and Claude Desktop, at workspace and user level.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.openMcpConfig",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.openMcpConfig",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/config-core.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "source-checkout",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "npm-cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cause-and-fix",
+      "name": "Failure cause and guided fix",
+      "description": "Names the likely cause of a failure in plain language and offers a fix that backs up your config first.",
+      "surfaces": [
+        "extension",
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.fixFailure",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.fixFailure",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/diagnostics/diagnose.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "restore",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/diagnostics/diagnose.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "restore",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/diagnostics/diagnose.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "verified-recovery",
+      "name": "Verified recovery",
+      "description": "After a fix, checks the server again and reports whether recovery actually worked.",
+      "surfaces": [
+        "extension",
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "module-in-bundle",
+              "subject": "src/verifyRecovery.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/verifiedOutcome.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/verifyRecovery.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/verifyRecovery.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "config-lint",
+      "name": "Config problems in the Problems panel",
+      "description": "Flags invalid JSON, a missing servers block, or an entry with neither a command nor a URL in your MCP config.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.diagnostics.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "diagnostics.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.diagnostics.enabled",
+              "ok": true,
+              "detail": "on by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/configDiagnostics.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "incident-export",
+      "name": "Incident timeline export",
+      "description": "Saves the recent health changes of your servers as a Markdown timeline.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.exportIncidentMarkdown",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.exportIncidentMarkdown",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/incidents.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tool-count",
+      "name": "Tool count check",
+      "description": "After a successful check, lists the server’s tools and shows how many it offers.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.checkEmptyTools.",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.checkEmptyTools",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "checkEmptyTools",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.checkEmptyTools",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/monitor.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tool-change-alerts",
+      "name": "Tool list change alerts",
+      "description": "Tells you when the set of tool names a server offers changes.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.detectToolDrift.",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.detectToolDrift",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "detectToolDrift",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.detectToolDrift",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/fingerprint.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-reachability",
+      "name": "HTTP reachability pre-check",
+      "description": "Before a full MCP check of an HTTP server, tests whether its URL answers at all, to separate network problems from MCP problems.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.passiveHttpProbe.",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.passiveHttpProbe",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "passiveHttpProbe",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.passiveHttpProbe",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/passiveHttp.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "credential-check",
+      "name": "Credential check",
+      "description": "Calls one tool you choose after each successful check, to confirm the server’s credentials still work.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.perServer.<server>.authProbe.",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.perServer.<server>.authProbe",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "authProbe",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.perServer",
+              "ok": true,
+              "detail": "off by default"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "catalog-guard",
+      "name": "Catalog Guard",
+      "description": "Routes a stdio server through Watchdog so an out-of-date tool list cannot replace a newer one.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.catalogGuard.enabledServers.",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.enableCatalogGuard",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.enableCatalogGuard",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.disableCatalogGuard",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.disableCatalogGuard",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.catalogGuard.enabledServers",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "catalogGuard.enabledServers",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.catalogGuard.enabledServers",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/guard/catalogGuard.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "guard",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/guard/catalogGuard.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "guard",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/probe-core/src/guard/catalogGuard.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cloud-bridge",
+      "name": "Self-hosted Watchdog Cloud",
+      "description": "Sends server names and health changes, never secrets, to a Watchdog Cloud you host yourself.",
+      "surfaces": [
+        "extension"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.cloudBridge.enabled.",
+          "evidence": [
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.cloudBridge.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "cloudBridge.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.cloudBridge.enabled",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/cloudBridge.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "session-recording",
+      "name": "Session recording",
+      "description": "Records the MCP messages between an agent and one stdio server, keeping secret values out of the log.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.investigateServer",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.investigateServer",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "record",
+              "ok": true
+            },
+            {
+              "check": "source-entry-exists",
+              "subject": "packages/core/src/wiretap/proxyMain.ts",
+              "ok": true
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "record",
+              "ok": true
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effective-access",
+      "name": "Effective access check",
+      "description": "From a recorded session, works out which files an agent could actually reach through a filesystem server, compared with what was configured.",
+      "surfaces": [
+        "extension",
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/access/diagnostic/offline.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "investigate",
+              "ok": true
+            },
+            {
+              "check": "source-entry-exists",
+              "subject": "packages/core/src/access/diagnostic/cli.ts",
+              "ok": true
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "investigate",
+              "ok": true
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "evidence-report",
+      "name": "Shareable evidence report",
+      "description": "Writes a self-contained report folder with findings, the recorded trace and file digests, redacted for sharing.",
+      "surfaces": [
+        "extension",
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "opt-in",
+          "reason": "Off until you turn on mcpWatchdog.investigation.enabled.",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.stopInvestigation",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-contributed",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-read-in-bundle",
+              "subject": "investigation.enabled",
+              "ok": true
+            },
+            {
+              "check": "vscode-setting-default",
+              "subject": "mcpWatchdog.investigation.enabled",
+              "ok": true,
+              "detail": "off by default"
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/report/build.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "report",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/report/build.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "report",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/report/build.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "safe-demo",
+      "name": "Safe synthetic demo",
+      "description": "Demonstrates diagnosis and verified recovery on temporary synthetic servers without accessing your configuration or model credentials.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.openDemo",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.openDemo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demoHost.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "demo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demo/runDemo.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "demo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demo/runDemo.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "capability-discovery",
+      "name": "Capability discovery",
+      "description": "Lists, as JSON, what this install of Watchdog can do, so agents and scripts can check before relying on a feature.",
+      "surfaces": [
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Missing: cli-command-in-help capabilities.",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "capabilities",
+              "ok": false
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/capabilities/command.ts",
+              "ok": false,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Missing: cli-command-in-help capabilities.",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "capabilities",
+              "ok": false
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "packages/core/src/capabilities/command.ts",
+              "ok": false,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "detection-benchmark",
+      "name": "Detection benchmark",
+      "description": "Reruns Watchdog's checks against 31 labelled servers and reports its detection and false-alarm rates.",
+      "surfaces": [
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "research-only",
+          "reason": "Lives in the research lab (packages/detection-harness/src/cli.ts); no shipped artifact contains it.",
+          "evidence": [
+            {
+              "check": "research-module-exists",
+              "subject": "packages/detection-harness/src/cli.ts",
+              "ok": true
+            },
+            {
+              "check": "npm-script-runs-module",
+              "subject": "npm run harness",
+              "ok": true
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "npm-cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fleet-diagnosis",
+      "name": "Fleet diagnosis and selective recovery",
+      "description": "Diagnoses many MCP connections together and, after a change, re-checks only the evidence that change affected.",
+      "surfaces": [
+        "cli",
+        "agent-skill",
+        "mcp-adapter"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "research-only",
+          "reason": "Lives in the research lab (packages/reliability-bench/src/fleetDoctor/evidenceGraph/index.ts); no shipped artifact contains it.",
+          "evidence": [
+            {
+              "check": "research-module-exists",
+              "subject": "packages/reliability-bench/src/fleetDoctor/evidenceGraph/index.ts",
+              "ok": true
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "npm-cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not built for this surface yet.",
+          "evidence": [
+            {
+              "check": "check-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "unmapped": {
+    "vscodeCommands": [
+      "mcpWatchdog.acceptFailure",
+      "mcpWatchdog.clearAcceptance",
+      "mcpWatchdog.focusServersView",
+      "mcpWatchdog.rateWatchdog",
+      "mcpWatchdog.reconnectAll",
+      "mcpWatchdog.reconnectOne",
+      "mcpWatchdog.reconnectServer",
+      "mcpWatchdog.refresh",
+      "mcpWatchdog.removeServer",
+      "mcpWatchdog.reviewAndStart",
+      "mcpWatchdog.showOutput",
+      "mcpWatchdog.showReviewAskPreview",
+      "mcpWatchdog.starOnGitHub"
+    ],
+    "vscodeSettings": [
+      "mcpWatchdog.backoffMultiplier",
+      "mcpWatchdog.cloudBridge.url",
+      "mcpWatchdog.degradedAlertDelayMs",
+      "mcpWatchdog.enableReviewAskPreview",
+      "mcpWatchdog.initialBackoffMs",
+      "mcpWatchdog.investigation.recordingsDir",
+      "mcpWatchdog.maxBackoffMs",
+      "mcpWatchdog.maxRetries",
+      "mcpWatchdog.notify",
+      "mcpWatchdog.pingIntervalMs",
+      "mcpWatchdog.pingTimeoutMs",
+      "mcpWatchdog.probeMode",
+      "mcpWatchdog.reviewAfterRecoveries",
+      "mcpWatchdog.telemetry.enabled"
+    ],
+    "cliCommands": [
+      "lab",
+      "rate"
+    ]
+  }
+}

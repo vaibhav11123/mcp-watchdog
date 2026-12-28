@@ -26,6 +26,7 @@ export default tseslint.config(
       'scripts/swarm-report.ts',
       'scripts/swarm-investigate.ts',
       'scripts/measure/*.ts',
+      'scripts/capabilities.ts',
     ],
     languageOptions: {
       parserOptions: {

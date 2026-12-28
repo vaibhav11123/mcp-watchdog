@@ -40,6 +40,10 @@ jobs:
       - id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
+      # Re-lists the VSIX with vsce (needs the build above) and fails when the committed
+      # capability manifest no longer matches what the artifacts contain.
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run capabilities:check
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run smoke
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
