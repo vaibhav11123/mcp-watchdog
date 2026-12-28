@@ -1,0 +1,53 @@
+name: Deploy MCP Watchdog investigation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reports/effective-access/console/**'
+      - '.github/workflows/effective-access-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare only the public investigation files
+        shell: bash
+        run: |
+          set -euo pipefail
+          source=reports/effective-access/console
+          dest="$RUNNER_TEMP/watchdog-pages"
+          for file in index.html downloads/manifest.json downloads/results.json downloads/trace.json downloads/reproduce.sh downloads/packets/claude.json downloads/packets/codex.json downloads/packets/gemini-before.json downloads/packets/gemini-after.json; do
+            test -f "$source/$file"
+            test ! -L "$source/$file"
+            install -D -m 0644 "$source/$file" "$dest/$file"
+            cmp "$source/$file" "$dest/$file"
+          done
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload public investigation
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/watchdog-pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
