@@ -49,30 +49,49 @@ const estimateTokens = (value: unknown) => Math.ceil(JSON.stringify(value).lengt
 export interface HistoryResult {
   readonly states: ReadonlyMap<string, string | null>;
   readonly plan: readonly string[];
+  /** Observation id to connection id, for every observation the history lists. */
+  readonly connectionOf: ReadonlyMap<string, string>;
   /** A submitted finding the layer re-derived as Contradicted. */
   readonly contradicted: boolean;
 }
 
-function historyOf(text: string): HistoryResult | null {
+export function mergeHistories(a: HistoryResult, b: HistoryResult): HistoryResult {
+  return {
+    states: new Map([...a.states, ...b.states]),
+    plan: [...new Set([...a.plan, ...b.plan])],
+    connectionOf: new Map([...a.connectionOf, ...b.connectionOf]),
+    contradicted: a.contradicted || b.contradicted,
+  };
+}
+
+export function historyOf(text: string): HistoryResult | null {
   try {
     const parsed = JSON.parse(text) as {
-      observations?: { observation_id?: unknown; evidence_state?: unknown }[];
+      observations?: {
+        observation_id?: unknown;
+        connection_id?: unknown;
+        evidence_state?: unknown;
+      }[];
       findings?: { state?: unknown }[];
       revalidation_plan?: { observation_id?: unknown }[];
     };
     if (!Array.isArray(parsed.observations)) return null;
     const states = new Map<string, string | null>();
-    for (const o of parsed.observations)
+    const connectionOf = new Map<string, string>();
+    for (const o of parsed.observations) {
+      if (typeof o.observation_id === 'string' && typeof o.connection_id === 'string')
+        connectionOf.set(o.observation_id, o.connection_id);
       if (typeof o.observation_id === 'string')
         states.set(
           o.observation_id,
           typeof o.evidence_state === 'string' ? o.evidence_state : null,
         );
+    }
     const plan = (parsed.revalidation_plan ?? [])
       .map((p) => p.observation_id)
       .filter((id): id is string => typeof id === 'string');
     const contradicted = (parsed.findings ?? []).some((f) => f.state === 'Contradicted');
-    return { states, plan, contradicted };
+    return { states, plan, connectionOf, contradicted };
   } catch {
     return null;
   }
@@ -87,12 +106,20 @@ export interface Transcript {
   readonly views: readonly ObservationView[];
   /** The latest `inspect_history` of this phase, and whether a revalidation followed it. */
   readonly history: HistoryResult | null;
+  /** The latest unfiltered `inspect_history` did not parse (a host truncated it); query per connection. */
+  readonly historyTruncated: boolean;
   readonly revalidatedSinceHistory: boolean;
   /** Observation ids re-run in this phase, and the plan-execute rounds so far. */
   readonly revalidated: ReadonlySet<string>;
   readonly rounds: number;
   readonly submitted: boolean;
   readonly stopped: boolean;
+}
+
+/** The listed connection ids; `null` when the result is unreadable (a host masked it). */
+function listed(text: string): string[] | null {
+  const ids = connectionIdsOf(text);
+  return ids.length > 0 ? ids : null;
 }
 
 export function readTranscript(messages: readonly AgentMessage[]): Transcript {
@@ -109,6 +136,8 @@ export function readTranscript(messages: readonly AgentMessage[]): Transcript {
   let connections: string[] | null = null;
   const done = new Set<string>();
   let history: HistoryResult | null = null;
+  let historyTruncated = false;
+  let historyFiltered = false;
   let revalidatedSinceHistory = false;
   const revalidated = new Set<string>();
   let rounds = 0;
@@ -133,12 +162,26 @@ export function readTranscript(messages: readonly AgentMessage[]): Transcript {
     }
     if (!inPhase) return;
     if (m.is_error && m.text.includes('budget_stop')) stopped = true;
-    if (call.name === 'list_connections' && !m.is_error) connections = connectionIdsOf(m.text);
+    if (call.name === 'list_connections' && !m.is_error)
+      connections = listed(m.text) ?? connections;
     if (call.name === 'submit_finding' && !m.is_error) submitted = true;
     if (PRODUCER_TOOLS.includes(call.name as never))
       done.add(`${call.name}:${String(call.args.connection_id)}`);
     if (call.name === 'inspect_history' && !m.is_error) {
-      history = historyOf(m.text);
+      const parsed = historyOf(m.text);
+      if (typeof call.args.connection_id === 'string') {
+        // One batch of per-connection queries reads as one history.
+        history =
+          historyFiltered && !revalidatedSinceHistory && history && parsed
+            ? mergeHistories(history, parsed)
+            : parsed;
+        historyFiltered = true;
+        historyTruncated = false;
+      } else {
+        history = parsed;
+        historyFiltered = false;
+        historyTruncated = parsed === null;
+      }
       revalidatedSinceHistory = false;
     }
     if (call.name === 'revalidate') {
@@ -150,13 +193,14 @@ export function readTranscript(messages: readonly AgentMessage[]): Transcript {
   if (connections === null && final)
     for (const m of messages.slice(0, start))
       if (m.role === 'tool' && calls.get(m.call_id)?.name === 'list_connections' && !m.is_error)
-        connections = connectionIdsOf(m.text);
+        connections = listed(m.text) ?? connections;
   return {
     final,
     connections,
     done,
     views,
     history,
+    historyTruncated,
     revalidatedSinceHistory,
     revalidated,
     rounds,
@@ -184,26 +228,45 @@ export function healthyClaim(
   };
 }
 
-/** Findings for the given connections; evidence the layer does not call Current makes a finding Indeterminate. */
-export function evidenceAwareFindings(
+/** Fault claims, plus a `healthy` claim where all four producers show none, for the given connections. */
+export function evidenceAwareClaims(
   connections: readonly string[],
   views: readonly ObservationView[],
-  states: ReadonlyMap<string, string | null> | null,
-): (Omit<FindingInput, 'state'> & { state: 'Current' | 'Indeterminate' })[] {
+): ArmClaim[] {
   const byConnection = groupByConnection(views);
-  const claims = connections.flatMap((id) => {
+  return connections.flatMap((id) => {
     const c = byConnection.get(id) ?? { connection_id: id };
     const faults = scriptedClaims(c);
     const healthy = healthyClaim(c, faults);
     return healthy ? [...faults, healthy] : faults;
   });
-  return findingsFromClaims(claims).map((f) => ({
+}
+
+export type EvidenceAwareFinding = Omit<FindingInput, 'state'> & {
+  state: 'Current' | 'Indeterminate';
+};
+
+/** Each finding's state: Indeterminate when the layer does not call all its cited evidence Current. */
+export function withStates(
+  findings: readonly FindingInput[],
+  states: ReadonlyMap<string, string | null> | null,
+): EvidenceAwareFinding[] {
+  return findings.map((f) => ({
     ...f,
     state:
       states === null || f.evidence.every((id) => (states.get(id) ?? 'Current') === 'Current')
         ? 'Current'
         : 'Indeterminate',
   }));
+}
+
+/** Findings for the given connections; evidence the layer does not call Current makes a finding Indeterminate. */
+export function evidenceAwareFindings(
+  connections: readonly string[],
+  views: readonly ObservationView[],
+  states: ReadonlyMap<string, string | null> | null,
+): EvidenceAwareFinding[] {
+  return withStates(findingsFromClaims(evidenceAwareClaims(connections, views)), states);
 }
 
 /** The connections an agent works on: its assignment, or every listed connection. */
@@ -223,10 +286,10 @@ export function pendingRevalidations(
 ): string[] | null {
   if (t.history === null || t.revalidatedSinceHistory) return null;
   if (t.rounds >= maxRounds) return [];
-  const byId = new Map(t.views.map((v) => [v.observation_id, v]));
+  const byId = new Map(t.views.map((v) => [v.observation_id, v.connection_id]));
   return t.history.plan.filter((id) => {
-    const v = byId.get(id);
-    return !t.revalidated.has(id) && v !== undefined && mine.includes(v.connection_id);
+    const connection = t.history!.connectionOf.get(id) ?? byId.get(id);
+    return !t.revalidated.has(id) && connection !== undefined && mine.includes(connection);
   });
 }
 

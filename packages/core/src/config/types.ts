@@ -68,7 +68,7 @@ export interface LoadedServer extends ConfigSourceRef {
   readonly config: McpServerConfig;
   display: ServerDisplay;
   disabled: boolean;
-  /** Names only, e.g. `missing_env:API_KEY`, `url_without_type`, `needs_input:token`. */
+  /** Names only, e.g. `missing_env:API_KEY`, `needs_input:token`. */
   warnings: string[];
   /** Lower-precedence definitions of the same name in this host that this entry overrides. */
   shadowed: ConfigSourceRef[];
@@ -86,6 +86,8 @@ export interface UnreadableConfig extends ConfigSourceRef {
 
 export type SkipReason =
   | 'invalid_entry'
+  /** The host itself refuses the entry (`detail` says why, e.g. `missing_type`). */
+  | 'rejected_by_host'
   | 'unsupported_transport'
   | 'untrusted_project'
   | 'same_file_as_user';

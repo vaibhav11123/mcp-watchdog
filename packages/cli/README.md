@@ -10,13 +10,19 @@ editor extension and never prints env or header values.
 ```bash
 mcp-watchdog --help                         # every command; mcp-watchdog <command> --help for one
 mcp-watchdog demo                           # diagnosis + verified fix on bundled synthetic servers
-mcp-watchdog doctor                         # lists each server in ~/.claude.json and ./.mcp.json, asks, then checks
+mcp-watchdog doctor                         # lists the servers in every host's MCP config, asks, then checks
 mcp-watchdog doctor --approve github,linear # non-interactive: check these (or all)
+mcp-watchdog doctor --host codex            # one host: cursor, vscode, windsurf, claude-code, claude-desktop, codex, gemini
 mcp-watchdog fix --approve linear           # plan only
 mcp-watchdog fix --approve linear --yes     # backup + allowlisted apply + re-check
 mcp-watchdog restore --from .mcp-watchdog/backups/<file>
 mcp-watchdog guard -- <cmd> [args]          # Catalog Guard stdio proxy
 ```
+
+`doctor` reads Cursor, VS Code and Copilot CLI, Windsurf, Claude Code, Claude Desktop, Codex CLI
+and Gemini CLI configs, user and project files alike. Each server reports the config file it came
+from and the definitions it overrode. `fix` edits Claude Code's `.mcp.json`; for other hosts it
+names the file to edit.
 
 Checking a server starts its command or connects to its URL with your credentials, so
 Watchdog asks first. In scripts and agents, pass `--approve <name,...|all>` or set
@@ -40,6 +46,13 @@ what it observed, what stays unknown, and the next command to run.
 | 4    | Approval needed: the plan is printed and nothing was started or written  |
 
 The full contract is in [docs/cli/contract.md](https://github.com/vaibhav11123/mcp-watchdog/blob/main/docs/cli/contract.md).
+
+## Use with coding agents
+
+The package carries an [Agent Skill](https://agentskills.io) for this exact version in
+`skills/mcp-watchdog/`. Copy that folder into your agent's skills folder (`.agents/skills/`,
+`.claude/skills/` or `.github/skills/`) and the agent runs `doctor`, asks you before starting
+any server or applying a fix, and reads the JSON result.
 
 ## Requirements
 

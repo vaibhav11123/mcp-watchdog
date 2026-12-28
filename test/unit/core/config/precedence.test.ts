@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadHostConfig } from '../../../../packages/core/src/config';
-import { loadClaudeCodeServers } from '../../../../src/cli/loadClaudeCode';
 import { tempMachine, type TempMachine } from './helpers';
 
 let m: TempMachine;
@@ -101,25 +100,32 @@ describe('precedence and shadowing', () => {
 });
 
 describe('Claude Code compatibility with the v1 CLI loader', () => {
-  it('loads the same servers loadClaudeCode.ts loads from ~/.claude.json and .mcp.json', () => {
+  it('reads ~/.claude.json and .mcp.json into the same configs the v1 loader produced', () => {
     m = tempMachine();
-    m.write('.claude.json', {
+    const user = m.write('.claude.json', {
       mcpServers: {
         a: { command: 'npx', args: ['-y', 'a'], env: { K: 'v' } },
         b: { type: 'sse', url: 'https://b.example.com/sse', headers: { H: 'x' } },
       },
     });
-    m.write(
+    const project = m.write(
       '.mcp.json',
       {
         mcpServers: { a: { type: 'http', url: 'https://a.example.com/mcp' }, c: { command: 'c' } },
       },
       'cwd',
     );
-    const v1 = loadClaudeCodeServers(m.cwd, m.home);
-    const shared = loadHostConfig('claude-code', { ...m.ctx, platform: process.platform });
-    expect(Object.fromEntries(shared.servers.map((s) => [s.name, s.config]))).toEqual(v1.servers);
-    for (const s of shared.servers) expect(s.path).toBe(v1.origins[s.name]!.path);
+    const r = loadHostConfig('claude-code', m.ctx);
+    expect(Object.fromEntries(r.servers.map((s) => [s.name, s.config]))).toEqual({
+      a: { type: 'http', url: 'https://a.example.com/mcp', headers: undefined },
+      b: { type: 'sse', url: 'https://b.example.com/sse', headers: { H: 'x' } },
+      c: { type: 'stdio', command: 'c', args: undefined, env: undefined, cwd: undefined },
+    });
+    expect(Object.fromEntries(r.servers.map((s) => [s.name, s.path]))).toEqual({
+      a: project,
+      b: user,
+      c: project,
+    });
   });
 });
 
