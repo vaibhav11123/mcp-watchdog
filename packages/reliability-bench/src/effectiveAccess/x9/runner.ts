@@ -331,6 +331,8 @@ export interface GeminiProcessOptions {
   readonly requestTimeoutMs?: number;
   /** Called with a stop function once the process is spawned (rate-limit or budget stops). */
   readonly onSpawn?: (stop: () => void) => void;
+  /** Continue the most recent session in this HOME and cwd (`--resume latest`). */
+  readonly resume?: boolean;
 }
 
 export interface GeminiProcessResult {
@@ -359,6 +361,7 @@ export async function runGeminiProcess(opts: GeminiProcessOptions): Promise<Gemi
       'stream-json',
       '--skip-trust',
       '--yolo',
+      ...(opts.resume ? ['--resume', 'latest'] : []),
     ],
     {
       cwd: opts.cwd,
