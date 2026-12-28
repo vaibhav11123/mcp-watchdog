@@ -26,7 +26,11 @@ import { mulberry32 } from '../../../effectiveAccess/x1/matrix';
 import { responseDigest, type FleetObservation, type Precondition } from '../../evidence';
 import type { EvaluationContext, GraphFinding } from '../../evidenceGraph/types';
 import { COVERAGE_POINTS, type CoveragePoint, type GraphInput } from '../../evidenceGraph/graph';
-import { REVALIDATABLE_REASONS, type EngineMutant } from '../../evidenceGraph/types';
+import {
+  REVALIDATABLE_REASONS,
+  type AttributionPolicy,
+  type EngineMutant,
+} from '../../evidenceGraph/types';
 import { DIMENSION_REVISION_KEY, type Dimension } from '../../vocabulary';
 import { RecoveryEngine, type RecoveryStats, type Revalidator } from '../engine';
 import type { RecoveryMode } from '../plan';
@@ -50,6 +54,7 @@ import {
 export interface RunOptions {
   readonly mode: RecoveryMode;
   readonly mutant?: EngineMutant;
+  readonly attribution?: AttributionPolicy;
   /** Leave out duplicate notifications. */
   readonly withoutDuplicates?: boolean;
   readonly checkEveryInput?: boolean;
@@ -350,6 +355,7 @@ export function runSchedule(s: Schedule, opts: RunOptions): RunResult {
   const engine = new RecoveryEngine(opts.mode, {
     checker: simulatorChecker,
     ...(opts.mutant !== undefined ? { mutant: opts.mutant } : {}),
+    ...(opts.attribution !== undefined ? { attribution: opts.attribution } : {}),
   });
   const g = engine.graph;
   const violations: Violation[] = [];

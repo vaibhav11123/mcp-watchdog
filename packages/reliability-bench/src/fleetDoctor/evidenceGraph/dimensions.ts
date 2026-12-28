@@ -11,7 +11,7 @@ import {
   type Dimension,
   type ObservationKind,
 } from '../vocabulary';
-import type { EngineMutant } from './types';
+import type { AttributionPolicy, EngineMutant } from './types';
 
 /**
  * The content key an observation reveals for a dimension, or `null` when it
@@ -69,6 +69,21 @@ export const CLAIM_SUBJECT: Readonly<Record<Exclude<ClaimKind, 'healthy'>, Dimen
   transient_failure: 'process',
 };
 
+/**
+ * Dimensions whose content key is an observation's whole content about that
+ * dimension. A `probe` or `tool_call` is not complete for `catalog`: a
+ * behaviour change keeps the catalog fingerprint. A `process` observation's
+ * liveness is not in its instance id.
+ */
+export const KEY_COMPLETE: Readonly<Record<ObservationKind, readonly Dimension[]>> = {
+  process: [],
+  handshake: ['handshake'],
+  catalog: ['catalog'],
+  probe: [],
+  tool_call: [],
+  access: ['boundary'],
+};
+
 /** Dimensions an observation is about: its floor, less `process` unless it is a process observation. */
 export function subjectDimensions(kind: ObservationKind): readonly Dimension[] {
   return kind === 'process' ? KIND_FLOOR.process : KIND_FLOOR[kind].filter((d) => d !== 'process');
@@ -97,10 +112,15 @@ export function depKey(connectionId: string, dimension: Dimension): string {
 export function graphPreconditions(
   obs: FleetObservation,
   mutant?: EngineMutant,
+  policy?: AttributionPolicy,
 ): readonly GraphPrecondition[] {
   const out = new Map<string, GraphPrecondition>();
   const declared = obs.dependencies.declared;
-  const base = effectivePreconditions(obs).map(
+  const effective =
+    !declared && policy?.undeclared === 'kind_floor'
+      ? effectivePreconditions(obs).filter((p) => KIND_FLOOR[obs.kind].includes(p.dimension))
+      : effectivePreconditions(obs);
+  const base = effective.map(
     (p): GraphPrecondition => ({
       connection_id: p.connection_id,
       dimension: p.dimension,

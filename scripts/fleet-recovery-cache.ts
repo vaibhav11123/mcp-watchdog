@@ -29,6 +29,7 @@ const IMPLEMENTATION_ROOTS = [
   'packages/reliability-bench/src/effectiveAccess/evidence/schema.ts',
   'scripts/fleet-recovery-ablation.ts',
   'scripts/fleet-recovery-real.ts',
+  'scripts/fleet-recovery-sweep.ts',
   'scripts/fleet-recovery-cache.ts',
 ];
 

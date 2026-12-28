@@ -18,8 +18,12 @@
  * Pure: no I/O, no `vscode`, no runtime dependency.
  */
 
+import { depKey } from '../evidenceGraph/dimensions';
 import type { EvidenceGraph } from '../evidenceGraph/graph';
+import { postBarrierKey } from '../evidenceGraph/state';
+import { sharesBarrierVerification } from '../evidenceGraph/timeline';
 import { REVALIDATABLE_REASONS, type GraphFinding, type StateReason } from '../evidenceGraph/types';
+import type { Dimension } from '../vocabulary';
 
 export type RecoveryMode = 'selective' | 'broad';
 
@@ -72,7 +76,84 @@ export function selectivePlan(graph: EvidenceGraph): RevalidationRequest[] {
       if (reasons.length > 0) note(byObs, id, reasons, f.finding_id);
     }
   }
+  if (sharesBarrierVerification(graph.options.attribution)) deferVerified(graph, byObs);
   return toRequests(byObs);
+}
+
+/**
+ * Under a sharing `barrier` policy: per connection and dimension without a
+ * post-barrier reading yet, re-run one observation that reads the dimension
+ * and defer the planned observations whose only reason is that dependency,
+ * until the next round shows whether the reading verifies them. The reading
+ * comes from a planned observation when one reads the dimension; otherwise
+ * the latest stored one is recruited, when it stands in for two or more.
+ */
+function deferVerified(
+  graph: EvidenceGraph,
+  byObs: Map<string, { reasons: Set<StateReason>; findings: Set<string> }>,
+): void {
+  const stale = graph.context.stale_before_ms;
+  if (stale === undefined) return;
+  const reads = (id: string, d: Dimension): boolean => {
+    const obs = graph.observation(id);
+    return (
+      obs !== undefined &&
+      obs.monotonic_time.response_ms !== null &&
+      graph.options.reader(obs, d) !== null
+    );
+  };
+  const candidates = new Map<string, string[]>();
+  for (const id of [...byObs.keys()].sort()) {
+    const entry = byObs.get(id)!;
+    if (entry.reasons.size !== 1 || !entry.reasons.has('unverified_since_barrier')) continue;
+    const pending =
+      graph.observationState(id)?.preconditions.filter((p) => p.barrier_key !== undefined) ?? [];
+    if (pending.length === 0) continue;
+    if (pending.some((p) => p.barrier_key === null || postBarrierKey(graph, p, stale) !== null)) {
+      continue;
+    }
+    candidates.set(
+      id,
+      pending.map((p) => depKey(p.connection_id, p.dimension)),
+    );
+  }
+  const demand = new Map<string, number>();
+  for (const keys of candidates.values()) {
+    for (const k of keys) demand.set(k, (demand.get(k) ?? 0) + 1);
+  }
+  const verifier = new Map<string, string>();
+  for (const k of [...demand.keys()].sort()) {
+    const [connection, dimension] = k.split('\u0000') as [string, Dimension];
+    const planned = [...byObs.keys()]
+      .filter((id) => graph.observation(id)?.connection_id === connection && reads(id, dimension))
+      .sort()[0];
+    if (planned !== undefined) {
+      verifier.set(k, planned);
+      continue;
+    }
+    if ((demand.get(k) ?? 0) < 2) continue;
+    const recruit = graph
+      .observations()
+      .filter((o) => o.connection_id === connection && reads(o.observation_id, dimension))
+      .sort(
+        (a, b) =>
+          b.monotonic_time.request_ms - a.monotonic_time.request_ms ||
+          (a.observation_id < b.observation_id ? -1 : 1),
+      )[0];
+    if (recruit === undefined) continue;
+    verifier.set(k, recruit.observation_id);
+    note(
+      byObs,
+      recruit.observation_id,
+      ['unverified_since_barrier'],
+      `verify:${connection}/${dimension}`,
+    );
+  }
+  const kept = new Set(verifier.values());
+  for (const [id, keys] of candidates) {
+    if (kept.has(id)) continue;
+    if (keys.every((k) => verifier.has(k))) byObs.delete(id);
+  }
 }
 
 export function broadPlan(graph: EvidenceGraph): RevalidationRequest[] {
