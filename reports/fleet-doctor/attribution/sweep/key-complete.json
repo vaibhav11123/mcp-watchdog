@@ -1,0 +1,860 @@
+{
+  "tier": "simulator-only",
+  "implementation": "f3ad01d7d80947b1ca481d9fe8ca2fbd037243b41006e2c9b9447cd3735d2a28",
+  "attribution": {
+    "undeclared": "kind_floor",
+    "barrier": "key_complete"
+  },
+  "cache": {
+    "dir": "<local content-addressed cache>",
+    "cached_chunks": 0,
+    "computed_chunks": 76
+  },
+  "sweep": {
+    "sizes": [
+      4,
+      12,
+      24,
+      48,
+      96
+    ],
+    "fractions": [
+      {
+        "id": "single",
+        "f": null
+      },
+      {
+        "id": "1%",
+        "f": 0.01
+      },
+      {
+        "id": "5%",
+        "f": 0.05
+      },
+      {
+        "id": "10%",
+        "f": 0.1
+      },
+      {
+        "id": "25%",
+        "f": 0.25
+      },
+      {
+        "id": "50%",
+        "f": 0.5
+      }
+    ],
+    "schedules": 2000,
+    "chunk": 500,
+    "everyInputEvery": 50
+  },
+  "rows": [
+    {
+      "size": 4,
+      "faults": 1,
+      "fraction_levels": [
+        "single",
+        "1%",
+        "5%",
+        "10%",
+        "25%"
+      ],
+      "affected_connection_share": 0.25,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 34
+      },
+      "examples": [
+        "seed 20402045 [oracle_change_point] f3 is Current on sim-20402045/o7, which predates a catalog change at 510",
+        "seed 20402570 [oracle_change_point] f7 is Current on sim-20402570/o13, which predates a catalog change at 509",
+        "seed 20402845 [oracle_change_point] f4 is Current on sim-20402845/o6, which predates a catalog change at 501",
+        "seed 20402845 [oracle_change_point] shuffled: f4 is Current on sim-20402845/o6, which predates a catalog change at 501",
+        "seed 20402907 [oracle_change_point] f6 is Current on sim-20402907/o17, which predates a catalog change at 509"
+      ],
+      "coverage": {
+        "duplicate_notifications": 185,
+        "missing_notifications": 1740,
+        "restart_and_identifier_reuse": 121,
+        "identical_content_after_change": 1576,
+        "unrelated_changes": 154,
+        "responses_during_transition": 780,
+        "unknown_attribution": 130,
+        "incomplete_declarations": 1938,
+        "notification_ordering": 1491
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 5684,
+        "broad": 19626,
+        "necessary": 1341
+      },
+      "affected_evidence_share": 0.06832772852338734,
+      "work_ratio_broad_over_selective": 3.4528501055594654,
+      "selective_over_necessary": 4.238627889634601
+    },
+    {
+      "size": 4,
+      "faults": 2,
+      "fraction_levels": [
+        "50%"
+      ],
+      "affected_connection_share": 0.5,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 65,
+        "mode_disagreement": 1
+      },
+      "examples": [
+        "seed 20404024 [oracle_change_point] f4 is Current on sim-20404024/o11, which predates a catalog change at 508",
+        "seed 20404024 [oracle_change_point] f4 is Current on sim-20404024/o11, which predates a catalog change at 508",
+        "seed 20404024 [oracle_change_point] shuffled: f4 is Current on sim-20404024/o11, which predates a catalog change at 508",
+        "seed 20404056 [oracle_change_point] f7 is Current on sim-20404056/o18, which predates a catalog change at 501",
+        "seed 20404056 [oracle_change_point] shuffled: f7 is Current on sim-20404056/o18, which predates a catalog change at 501"
+      ],
+      "coverage": {
+        "duplicate_notifications": 354,
+        "missing_notifications": 1796,
+        "restart_and_identifier_reuse": 198,
+        "identical_content_after_change": 1713,
+        "unrelated_changes": 308,
+        "responses_during_transition": 1253,
+        "unknown_attribution": 107,
+        "incomplete_declarations": 1963,
+        "notification_ordering": 1720
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 8222,
+        "broad": 21283,
+        "necessary": 2462
+      },
+      "affected_evidence_share": 0.11567918056664944,
+      "work_ratio_broad_over_selective": 2.5885429335928,
+      "selective_over_necessary": 3.339561332250203
+    },
+    {
+      "size": 12,
+      "faults": 1,
+      "fraction_levels": [
+        "single",
+        "1%",
+        "5%",
+        "10%"
+      ],
+      "affected_connection_share": 0.08333333333333333,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 41,
+        "mode_disagreement": 3
+      },
+      "examples": [
+        "seed 21202055 [oracle_change_point] f11 is Current on sim-21202055/o43, which predates a catalog change at 503",
+        "seed 21202055 [oracle_change_point] shuffled: f11 is Current on sim-21202055/o43, which predates a catalog change at 503",
+        "seed 21202097 [oracle_change_point] f17 is Current on sim-21202097/o56, which predates a boundary change at 508",
+        "seed 21202102 [oracle_change_point] f4 is Current on sim-21202102/o12, which predates a catalog change at 505",
+        "seed 21202187 [oracle_change_point] f17 is Current on sim-21202187/o58, which predates a catalog change at 504"
+      ],
+      "coverage": {
+        "duplicate_notifications": 207,
+        "missing_notifications": 1993,
+        "restart_and_identifier_reuse": 111,
+        "identical_content_after_change": 1967,
+        "unrelated_changes": 138,
+        "responses_during_transition": 763,
+        "unknown_attribution": 301,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1778
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 12208,
+        "broad": 60128,
+        "necessary": 1453
+      },
+      "affected_evidence_share": 0.024165114422565193,
+      "work_ratio_broad_over_selective": 4.925294888597641,
+      "selective_over_necessary": 8.401927047487955
+    },
+    {
+      "size": 12,
+      "faults": 3,
+      "fraction_levels": [
+        "25%"
+      ],
+      "affected_connection_share": 0.25,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 110,
+        "mode_disagreement": 1
+      },
+      "examples": [
+        "seed 21206056 [oracle_change_point] f17 is Current on sim-21206056/o47, which predates a catalog change at 509",
+        "seed 21206056 [oracle_change_point] shuffled: f17 is Current on sim-21206056/o47, which predates a catalog change at 509",
+        "seed 21206102 [oracle_change_point] f2 is Current on sim-21206102/o8, which predates a catalog change at 508",
+        "seed 21206102 [oracle_change_point] shuffled: f2 is Current on sim-21206102/o8, which predates a catalog change at 508",
+        "seed 21206116 [oracle_change_point] f9 is Current on sim-21206116/o23, which predates a catalog change at 502"
+      ],
+      "coverage": {
+        "duplicate_notifications": 464,
+        "missing_notifications": 1996,
+        "restart_and_identifier_reuse": 313,
+        "identical_content_after_change": 1984,
+        "unrelated_changes": 394,
+        "responses_during_transition": 1577,
+        "unknown_attribution": 341,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1937
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 17584,
+        "broad": 65777,
+        "necessary": 3926
+      },
+      "affected_evidence_share": 0.059686516563540445,
+      "work_ratio_broad_over_selective": 3.7407302092811645,
+      "selective_over_necessary": 4.478858889454916
+    },
+    {
+      "size": 12,
+      "faults": 6,
+      "fraction_levels": [
+        "50%"
+      ],
+      "affected_connection_share": 0.5,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 217,
+        "mode_disagreement": 2
+      },
+      "examples": [
+        "seed 21212011 [oracle_change_point] f20 is Current on sim-21212011/o53, which predates a catalog change at 501",
+        "seed 21212037 [oracle_change_point] f4 is Current on sim-21212037/o12, which predates a catalog change at 504",
+        "seed 21212037 [oracle_change_point] f4 is Current on sim-21212037/o12, which predates a catalog change at 504",
+        "seed 21212040 [oracle_change_point] f4 is Current on sim-21212040/o12, which predates a catalog change at 504",
+        "seed 21212040 [oracle_change_point] shuffled: f4 is Current on sim-21212040/o12, which predates a catalog change at 504"
+      ],
+      "coverage": {
+        "duplicate_notifications": 607,
+        "missing_notifications": 1999,
+        "restart_and_identifier_reuse": 598,
+        "identical_content_after_change": 1984,
+        "unrelated_changes": 729,
+        "responses_during_transition": 1910,
+        "unknown_attribution": 317,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1991
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 25096,
+        "broad": 73714,
+        "necessary": 7597
+      },
+      "affected_evidence_share": 0.10306047697859294,
+      "work_ratio_broad_over_selective": 2.9372808415683775,
+      "selective_over_necessary": 3.303409240489667
+    },
+    {
+      "size": 24,
+      "faults": 1,
+      "fraction_levels": [
+        "single",
+        "1%",
+        "5%"
+      ],
+      "affected_connection_share": 0.041666666666666664,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 33
+      },
+      "examples": [
+        "seed 22402139 [oracle_change_point] f33 is Current on sim-22402139/o106, which predates a catalog change at 501",
+        "seed 22402139 [oracle_change_point] shuffled: f33 is Current on sim-22402139/o106, which predates a catalog change at 501",
+        "seed 22402165 [oracle_change_point] f23 is Current on sim-22402165/o78, which predates a catalog change at 503",
+        "seed 22402189 [oracle_change_point] f20 is Current on sim-22402189/o67, which predates a catalog change at 502",
+        "seed 22402189 [oracle_change_point] f21 is Current on sim-22402189/o67, which predates a catalog change at 502"
+      ],
+      "coverage": {
+        "duplicate_notifications": 189,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 105,
+        "identical_content_after_change": 1997,
+        "unrelated_changes": 142,
+        "responses_during_transition": 803,
+        "unknown_attribution": 581,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1954
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 22070,
+        "broad": 120650,
+        "necessary": 1796
+      },
+      "affected_evidence_share": 0.01488603398259428,
+      "work_ratio_broad_over_selective": 5.466696873584051,
+      "selective_over_necessary": 12.288418708240535
+    },
+    {
+      "size": 24,
+      "faults": 2,
+      "fraction_levels": [
+        "10%"
+      ],
+      "affected_connection_share": 0.08333333333333333,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 79,
+        "mode_disagreement": 3
+      },
+      "examples": [
+        "seed 22404076 [oracle_change_point] f23 is Current on sim-22404076/o74, which predates a catalog change at 508",
+        "seed 22404076 [oracle_change_point] f23 is Current on sim-22404076/o74, which predates a catalog change at 508",
+        "seed 22404076 [oracle_change_point] shuffled: f23 is Current on sim-22404076/o74, which predates a catalog change at 508",
+        "seed 22404147 [oracle_change_point] f5 is Current on sim-22404147/o16, which predates a catalog change at 501",
+        "seed 22404147 [oracle_change_point] shuffled: f5 is Current on sim-22404147/o16, which predates a catalog change at 501"
+      ],
+      "coverage": {
+        "duplicate_notifications": 345,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 232,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 292,
+        "responses_during_transition": 1301,
+        "unknown_attribution": 585,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1971
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 24510,
+        "broad": 126254,
+        "necessary": 3016
+      },
+      "affected_evidence_share": 0.02388835205221221,
+      "work_ratio_broad_over_selective": 5.1511219910240715,
+      "selective_over_necessary": 8.126657824933687
+    },
+    {
+      "size": 24,
+      "faults": 6,
+      "fraction_levels": [
+        "25%"
+      ],
+      "affected_connection_share": 0.25,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 259,
+        "mode_disagreement": 1
+      },
+      "examples": [
+        "seed 22412027 [oracle_change_point] f15 is Current on sim-22412027/o41, which predates a catalog change at 509",
+        "seed 22412032 [oracle_change_point] f39 is Current on sim-22412032/o116, which predates a boundary change at 504",
+        "seed 22412032 [oracle_change_point] shuffled: f39 is Current on sim-22412032/o116, which predates a boundary change at 504",
+        "seed 22412066 [oracle_change_point] f19 is Current on sim-22412066/o51, which predates a catalog change at 507",
+        "seed 22412066 [oracle_change_point] shuffled: f19 is Current on sim-22412066/o51, which predates a catalog change at 507"
+      ],
+      "coverage": {
+        "duplicate_notifications": 662,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 571,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 737,
+        "responses_during_transition": 1889,
+        "unknown_attribution": 563,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1999
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 34886,
+        "broad": 142526,
+        "necessary": 7714
+      },
+      "affected_evidence_share": 0.05412345817605209,
+      "work_ratio_broad_over_selective": 4.0854784154101935,
+      "selective_over_necessary": 4.522426756546539
+    },
+    {
+      "size": 24,
+      "faults": 12,
+      "fraction_levels": [
+        "50%"
+      ],
+      "affected_connection_share": 0.5,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 497,
+        "mode_disagreement": 1
+      },
+      "examples": [
+        "seed 22424013 [oracle_change_point] f35 is Current on sim-22424013/o112, which predates a catalog change at 510",
+        "seed 22424018 [oracle_change_point] f31 is Current on sim-22424018/o94, which predates a catalog change at 501",
+        "seed 22424018 [oracle_change_point] shuffled: f31 is Current on sim-22424018/o94, which predates a catalog change at 501",
+        "seed 22424023 [oracle_change_point] f22 is Current on sim-22424023/o74, which predates a boundary change at 505",
+        "seed 22424023 [oracle_change_point] shuffled: f22 is Current on sim-22424023/o74, which predates a boundary change at 505"
+      ],
+      "coverage": {
+        "duplicate_notifications": 767,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 1023,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1229,
+        "responses_during_transition": 1992,
+        "unknown_attribution": 588,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 49487,
+        "broad": 164617,
+        "necessary": 14549
+      },
+      "affected_evidence_share": 0.08838090841164643,
+      "work_ratio_broad_over_selective": 3.3264695778689353,
+      "selective_over_necessary": 3.401402158223933
+    },
+    {
+      "size": 48,
+      "faults": 1,
+      "fraction_levels": [
+        "single",
+        "1%"
+      ],
+      "affected_connection_share": 0.020833333333333332,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 22,
+        "mode_disagreement": 3
+      },
+      "examples": [
+        "seed 24802048 [oracle_change_point] f16 is Current on sim-24802048/o66, which predates a catalog change at 505",
+        "seed 24802048 [oracle_change_point] shuffled: f16 is Current on sim-24802048/o66, which predates a catalog change at 505",
+        "seed 24802075 [mode_disagreement] f34: Indeterminate|null vs Current|supported|696969aebae10ec411a0301ab117f0424ed7ef444866d75443726f8d1fa8e029",
+        "seed 24802287 [oracle_change_point] f7 is Current on sim-24802287/o19, which predates a catalog change at 505",
+        "seed 24802287 [oracle_change_point] shuffled: f7 is Current on sim-24802287/o19, which predates a catalog change at 505"
+      ],
+      "coverage": {
+        "duplicate_notifications": 208,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 98,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 139,
+        "responses_during_transition": 810,
+        "unknown_attribution": 966,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1998
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 41623,
+        "broad": 241014,
+        "necessary": 2469
+      },
+      "affected_evidence_share": 0.010244218178197118,
+      "work_ratio_broad_over_selective": 5.790404343752252,
+      "selective_over_necessary": 16.858242203321183
+    },
+    {
+      "size": 48,
+      "faults": 2,
+      "fraction_levels": [
+        "5%"
+      ],
+      "affected_connection_share": 0.041666666666666664,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 58,
+        "mode_disagreement": 4
+      },
+      "examples": [
+        "seed 24804114 [oracle_change_point] f37 is Current on sim-24804114/o125, which predates a boundary change at 502",
+        "seed 24804141 [oracle_change_point] f15 is Current on sim-24804141/o52, which predates a boundary change at 505",
+        "seed 24804199 [oracle_change_point] f73 is Current on sim-24804199/o247, which predates a boundary change at 506",
+        "seed 24804259 [oracle_change_point] f79 is Current on sim-24804259/o218, which predates a catalog change at 509",
+        "seed 24804259 [oracle_change_point] shuffled: f79 is Current on sim-24804259/o218, which predates a catalog change at 509"
+      ],
+      "coverage": {
+        "duplicate_notifications": 332,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 208,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 285,
+        "responses_during_transition": 1234,
+        "unknown_attribution": 1000,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 43966,
+        "broad": 246400,
+        "necessary": 3751
+      },
+      "affected_evidence_share": 0.015223214285714286,
+      "work_ratio_broad_over_selective": 5.60433061911477,
+      "selective_over_necessary": 11.721141029058918
+    },
+    {
+      "size": 48,
+      "faults": 5,
+      "fraction_levels": [
+        "10%"
+      ],
+      "affected_connection_share": 0.10416666666666667,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 253,
+        "mode_disagreement": 3
+      },
+      "examples": [
+        "seed 24810022 [oracle_change_point] f14 is Current on sim-24810022/o38, which predates a catalog change at 506",
+        "seed 24810032 [oracle_change_point] f57 is Current on sim-24810032/o205, which predates a boundary change at 510",
+        "seed 24810032 [oracle_change_point] shuffled: f57 is Current on sim-24810032/o205, which predates a boundary change at 510",
+        "seed 24810089 [oracle_change_point] f10 is Current on sim-24810089/o26, which predates a catalog change at 501",
+        "seed 24810091 [oracle_change_point] f51 is Current on sim-24810091/o163, which predates a boundary change at 510"
+      ],
+      "coverage": {
+        "duplicate_notifications": 603,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 527,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 669,
+        "responses_during_transition": 1826,
+        "unknown_attribution": 985,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 1999
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 51581,
+        "broad": 272927,
+        "necessary": 7211
+      },
+      "affected_evidence_share": 0.02642098436578279,
+      "work_ratio_broad_over_selective": 5.291231267327117,
+      "selective_over_necessary": 7.153099431424213
+    },
+    {
+      "size": 48,
+      "faults": 12,
+      "fraction_levels": [
+        "25%"
+      ],
+      "affected_connection_share": 0.25,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 519,
+        "mode_disagreement": 2
+      },
+      "examples": [
+        "seed 24824006 [oracle_change_point] f34 is Current on sim-24824006/o114, which predates a boundary change at 510",
+        "seed 24824010 [oracle_change_point] f76 is Current on sim-24824010/o225, which predates a catalog change at 506",
+        "seed 24824010 [oracle_change_point] shuffled: f76 is Current on sim-24824010/o225, which predates a catalog change at 506",
+        "seed 24824011 [oracle_change_point] f13 is Current on sim-24824011/o41, which predates a catalog change at 510",
+        "seed 24824013 [oracle_change_point] f40 is Current on sim-24824013/o134, which predates a catalog change at 502"
+      ],
+      "coverage": {
+        "duplicate_notifications": 741,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 985,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1201,
+        "responses_during_transition": 1994,
+        "unknown_attribution": 992,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 69104,
+        "broad": 322291,
+        "necessary": 15758
+      },
+      "affected_evidence_share": 0.04889370165471577,
+      "work_ratio_broad_over_selective": 4.663854480203751,
+      "selective_over_necessary": 4.385328087320726
+    },
+    {
+      "size": 48,
+      "faults": 24,
+      "fraction_levels": [
+        "50%"
+      ],
+      "affected_connection_share": 0.5,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 993,
+        "mode_disagreement": 3
+      },
+      "examples": [
+        "seed 24848013 [oracle_change_point] f70 is Current on sim-24848013/o234, which predates a catalog change at 506",
+        "seed 24848013 [oracle_change_point] shuffled: f70 is Current on sim-24848013/o234, which predates a catalog change at 506",
+        "seed 24848014 [oracle_change_point] f74 is Current on sim-24848014/o240, which predates a catalog change at 509",
+        "seed 24848020 [oracle_change_point] f22 is Current on sim-24848020/o70, which predates a catalog change at 508",
+        "seed 24848020 [oracle_change_point] shuffled: f22 is Current on sim-24848020/o70, which predates a catalog change at 508"
+      ],
+      "coverage": {
+        "duplicate_notifications": 847,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 1463,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1703,
+        "responses_during_transition": 2000,
+        "unknown_attribution": 961,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 99828,
+        "broad": 387589,
+        "necessary": 29622
+      },
+      "affected_evidence_share": 0.07642631756835204,
+      "work_ratio_broad_over_selective": 3.8825680169892216,
+      "selective_over_necessary": 3.370062791168726
+    },
+    {
+      "size": 96,
+      "faults": 1,
+      "fraction_levels": [
+        "single",
+        "1%"
+      ],
+      "affected_connection_share": 0.010416666666666666,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "mode_disagreement": 5,
+        "oracle_change_point": 36
+      },
+      "examples": [
+        "seed 29602035 [mode_disagreement] f41: Indeterminate|null vs Current|supported|696969aebae10ec411a0301ab117f0424ed7ef444866d75443726f8d1fa8e029",
+        "seed 29602235 [mode_disagreement] f41: Indeterminate|null vs Current|supported|ee7bb8e8b62de357c338db6bd8543176e86cf987c72c7531a44680e49a585830",
+        "seed 29602277 [oracle_change_point] f76 is Current on sim-29602277/o231, which predates a catalog change at 508",
+        "seed 29602277 [oracle_change_point] shuffled: f76 is Current on sim-29602277/o231, which predates a catalog change at 508",
+        "seed 29602395 [mode_disagreement] f110: Indeterminate|null vs Current|supported|ddecee5d126eaf615b6e3fe377a85302e31fd059297410fb29b806d84c7f85c1,72a6a185e5ee618b4f5192639b31368af0c5ddd68b7cb9b25c130a0ea69e9801"
+      ],
+      "coverage": {
+        "duplicate_notifications": 194,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 117,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 146,
+        "responses_during_transition": 773,
+        "unknown_attribution": 1501,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 80169,
+        "broad": 480837,
+        "necessary": 4098
+      },
+      "affected_evidence_share": 0.008522638648856056,
+      "work_ratio_broad_over_selective": 5.997792164053437,
+      "selective_over_necessary": 19.562957540263543
+    },
+    {
+      "size": 96,
+      "faults": 5,
+      "fraction_levels": [
+        "5%"
+      ],
+      "affected_connection_share": 0.052083333333333336,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 183,
+        "mode_disagreement": 4
+      },
+      "examples": [
+        "seed 29610011 [oracle_change_point] f117 is Current on sim-29610011/o401, which predates a catalog change at 507",
+        "seed 29610011 [oracle_change_point] f118 is Current on sim-29610011/o401, which predates a catalog change at 507",
+        "seed 29610011 [oracle_change_point] shuffled: f117 is Current on sim-29610011/o401, which predates a catalog change at 507",
+        "seed 29610011 [oracle_change_point] shuffled: f118 is Current on sim-29610011/o401, which predates a catalog change at 507",
+        "seed 29610044 [oracle_change_point] f113 is Current on sim-29610044/o366, which predates a boundary change at 508"
+      ],
+      "coverage": {
+        "duplicate_notifications": 587,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 488,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 635,
+        "responses_during_transition": 1808,
+        "unknown_attribution": 1474,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 90633,
+        "broad": 544614,
+        "necessary": 8467
+      },
+      "affected_evidence_share": 0.015546790938169052,
+      "work_ratio_broad_over_selective": 6.009003343153156,
+      "selective_over_necessary": 10.704263611668832
+    },
+    {
+      "size": 96,
+      "faults": 10,
+      "fraction_levels": [
+        "10%"
+      ],
+      "affected_connection_share": 0.10416666666666667,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 379,
+        "mode_disagreement": 10
+      },
+      "examples": [
+        "seed 29620018 [oracle_change_point] f106 is Current on sim-29620018/o344, which predates a catalog change at 505",
+        "seed 29620025 [oracle_change_point] f144 is Current on sim-29620025/o469, which predates a catalog change at 506",
+        "seed 29620031 [oracle_change_point] f92 is Current on sim-29620031/o287, which predates a catalog change at 500",
+        "seed 29620031 [oracle_change_point] f92 is Current on sim-29620031/o287, which predates a catalog change at 500",
+        "seed 29620031 [oracle_change_point] shuffled: f92 is Current on sim-29620031/o287, which predates a catalog change at 500"
+      ],
+      "coverage": {
+        "duplicate_notifications": 767,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 899,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1092,
+        "responses_during_transition": 1984,
+        "unknown_attribution": 1480,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 103010,
+        "broad": 612755,
+        "necessary": 14216
+      },
+      "affected_evidence_share": 0.023200137085784694,
+      "work_ratio_broad_over_selective": 5.94850014561693,
+      "selective_over_necessary": 7.246060776589758
+    },
+    {
+      "size": 96,
+      "faults": 24,
+      "fraction_levels": [
+        "25%"
+      ],
+      "affected_connection_share": 0.25,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 1003,
+        "mode_disagreement": 4
+      },
+      "examples": [
+        "seed 29648004 [oracle_change_point] f60 is Current on sim-29648004/o194, which predates a boundary change at 500",
+        "seed 29648004 [oracle_change_point] f59 is Current on sim-29648004/o194, which predates a boundary change at 500",
+        "seed 29648004 [oracle_change_point] shuffled: f60 is Current on sim-29648004/o194, which predates a boundary change at 500",
+        "seed 29648004 [oracle_change_point] shuffled: f59 is Current on sim-29648004/o194, which predates a boundary change at 500",
+        "seed 29648005 [oracle_change_point] f150 is Current on sim-29648005/o458, which predates a catalog change at 503"
+      ],
+      "coverage": {
+        "duplicate_notifications": 849,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 1463,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1707,
+        "responses_during_transition": 2000,
+        "unknown_attribution": 1501,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 138876,
+        "broad": 761853,
+        "necessary": 30933
+      },
+      "affected_evidence_share": 0.040602320920177515,
+      "work_ratio_broad_over_selective": 5.485850686943748,
+      "selective_over_necessary": 4.489574241101736
+    },
+    {
+      "size": 96,
+      "faults": 48,
+      "fraction_levels": [
+        "50%"
+      ],
+      "affected_connection_share": 0.5,
+      "schedules": 2000,
+      "fd_g03": 0,
+      "fd_g04": 0,
+      "violations": {
+        "oracle_change_point": 1886,
+        "mode_disagreement": 5
+      },
+      "examples": [
+        "seed 29696000 [oracle_change_point] f131 is Current on sim-29696000/o407, which predates a catalog change at 505",
+        "seed 29696000 [oracle_change_point] shuffled: f131 is Current on sim-29696000/o407, which predates a catalog change at 505",
+        "seed 29696002 [oracle_change_point] f89 is Current on sim-29696002/o270, which predates a catalog change at 503",
+        "seed 29696004 [oracle_change_point] f1 is Current on sim-29696004/o5, which predates a boundary change at 507",
+        "seed 29696004 [oracle_change_point] f148 is Current on sim-29696004/o474, which predates a boundary change at 507"
+      ],
+      "coverage": {
+        "duplicate_notifications": 975,
+        "missing_notifications": 2000,
+        "restart_and_identifier_reuse": 1870,
+        "identical_content_after_change": 2000,
+        "unrelated_changes": 1954,
+        "responses_during_transition": 2000,
+        "unknown_attribution": 1526,
+        "incomplete_declarations": 2000,
+        "notification_ordering": 2000
+      },
+      "below_necessary": 0,
+      "reruns": {
+        "selective": 200037,
+        "broad": 892654,
+        "necessary": 59347
+      },
+      "affected_evidence_share": 0.06648376638652827,
+      "work_ratio_broad_over_selective": 4.462444447777162,
+      "selective_over_necessary": 3.370633730432878
+    }
+  ]
+}
