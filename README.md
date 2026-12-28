@@ -165,6 +165,26 @@ npm uninstall -g mcp-watchdog
 
 Once the package is published to the npm registry, `npx mcp-watchdog doctor` will run it with no clone.
 
+## Use with coding agents
+
+MCP Watchdog ships an [Agent Skill](https://agentskills.io) in [`skills/mcp-watchdog/`](skills/mcp-watchdog/SKILL.md). With it, a coding agent checks your MCP servers with the terminal CLI, shows you what each check would start, and waits for your answer before it starts a server or applies a fix. It never approves on your behalf and never prints env or header values.
+
+Copy the folder into the skills folder your agent reads:
+
+| Agent             | Project           | Personal             |
+| ----------------- | ----------------- | -------------------- |
+| Cursor, Codex     | `.agents/skills/` | `~/.agents/skills/`  |
+| Claude Code       | `.claude/skills/` | `~/.claude/skills/`  |
+| VS Code (Copilot) | `.github/skills/` | `~/.copilot/skills/` |
+
+```bash
+mkdir -p .agents/skills && cp -R skills/mcp-watchdog .agents/skills/   # from a clone
+```
+
+The npm package carries the same folder, matched to its version, under `skills/mcp-watchdog/`.
+
+Then ask the agent something like "why is my github MCP server failing?". It runs `mcp-watchdog doctor --json`, lists the configured servers for you to approve, checks the ones you name, explains each failure and its likely cause, and plans a fix that applies only after you say yes. The skill follows the [`mcp-watchdog/cli/v1` contract](docs/cli/contract.md), and a unit test keeps every command, option and exit code it names in step with the CLI.
+
 ## Demo
 
 ![MCP Watchdog demo — failure toast and recovery](./images/demo.gif)

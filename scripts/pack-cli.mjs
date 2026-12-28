@@ -22,6 +22,17 @@ export const BUDGET_PATH = path.join(STAGE_DIR, 'package-budget.json');
 export const CLI_BIN_NAME = 'mcp-watchdog';
 export const NODE_ENGINE = '>=20';
 
+/**
+ * The Agent Skill ships next to the CLI it describes, so an installed CLI always carries the
+ * matching skill. Listed file by file: a new reference file has to be added here on purpose.
+ */
+export const SKILL_FILES = Object.freeze([
+  'skills/mcp-watchdog/SKILL.md',
+  'skills/mcp-watchdog/references/approval.md',
+  'skills/mcp-watchdog/references/commands.md',
+  'skills/mcp-watchdog/references/contract.md',
+]);
+
 /** Every path `npm pack` may emit. Anything else fails the content gate. */
 export const PACK_ALLOWLIST = Object.freeze([
   'LICENSE',
@@ -29,10 +40,11 @@ export const PACK_ALLOWLIST = Object.freeze([
   'bin/mcp-watchdog.mjs',
   'dist/cli.js',
   'package.json',
+  ...SKILL_FILES,
 ]);
 
 /** Files the stage step owns; README.md and package-budget.json in packages/cli are committed. */
-const GENERATED = ['package.json', 'LICENSE', 'bin', 'dist'];
+const GENERATED = ['package.json', 'LICENSE', 'bin', 'dist', 'skills'];
 
 export function readRootManifest(root = ROOT) {
   return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -58,7 +70,7 @@ export function cliManifest(rootPkg, { version } = {}) {
     repository: rootPkg.repository,
     license: rootPkg.license,
     bin: { [CLI_BIN_NAME]: 'bin/mcp-watchdog.mjs' },
-    files: ['bin/mcp-watchdog.mjs', 'dist/cli.js', 'README.md', 'LICENSE'],
+    files: ['bin/mcp-watchdog.mjs', 'dist/cli.js', 'README.md', 'LICENSE', ...SKILL_FILES],
     engines: { node: NODE_ENGINE },
   };
 }
@@ -231,6 +243,10 @@ export async function stage({ dir = STAGE_DIR, version, extraFiles = {} } = {}) 
     path.join(dir, 'bin', 'mcp-watchdog.mjs'),
   );
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(dir, 'LICENSE'));
+  for (const rel of SKILL_FILES) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, rel), path.join(dir, rel));
+  }
   const manifest = cliManifest(readRootManifest(), { version });
   for (const [rel, content] of Object.entries(extraFiles)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
