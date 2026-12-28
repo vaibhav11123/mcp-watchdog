@@ -3,10 +3,11 @@
  * oracle (FD-09).
  *
  *   npx tsx packages/reliability-bench/src/fleetDoctor/arms/main.ts \
- *     [--arms D0,D1,D2,D5] [--recovery selective|broad] [--split development] \
+ *     [--arms D0,D1,D2,D5,D6] [--recovery selective|broad] [--split development] \
  *     [--per-family N] [--campaign-seed N] [--episode S2/0[,S3/1...]] [--out results.json]
  *
- * The arms here are D0 and the scripted-tier D1, D2 and D5; no live model is
+ * The arms here are D0 and the scripted-tier D1, D2, D5 and D6 (D6 on the
+ * pinned Gemini CLI host, behind a scripted Gemini API); no live model is
  * used. `--recovery broad` runs the evidence-aware arms with the broad-restart
  * comparator (the recovery ablation). Held-out splits are refused.
  * Prints one line per run and a per-arm summary. Exit 0 when every run was
@@ -32,6 +33,7 @@ import { createEvidenceHook } from '../recovery/hook';
 import type { RecoveryMode } from '../recovery/plan';
 import { d0Driver } from './d0';
 import { scriptedEvidenceAwareAgent } from './evidenceAware';
+import { d6Driver } from './evidenceSwarm';
 import { runArmEpisode, type ArmEpisodeResult } from './runner';
 import { scriptedSingleAgent } from './scripted';
 import type { ArmDriver } from './types';
@@ -49,9 +51,10 @@ export const BASELINE_DRIVERS: Readonly<Record<'D0' | 'D1' | 'D2', () => ArmDriv
 export type BaselineArm = keyof typeof BASELINE_DRIVERS;
 
 /** Every arm this CLI runs without a live model. */
-export const SCRIPTED_DRIVERS: Readonly<Record<BaselineArm | 'D5', () => ArmDriver>> = {
+export const SCRIPTED_DRIVERS: Readonly<Record<BaselineArm | 'D5' | 'D6', () => ArmDriver>> = {
   ...BASELINE_DRIVERS,
   D5: () => scriptedEvidenceAwareAgent(),
+  D6: () => d6Driver({ repoRoot: REPO_ROOT }),
 };
 export type ScriptedArm = keyof typeof SCRIPTED_DRIVERS;
 
