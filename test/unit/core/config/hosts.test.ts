@@ -184,12 +184,32 @@ describe('Claude Code', () => {
     expect(r.precedence).toEqual(['workspace', 'project', 'user']);
   });
 
-  it('warns on a url entry without type, and on unset ${VAR} without default', () => {
+  it('warns on unset ${VAR} without default', () => {
     m = tempMachine();
-    m.write('.mcp.json', { mcpServers: { a: { url: 'https://a.example.com/${MISSING}' } } }, 'cwd');
+    m.write(
+      '.mcp.json',
+      { mcpServers: { a: { type: 'http', url: 'https://a.example.com/${MISSING}' } } },
+      'cwd',
+    );
     const a = byName('claude-code').a!;
-    expect(a.warnings).toEqual(expect.arrayContaining(['url_without_type', 'missing_env:MISSING']));
+    expect(a.warnings).toEqual(['missing_env:MISSING']);
     expect(a.config).toMatchObject({ url: 'https://a.example.com/${MISSING}' });
+  });
+
+  it('a url entry without type is rejected as Claude Code rejects it, and shadows nothing', () => {
+    m = tempMachine();
+    m.write('.claude.json', { mcpServers: { a: { type: 'sse', url: 'https://u.example.com' } } });
+    m.write(
+      '.mcp.json',
+      { mcpServers: { a: { url: 'https://p.example.com' }, b: { url: 'https://b.example.com' } } },
+      'cwd',
+    );
+    const r = loadHostConfig('claude-code', m.ctx);
+    expect(r.servers.map((s) => [s.name, s.layer, s.shadowed.length])).toEqual([['a', 'user', 0]]);
+    expect(r.skipped.map((s) => [s.name, s.reason, s.detail, s.layer])).toEqual([
+      ['a', 'rejected_by_host', 'missing_type', 'project'],
+      ['b', 'rejected_by_host', 'missing_type', 'project'],
+    ]);
   });
 
   it('skips ws and sdk transports with a reason', () => {

@@ -12,7 +12,11 @@ import {
 } from '../serverCheck';
 import type { CliCommand, CommandContext, CommandResult } from './types';
 
-const USAGE = `Usage: $0 fix [--approve <name,...|all>] [--yes] [--host auto|claude-code] [--cwd <dir>]
+const USAGE = `Usage: $0 fix [--approve <name,...|all>] [--yes] [--cwd <dir>]
+
+fix edits Claude Code configs only (.mcp.json). For a server in another host's
+config (Cursor, VS Code, Windsurf, Claude Desktop, Codex CLI, Gemini CLI), fix
+says which file to edit, and doctor --host <host> names what to change.
 
 Re-checks the approved servers and plans an allowlisted fix for each failure:
 use matching shell env vars in memory (never written to config), add -y to npx,
@@ -26,7 +30,7 @@ unresolved, and gives the restore command when it is not resolved.
 Options
   --approve <list>  Servers Watchdog may start (names separated by commas, or all)
   --yes, -y         Apply the plan (approval to change config and re-probe)
-  --host <host>     Which host's config to read (default auto: Claude Code)
+  --host <host>     claude-code (the default); any other host names its file instead
 
 Limits: MCP_WATCHDOG_FIX=0 turns applying off; at most 3 changes per project
 every 5 minutes.
@@ -51,6 +55,8 @@ async function runFix(ctx: CommandContext): Promise<CommandResult> {
   const step = await checkServers(ctx, 'fix', {
     host: lastValue(flags, 'host') ?? 'auto',
     approve: flags.values.get('approve') ?? [],
+    // Applying edits .mcp.json, so fix reads Claude Code configs only.
+    only: 'claude-code',
   });
   if (step.kind === 'stopped') return step.result;
   const check = step.check;

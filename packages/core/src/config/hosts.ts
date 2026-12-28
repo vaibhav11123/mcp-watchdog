@@ -115,13 +115,12 @@ function adaptWindsurf(raw: Record<string, unknown>): AdaptResult {
   return common;
 }
 
+/** Claude Code refuses a remote entry without `type`, so it is never started there. */
 function adaptClaudeCode(raw: Record<string, unknown>): AdaptResult {
-  const common = adaptCommon(raw);
-  if ('skip' in common) return common;
   if (typeof raw.url === 'string' && raw.type === undefined && raw.command === undefined) {
-    common.warnings.push('url_without_type');
+    return { skip: 'rejected_by_host', detail: 'missing_type' };
   }
-  return common;
+  return adaptCommon(raw);
 }
 
 /** Gemini CLI: `httpUrl` is Streamable HTTP, `url` is SSE unless `type` says otherwise. */

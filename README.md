@@ -99,7 +99,7 @@ When a check fails:
 
 ## Terminal companion (optional)
 
-Unannounced CLI for Claude Code-style configs (same cause taxonomy; **host session stays Unknown**).
+Unannounced CLI that checks the MCP servers of every major host from one terminal (same cause taxonomy; **host session stays Unknown**).
 
 **There is no installed-extension shell command.** An Open VSX / Marketplace / VSIX install does **not** put `mcp-watchdog` on your `PATH`. Run the CLI from a **repo clone**, or install the packed tarball built from it (below):
 
@@ -110,6 +110,7 @@ npm ci && npm run build
 node bin/mcp-watchdog.mjs demo                          # safe walkthrough on synthetic servers
 node bin/mcp-watchdog.mjs doctor                        # lists your servers, asks which to check
 node bin/mcp-watchdog.mjs doctor --approve github,linear # non-interactive: check these (or all)
+node bin/mcp-watchdog.mjs doctor --host cursor            # one host's config only
 node bin/mcp-watchdog.mjs fix --approve linear           # plan only
 node bin/mcp-watchdog.mjs fix --approve linear --yes     # backup + allowlisted apply + re-probe
 node bin/mcp-watchdog.mjs restore --from .mcp-watchdog/backups/<file>
@@ -118,6 +119,7 @@ node bin/mcp-watchdog.mjs --help                         # every command; <comma
 
 From the clone, invoke it via `node bin/mcp-watchdog.mjs …` (after `npm run build`).
 
+- **Every host's config.** `doctor` reads Cursor (`~/.cursor/mcp.json`, `.cursor/mcp.json`), VS Code (user `mcp.json`, `.vscode/mcp.json`) and Copilot CLI (`~/.copilot/mcp-config.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`), Claude Code (`~/.claude.json` user and local scopes, `.mcp.json`), Claude Desktop (`claude_desktop_config.json`), Codex CLI (`~/.codex/config.toml`, and `.codex/config.toml` in a trusted project) and Gemini CLI (`~/.gemini/settings.json`, `.gemini/settings.json`). `--host auto` (the default) checks every host that has a config file; `--host <cursor|vscode|windsurf|claude-code|claude-desktop|codex|gemini>` checks one. Within a host the more specific file wins (local over project over user), and each server reports the file it came from (`servers[].origin`) and the definitions it overrode. A file that does not parse is a failing finding with its line number, and an entry the host itself refuses (a Claude Code `url` without `type`) is a failing finding with the fix instead of a probe. A name configured differently in two hosts is checked as `<name>@<host>`; `--approve` takes either form when it names one server. `fix` edits Claude Code's `.mcp.json`; for any other host it names the file to edit.
 - **You approve what runs.** Checking a server starts its command or connects to its URL with your credentials, so Watchdog asks first. On a terminal it lists each server with what will run (secret values redacted, env and header names only). In scripts and agents, pass `--approve <name,...|all>` or set `MCP_WATCHDOG_APPROVE`; without it Watchdog starts nothing and exits 4 with the list. `fix` applies only with `--yes`.
 - **Readable on a terminal, JSON for agents.** Text when stdout is a terminal; one JSON document (`mcp-watchdog/cli/v1`) when piped or with `--json`. Every result says what Watchdog checked, what it observed, what it inferred, what stays unknown (always including the host's own session), the next command, and whether that needs approval.
 - **Exit codes:** `0` ok, `1` a check failed, `2` usage or input error, `3` Catalog Guard refused the upstream server, `4` approval needed. Full reference: [`docs/cli/contract.md`](docs/cli/contract.md).
