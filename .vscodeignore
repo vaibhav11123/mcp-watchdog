@@ -37,3 +37,6 @@ skills-lock.json
 *.map
 *.vsix
 *.local.md
+
+# Public showcase source (not part of extension runtime)
+site/**

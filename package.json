@@ -525,6 +525,9 @@
     }
   },
   "scripts": {
+    "site:build": "node scripts/build-public-site.mjs",
+    "site:check": "node --test scripts/public-site.test.mjs",
+    "site:lookcheck": "python3 scripts/public-site-lookcheck.py",
     "vscode:prepublish": "npm run build",
     "build:ext": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
     "build:cli": "esbuild src/cli/main.ts --bundle --outfile=dist/cli.js --format=cjs --platform=node --alias:@mcp-watchdog/probe-core=./packages/probe-core/src/index.ts",
