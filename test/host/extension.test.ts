@@ -25,6 +25,7 @@ suite('MCP Watchdog extension host', () => {
       'mcpWatchdog.exportIncidentMarkdown',
       'mcpWatchdog.rateWatchdog',
       'mcpWatchdog.showReviewAskPreview',
+      'mcpWatchdog.openDemo',
     ];
     for (const id of expected) {
       assert.ok(all.includes(id), `missing command ${id}`);

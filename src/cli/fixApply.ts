@@ -59,8 +59,11 @@ export async function applyFixPlan(args: {
   beforeReports: CliServerReport[];
   plan: FixPlanStep[];
   yes: boolean;
+  /** The shell env the plan was built from (kill switch and env overlay read it). */
+  env?: NodeJS.ProcessEnv;
 }): Promise<{ results: FixApplyResult[]; backupPath?: string; blocked?: string }> {
-  if (process.env.MCP_WATCHDOG_FIX === '0') {
+  const env = args.env ?? process.env;
+  if (env.MCP_WATCHDOG_FIX === '0') {
     return { results: [], blocked: 'MCP_WATCHDOG_FIX=0 — mutate disabled' };
   }
   if (!args.yes) {
@@ -147,7 +150,7 @@ export async function applyFixPlan(args: {
         recordCircuitFailure(args.cwd, causeId, step.id);
         break;
       }
-      const { config: overlaid, filledKeys } = applyProcessEnvOverlay(cfg);
+      const { config: overlaid, filledKeys } = applyProcessEnvOverlay(cfg, env);
       liveConfigs[step.server] = overlaid;
       const applied = filledKeys.length > 0;
       if (applied) recordMutate(args.cwd);

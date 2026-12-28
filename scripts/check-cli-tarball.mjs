@@ -9,7 +9,8 @@
  *
  * Steps: stage + content gate + pack (scripts/pack-cli.mjs) -> global install into a temp
  * prefix with a temp HOME/USERPROFILE -> --help, --version, doctor (healthy and failing
- * configs against a dependency-free fixture MCP server) -> uninstall -> upgrade over an
+ * configs against a dependency-free fixture MCP server) -> demo (its bundled synthetic
+ * servers) -> uninstall -> upgrade over an
  * older tarball -> uninstall -> assert nothing is left behind.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -387,6 +388,27 @@ async function main() {
     if (Number.isInteger(pid2)) {
       check(await waitGone(pid2), `doctor (failing): stdio fixture pid ${pid2} still running`);
     }
+
+    // 5b. demo: its synthetic servers ship inside the bundle and run from the installed package.
+    const homeBefore = listFiles(path.join(tmp, 'home'));
+    const demo = await runShim(layout.shim, ['demo'], { cwd: empty, env });
+    timings.demoMs = demo.ms;
+    const demoJson = parseJson(demo.stdout);
+    check(demo.code === 0, `demo exited ${demo.code}: ${demo.stdout.slice(0, 300)} ${demo.stderr}`);
+    check(
+      demoJson?.command === 'demo' && demoJson?.simulation === true,
+      'demo: not a demo document',
+    );
+    check(demoJson?.verification?.outcome === 'resolved', 'demo: fix did not verify');
+    check(
+      demoJson?.cleanup?.tempDirRemoved === true && demoJson?.cleanup?.processesLeftRunning === 0,
+      `demo: cleanup ${JSON.stringify(demoJson?.cleanup)}`,
+    );
+    check(listFiles(empty).length === 0, `demo wrote into its cwd: ${listFiles(empty).join(', ')}`);
+    check(
+      JSON.stringify(listFiles(path.join(tmp, 'home'))) === JSON.stringify(homeBefore),
+      'demo changed the home directory',
+    );
 
     const cliTmpLeft = listFiles(path.join(tmp, 'cli-tmp'));
     check(cliTmpLeft.length === 0, `CLI left temp files: ${cliTmpLeft.join(', ')}`);

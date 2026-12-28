@@ -84,6 +84,7 @@ import {
 } from './reviewAsk';
 import { CatalogGuardHost, type CatalogGuardProviderEntry } from './catalogGuardHost';
 import { InvestigationHost, type StopResult } from './investigationHost';
+import { DemoHost } from './demoHost';
 
 function trackUi(command: UiCommandName): void {
   telemetry.track('ui_command', { command });
@@ -1142,6 +1143,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<McpWat
     logger,
     () => ({ configs: serverConfigs, origins: serverOrigins }),
     () => reloadServers(),
+  );
+  const demoHost = new DemoHost(context.extensionPath);
+  context.subscriptions.push(
+    demoHost,
+    vscode.commands.registerCommand(DEMO_COMMAND_ID, () => demoHost.run()),
   );
 
   const debouncedSettingsReload = debounce(() => {
