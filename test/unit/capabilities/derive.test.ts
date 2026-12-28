@@ -320,6 +320,24 @@ describe('capability derivation: negative fixtures', () => {
     expect(status([npmHealth], 'health', 'npm-cli', facts).status).toBe('available');
   });
 
+  it('an agent skill needs both source and packed files', () => {
+    const path = 'skills/mcp-watchdog/SKILL.md';
+    const skill: CapabilityDefinition = {
+      id: 'skill',
+      name: 'Skill',
+      description: 'Skill guidance.',
+      surfaces: ['agent-skill'],
+      checks: { 'agent-skill': [{ kind: 'skill-entry', path }] },
+    };
+    const facts = baseFacts();
+    facts.existingPaths.push(path);
+    facts.npmPackage = npmPackage();
+    expect(status([npmHealth, skill], 'skill', 'agent-skill', facts).status).toBe('unsupported');
+    facts.npmPackage.files.push(path);
+    expect(derive([npmHealth, skill], facts).errors).toEqual([]);
+    expect(status([npmHealth, skill], 'skill', 'agent-skill', facts).status).toBe('available');
+  });
+
   it('a surface that exists with no capability checks fails', () => {
     const facts = baseFacts();
     facts.existingPaths.push('skills/mcp-watchdog/SKILL.md');

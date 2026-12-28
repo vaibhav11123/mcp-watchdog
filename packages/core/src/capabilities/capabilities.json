@@ -56,7 +56,7 @@
       "surface": "cli",
       "name": "npm package",
       "present": true,
-      "evidence": "scripts/pack-cli.mjs stage + npm pack --dry-run --json lists 5 files for mcp-watchdog; the packed bin ran --help",
+      "evidence": "scripts/pack-cli.mjs stage + npm pack --dry-run --json lists 9 files for mcp-watchdog; the packed bin ran --help",
       "artifact": {
         "lister": "scripts/pack-cli.mjs stage + npm pack --dry-run --json",
         "files": [
@@ -64,7 +64,11 @@
           "README.md",
           "bin/mcp-watchdog.mjs",
           "dist/cli.js",
-          "package.json"
+          "package.json",
+          "skills/mcp-watchdog/SKILL.md",
+          "skills/mcp-watchdog/references/approval.md",
+          "skills/mcp-watchdog/references/commands.md",
+          "skills/mcp-watchdog/references/contract.md"
         ]
       }
     },
@@ -72,8 +76,8 @@
       "id": "agent-skill",
       "surface": "agent-skill",
       "name": "Agent Skill",
-      "present": false,
-      "evidence": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md)."
+      "present": true,
+      "evidence": "skills/mcp-watchdog/SKILL.md exists"
     },
     {
       "id": "mcp-adapter",
@@ -84,6 +88,190 @@
     }
   ],
   "capabilities": [
+    {
+      "id": "agent-skill-guidance",
+      "name": "Agent Skill guidance",
+      "description": "Packages instructions for coding agents to diagnose servers, request approval and verify fixes using the CLI.",
+      "surfaces": [
+        "agent-skill"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "cli",
+              "ok": false
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/SKILL.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/SKILL.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/approval.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/approval.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/commands.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/commands.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-exists",
+              "subject": "skills/mcp-watchdog/references/contract.md",
+              "ok": true
+            },
+            {
+              "check": "skill-file-in-npm-package",
+              "subject": "skills/mcp-watchdog/references/contract.md",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "cli-command-in-help",
+              "subject": "fix",
+              "ok": true
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cli-config-discovery",
+      "name": "Seven-host terminal config discovery",
+      "description": "The CLI discovers user and project MCP configuration for seven hosts and identifies the winning configuration layer.",
+      "surfaces": [
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "extension",
+              "ok": false
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/cli/hostConfig.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "doctor",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/cli/hostConfig.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "Not offered on this surface.",
+          "evidence": [
+            {
+              "check": "surface-declared",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
     {
       "id": "server-health",
       "name": "Server health checks",
@@ -150,10 +338,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -242,10 +430,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -318,10 +506,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -416,10 +604,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -500,10 +688,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -581,10 +769,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -656,10 +844,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -738,10 +926,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -820,10 +1008,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -902,10 +1090,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -978,10 +1166,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1091,10 +1279,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1173,10 +1361,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1263,10 +1451,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1361,10 +1549,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1466,10 +1654,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1552,10 +1740,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1631,10 +1819,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1701,10 +1889,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not offered on this surface.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "surface-declared",
               "subject": "agent-skill",
               "ok": false
             }
@@ -1768,10 +1956,10 @@
         },
         "agent-skill": {
           "status": "unsupported",
-          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "reason": "Not built for this surface yet.",
           "evidence": [
             {
-              "check": "environment-present",
+              "check": "check-declared",
               "subject": "agent-skill",
               "ok": false
             }

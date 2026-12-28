@@ -11,6 +11,7 @@ import type { EnvironmentId, Surface } from './schema';
  * - `bundle-module`: the source file is an input of the environment's shipped bundle. The
  *   extension counts the CLI bundle too when the VSIX ships it (the extension runs it).
  * - `cli-command`: the built CLI's `--help` lists the command.
+ * - `skill-entry`: a skill file present in source and the staged npm package.
  * - `source-entry`: a runnable entry point in shared product source; reachable from a clone
  *   only, so the capability is experimental there.
  * - `research`: lives under a research package; research-only in a source checkout.
@@ -20,6 +21,7 @@ export type Probe =
   | { kind: 'vscode-setting'; key: string; property?: string; gate?: boolean }
   | { kind: 'bundle-module'; path: string }
   | { kind: 'cli-command'; name: string }
+  | { kind: 'skill-entry'; path: string }
   | { kind: 'source-entry'; path: string }
   | { kind: 'research'; path: string; npmScript?: string };
 
@@ -48,6 +50,31 @@ function cliChecks(...probes: Probe[]): Partial<Record<EnvironmentId, Probe[]>> 
 }
 
 export const CAPABILITY_CATALOG: readonly CapabilityDefinition[] = [
+  {
+    id: 'agent-skill-guidance',
+    name: 'Agent Skill guidance',
+    description:
+      'Packages instructions for coding agents to diagnose servers, request approval and verify fixes using the CLI.',
+    surfaces: ['agent-skill'],
+    checks: {
+      'agent-skill': [
+        { kind: 'skill-entry', path: 'skills/mcp-watchdog/SKILL.md' },
+        { kind: 'skill-entry', path: 'skills/mcp-watchdog/references/approval.md' },
+        { kind: 'skill-entry', path: 'skills/mcp-watchdog/references/commands.md' },
+        { kind: 'skill-entry', path: 'skills/mcp-watchdog/references/contract.md' },
+        cli('doctor'),
+        cli('fix'),
+      ],
+    },
+  },
+  {
+    id: 'cli-config-discovery',
+    name: 'Seven-host terminal config discovery',
+    description:
+      'The CLI discovers user and project MCP configuration for seven hosts and identifies the winning configuration layer.',
+    surfaces: ['cli'],
+    checks: cliChecks(cli('doctor'), mod('src/cli/hostConfig.ts')),
+  },
   {
     id: 'server-health',
     name: 'Server health checks',

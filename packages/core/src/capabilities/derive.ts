@@ -79,6 +79,7 @@ const PRODUCT_KINDS = new Set<Probe['kind']>([
   'vscode-setting',
   'bundle-module',
   'cli-command',
+  'skill-entry',
 ]);
 
 const stripDot = (p: string): string => p.replace(/^\.\//, '');
@@ -100,7 +101,12 @@ export function referencedPaths(catalog: readonly CapabilityDefinition[]): strin
   for (const cap of catalog) {
     for (const probes of Object.values(cap.checks)) {
       for (const p of probes ?? []) {
-        if (p.kind === 'bundle-module' || p.kind === 'source-entry' || p.kind === 'research') {
+        if (
+          p.kind === 'bundle-module' ||
+          p.kind === 'source-entry' ||
+          p.kind === 'research' ||
+          p.kind === 'skill-entry'
+        ) {
           paths.add(p.path);
         }
       }
@@ -324,6 +330,18 @@ function evaluate(
       return {
         ok: listed,
         evidence: [{ check: 'cli-command-in-help', subject: probe.name, ok: listed }],
+      };
+    }
+    case 'skill-entry': {
+      if (env !== 'agent-skill') errors.push(`${where}: skill-entry check outside Agent Skill`);
+      const source = exists.has(probe.path);
+      const packed = facts.npmPackage?.files.includes(probe.path) ?? false;
+      return {
+        ok: source && packed,
+        evidence: [
+          { check: 'skill-file-exists', subject: probe.path, ok: source },
+          { check: 'skill-file-in-npm-package', subject: probe.path, ok: packed },
+        ],
       };
     }
     case 'source-entry': {
