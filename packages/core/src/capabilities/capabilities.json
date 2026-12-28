@@ -1489,6 +1489,92 @@
       }
     },
     {
+      "id": "safe-demo",
+      "name": "Safe synthetic demo",
+      "description": "Demonstrates diagnosis and verified recovery on temporary synthetic servers without accessing your configuration or model credentials.",
+      "surfaces": [
+        "extension",
+        "cli"
+      ],
+      "environments": {
+        "vscode-extension": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "vscode-command-contributed",
+              "subject": "mcpWatchdog.openDemo",
+              "ok": true
+            },
+            {
+              "check": "vscode-command-registered-in-bundle",
+              "subject": "mcpWatchdog.openDemo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demoHost.ts",
+              "ok": true,
+              "detail": "dist/extension.js"
+            }
+          ]
+        },
+        "source-checkout": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "demo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demo/runDemo.ts",
+              "ok": true,
+              "detail": "dist/cli.js"
+            }
+          ]
+        },
+        "npm-cli": {
+          "status": "available",
+          "evidence": [
+            {
+              "check": "cli-command-in-help",
+              "subject": "demo",
+              "ok": true
+            },
+            {
+              "check": "module-in-bundle",
+              "subject": "src/demo/runDemo.ts",
+              "ok": true,
+              "detail": "packages/cli/dist/cli.js"
+            }
+          ]
+        },
+        "agent-skill": {
+          "status": "unsupported",
+          "reason": "There is no Agent Skill in this repository yet (skills/mcp-watchdog/SKILL.md).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "agent-skill",
+              "ok": false
+            }
+          ]
+        },
+        "mcp-adapter": {
+          "status": "unsupported",
+          "reason": "There is no MCP adapter in this repository yet (src/agent/).",
+          "evidence": [
+            {
+              "check": "environment-present",
+              "subject": "mcp-adapter",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "capability-discovery",
       "name": "Capability discovery",
       "description": "Lists, as JSON, what this install of Watchdog can do, so agents and scripts can check before relying on a feature.",

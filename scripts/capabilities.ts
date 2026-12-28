@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build, type BuildOptions } from 'esbuild';
+import ts from 'typescript';
 import { CAPABILITY_CATALOG } from '../packages/core/src/capabilities/catalog';
 import {
   deriveCapabilityManifest,
@@ -75,6 +76,58 @@ function bundleInputs(metafile: { inputs: Record<string, unknown> }): string[] {
     .sort();
 }
 
+/** Resolve literal registration arguments and uniquely declared string constants.
+ * Do not count a command merely because its name appears elsewhere in the bundle.
+ */
+export function registeredCommandsFromBundle(text: string): string[] {
+  const source = ts.createSourceFile(
+    'bundle.js',
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS,
+  );
+  const literals = new Map<string, string>();
+  const declared = new Set<string>();
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const d of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(d.name)) continue;
+      const name = d.name.text;
+      if (declared.has(name)) {
+        literals.delete(name);
+        continue;
+      }
+      declared.add(name);
+      if (d.initializer && ts.isStringLiteral(d.initializer))
+        literals.set(name, d.initializer.text);
+    }
+  }
+  const commands = new Set<string>();
+  function visit(node: ts.Node): void {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === 'registerCommand' &&
+      ts.isPropertyAccessExpression(node.expression.expression) &&
+      node.expression.expression.name.text === 'commands'
+    ) {
+      const arg = node.arguments[0];
+      const id =
+        arg &&
+        (ts.isStringLiteral(arg)
+          ? arg.text
+          : ts.isIdentifier(arg)
+            ? literals.get(arg.text)
+            : undefined);
+      if (id) commands.add(id);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return [...commands].sort();
+}
+
 async function bundleFacts(
   script: string,
   root: string,
@@ -84,9 +137,7 @@ async function bundleFacts(
   const result = await build(opts);
   const text = result.outputFiles![0]!.text;
   const inputs = bundleInputs(result.metafile!);
-  const registeredCommands = [
-    ...new Set([...text.matchAll(/registerCommand\(\s*["']([^"']+)["']/g)].map((m) => m[1]!)),
-  ].sort();
+  const registeredCommands = registeredCommandsFromBundle(text);
   const mentions = candidates.filter(
     (c) =>
       text.includes(`"${c}"`) ||

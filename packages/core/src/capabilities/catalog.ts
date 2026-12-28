@@ -267,6 +267,17 @@ export const CAPABILITY_CATALOG: readonly CapabilityDefinition[] = [
     },
   },
   {
+    id: 'safe-demo',
+    name: 'Safe synthetic demo',
+    description:
+      'Demonstrates diagnosis and verified recovery on temporary synthetic servers without accessing your configuration or model credentials.',
+    surfaces: ['extension', 'cli'],
+    checks: {
+      'vscode-extension': [cmd('mcpWatchdog.openDemo'), mod('src/demoHost.ts')],
+      ...cliChecks(cli('demo'), mod('src/demo/runDemo.ts')),
+    },
+  },
+  {
     id: 'capability-discovery',
     name: 'Capability discovery',
     description:
