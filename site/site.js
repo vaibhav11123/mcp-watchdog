@@ -1,6 +1,11 @@
 // The old investigation was the root page. Preserve its published deep links.
 const isHome = document.documentElement.dataset.page === 'home';
-if (isHome && /^(?:#(?:finding|trace|witness|inspector|root-cause|delegation|live|diagnostic|reproduction|reproduce|downloads|appendix|ledger-table)(?:$|[=:/?&-])|#run-)/.test(location.hash)) {
+if (
+  isHome &&
+  /^(?:#(?:finding|trace|witness|inspector|root-cause|delegation|live|diagnostic|reproduction|reproduce|downloads|appendix|ledger-table)(?:$|[=:/?&-])|#run-)/.test(
+    location.hash,
+  )
+) {
   location.replace('investigations/effective-access/report.html' + location.search + location.hash);
 }
 for (const button of document.querySelectorAll('[data-copy]')) {

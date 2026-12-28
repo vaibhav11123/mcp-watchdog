@@ -1,53 +1,99 @@
-name: Deploy MCP Watchdog investigation
+name: Deploy MCP Watchdog public showcase
 
 on:
   push:
     branches: [main]
     paths:
       - 'reports/effective-access/console/**'
+      - 'reports/effective-access/x5/detection.json'
+      - 'reports/fleet-doctor/baselines/**'
+      - 'reproductions/MCP-004/README.md'
+      - 'site/**'
+      - 'scripts/build-public-site.mjs'
+      - 'scripts/public-site*'
+      - 'scripts/open-vsx-snapshot.mjs'
+      - 'packages/core/src/design/replay.ts'
       - '.github/workflows/effective-access-pages.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'scripts/build-public-site.mjs'
+      - 'scripts/public-site*'
+      - 'scripts/open-vsx-snapshot.mjs'
+      - 'packages/core/src/design/replay.ts'
+      - '.github/workflows/effective-access-pages.yml'
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deterministic build and evidence compatibility
+        run: node --test scripts/public-site.test.mjs
+      - name: Stage public content with registry counter
+        shell: bash
+        run: |
+          set -euo pipefail
+          snapshot=site/open-vsx.json
+          if curl --fail --silent --show-error --max-time 20 https://open-vsx.org/api/mcp-watchdog/mcp-watchdog/latest -o "$RUNNER_TEMP/open-vsx-raw.json" &&
+            node scripts/open-vsx-snapshot.mjs "$RUNNER_TEMP/open-vsx-raw.json" "$RUNNER_TEMP/open-vsx.json"; then
+            snapshot="$RUNNER_TEMP/open-vsx.json"
+          fi
+          node scripts/build-public-site.mjs --out "$RUNNER_TEMP/watchdog-pages" --snapshot "$snapshot"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser test runner
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium firefox
+      - name: Browser, mobile and legacy links
+        run: python scripts/public-site-lookcheck.py --site "$RUNNER_TEMP/watchdog-pages" --shots "$RUNNER_TEMP/watchdog-shots"
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-lookcheck
+          path: ${{ runner.temp }}/watchdog-shots
+          if-no-files-found: warn
+      - name: Save preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-preview
+          path: ${{ runner.temp }}/watchdog-pages
+      - name: Upload verified Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/watchdog-pages
   deploy:
+    needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Prepare only the public investigation files
-        shell: bash
-        run: |
-          set -euo pipefail
-          source=reports/effective-access/console
-          dest="$RUNNER_TEMP/watchdog-pages"
-          for file in index.html downloads/manifest.json downloads/results.json downloads/trace.json downloads/reproduce.sh downloads/packets/claude.json downloads/packets/codex.json downloads/packets/gemini-before.json downloads/packets/gemini-after.json; do
-            test -f "$source/$file"
-            test ! -L "$source/$file"
-            install -D -m 0644 "$source/$file" "$dest/$file"
-            cmp "$source/$file" "$dest/$file"
-          done
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload public investigation
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/watchdog-pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
