@@ -164,9 +164,22 @@ describe('Gemini CLI swarm qualification (pure)', () => {
 describe('scripted Gemini server', () => {
   it('answers generateContent with the policy reply, concurrently, and logs each exchange', async () => {
     const seen: ScriptedGeminiExchange[] = [];
+    let inFlight = 0;
+    let overlapped = false;
+    let release!: () => void;
+    const bothArrived = new Promise<void>((r) => (release = r));
     const server = new ScriptedGeminiServer(
       async (req) => {
-        if (req.toolNames.includes('slow')) await new Promise((r) => setTimeout(r, 200));
+        if (req.toolNames.includes('slow')) {
+          inFlight += 1;
+          if (inFlight === 2) {
+            overlapped = true;
+            release();
+          }
+          // A server that serialised requests would never see both here; it fails after the cap.
+          await Promise.race([bothArrived, new Promise((r) => setTimeout(r, 2_000))]);
+          inFlight -= 1;
+        }
         return req.toolNames.length > 0
           ? { agent: 'a', calls: [{ name: req.toolNames[0]!, args: { x: 1 } }] }
           : { agent: 'b', text: 'hello' };
@@ -187,9 +200,8 @@ describe('scripted Gemini server', () => {
             }),
           },
         ).then((r) => r.text());
-      const t0 = Date.now();
       const [a, b] = await Promise.all([post(['slow'], true), post(['slow'], false)]);
-      expect(Date.now() - t0).toBeLessThan(390);
+      expect(overlapped).toBe(true);
       expect(a.startsWith('data: ')).toBe(true);
       expect(JSON.parse(b).candidates[0].content.parts[0].functionCall).toEqual({
         name: 'slow',
