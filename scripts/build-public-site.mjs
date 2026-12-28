@@ -258,10 +258,23 @@ const home = (snap) =>
   esc(snap.version) +
   '</div></div></div></div>' +
   architecture +
-  '</section>' +
+  '</section><div class="proof-rail" aria-label="Selected controlled results">' +
+  '<a href="investigations/catalog-integrity/"><strong>5/5</strong><b>Frozen catalog reproduced</b><span class="small">Pinned Codex timing arm</span></a>' +
+  '<a href="investigations/effective-access/"><strong>' +
+  num(t.detectedViolations) +
+  '/' +
+  num(t.truthViolations) +
+  '</strong><b>Policy violations flagged</b><span class="small">' +
+  num(real) +
+  ' real-host; ' +
+  num(t.detectedViolations - real) +
+  ' fixture observations</span></a>' +
+  '<a href="fleet-doctor/"><strong>' +
+  reduction +
+  '%</strong><b>Fewer diagnostic calls</b><span class="small">Matched scripted development arms</span></a></div>' +
   section(
     'From failure to verified recovery',
-    '<div class="steps"><div class="step"><b>01 · Install</b>Open VSX or VS Marketplace</div><div class="step"><b>02 · Approve</b>Choose the servers to probe</div><div class="step"><b>03 · Diagnose</b>Inspect the cause and re-probe</div></div><div class="cols"><figure class="diagram"><img class="shot" src="assets/overview.png" alt="Actual MCP Watchdog Overview showing a verified result"><figcaption>Repository product screenshot: Overview after verification.</figcaption></figure>' +
+    '<div class="steps"><div class="step"><b>01 · Install</b>Open VSX or VS Marketplace</div><div class="step"><b>02 · Approve</b>Choose the servers to probe</div><div class="step"><b>03 · Diagnose</b>Inspect the cause and re-probe</div></div><div class="cols"><figure class="diagram"><a href="assets/overview.png"><img class="shot" src="assets/overview.png" alt="Actual MCP Watchdog Overview showing a verified result"></a><figcaption>Repository product screenshot: Overview after verification. Select image for full size.</figcaption></figure>' +
       panel(
         'A green probe is not a green host session.',
         '<p>Watchdog checks its own connection. It does not infer that another agent sees the same tools or access.</p><div class="actions">' +

@@ -300,7 +300,7 @@ figcaption {
   margin: 14px 0;
 }
 .matrix span {
-  aspect-ratio: 1;
+  aspect-ratio: 1.85;
   border: 1px solid #b7cbc0;
   border-radius: 3px;
   background: #edf3ee;
@@ -387,8 +387,11 @@ figcaption {
   font: 600 13px var(--sans);
 }
 .shot {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: 420px;
+  margin: 0 auto;
   border-radius: 8px;
   border: 1px solid var(--line);
   display: block;
@@ -560,5 +563,49 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+.proof-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  margin: 0 0 30px;
+}
+.proof-rail a {
+  padding: 17px 20px;
+  text-decoration: none;
+  display: block;
+  min-width: 0;
+}
+.proof-rail a + a {
+  border-left: 1px solid var(--line);
+}
+.proof-rail strong {
+  display: block;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.proof-rail b {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  margin: 4px 0;
+}
+.proof-rail a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .proof-rail {
+    grid-template-columns: 1fr;
+  }
+  .proof-rail a + a {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
